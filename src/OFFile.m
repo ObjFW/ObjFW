@@ -291,6 +291,12 @@ _OFFileIoErrToErrNo(void)
 	case ERROR_DIR_NOT_FOUND:
 	case ERROR_NO_MORE_ENTRIES:
 		return ENOENT;
+	case ERROR_OBJECT_WRONG_TYPE:
+		return ENOTDIR;
+	case ERROR_NO_DISK:
+	case ERROR_DEVICE_NOT_MOUNTED:
+	case ERROR_NOT_A_DOS_DISK:
+		return ENXIO;
 	case ERROR_DISK_WRITE_PROTECTED:
 		return EROFS;
 	case ERROR_READ_PROTECTED:
@@ -307,6 +313,10 @@ _OFFileIoErrToErrNo(void)
 		return ENOTEMPTY;
 	case ERROR_RENAME_ACROSS_DEVICES:
 		return EXDEV;
+	case ERROR_SEEK_ERROR:
+		return ESPIPE;
+	case ERROR_OBJECT_TOO_LARGE:
+		return EOVERFLOW;
 	default:
 		return EIO;
 	}
