@@ -743,13 +743,30 @@ parseMode(const char *mode)
 							    errNo: EINVAL];
 	}
 
-# if defined(OF_MORPHOS)
+# if defined(OF_AMIGAOS4)
+	if (!ChangeFilePosition(_handle->handle, offset, translatedWhence))
+# elif defined(OF_MORPHOS)
 	if ((ret = Seek64(_handle->handle, offset, translatedWhence)) == -1)
-# elif defined(OF_AMIGAOS4)
-	if ((ret = ChangeFilePosition(_handle->handle, offset,
-	    translatedWhence)) == -1)
 # else
 	if ((ret = Seek(_handle->handle, offset, translatedWhence)) == -1)
+# endif
+		@throw [OFSeekFailedException exceptionWithStream: self
+							   offset: offset
+							   whence: whence
+							    errNo: EINVAL];
+
+# ifdef OF_AMIGAOS4
+	/* ChangeFilePosition() does not return the new offset. */
+	if ((ret = GetFilePosition(_handle->handle)) == -1)
+# elif defined(OF_MORPHOS)
+	/*
+	 * Seek() returns the old offset, not the new. It's easier to just call
+	 * it with an offset of 0 to get the current one than to handle each
+	 * type separately.
+	 */
+	if ((ret = Seek64(_handle->handle, 0, OFFSET_CURRENT)) == -1)
+# else
+	if ((ret = Seek(_handle->handle, 0, OFFSET_CURRENT)) == -1)
 # endif
 		@throw [OFSeekFailedException exceptionWithStream: self
 							   offset: offset
