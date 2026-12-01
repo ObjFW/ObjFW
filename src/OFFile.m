@@ -585,11 +585,15 @@ parseMode(const char *mode)
 		@throw [OFOutOfRangeException exception];
 
 	DWORD ret;
-	if (!ReadFile(_handle->handle, buffer, (DWORD)length, &ret, NULL))
-		@throw [OFReadFailedException
-		    exceptionWithObject: self
-			requestedLength: length
-				  errNo: _OFFileErrorToErrNo()];
+	if (!ReadFile(_handle->handle, buffer, (DWORD)length, &ret, NULL)) {
+		if (GetLastError() == ERROR_BROKEN_PIPE)
+			_atEndOfStream = true;
+		else
+			@throw [OFReadFailedException
+			    exceptionWithObject: self
+				requestedLength: length
+					  errNo: _OFFileErrorToErrNo()];
+	}
 #elif defined(OF_AMIGAOS)
 	if (length > LONG_MAX)
 		@throw [OFOutOfRangeException exception];
