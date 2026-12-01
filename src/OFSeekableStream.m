@@ -21,10 +21,13 @@
 
 #include "config.h"
 
+#include <errno.h>
 #include <stdlib.h>
 #include <stdio.h>
 
 #import "OFSeekableStream.h"
+
+#import "OFSeekFailedException.h"
 
 @implementation OFSeekableStream
 - (instancetype)init
@@ -61,5 +64,28 @@
 	_readBufferLength = 0;
 
 	return offset;
+}
+
+- (void)writeBuffer: (const void *)buffer length: (size_t)length
+{
+	if (!_buffersWrites && _readBufferLength > 0) {
+		@try {
+			/*
+			 * Seek back to where we are without the read cache and
+			 * discard the read cache.
+			 */
+			[self seekToOffset: 0 whence: OFSeekCurrent];
+		} @catch (OFSeekFailedException *e) {
+			/*
+			 * The file is actually a pipe, so the read end and the
+			 * write end are separate and we don't need to seek
+			 * back or discard the read cache.
+			 */
+			if (e.errNo != ESPIPE)
+				@throw e;
+		}
+	}
+
+	[super writeBuffer: buffer length: length];
 }
 @end
