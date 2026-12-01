@@ -529,7 +529,10 @@ _OFUTF8StringIndexToPosition(const char *string, size_t idx, size_t length)
 
 		_s = &_storage;
 
-		_s->cString = OFAllocMemory((length * 4) + 1, 1);
+		if (length > SIZE_MAX / 4)
+			@throw [OFOutOfRangeException exception];
+
+		_s->cString = OFAllocMemory(length * 4 + 1, 1);
 		_s->length = length;
 		_s->freeWhenDone = true;
 
@@ -588,7 +591,10 @@ _OFUTF8StringIndexToPosition(const char *string, size_t idx, size_t length)
 
 		_s = &_storage;
 
-		_s->cString = OFAllocMemory((length * 4) + 1, 1);
+		if (length > SIZE_MAX / 4)
+			@throw [OFOutOfRangeException exception];
+
+		_s->cString = OFAllocMemory(length * 4 + 1, 1);
 		_s->length = length;
 		_s->freeWhenDone = true;
 
@@ -665,7 +671,10 @@ _OFUTF8StringIndexToPosition(const char *string, size_t idx, size_t length)
 
 		_s = &_storage;
 
-		_s->cString = OFAllocMemory((length * 4) + 1, 1);
+		if (length > SIZE_MAX / 4)
+			@throw [OFOutOfRangeException exception];
+
+		_s->cString = OFAllocMemory(length * 4 + 1, 1);
 		_s->length = length;
 		_s->freeWhenDone = true;
 

@@ -409,8 +409,10 @@
 
 - (void)appendCharacters: (const OFUnichar *)characters length: (size_t)length
 {
-	char *tmp = OFAllocMemory((length * 4) + 1, 1);
+	if (length > SIZE_MAX / 4)
+		@throw [OFOutOfRangeException exception];
 
+	char *tmp = OFAllocMemory(length * 4 + 1, 1);
 	@try {
 		size_t j = 0;
 		bool isUTF8 = false, containsNull = false;

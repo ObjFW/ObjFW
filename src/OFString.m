@@ -1250,7 +1250,7 @@ OF_SINGLETON_METHODS
 						  length: readLength];
 		}
 
-		if (SIZE_MAX - length < 1)
+		if (length > SIZE_MAX - 1)
 			@throw [OFOutOfRangeException exception];
 
 		@try {
@@ -1631,12 +1631,15 @@ OF_SINGLETON_METHODS
 
 	switch (encoding) {
 	case OFStringEncodingUTF8:
-		cString = OFAllocMemory((length * 4) + 1, 1);
+		if (length > SIZE_MAX / 4)
+			@throw [OFOutOfRangeException exception];
+
+		cString = OFAllocMemory(length * 4 + 1, 1);
 
 		@try {
 			cStringLength = [self
 			    of_getCString: cString
-				maxLength: (length * 4) + 1
+				maxLength: length * 4 + 1
 				 encoding: OFStringEncodingUTF8
 				    lossy: lossy
 				 insecure: insecure];
@@ -3134,8 +3137,11 @@ unsignedLongLongValueWithBase(OFString *self, unsigned char base,
 	bool swap = (byteOrder != OFByteOrderNative);
 	const OFChar16 *ret;
 
+	if (length > SIZE_MAX / 2)
+		@throw [OFOutOfRangeException exception];
+
 	/* Allocate memory for the worst case */
-	buffer = OFAllocMemory((length + 1) * 2, sizeof(OFChar16));
+	buffer = OFAllocMemory(length * 2 + 1, sizeof(OFChar16));
 
 	j = 0;
 	for (size_t i = 0; i < length; i++) {
@@ -3213,6 +3219,9 @@ unsignedLongLongValueWithBase(OFString *self, unsigned char base,
 	size_t length = self.length;
 	OFChar32 *buffer;
 	const OFChar32 *ret;
+
+	if (length > SIZE_MAX - 1)
+		@throw [OFOutOfRangeException exception];
 
 	buffer = OFAllocMemory(length + 1, sizeof(OFChar32));
 	@try {
