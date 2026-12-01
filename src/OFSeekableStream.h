@@ -76,9 +76,15 @@ typedef enum {
 /**
  * @brief Seeks to the specified offset.
  *
+ * @note What happens when seeking past the end of the stream is
+ *	 implementation-defined. For example, for @ref OFFile, it depends on
+ *	 the operating system the program is running on. Portable software
+ *	 should not rely on any behavior and instead extend a file by seeking
+ *	 to the end and then writing zeros.
+ *
  * @param offset The offset in bytes
  * @param whence From where to seek.
- * @return The new offset form the start of the file
+ * @return The new offset from the start of the file
  * @throw OFSeekFailedException Seeking failed
  * @throw OFNotOpenException The stream is not open
  */

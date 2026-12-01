@@ -314,7 +314,7 @@ _OFFileIoErrToErrNo(void)
 	case ERROR_RENAME_ACROSS_DEVICES:
 		return EXDEV;
 	case ERROR_SEEK_ERROR:
-		return ESPIPE;
+		return EINVAL;
 	case ERROR_OBJECT_TOO_LARGE:
 		return EOVERFLOW;
 	default:
