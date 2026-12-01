@@ -627,7 +627,7 @@ parseMode(const char *mode)
 	if (length > MAXDWORD)
 		@throw [OFOutOfRangeException exception];
 
-	if (_handle->append) {
+	if (_handle->append && GetFileType(_handle->handle) == FILE_TYPE_DISK) {
 		LONG high = 0;
 		if (SetFilePointer(_handle->handle, 0, &high, FILE_END) ==
 		    INVALID_SET_FILE_POINTER && GetLastError() != NO_ERROR)
@@ -699,6 +699,12 @@ parseMode(const char *mode)
 		@throw [OFNotOpenException exceptionWithObject: self];
 
 #if defined(OF_WINDOWS)
+	if (GetFileType(_handle->handle) != FILE_TYPE_DISK)
+		@throw [OFSeekFailedException exceptionWithStream: self
+							   offset: offset
+							   whence: whence
+							    errNo: ESPIPE];
+
 	DWORD translatedWhence;
 	switch (whence) {
 	case OFSeekSet:
