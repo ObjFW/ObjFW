@@ -280,20 +280,33 @@ parseMode(const char *mode, bool *truncate, bool *failIfExists, bool *append)
 	return ret;
 }
 
-static int
-ioErrToErrNo()
+int
+_OFFileIoErrToErrNo(void)
 {
 	switch (IoErr()) {
 	case ERROR_OBJECT_IN_USE:
 	case ERROR_DISK_NOT_VALIDATED:
 		return EBUSY;
 	case ERROR_OBJECT_NOT_FOUND:
+	case ERROR_DIR_NOT_FOUND:
+	case ERROR_NO_MORE_ENTRIES:
 		return ENOENT;
 	case ERROR_DISK_WRITE_PROTECTED:
 		return EROFS;
-	case ERROR_WRITE_PROTECTED:
 	case ERROR_READ_PROTECTED:
+	case ERROR_WRITE_PROTECTED:
+	case ERROR_DELETE_PROTECTED:
 		return EACCES;
+	case ERROR_OBJECT_EXISTS:
+		return EEXIST;
+	case ERROR_NO_FREE_STORE:
+		return ENOMEM;
+	case ERROR_DISK_FULL:
+		return ENOSPC;
+	case ERROR_DIRECTORY_NOT_EMPTY:
+		return ENOTEMPTY;
+	case ERROR_RENAME_ACROSS_DEVICES:
+		return EXDEV;
 	default:
 		return EIO;
 	}
@@ -457,20 +470,24 @@ parseMode(const char *mode)
 				@throw [OFOpenItemFailedException
 				    exceptionWithPath: path
 						 mode: mode
-						errNo: ioErrToErrNo()];
+						errNo: _OFFileIoErrToErrNo()];
 
-			if (truncate)
+			if (truncate) {
 # ifdef OF_AMIGAOS4
 				if (!ChangeFileSize(handle->handle, 0,
-				    OFFSET_BEGINNING))
+				    OFFSET_BEGINNING)) {
 # else
 				if (SetFileSize(handle->handle, 0,
-				    OFFSET_BEGINNING) == -1)
+				    OFFSET_BEGINNING) == -1) {
 # endif
+					int errNo = _OFFileIoErrToErrNo();
+
 					@throw [OFOpenItemFailedException
 					    exceptionWithPath: path
 							 mode: mode
-							errNo: ioErrToErrNo()];
+							errNo: errNo];
+				}
+			}
 
 			if (handle->append) {
 # if defined(OF_MORPHOS)
@@ -482,11 +499,14 @@ parseMode(const char *mode)
 # else
 				if (Seek(handle->handle, 0, OFFSET_END) == -1) {
 # endif
+					int errNo = _OFFileIoErrToErrNo();
+
 					Close(handle->handle);
+
 					@throw [OFOpenItemFailedException
 					    exceptionWithPath: path
 							 mode: mode
-							errNo: ioErrToErrNo()];
+							errNo: errNo];
 				}
 			}
 
@@ -590,7 +610,7 @@ parseMode(const char *mode)
 		@throw [OFReadFailedException
 		    exceptionWithObject: self
 			requestedLength: length
-				  errNo: ioErrToErrNo()];
+				  errNo: _OFFileIoErrToErrNo()];
 #else
 	ssize_t ret;
 	if ((ret = read(_handle, buffer, length)) < 0)
@@ -651,7 +671,7 @@ parseMode(const char *mode)
 			    exceptionWithObject: self
 				requestedLength: length
 				   bytesWritten: 0
-					  errNo: ioErrToErrNo()];
+					  errNo: _OFFileIoErrToErrNo()];
 	}
 
 	LONG bytesWritten;
@@ -660,7 +680,7 @@ parseMode(const char *mode)
 		    exceptionWithObject: self
 			requestedLength: length
 			   bytesWritten: 0
-				  errNo: ioErrToErrNo()];
+				  errNo: _OFFileIoErrToErrNo()];
 #else
 	ssize_t bytesWritten;
 
@@ -750,10 +770,11 @@ parseMode(const char *mode)
 # else
 	if ((ret = Seek(_handle->handle, offset, translatedWhence)) == -1)
 # endif
-		@throw [OFSeekFailedException exceptionWithStream: self
-							   offset: offset
-							   whence: whence
-							    errNo: EINVAL];
+		@throw [OFSeekFailedException
+		    exceptionWithStream: self
+				 offset: offset
+				 whence: whence
+				  errNo: _OFFileIoErrToErrNo()];
 
 # ifdef OF_AMIGAOS4
 	/* ChangeFilePosition() does not return the new offset. */
@@ -768,10 +789,11 @@ parseMode(const char *mode)
 # else
 	if ((ret = Seek(_handle->handle, 0, OFFSET_CURRENT)) == -1)
 # endif
-		@throw [OFSeekFailedException exceptionWithStream: self
-							   offset: offset
-							   whence: whence
-							    errNo: EINVAL];
+		@throw [OFSeekFailedException
+		    exceptionWithStream: self
+				 offset: offset
+				 whence: whence
+				  errNo: _OFFileIoErrToErrNo()];
 #else
 	int translatedWhence;
 	switch (whence) {

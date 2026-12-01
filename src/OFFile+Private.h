@@ -27,6 +27,9 @@ extern "C" {
 #ifdef OF_WINDOWS
 extern int _OFFileErrorToErrNo(void) OF_VISIBILITY_HIDDEN;
 #endif
+#ifdef OF_AMIGAOS
+extern int _OFFileIoErrToErrNo(void) OF_VISIBILITY_HIDDEN;
+#endif
 #ifdef __cplusplus
 }
 #endif

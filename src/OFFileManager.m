@@ -826,26 +826,10 @@ attributeForKeyOrException(OFFileAttributes attributes, OFFileAttributeKey key)
 	BPTR lock, oldLock;
 
 	if ((lock = Lock([path cStringWithEncoding: [OFLocale encoding]],
-	    SHARED_LOCK)) == 0) {
-		int errNo;
-
-		switch (IoErr()) {
-		case ERROR_OBJECT_IN_USE:
-		case ERROR_DISK_NOT_VALIDATED:
-			errNo = EBUSY;
-			break;
-		case ERROR_OBJECT_NOT_FOUND:
-			errNo = ENOENT;
-			break;
-		default:
-			errNo = 0;
-			break;
-		}
-
+	    SHARED_LOCK)) == 0)
 		@throw [OFChangeCurrentDirectoryFailedException
 		    exceptionWithPath: path
-				errNo: errNo];
-	}
+				errNo: _OFFileIoErrToErrNo()];
 
 	oldLock = CurrentDir(lock);
 

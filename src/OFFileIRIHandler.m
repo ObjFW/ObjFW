@@ -234,40 +234,6 @@ timeIntervalToFiletime(OFTimeInterval timeInterval)
 }
 #endif
 
-#ifdef OF_AMIGAOS
-static int
-lastError(void)
-{
-	switch (IoErr()) {
-	case ERROR_DELETE_PROTECTED:
-	case ERROR_READ_PROTECTED:
-	case ERROR_WRITE_PROTECTED:
-		return EACCES;
-	case ERROR_DISK_NOT_VALIDATED:
-	case ERROR_OBJECT_IN_USE:
-		return EBUSY;
-	case ERROR_OBJECT_EXISTS:
-		return EEXIST;
-	case ERROR_DIR_NOT_FOUND:
-	case ERROR_NO_MORE_ENTRIES:
-	case ERROR_OBJECT_NOT_FOUND:
-		return ENOENT;
-	case ERROR_NO_FREE_STORE:
-		return ENOMEM;
-	case ERROR_DISK_FULL:
-		return ENOSPC;
-	case ERROR_DIRECTORY_NOT_EMPTY:
-		return ENOTEMPTY;
-	case ERROR_DISK_WRITE_PROTECTED:
-		return EROFS;
-	case ERROR_RENAME_ACROSS_DEVICES:
-		return EXDEV;
-	default:
-		return EIO;
-	}
-}
-#endif
-
 static int
 statWrapper(OFString *path, Stat *buffer)
 {
@@ -341,7 +307,7 @@ statWrapper(OFString *path, Stat *buffer)
 
 	if ((lock = Lock([path cStringWithEncoding: [OFLocale encoding]],
 	    SHARED_LOCK)) == 0)
-		return lastError();
+		return _OFFileIoErrToErrNo();
 
 # if defined(OF_MORPHOS)
 	struct TagItem tags[] = {
@@ -361,9 +327,9 @@ statWrapper(OFString *path, Stat *buffer)
 # else
 	if (!Examine(lock, &fib)) {
 # endif
-		int error = lastError();
+		int errNo = _OFFileIoErrToErrNo();
 		UnLock(lock);
-		return error;
+		return errNo;
 	}
 
 	UnLock(lock);
@@ -1011,7 +977,7 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
 	OFMutableFileAttributes ret = [OFMutableDictionary dictionary];
 	void *pool = objc_autoreleasePoolPush();
 	OFString *path;
-	int error;
+	int errNo;
 	Stat s;
 
 	if (IRI == nil)
@@ -1022,10 +988,10 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
 
 	path = IRI.fileSystemRepresentation;
 
-	if ((error = lstatWrapper(path, &s)) != 0)
+	if ((errNo = lstatWrapper(path, &s)) != 0)
 		@throw [OFGetItemAttributesFailedException
 		    exceptionWithIRI: IRI
-			       errNo: error];
+			       errNo: errNo];
 
 	if (s.st_size < 0)
 		@throw [OFOutOfRangeException exception];
@@ -1147,7 +1113,7 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
 				exceptionWithIRI: IRI
 				      attributes: attributes
 				 failedAttribute: attributeKey
-					   errNo: lastError()];
+					   errNo: _OFFileIoErrToErrNo()];
 	} else {
 # endif
 		modificationTime -= 252460800;	/* 1978-01-01 */
@@ -1179,7 +1145,7 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
 			    exceptionWithIRI: IRI
 				  attributes: attributes
 			     failedAttribute: attributeKey
-				       errNo: lastError()];
+				       errNo: _OFFileIoErrToErrNo()];
 # if defined(OF_MORPHOS) && defined(SetFilePosixDate)
 	}
 # endif
@@ -1331,7 +1297,7 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
 		    exceptionWithIRI: IRI
 			  attributes: attributes
 		     failedAttribute: OFFilePOSIXPermissions
-			       errNo: lastError()];
+			       errNo: _OFFileIoErrToErrNo()];
 
 # if defined(OF_MORPHOS)
 	if (!Examine64(lock, &fib, TAG_END)) {
@@ -1340,13 +1306,13 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
 # else
 	if (!Examine(lock, &fib)) {
 # endif
-		int error = lastError();
+		int errNo = _OFFileIoErrToErrNo();
 		UnLock(lock);
 		@throw [OFSetItemAttributesFailedException
 		    exceptionWithIRI: IRI
 			  attributes: attributes
 		     failedAttribute: OFFilePOSIXPermissions
-			       errNo: error];
+			       errNo: errNo];
 	}
 
 	UnLock(lock);
@@ -1386,7 +1352,7 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
 		    exceptionWithIRI: IRI
 			  attributes: attributes
 		     failedAttribute: OFFileAmigaProtection
-			       errNo: lastError()];
+			       errNo: _OFFileIoErrToErrNo()];
 #elif defined(OF_FILE_MANAGER_SUPPORTS_PERMISSIONS)
 	mode_t mode = (mode_t)permissions.unsignedLongValue;
 	OFString *path = IRI.fileSystemRepresentation;
@@ -1440,7 +1406,7 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
 			    exceptionWithIRI: IRI
 				  attributes: attributes
 			     failedAttribute: key
-				       errNo: lastError()];
+				       errNo: _OFFileIoErrToErrNo()];
 		}
 # else
 		if ((lock = Lock(path, SHARED_LOCK)) == 0) {
@@ -1451,19 +1417,19 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
 			    exceptionWithIRI: IRI
 				  attributes: attributes
 			     failedAttribute: key
-				       errNo: lastError()];
+				       errNo: _OFFileIoErrToErrNo()];
 		}
 
 		if (!Examine(lock, &fib)) {
 			OFFileAttributeKey key = (ownerAccountID != nil
 			    ? OFFileOwnerAccountID : OFFileGroupOwnerAccountID);
-			int error = lastError();
+			int errNo = _OFFileIoErrToErrNo();
 			UnLock(lock);
 			@throw [OFSetItemAttributesFailedException
 			    exceptionWithIRI: IRI
 				  attributes: attributes
 			     failedAttribute: key
-				       errNo: error];
+				       errNo: errNo];
 		}
 
 		UnLock(lock);
@@ -1503,7 +1469,7 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
 		    exceptionWithIRI: IRI
 			  attributes: attributes
 		     failedAttribute: key
-			       errNo: lastError()];
+			       errNo: _OFFileIoErrToErrNo()];
 	}
 #elif defined(OF_FILE_MANAGER_SUPPORTS_OWNER)
 	OFString *path = IRI.fileSystemRepresentation;
@@ -1618,7 +1584,7 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
 		    exceptionWithIRI: IRI
 			  attributes: attributes
 		     failedAttribute: OFFileAmigaProtection
-			       errNo: lastError()];
+			       errNo: _OFFileIoErrToErrNo()];
 }
 
 - (void)of_setAmigaComment: (OFString *)comment
@@ -1815,7 +1781,7 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
 	    [path cStringWithEncoding: [OFLocale encoding]])) == 0)
 		@throw [OFCreateDirectoryFailedException
 		    exceptionWithIRI: IRI
-			       errNo: lastError()];
+			       errNo: _OFFileIoErrToErrNo()];
 
 	UnLock(lock);
 #else
@@ -1932,7 +1898,7 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
 		@throw [OFOpenItemFailedException
 		    exceptionWithIRI: IRI
 				mode: nil
-			       errNo: lastError()];
+			       errNo: _OFFileIoErrToErrNo()];
 
 	@try {
 # ifdef OF_AMIGAOS4
@@ -1945,7 +1911,7 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
 			@throw [OFOpenItemFailedException
 			    exceptionWithIRI: IRI
 					mode: nil
-				       errNo: lastError()];
+				       errNo: _OFFileIoErrToErrNo()];
 
 		@try {
 			while ((ed = ExamineDir(context)) != NULL) {
@@ -1970,7 +1936,7 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
 			@throw [OFOpenItemFailedException
 			    exceptionWithIRI: IRI
 					mode: nil
-				       errNo: lastError()];
+				       errNo: _OFFileIoErrToErrNo()];
 
 		while (ExNext(lock, &fib)) {
 			OFString *file = [[OFString alloc]
@@ -1989,7 +1955,7 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
 			@throw [OFReadFailedException
 			    exceptionWithObject: self
 				requestedLength: 0
-					  errNo: lastError()];
+					  errNo: _OFFileIoErrToErrNo()];
 	} @finally {
 		UnLock(lock);
 	}
@@ -2058,7 +2024,7 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
 {
 	void *pool = objc_autoreleasePoolPush();
 	OFString *path;
-	int error;
+	int errNo;
 	Stat s;
 
 	if (IRI == nil)
@@ -2069,9 +2035,9 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
 
 	path = IRI.fileSystemRepresentation;
 
-	if ((error = lstatWrapper(path, &s)) != 0)
+	if ((errNo = lstatWrapper(path, &s)) != 0)
 		@throw [OFRemoveItemFailedException exceptionWithIRI: IRI
-							       errNo: error];
+							       errNo: errNo];
 
 	if (S_ISDIR(s.st_mode)) {
 		OFArray OF_GENERIC(OFIRI *) *contents;
@@ -2148,7 +2114,7 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
 	if (!DeleteFile([path cStringWithEncoding: [OFLocale encoding]]))
 		@throw [OFRemoveItemFailedException
 		    exceptionWithIRI: IRI
-			       errNo: lastError()];
+			       errNo: _OFFileIoErrToErrNo()];
 #endif
 
 	objc_autoreleasePoolPop(pool);
@@ -2297,7 +2263,7 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
 		@throw [OFMoveItemFailedException
 		    exceptionWithSourceIRI: source
 			    destinationIRI: destination
-				     errNo: lastError()];
+				     errNo: _OFFileIoErrToErrNo()];
 #else
 	if (rename([source.fileSystemRepresentation
 	    cStringWithEncoding: encoding],
