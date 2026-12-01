@@ -321,6 +321,17 @@ _OFFileIoErrToErrNo(void)
 		return EIO;
 	}
 }
+
+static int
+seekIoErrToErrNo(void)
+{
+	switch (IoErr()) {
+	case ERROR_ACTION_NOT_KNOWN:
+		return ESPIPE;
+	default:
+		return _OFFileIoErrToErrNo();
+	}
+}
 #else
 static int
 parseMode(const char *mode)
@@ -646,7 +657,7 @@ parseMode(const char *mode)
 			    exceptionWithObject: self
 				requestedLength: length
 				   bytesWritten: 0
-					  errNo: _OFFileIoErrToErrNo()];
+					  errNo: seekIoErrToErrNo()];
 	}
 
 	LONG bytesWritten;
@@ -749,7 +760,7 @@ parseMode(const char *mode)
 		    exceptionWithStream: self
 				 offset: offset
 				 whence: whence
-				  errNo: _OFFileIoErrToErrNo()];
+				  errNo: seekIoErrToErrNo()];
 
 # ifdef OF_AMIGAOS4
 	/* ChangeFilePosition() does not return the new offset. */
@@ -768,7 +779,7 @@ parseMode(const char *mode)
 		    exceptionWithStream: self
 				 offset: offset
 				 whence: whence
-				  errNo: _OFFileIoErrToErrNo()];
+				  errNo: seekIoErrToErrNo()];
 #else
 	int translatedWhence;
 	switch (whence) {
