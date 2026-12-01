@@ -668,6 +668,12 @@ glue_OFSocketAddressIPPort(const OFSocketAddress *_Nonnull address)
 	return OFSocketAddressIPPort(address);
 }
 
+bool __saveds
+glue_OFSocketAddressIsIPv4MappedIPv6(const OFSocketAddress *_Nonnull address)
+{
+	return OFSocketAddressIsIPv4MappedIPv6(address);
+}
+
 OFString * __saveds
 glue_OFSocketAddressUNIXPath(const OFSocketAddress *_Nonnull address)
 {

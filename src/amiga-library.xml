@@ -345,6 +345,9 @@
   <function name='OFSocketAddressIPPort' return-type='uint16_t'>
     <argument name='address' type='const OFSocketAddress *_Nonnull'/>
   </function>
+  <function name='OFSocketAddressIsIPv4MappedIPv6' return-type='bool'>
+    <argument name='address' type='const OFSocketAddress *_Nonnull'/>
+  </function>
   <function name='OFSocketAddressUNIXPath' return-type='OFString *'>
     <argument name='address' type='const OFSocketAddress *_Nonnull'/>
   </function>

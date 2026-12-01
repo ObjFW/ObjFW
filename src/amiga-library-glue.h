@@ -155,6 +155,7 @@ extern OFString *_Nonnull glue_OFSocketAddressString(const OFSocketAddress *_Non
 extern OFString *_Nonnull glue_OFSocketAddressDescription(const OFSocketAddress *_Nonnull address);
 extern void glue_OFSocketAddressSetIPPort(OFSocketAddress *_Nonnull address, uint16_t port);
 extern uint16_t glue_OFSocketAddressIPPort(const OFSocketAddress *_Nonnull address);
+extern bool glue_OFSocketAddressIsIPv4MappedIPv6(const OFSocketAddress *_Nonnull address);
 extern OFString *glue_OFSocketAddressUNIXPath(const OFSocketAddress *_Nonnull address);
 extern void glue_OFSocketAddressSetIPXNetwork(OFSocketAddress *_Nonnull address, uint32_t network);
 extern uint32_t glue_OFSocketAddressIPXNetwork(const OFSocketAddress *_Nonnull address);

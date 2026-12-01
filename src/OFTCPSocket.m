@@ -195,6 +195,10 @@ mapIPv4(const OFSocketAddress *IPv4Address)
 	} else if (address->family == OFSocketAddressFamilyIPv6) {
 		if (!(_flags & flagAllowsIPv6))
 			@throw [OFInvalidArgumentException exception];
+
+		if (!(_flags & flagAllowsIPv4) &&
+		    OFSocketAddressIsIPv4MappedIPv6(address))
+			@throw [OFInvalidArgumentException exception];
 	} else
 		@throw [OFInvalidArgumentException exception];
 
@@ -547,6 +551,10 @@ mapIPv4(const OFSocketAddress *IPv4Address)
 
 	address = *(OFSocketAddress *)[socketAddresses itemAtIndex: 0];
 	OFSocketAddressSetIPPort(&address, port);
+
+	if (!(_flags & flagAllowsIPv4) &&
+	    OFSocketAddressIsIPv4MappedIPv6(&address))
+		@throw [OFInvalidArgumentException exception];
 
 #if defined(OF_LINUX) && defined(IPPROTO_MPTCP)
 	if ((_flags & flagAllowsMPTCP) && (_flags & flagAllowsIPv6)) {

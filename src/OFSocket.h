@@ -331,6 +331,15 @@ extern void OFSocketAddressSetIPPort(OFSocketAddress *_Nonnull address,
 extern uint16_t OFSocketAddressIPPort(const OFSocketAddress *_Nonnull address);
 
 /**
+ * @brief Returns whether the specified address is an IPv4-mapped IPv6 address.
+ *
+ * @param address The address to check
+ * @return Whether the address is an IPv4-mapped IPv6 address
+ */
+extern bool OFSocketAddressIsIPv4MappedIPv6(
+    const OFSocketAddress *_Nonnull address);
+
+/**
  * @brief Gets the UNIX socket path of the specified @ref OFSocketAddress.
  *
  * @param address The address on which to get the UNIX socket path

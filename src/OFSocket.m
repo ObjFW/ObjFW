@@ -1091,6 +1091,22 @@ OFSocketAddressIPPort(const OFSocketAddress *address)
 	}
 }
 
+bool
+OFSocketAddressIsIPv4MappedIPv6(const OFSocketAddress *address)
+{
+	if (address->family != OFSocketAddressFamilyIPv6)
+		return false;
+
+	static const uint8_t prefix[] = {
+		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xFF, 0xFF
+	};
+	if (OFCompareMemory(address->sockaddr.in6.sin6_addr.s6_addr,
+	    prefix, sizeof(prefix)) == OFOrderedSame)
+		return true;
+
+	return false;
+}
+
 OFString *
 OFSocketAddressUNIXPath(const OFSocketAddress *address)
 {

@@ -1227,6 +1227,17 @@ OFSocketAddressIPPort(const OFSocketAddress *_Nonnull address)
 	return __extension__ ((uint16_t (*)(const OFSocketAddress *_Nonnull))*(void **)(((uintptr_t)ObjFWBase) - 658))(address);
 }
 
+bool __attribute__((__weak__))
+OFSocketAddressIsIPv4MappedIPv6(const OFSocketAddress *_Nonnull address)
+{
+	__asm__ __volatile__ (
+	    "mr		%%r12, %0"
+	    :: "r" (ObjFWBase) : "r12"
+	);
+
+	return __extension__ ((bool (*)(const OFSocketAddress *_Nonnull))*(void **)(((uintptr_t)ObjFWBase) - 664))(address);
+}
+
 OFString * __attribute__((__weak__))
 OFSocketAddressUNIXPath(const OFSocketAddress *_Nonnull address)
 {
@@ -1235,7 +1246,7 @@ OFSocketAddressUNIXPath(const OFSocketAddress *_Nonnull address)
 	    :: "r" (ObjFWBase) : "r12"
 	);
 
-	return __extension__ ((OFString *(*)(const OFSocketAddress *_Nonnull))*(void **)(((uintptr_t)ObjFWBase) - 664))(address);
+	return __extension__ ((OFString *(*)(const OFSocketAddress *_Nonnull))*(void **)(((uintptr_t)ObjFWBase) - 670))(address);
 }
 
 void __attribute__((__weak__))
@@ -1246,7 +1257,7 @@ OFSocketAddressSetIPXNetwork(OFSocketAddress *_Nonnull address, uint32_t network
 	    :: "r" (ObjFWBase) : "r12"
 	);
 
-	__extension__ ((void (*)(OFSocketAddress *_Nonnull, uint32_t))*(void **)(((uintptr_t)ObjFWBase) - 670))(address, network);
+	__extension__ ((void (*)(OFSocketAddress *_Nonnull, uint32_t))*(void **)(((uintptr_t)ObjFWBase) - 676))(address, network);
 }
 
 uint32_t __attribute__((__weak__))
@@ -1257,7 +1268,7 @@ OFSocketAddressIPXNetwork(const OFSocketAddress *_Nonnull address)
 	    :: "r" (ObjFWBase) : "r12"
 	);
 
-	return __extension__ ((uint32_t (*)(const OFSocketAddress *_Nonnull))*(void **)(((uintptr_t)ObjFWBase) - 676))(address);
+	return __extension__ ((uint32_t (*)(const OFSocketAddress *_Nonnull))*(void **)(((uintptr_t)ObjFWBase) - 682))(address);
 }
 
 void __attribute__((__weak__))
@@ -1268,7 +1279,7 @@ OFSocketAddressSetIPXNode(OFSocketAddress *_Nonnull address, const unsigned char
 	    :: "r" (ObjFWBase) : "r12"
 	);
 
-	__extension__ ((void (*)(OFSocketAddress *_Nonnull, const unsigned char *_Nonnull))*(void **)(((uintptr_t)ObjFWBase) - 682))(address, node);
+	__extension__ ((void (*)(OFSocketAddress *_Nonnull, const unsigned char *_Nonnull))*(void **)(((uintptr_t)ObjFWBase) - 688))(address, node);
 }
 
 void __attribute__((__weak__))
@@ -1279,7 +1290,7 @@ OFSocketAddressGetIPXNode(const OFSocketAddress *_Nonnull address, unsigned char
 	    :: "r" (ObjFWBase) : "r12"
 	);
 
-	__extension__ ((void (*)(const OFSocketAddress *_Nonnull, unsigned char *_Nonnull))*(void **)(((uintptr_t)ObjFWBase) - 688))(address, node);
+	__extension__ ((void (*)(const OFSocketAddress *_Nonnull, unsigned char *_Nonnull))*(void **)(((uintptr_t)ObjFWBase) - 694))(address, node);
 }
 
 void __attribute__((__weak__))
@@ -1290,7 +1301,7 @@ OFSocketAddressSetIPXPort(OFSocketAddress *_Nonnull address, uint16_t port)
 	    :: "r" (ObjFWBase) : "r12"
 	);
 
-	__extension__ ((void (*)(OFSocketAddress *_Nonnull, uint16_t))*(void **)(((uintptr_t)ObjFWBase) - 694))(address, port);
+	__extension__ ((void (*)(OFSocketAddress *_Nonnull, uint16_t))*(void **)(((uintptr_t)ObjFWBase) - 700))(address, port);
 }
 
 uint16_t __attribute__((__weak__))
@@ -1301,7 +1312,7 @@ OFSocketAddressIPXPort(const OFSocketAddress *_Nonnull address)
 	    :: "r" (ObjFWBase) : "r12"
 	);
 
-	return __extension__ ((uint16_t (*)(const OFSocketAddress *_Nonnull))*(void **)(((uintptr_t)ObjFWBase) - 700))(address);
+	return __extension__ ((uint16_t (*)(const OFSocketAddress *_Nonnull))*(void **)(((uintptr_t)ObjFWBase) - 706))(address);
 }
 
 void __attribute__((__weak__))
@@ -1312,7 +1323,7 @@ OFSocketAddressSetAppleTalkNetwork(OFSocketAddress *_Nonnull address, uint16_t n
 	    :: "r" (ObjFWBase) : "r12"
 	);
 
-	__extension__ ((void (*)(OFSocketAddress *_Nonnull, uint16_t))*(void **)(((uintptr_t)ObjFWBase) - 706))(address, network);
+	__extension__ ((void (*)(OFSocketAddress *_Nonnull, uint16_t))*(void **)(((uintptr_t)ObjFWBase) - 712))(address, network);
 }
 
 uint16_t __attribute__((__weak__))
@@ -1323,7 +1334,7 @@ OFSocketAddressAppleTalkNetwork(const OFSocketAddress *_Nonnull address)
 	    :: "r" (ObjFWBase) : "r12"
 	);
 
-	return __extension__ ((uint16_t (*)(const OFSocketAddress *_Nonnull))*(void **)(((uintptr_t)ObjFWBase) - 712))(address);
+	return __extension__ ((uint16_t (*)(const OFSocketAddress *_Nonnull))*(void **)(((uintptr_t)ObjFWBase) - 718))(address);
 }
 
 void __attribute__((__weak__))
@@ -1334,7 +1345,7 @@ OFSocketAddressSetAppleTalkNode(OFSocketAddress *_Nonnull address, uint8_t node)
 	    :: "r" (ObjFWBase) : "r12"
 	);
 
-	__extension__ ((void (*)(OFSocketAddress *_Nonnull, uint8_t))*(void **)(((uintptr_t)ObjFWBase) - 718))(address, node);
+	__extension__ ((void (*)(OFSocketAddress *_Nonnull, uint8_t))*(void **)(((uintptr_t)ObjFWBase) - 724))(address, node);
 }
 
 uint8_t __attribute__((__weak__))
@@ -1345,7 +1356,7 @@ OFSocketAddressAppleTalkNode(const OFSocketAddress *_Nonnull address)
 	    :: "r" (ObjFWBase) : "r12"
 	);
 
-	return __extension__ ((uint8_t (*)(const OFSocketAddress *_Nonnull))*(void **)(((uintptr_t)ObjFWBase) - 724))(address);
+	return __extension__ ((uint8_t (*)(const OFSocketAddress *_Nonnull))*(void **)(((uintptr_t)ObjFWBase) - 730))(address);
 }
 
 void __attribute__((__weak__))
@@ -1356,7 +1367,7 @@ OFSocketAddressSetAppleTalkPort(OFSocketAddress *_Nonnull address, uint8_t port)
 	    :: "r" (ObjFWBase) : "r12"
 	);
 
-	__extension__ ((void (*)(OFSocketAddress *_Nonnull, uint8_t))*(void **)(((uintptr_t)ObjFWBase) - 730))(address, port);
+	__extension__ ((void (*)(OFSocketAddress *_Nonnull, uint8_t))*(void **)(((uintptr_t)ObjFWBase) - 736))(address, port);
 }
 
 uint8_t __attribute__((__weak__))
@@ -1367,7 +1378,7 @@ OFSocketAddressAppleTalkPort(const OFSocketAddress *_Nonnull address)
 	    :: "r" (ObjFWBase) : "r12"
 	);
 
-	return __extension__ ((uint8_t (*)(const OFSocketAddress *_Nonnull))*(void **)(((uintptr_t)ObjFWBase) - 736))(address);
+	return __extension__ ((uint8_t (*)(const OFSocketAddress *_Nonnull))*(void **)(((uintptr_t)ObjFWBase) - 742))(address);
 }
 
 OFStdIOStream *_Nonnull *_Nullable __attribute__((__weak__))
@@ -1378,7 +1389,7 @@ OFStdInRef()
 	    :: "r" (ObjFWBase) : "r12"
 	);
 
-	return __extension__ ((OFStdIOStream *_Nonnull *_Nullable (*)())*(void **)(((uintptr_t)ObjFWBase) - 742))();
+	return __extension__ ((OFStdIOStream *_Nonnull *_Nullable (*)())*(void **)(((uintptr_t)ObjFWBase) - 748))();
 }
 
 OFStdIOStream *_Nonnull *_Nullable __attribute__((__weak__))
@@ -1389,7 +1400,7 @@ OFStdOutRef()
 	    :: "r" (ObjFWBase) : "r12"
 	);
 
-	return __extension__ ((OFStdIOStream *_Nonnull *_Nullable (*)())*(void **)(((uintptr_t)ObjFWBase) - 748))();
+	return __extension__ ((OFStdIOStream *_Nonnull *_Nullable (*)())*(void **)(((uintptr_t)ObjFWBase) - 754))();
 }
 
 OFStdIOStream *_Nonnull *_Nullable __attribute__((__weak__))
@@ -1400,7 +1411,7 @@ OFStdErrRef()
 	    :: "r" (ObjFWBase) : "r12"
 	);
 
-	return __extension__ ((OFStdIOStream *_Nonnull *_Nullable (*)())*(void **)(((uintptr_t)ObjFWBase) - 754))();
+	return __extension__ ((OFStdIOStream *_Nonnull *_Nullable (*)())*(void **)(((uintptr_t)ObjFWBase) - 760))();
 }
 
 void __attribute__((__weak__))
@@ -1411,7 +1422,7 @@ OFLogV(OFConstantString *_Nonnull format, va_list arguments)
 	    :: "r" (ObjFWBase) : "r12"
 	);
 
-	__extension__ ((void (*)(OFConstantString *_Nonnull, va_list))*(void **)(((uintptr_t)ObjFWBase) - 760))(format, arguments);
+	__extension__ ((void (*)(OFConstantString *_Nonnull, va_list))*(void **)(((uintptr_t)ObjFWBase) - 766))(format, arguments);
 }
 
 const char *_Nullable __attribute__((__weak__))
@@ -1422,7 +1433,7 @@ _OFStrPTime(const char *buffer, const char *format, struct tm *tm, int16_t *_Nul
 	    :: "r" (ObjFWBase) : "r12"
 	);
 
-	return __extension__ ((const char *_Nullable (*)(const char *, const char *, struct tm *, int16_t *_Nullable))*(void **)(((uintptr_t)ObjFWBase) - 766))(buffer, format, tm, tz);
+	return __extension__ ((const char *_Nullable (*)(const char *, const char *, struct tm *, int16_t *_Nullable))*(void **)(((uintptr_t)ObjFWBase) - 772))(buffer, format, tm, tz);
 }
 
 OFStringEncoding __attribute__((__weak__))
@@ -1433,7 +1444,7 @@ OFStringEncodingParseName(OFString *_Nonnull string)
 	    :: "r" (ObjFWBase) : "r12"
 	);
 
-	return __extension__ ((OFStringEncoding (*)(OFString *_Nonnull))*(void **)(((uintptr_t)ObjFWBase) - 772))(string);
+	return __extension__ ((OFStringEncoding (*)(OFString *_Nonnull))*(void **)(((uintptr_t)ObjFWBase) - 778))(string);
 }
 
 OFString *_Nullable __attribute__((__weak__))
@@ -1444,7 +1455,7 @@ OFStringEncodingName(OFStringEncoding encoding)
 	    :: "r" (ObjFWBase) : "r12"
 	);
 
-	return __extension__ ((OFString *_Nullable (*)(OFStringEncoding))*(void **)(((uintptr_t)ObjFWBase) - 778))(encoding);
+	return __extension__ ((OFString *_Nullable (*)(OFStringEncoding))*(void **)(((uintptr_t)ObjFWBase) - 784))(encoding);
 }
 
 size_t __attribute__((__weak__))
@@ -1455,7 +1466,7 @@ OFUTF16StringLength(const OFChar16 *_Nonnull string)
 	    :: "r" (ObjFWBase) : "r12"
 	);
 
-	return __extension__ ((size_t (*)(const OFChar16 *_Nonnull))*(void **)(((uintptr_t)ObjFWBase) - 784))(string);
+	return __extension__ ((size_t (*)(const OFChar16 *_Nonnull))*(void **)(((uintptr_t)ObjFWBase) - 790))(string);
 }
 
 size_t __attribute__((__weak__))
@@ -1466,7 +1477,7 @@ OFUTF32StringLength(const OFChar32 *_Nonnull string)
 	    :: "r" (ObjFWBase) : "r12"
 	);
 
-	return __extension__ ((size_t (*)(const OFChar32 *_Nonnull))*(void **)(((uintptr_t)ObjFWBase) - 790))(string);
+	return __extension__ ((size_t (*)(const OFChar32 *_Nonnull))*(void **)(((uintptr_t)ObjFWBase) - 796))(string);
 }
 
 const OFNetworkInterfaceKey *_Nonnull __attribute__((__weak__))
@@ -1477,7 +1488,7 @@ OFNetworkInterfaceIndexRef()
 	    :: "r" (ObjFWBase) : "r12"
 	);
 
-	return __extension__ ((const OFNetworkInterfaceKey *_Nonnull (*)())*(void **)(((uintptr_t)ObjFWBase) - 796))();
+	return __extension__ ((const OFNetworkInterfaceKey *_Nonnull (*)())*(void **)(((uintptr_t)ObjFWBase) - 802))();
 }
 
 const OFNetworkInterfaceKey *_Nonnull __attribute__((__weak__))
@@ -1488,7 +1499,7 @@ OFNetworkInterfaceHardwareAddressRef()
 	    :: "r" (ObjFWBase) : "r12"
 	);
 
-	return __extension__ ((const OFNetworkInterfaceKey *_Nonnull (*)())*(void **)(((uintptr_t)ObjFWBase) - 802))();
+	return __extension__ ((const OFNetworkInterfaceKey *_Nonnull (*)())*(void **)(((uintptr_t)ObjFWBase) - 808))();
 }
 
 const OFNetworkInterfaceKey *_Nonnull __attribute__((__weak__))
@@ -1499,7 +1510,7 @@ OFNetworkInterfaceIPv4AddressesRef()
 	    :: "r" (ObjFWBase) : "r12"
 	);
 
-	return __extension__ ((const OFNetworkInterfaceKey *_Nonnull (*)())*(void **)(((uintptr_t)ObjFWBase) - 808))();
+	return __extension__ ((const OFNetworkInterfaceKey *_Nonnull (*)())*(void **)(((uintptr_t)ObjFWBase) - 814))();
 }
 
 const OFNetworkInterfaceKey *_Nonnull __attribute__((__weak__))
@@ -1510,7 +1521,7 @@ OFNetworkInterfaceIPv6AddressesRef()
 	    :: "r" (ObjFWBase) : "r12"
 	);
 
-	return __extension__ ((const OFNetworkInterfaceKey *_Nonnull (*)())*(void **)(((uintptr_t)ObjFWBase) - 814))();
+	return __extension__ ((const OFNetworkInterfaceKey *_Nonnull (*)())*(void **)(((uintptr_t)ObjFWBase) - 820))();
 }
 
 const OFNetworkInterfaceKey *_Nonnull __attribute__((__weak__))
@@ -1521,7 +1532,7 @@ OFNetworkInterfaceIPXAddressesRef()
 	    :: "r" (ObjFWBase) : "r12"
 	);
 
-	return __extension__ ((const OFNetworkInterfaceKey *_Nonnull (*)())*(void **)(((uintptr_t)ObjFWBase) - 820))();
+	return __extension__ ((const OFNetworkInterfaceKey *_Nonnull (*)())*(void **)(((uintptr_t)ObjFWBase) - 826))();
 }
 
 const OFNetworkInterfaceKey *_Nonnull __attribute__((__weak__))
@@ -1532,7 +1543,7 @@ OFNetworkInterfaceAppleTalkAddressesRef()
 	    :: "r" (ObjFWBase) : "r12"
 	);
 
-	return __extension__ ((const OFNetworkInterfaceKey *_Nonnull (*)())*(void **)(((uintptr_t)ObjFWBase) - 826))();
+	return __extension__ ((const OFNetworkInterfaceKey *_Nonnull (*)())*(void **)(((uintptr_t)ObjFWBase) - 832))();
 }
 
 int __attribute__((__weak__))
@@ -1543,7 +1554,7 @@ OFTLSKeyNew(OFTLSKey _Nonnull *_Nonnull key)
 	    :: "r" (ObjFWBase) : "r12"
 	);
 
-	return __extension__ ((int (*)(OFTLSKey _Nonnull *_Nonnull))*(void **)(((uintptr_t)ObjFWBase) - 832))(key);
+	return __extension__ ((int (*)(OFTLSKey _Nonnull *_Nonnull))*(void **)(((uintptr_t)ObjFWBase) - 838))(key);
 }
 
 int __attribute__((__weak__))
@@ -1554,7 +1565,7 @@ OFTLSKeyFree(OFTLSKey _Nonnull key)
 	    :: "r" (ObjFWBase) : "r12"
 	);
 
-	return __extension__ ((int (*)(OFTLSKey _Nonnull))*(void **)(((uintptr_t)ObjFWBase) - 838))(key);
+	return __extension__ ((int (*)(OFTLSKey _Nonnull))*(void **)(((uintptr_t)ObjFWBase) - 844))(key);
 }
 
 Class _Nonnull *_Nullable __attribute__((__weak__))
@@ -1565,7 +1576,7 @@ OFTLSStreamImplementationRef()
 	    :: "r" (ObjFWBase) : "r12"
 	);
 
-	return __extension__ ((Class _Nonnull *_Nullable (*)())*(void **)(((uintptr_t)ObjFWBase) - 844))();
+	return __extension__ ((Class _Nonnull *_Nullable (*)())*(void **)(((uintptr_t)ObjFWBase) - 850))();
 }
 
 OFString * __attribute__((__weak__))
@@ -1576,7 +1587,7 @@ OFTLSStreamErrorCodeDescription(OFTLSStreamErrorCode errorCode)
 	    :: "r" (ObjFWBase) : "r12"
 	);
 
-	return __extension__ ((OFString *(*)(OFTLSStreamErrorCode))*(void **)(((uintptr_t)ObjFWBase) - 850))(errorCode);
+	return __extension__ ((OFString *(*)(OFTLSStreamErrorCode))*(void **)(((uintptr_t)ObjFWBase) - 856))(errorCode);
 }
 
 OFString *_Nonnull __attribute__((__weak__))
@@ -1587,7 +1598,7 @@ OFZIPArchiveEntryVersionToString(uint16_t version)
 	    :: "r" (ObjFWBase) : "r12"
 	);
 
-	return __extension__ ((OFString *_Nonnull (*)(uint16_t))*(void **)(((uintptr_t)ObjFWBase) - 856))(version);
+	return __extension__ ((OFString *_Nonnull (*)(uint16_t))*(void **)(((uintptr_t)ObjFWBase) - 862))(version);
 }
 
 OFString *_Nonnull __attribute__((__weak__))
@@ -1598,7 +1609,7 @@ OFZIPArchiveEntryCompressionMethodName(OFZIPArchiveEntryCompressionMethod compre
 	    :: "r" (ObjFWBase) : "r12"
 	);
 
-	return __extension__ ((OFString *_Nonnull (*)(OFZIPArchiveEntryCompressionMethod))*(void **)(((uintptr_t)ObjFWBase) - 862))(compressionMethod);
+	return __extension__ ((OFString *_Nonnull (*)(OFZIPArchiveEntryCompressionMethod))*(void **)(((uintptr_t)ObjFWBase) - 868))(compressionMethod);
 }
 
 size_t __attribute__((__weak__))
@@ -1609,7 +1620,7 @@ OFZIPArchiveEntryExtraFieldFind(OFData *_Nonnull extraField, OFZIPArchiveEntryEx
 	    :: "r" (ObjFWBase) : "r12"
 	);
 
-	return __extension__ ((size_t (*)(OFData *_Nonnull, OFZIPArchiveEntryExtraFieldTag, uint16_t *_Nonnull))*(void **)(((uintptr_t)ObjFWBase) - 868))(extraField, tag, size);
+	return __extension__ ((size_t (*)(OFData *_Nonnull, OFZIPArchiveEntryExtraFieldTag, uint16_t *_Nonnull))*(void **)(((uintptr_t)ObjFWBase) - 874))(extraField, tag, size);
 }
 
 OFString *_Nonnull __attribute__((__weak__))
@@ -1620,5 +1631,5 @@ OFStrError(int errNo)
 	    :: "r" (ObjFWBase) : "r12"
 	);
 
-	return __extension__ ((OFString *_Nonnull (*)(int))*(void **)(((uintptr_t)ObjFWBase) - 874))(errNo);
+	return __extension__ ((OFString *_Nonnull (*)(int))*(void **)(((uintptr_t)ObjFWBase) - 880))(errNo);
 }

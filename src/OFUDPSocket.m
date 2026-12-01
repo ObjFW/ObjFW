@@ -75,6 +75,10 @@ enum {
 	uint16_t port;
 #endif
 
+	if (!(_flags & flagAllowsIPv4) &&
+	    OFSocketAddressIsIPv4MappedIPv6(address))
+		@throw [OFInvalidArgumentException exception];
+
 	if ((_socket = socket(
 	    ((struct sockaddr *)&address->sockaddr)->sa_family,
 	    SOCK_DGRAM | SOCK_CLOEXEC | extraType, 0)) ==
@@ -254,5 +258,16 @@ enum {
 	objc_autoreleasePoolPop(pool);
 
 	return address;
+}
+
+- (void)sendBuffer: (const void *)buffer
+	    length: (size_t)length
+	  receiver: (const OFSocketAddress *)receiver
+{
+	if (!(_flags & flagAllowsIPv4) &&
+	    OFSocketAddressIsIPv4MappedIPv6(receiver))
+		@throw [OFInvalidArgumentException exception];
+
+	[super sendBuffer: buffer length: length receiver: receiver];
 }
 @end

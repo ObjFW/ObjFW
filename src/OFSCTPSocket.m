@@ -137,6 +137,10 @@ static const OFRunLoopMode connectRunLoopMode =
 	} else if (address->family == OFSocketAddressFamilyIPv6) {
 		if (!(_flags & flagAllowsIPv6))
 			@throw [OFInvalidArgumentException exception];
+
+		if (!(_flags & flagAllowsIPv4) &&
+		    OFSocketAddressIsIPv4MappedIPv6(address))
+			@throw [OFInvalidArgumentException exception];
 	} else
 		@throw [OFInvalidArgumentException exception];
 
@@ -372,6 +376,10 @@ static const OFRunLoopMode connectRunLoopMode =
 
 	address = *(OFSocketAddress *)[socketAddresses itemAtIndex: 0];
 	OFSocketAddressSetIPPort(&address, port);
+
+	if (!(_flags & flagAllowsIPv4) &&
+	    OFSocketAddressIsIPv4MappedIPv6(&address))
+		@throw [OFInvalidArgumentException exception];
 
 	if ((_socket = socket(
 	    ((struct sockaddr *)&address.sockaddr)->sa_family,

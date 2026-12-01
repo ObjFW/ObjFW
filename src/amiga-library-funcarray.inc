@@ -125,6 +125,7 @@
 (CONST_APTR)glue_OFSocketAddressDescription,
 (CONST_APTR)glue_OFSocketAddressSetIPPort,
 (CONST_APTR)glue_OFSocketAddressIPPort,
+(CONST_APTR)glue_OFSocketAddressIsIPv4MappedIPv6,
 (CONST_APTR)glue_OFSocketAddressUNIXPath,
 (CONST_APTR)glue_OFSocketAddressSetIPXNetwork,
 (CONST_APTR)glue_OFSocketAddressIPXNetwork,
