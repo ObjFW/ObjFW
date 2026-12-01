@@ -226,6 +226,7 @@ _OFFileErrorToErrNo(void)
 	case ERROR_DISK_QUOTA_EXCEEDED:
 		return EDQUOT;
 	case ERROR_BROKEN_PIPE:
+	case ERROR_PIPE_NOT_CONNECTED:
 		return EPIPE;
 	case ERROR_BUSY:
 	case ERROR_NOT_READY:
