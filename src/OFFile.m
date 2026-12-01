@@ -431,22 +431,6 @@ parseMode(const char *mode)
 				    exceptionWithPath: path
 						 mode: mode
 						errNo: _OFFileErrorToErrNo()];
-
-			if (handle->append) {
-				LONG high = 0;
-				if (SetFilePointer(handle->handle, 0, &high,
-				    FILE_END) == INVALID_SET_FILE_POINTER &&
-				    GetLastError() != NO_ERROR) {
-					int errNo = _OFFileErrorToErrNo();
-
-					CloseHandle(handle->handle);
-
-					@throw [OFOpenItemFailedException
-					    exceptionWithPath: path
-							 mode: mode
-							errNo: errNo];
-				}
-			}
 		} @catch (id e) {
 			OFFreeMemory(handle);
 			@throw e;
@@ -489,27 +473,6 @@ parseMode(const char *mode)
 # else
 				if (SetFileSize(handle->handle, 0,
 				    OFFSET_BEGINNING) == -1) {
-# endif
-					int errNo = _OFFileIoErrToErrNo();
-
-					Close(handle->handle);
-
-					@throw [OFOpenItemFailedException
-					    exceptionWithPath: path
-							 mode: mode
-							errNo: errNo];
-				}
-			}
-
-			if (handle->append) {
-# if defined(OF_MORPHOS)
-				if (Seek64(handle->handle, 0,
-				    OFFSET_END) == -1) {
-# elif defined(OF_AMIGAOS4)
-				if (!ChangeFilePosition(handle->handle, 0,
-				    OFFSET_END)) {
-# else
-				if (Seek(handle->handle, 0, OFFSET_END) == -1) {
 # endif
 					int errNo = _OFFileIoErrToErrNo();
 
