@@ -689,11 +689,12 @@ parseMode(const char *mode)
 # else
 		if (Seek(_handle->handle, 0, OFFSET_END) == -1)
 # endif
-			@throw [OFWriteFailedException
-			    exceptionWithObject: self
-				requestedLength: length
-				   bytesWritten: 0
-					  errNo: seekIoErrToErrNo()];
+			if (IoErr() != ERROR_ACTION_NOT_KNOWN)
+				@throw [OFWriteFailedException
+				    exceptionWithObject: self
+					requestedLength: length
+					   bytesWritten: 0
+						  errNo: seekIoErrToErrNo()];
 	}
 
 	LONG bytesWritten;
