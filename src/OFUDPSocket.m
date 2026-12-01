@@ -41,6 +41,7 @@
 #import "OFAlreadyOpenException.h"
 #import "OFBindIPSocketFailedException.h"
 #import "OFInvalidArgumentException.h"
+#import "OFWriteFailedException.h"
 
 enum {
 	flagAllowsIPv4  = 0x01,
@@ -77,7 +78,11 @@ enum {
 
 	if (!(_flags & flagAllowsIPv4) &&
 	    OFSocketAddressIsIPv4MappedIPv6(address))
-		@throw [OFInvalidArgumentException exception];
+		@throw [OFBindIPSocketFailedException
+		    exceptionWithHost: OFSocketAddressString(address)
+				 port: OFSocketAddressIPPort(address)
+			       socket: self
+				errNo: EINVAL];
 
 	if ((_socket = socket(
 	    ((struct sockaddr *)&address->sockaddr)->sa_family,
@@ -266,7 +271,10 @@ enum {
 {
 	if (!(_flags & flagAllowsIPv4) &&
 	    OFSocketAddressIsIPv4MappedIPv6(receiver))
-		@throw [OFInvalidArgumentException exception];
+		@throw [OFWriteFailedException exceptionWithObject: self
+						   requestedLength: length
+						      bytesWritten: 0
+							     errNo: EINVAL];
 
 	[super sendBuffer: buffer length: length receiver: receiver];
 }

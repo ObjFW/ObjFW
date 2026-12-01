@@ -190,15 +190,21 @@ mapIPv4(const OFSocketAddress *IPv4Address)
 		@throw [OFAlreadyOpenException exceptionWithObject: self];
 
 	if (address->family == OFSocketAddressFamilyIPv4) {
-		if (!(_flags & flagAllowsIPv4))
-			@throw [OFInvalidArgumentException exception];
+		if (!(_flags & flagAllowsIPv4)) {
+			*errNo = EINVAL;
+			return false;
+		}
 	} else if (address->family == OFSocketAddressFamilyIPv6) {
-		if (!(_flags & flagAllowsIPv6))
-			@throw [OFInvalidArgumentException exception];
+		if (!(_flags & flagAllowsIPv6)) {
+			*errNo = EINVAL;
+			return false;
+		}
 
 		if (!(_flags & flagAllowsIPv4) &&
-		    OFSocketAddressIsIPv4MappedIPv6(address))
-			@throw [OFInvalidArgumentException exception];
+		    OFSocketAddressIsIPv4MappedIPv6(address)) {
+			*errNo = EINVAL;
+			return false;
+		}
 	} else
 		@throw [OFInvalidArgumentException exception];
 
@@ -554,7 +560,11 @@ mapIPv4(const OFSocketAddress *IPv4Address)
 
 	if (!(_flags & flagAllowsIPv4) &&
 	    OFSocketAddressIsIPv4MappedIPv6(&address))
-		@throw [OFInvalidArgumentException exception];
+		@throw [OFBindIPSocketFailedException
+		    exceptionWithHost: host
+				 port: port
+			       socket: self
+				errNo: EINVAL];
 
 #if defined(OF_LINUX) && defined(IPPROTO_MPTCP)
 	if ((_flags & flagAllowsMPTCP) && (_flags & flagAllowsIPv6)) {

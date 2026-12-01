@@ -132,15 +132,21 @@ static const OFRunLoopMode connectRunLoopMode =
 		@throw [OFAlreadyOpenException exceptionWithObject: self];
 
 	if (address->family == OFSocketAddressFamilyIPv4) {
-		if (!(_flags & flagAllowsIPv4))
-			@throw [OFInvalidArgumentException exception];
+		if (!(_flags & flagAllowsIPv4)) {
+			*errNo = EINVAL;
+			return false;
+		}
 	} else if (address->family == OFSocketAddressFamilyIPv6) {
-		if (!(_flags & flagAllowsIPv6))
-			@throw [OFInvalidArgumentException exception];
+		if (!(_flags & flagAllowsIPv6)) {
+			*errNo = EINVAL;
+			return false;
+		}
 
 		if (!(_flags & flagAllowsIPv4) &&
-		    OFSocketAddressIsIPv4MappedIPv6(address))
-			@throw [OFInvalidArgumentException exception];
+		    OFSocketAddressIsIPv4MappedIPv6(address)) {
+			*errNo = EINVAL;
+			return false;
+		}
 	} else
 		@throw [OFInvalidArgumentException exception];
 
@@ -379,7 +385,11 @@ static const OFRunLoopMode connectRunLoopMode =
 
 	if (!(_flags & flagAllowsIPv4) &&
 	    OFSocketAddressIsIPv4MappedIPv6(&address))
-		@throw [OFInvalidArgumentException exception];
+		@throw [OFBindIPSocketFailedException
+		    exceptionWithHost: host
+				 port: port
+			       socket: self
+				errNo: EINVAL];
 
 	if ((_socket = socket(
 	    ((struct sockaddr *)&address.sockaddr)->sa_family,
