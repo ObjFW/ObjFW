@@ -482,6 +482,8 @@ parseMode(const char *mode)
 # endif
 					int errNo = _OFFileIoErrToErrNo();
 
+					Close(handle->handle);
+
 					@throw [OFOpenItemFailedException
 					    exceptionWithPath: path
 							 mode: mode
