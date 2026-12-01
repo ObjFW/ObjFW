@@ -177,6 +177,9 @@ parseMode(const char *mode, DWORD *access, DWORD *create, bool *append)
 		}
 	}
 
+	if (*create == CREATE_NEW && !(*access & GENERIC_WRITE))
+		*create = OPEN_EXISTING;
+
 	return true;
 }
 
