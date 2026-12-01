@@ -300,6 +300,11 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
 
 /**
  * @brief Whether writes are buffered.
+ *
+ * Buffered writes are never flushed until @ref flushWriteBuffer is called. If
+ * the stream is closed, any buffered writes are discarded. The buffered writes
+ * happen at the position the stream is at at the time @ref flushWriteBuffer is
+ * called.
  */
 @property (nonatomic) bool buffersWrites;
 
