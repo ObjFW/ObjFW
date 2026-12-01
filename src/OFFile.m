@@ -210,7 +210,7 @@ _OFFileErrorToErrNo(void)
 	case ERROR_PRIVILEGE_NOT_HELD:
 		return EPERM;
 	case ERROR_INVALID_NAME:
-		return EILSEQ;
+		return EINVAL;
 	case ERROR_FILENAME_EXCED_RANGE:
 		return ENAMETOOLONG;
 	case ERROR_TOO_MANY_OPEN_FILES:
@@ -321,6 +321,14 @@ _OFFileIoErrToErrNo(void)
 		return EINVAL;
 	case ERROR_OBJECT_TOO_LARGE:
 		return EOVERFLOW;
+	case ERROR_INVALID_COMPONENT_NAME:
+		return ENAMETOOLONG;
+	case ERROR_TOO_MANY_LEVELS:
+		return ELOOP;
+	case ERROR_LINE_TOO_LONG:
+		return ERANGE;
+	case ERROR_NOT_IMPLEMENTED:
+		return ENOTSUP;
 	default:
 		return EIO;
 	}
