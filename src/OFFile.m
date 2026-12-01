@@ -328,6 +328,7 @@ _OFFileIoErrToErrNo(void)
 	case ERROR_LINE_TOO_LONG:
 		return ERANGE;
 	case ERROR_NOT_IMPLEMENTED:
+	case ERROR_ACTION_NOT_KNOWN:
 		return ENOTSUP;
 	default:
 		return EIO;
