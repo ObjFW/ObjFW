@@ -431,21 +431,49 @@ parseMode(const char *mode)
 			    &handle->append))
 				@throw [OFInvalidArgumentException exception];
 
-			if ([OFSystemInfo isWindowsNT])
-				handle->handle = CreateFileW(path.UTF16String,
-				    access, FILE_SHARE_READ | FILE_SHARE_WRITE,
-				    NULL, create, FILE_ATTRIBUTE_NORMAL, NULL);
-			else
-				handle->handle = CreateFileA([path
-				    cStringWithEncoding: [OFLocale encoding]],
-				    access, FILE_SHARE_READ | FILE_SHARE_WRITE,
-				    NULL, create, FILE_ATTRIBUTE_NORMAL, NULL);
+			int errNo = 0;
+			if ([OFSystemInfo isWindowsNT]) {
+				const wchar_t *pathUTF16 = path.UTF16String;
+
+				handle->handle = CreateFileW(pathUTF16, access,
+				    FILE_SHARE_READ | FILE_SHARE_WRITE, NULL,
+				    create, FILE_ATTRIBUTE_NORMAL, NULL);
+				if (handle->handle == INVALID_HANDLE_VALUE) {
+					errNo = _OFFileErrorToErrNo();
+
+					DWORD attributes =
+					    GetFileAttributesW(pathUTF16);
+					if (attributes !=
+					    INVALID_FILE_ATTRIBUTES &&
+					    (attributes &
+					    FILE_ATTRIBUTE_DIRECTORY))
+						errNo = EISDIR;
+				}
+			} else {
+				const char *pathCStr = [path
+				    cStringWithEncoding: [OFLocale encoding]];
+
+				handle->handle = CreateFileA(pathCStr, access,
+				    FILE_SHARE_READ | FILE_SHARE_WRITE, NULL,
+				    create, FILE_ATTRIBUTE_NORMAL, NULL);
+				if (handle->handle == INVALID_HANDLE_VALUE) {
+					errNo = _OFFileErrorToErrNo();
+
+					DWORD attributes =
+					    GetFileAttributesA(pathCStr);
+					if (attributes !=
+					    INVALID_FILE_ATTRIBUTES &&
+					    (attributes &
+					    FILE_ATTRIBUTE_DIRECTORY))
+						errNo = EISDIR;
+				}
+			}
 
 			if (handle->handle == INVALID_HANDLE_VALUE)
 				@throw [OFOpenItemFailedException
 				    exceptionWithPath: path
 						 mode: mode
-						errNo: _OFFileErrorToErrNo()];
+						errNo: errNo];
 		} @catch (id e) {
 			OFFreeMemory(handle);
 			@throw e;
