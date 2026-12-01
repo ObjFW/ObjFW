@@ -91,7 +91,7 @@
 
 - (bool)flushWriteBuffer
 {
-	if (_readBufferLength > 0) {
+	if (_readBufferLength > 0 && _writeBuffer != NULL) {
 		@try {
 			/*
 			 * Seek back to where we are without the read cache and
