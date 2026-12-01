@@ -663,7 +663,7 @@ parseMode(const char *mode)
 # if defined(OF_MORPHOS)
 		if (Seek64(_handle->handle, 0, OFFSET_END) == -1)
 # elif defined(OF_AMIGAOS4)
-		if (ChangeFilePosition(_handle->handle, 0, OFFSET_END) == -1)
+		if (!ChangeFilePosition(_handle->handle, 0, OFFSET_END))
 # else
 		if (Seek(_handle->handle, 0, OFFSET_END) == -1)
 # endif
