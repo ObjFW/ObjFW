@@ -301,10 +301,17 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
 /**
  * @brief Whether writes are buffered.
  *
- * Buffered writes are never flushed until @ref flushWriteBuffer is called. If
- * the stream is closed, any buffered writes are discarded. The buffered writes
- * happen at the position the stream is at at the time @ref flushWriteBuffer is
- * called.
+ * Buffered writes are never flushed until @ref flushWriteBuffer is called.
+ *
+ * If the stream is closed, any buffered writes are discarded.
+ *
+ * The buffered writes happen at the position the stream is at at the time
+ * @ref flushWriteBuffer is called. Retrieving the position on a
+ * @ref OFSeekableStream does not include the write buffer.
+ *
+ * Changing this property does not discard or flush the write buffer. Instead,
+ * it determines if writes go to the write buffer and the contents of the write
+ * buffer stay untouched if it is set to `false`.
  */
 @property (nonatomic) bool buffersWrites;
 
