@@ -59,6 +59,9 @@
 # include <proto/exec.h>
 # include <proto/dos.h>
 # undef Class
+# ifdef OF_AMIGAOS4
+#  include <dos/obsolete.h>
+# endif
 #endif
 
 #ifdef OF_WII
@@ -505,8 +508,10 @@ parseMode(const char *mode)
 		handle = OFAllocMemory(1, sizeof(*handle));
 		@try {
 			bool truncate, failIfExists;
+			OFString *realPath = path;
 			const char *pathCStr = [path cStringWithEncoding:
 			    [OFLocale encoding]];
+			const char *realPathCStr = pathCStr;
 
 			int flags;
 			if ((flags = parseMode(mode.UTF8String, &truncate,
@@ -514,24 +519,46 @@ parseMode(const char *mode)
 				@throw [OFInvalidArgumentException exception];
 
 			if (failIfExists) {
-				BPTR lock = Lock(pathCStr, SHARED_LOCK);
+				/*
+				 * Use a 8.3 filename in case we are on a FAT
+				 * file system.
+				 */
+find_tmp:;
+				OFString *tempName = [OFString stringWithFormat:
+				    @"%08X.%03X",
+				    OFRandom32(), OFRandom16() & 0xFFF];
 
+				path = [path.stringByDeletingLastPathComponent
+				    stringByAppendingPathComponent: tempName];
+				pathCStr = [path cStringWithEncoding:
+				    [OFLocale encoding]];
+
+				BPTR lock = Lock(pathCStr, SHARED_LOCK);
 				if (lock != 0) {
 					UnLock(lock);
-					@throw [OFOpenItemFailedException
-					    exceptionWithPath: path
-							 mode: mode
-							errNo: EEXIST];
+					goto find_tmp;
 				}
 			}
 
 			if ((handle->handle = Open(pathCStr, flags)) == 0)
 				@throw [OFOpenItemFailedException
-				    exceptionWithPath: path
+				    exceptionWithPath: realPath
 						 mode: mode
 						errNo: _OFFileIoErrToErrNo()];
 
-			if (truncate) {
+			if (failIfExists) {
+				if (!Rename(pathCStr, realPathCStr)) {
+					int errNo = _OFFileIoErrToErrNo();
+
+					Close(handle->handle);
+					DeleteFile(pathCStr);
+
+					@throw [OFOpenItemFailedException
+					    exceptionWithPath: realPath
+							 mode: mode
+							errNo: errNo];
+				}
+			} else if (truncate) {
 # ifdef OF_AMIGAOS4
 				if (!ChangeFileSize(handle->handle, 0,
 				    OFFSET_BEGINNING) &&
@@ -547,7 +574,7 @@ parseMode(const char *mode)
 					Close(handle->handle);
 
 					@throw [OFOpenItemFailedException
-					    exceptionWithPath: path
+					    exceptionWithPath: realPath
 							 mode: mode
 							errNo: errNo];
 				}
