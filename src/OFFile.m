@@ -263,14 +263,14 @@ parseMode(const char *mode, bool *truncate, bool *failIfExists, bool *append)
 
 	switch (*mode) {
 	case 'r':
-		ret |= MODE_OLDFILE;
+		ret = MODE_OLDFILE;
 		break;
 	case 'w':
-		ret |= MODE_READWRITE;
+		ret = MODE_READWRITE;
 		*truncate = true;
 		break;
 	case 'a':
-		ret |= MODE_READWRITE;
+		ret = MODE_READWRITE;
 		*append = true;
 		break;
 	default:
@@ -282,7 +282,8 @@ parseMode(const char *mode, bool *truncate, bool *failIfExists, bool *append)
 		case '+':
 			break;
 		case 'x':
-			*failIfExists = true;
+			if (ret != MODE_OLDFILE)
+				*failIfExists = true;
 			break;
 		default:
 			return -1;
