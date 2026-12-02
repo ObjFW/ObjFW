@@ -1600,7 +1600,7 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
 		    exceptionWithIRI: IRI
 			  attributes: attributes
 		     failedAttribute: OFFileAmigaComment
-			       errNo: 0];
+			       errNo: _OFFileIoErrToErrNo()];
 }
 #endif
 
