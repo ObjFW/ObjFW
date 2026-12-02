@@ -335,6 +335,10 @@ _OFFileIoErrToErrNo(void)
 		return ELOOP;
 	case ERROR_LINE_TOO_LONG:
 		return ERANGE;
+# ifdef ERROR_IS_PIPE
+	case ERROR_IS_PIPE:
+		return ESPIPE;
+# endif
 	case ERROR_NOT_IMPLEMENTED:
 	case ERROR_ACTION_NOT_KNOWN:
 		return ENOTSUP;
