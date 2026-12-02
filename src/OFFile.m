@@ -706,26 +706,37 @@ parseMode(const char *mode)
 	if (length > LONG_MAX)
 		@throw [OFOutOfRangeException exception];
 
-	if (_handle->append) {
 # ifdef OF_AMIGAOS4
+	/*
+	 * ChangeFilePosition() can fail and still report success on a file
+	 * that does not support seeking, so skip it for everything for which
+	 * IsInteractive() returns true.
+	 */
+	if (_handle->append && !IsInteractive(_handle->handle))
 		if (!ChangeFilePosition(_handle->handle, 0, OFFSET_END))
 			if (IoErr() != ERROR_IS_PIPE)
+				@throw [OFWriteFailedException
+				    exceptionWithObject: self
+					requestedLength: length
+					   bytesWritten: 0
+						  errNo: seekIoErrToErrNo()];
 # else
+	if (_handle->append) {
 		SetIoErr(0);
 #  ifdef OF_MORPHOS
 		if (Seek64(_handle->handle, 0, OFFSET_END) == -1 ||
-#  else
-		if (Seek(_handle->handle, 0, OFFSET_END) == -1 ||
-#  endif
 		    IoErr() != 0)
+#  else
+		if (Seek(_handle->handle, 0, OFFSET_END) == -1 || IoErr() != 0)
+#  endif
 			if (IoErr() != ERROR_ACTION_NOT_KNOWN)
-# endif
 				@throw [OFWriteFailedException
 				    exceptionWithObject: self
 					requestedLength: length
 					   bytesWritten: 0
 						  errNo: seekIoErrToErrNo()];
 	}
+# endif
 
 	LONG bytesWritten;
 	if ((bytesWritten = Write(_handle->handle, (void *)buffer, length)) < 0)
