@@ -842,6 +842,14 @@ find_tmp:;
 
 	ret = u.offset;
 #elif defined(OF_AMIGAOS)
+# ifdef OF_AMIGAOS4
+	if (IsInteractive(_handle->handle))
+		@throw [OFSeekFailedException exceptionWithStream: self
+							   offset: offset
+							   whence: whence
+							    errNo: ESPIPE];
+# endif
+
 	LONG translatedWhence;
 	switch (whence) {
 	case OFSeekSet:
