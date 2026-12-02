@@ -2243,8 +2243,8 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
 
 	bool success;
 	if ([OFSystemInfo isWindowsNT])
-		success = MoveFileW(
-		    sourcePath.UTF16String, destinationPath.UTF16String);
+		success = MoveFileExW(
+		    sourcePath.UTF16String, destinationPath.UTF16String, 0);
 	else
 		success = MoveFileA(
 		    [sourcePath cStringWithEncoding: encoding],
