@@ -533,10 +533,13 @@ parseMode(const char *mode)
 			if (truncate) {
 # ifdef OF_AMIGAOS4
 				if (!ChangeFileSize(handle->handle, 0,
-				    OFFSET_BEGINNING)) {
+				    OFFSET_BEGINNING) &&
+				    IoErr() != ERROR_IS_PIPE) {
 # else
-				if (SetFileSize(handle->handle, 0,
-				    OFFSET_BEGINNING) == -1) {
+				SetIoErr(0);
+				if ((SetFileSize(handle->handle, 0,
+				    OFFSET_BEGINNING) == -1 || IoErr() != 0) &&
+				    IoErr() != ERROR_ACTION_NOT_KNOWN) {
 # endif
 					int errNo = _OFFileIoErrToErrNo();
 
