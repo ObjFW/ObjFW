@@ -705,6 +705,7 @@ parseMode(const char *mode)
 	if (_handle->append) {
 # ifdef OF_AMIGAOS4
 		if (!ChangeFilePosition(_handle->handle, 0, OFFSET_END))
+			if (IoErr() != ERROR_IS_PIPE)
 # else
 		SetIoErr(0);
 #  ifdef OF_MORPHOS
@@ -713,8 +714,8 @@ parseMode(const char *mode)
 		if (Seek(_handle->handle, 0, OFFSET_END) == -1 ||
 #  endif
 		    IoErr() != 0)
-# endif
 			if (IoErr() != ERROR_ACTION_NOT_KNOWN)
+# endif
 				@throw [OFWriteFailedException
 				    exceptionWithObject: self
 					requestedLength: length
