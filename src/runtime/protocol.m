@@ -81,27 +81,21 @@ class_conformsToProtocol(Class class, Protocol *protocol)
 				return true;
 
 	_objc_globalMutex_lock();
+	@try {
+		if ((categories = _objc_categoriesForClass(class)) == NULL)
+			return false;
 
-	if ((categories = _objc_categoriesForClass(class)) == NULL) {
-		_objc_globalMutex_unlock();
+		for (long i = 0; categories[i] != NULL; i++)
+			for (struct objc_protocol_list *protocolList =
+			    categories[i]->protocols; protocolList != NULL;
+			    protocolList = protocolList->next)
+				for (long j = 0; j < protocolList->count; j++)
+					if (protocol_conformsToProtocol(
+					    protocolList->list[j], protocol))
+						return true;
+
 		return false;
+	} @finally {
+		_objc_globalMutex_unlock();
 	}
-
-	for (long i = 0; categories[i] != NULL; i++) {
-		for (struct objc_protocol_list *protocolList =
-		    categories[i]->protocols; protocolList != NULL;
-		    protocolList = protocolList->next) {
-			for (long j = 0; j < protocolList->count; j++) {
-				if (protocol_conformsToProtocol(
-				    protocolList->list[j], protocol)) {
-					_objc_globalMutex_unlock();
-					return true;
-				}
-			}
-		}
-	}
-
-	_objc_globalMutex_unlock();
-
-	return false;
 }

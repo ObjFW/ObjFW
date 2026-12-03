@@ -74,33 +74,33 @@ _objc_registerSelector(struct objc_selector *selector)
 SEL
 sel_registerName(const char *name)
 {
-	struct objc_selector *selector;
-
 	_objc_globalMutex_lock();
+	@try {
+		struct objc_selector *selector;
 
-	if (selectors != NULL &&
-	    (selector = _objc_hashtable_get(selectors, name)) != NULL) {
-		_objc_globalMutex_unlock();
+		if (selectors != NULL &&
+		    (selector = _objc_hashtable_get(selectors, name)) != NULL)
+			return (SEL)selector;
+
+		if ((selector = malloc(sizeof(*selector))) == NULL ||
+		    (selector->UID = (uintptr_t)_objc_strdup(name)) == 0)
+			_OBJC_ERROR("Not enough memory to allocate selector!");
+
+		selector->typeEncoding = NULL;
+
+		if ((freeList = realloc(freeList,
+		    sizeof(void *) * (freeListCount + 2))) == NULL)
+			_OBJC_ERROR("Not enough memory to allocate selector!");
+
+		freeList[freeListCount++] = selector;
+		freeList[freeListCount++] = (char *)selector->UID;
+
+		_objc_registerSelector(selector);
+
 		return (SEL)selector;
+	} @finally {
+		_objc_globalMutex_unlock();
 	}
-
-	if ((selector = malloc(sizeof(*selector))) == NULL ||
-	    (selector->UID = (uintptr_t)_objc_strdup(name)) == 0)
-		_OBJC_ERROR("Not enough memory to allocate selector!");
-
-	selector->typeEncoding = NULL;
-
-	if ((freeList = realloc(freeList,
-	    sizeof(void *) * (freeListCount + 2))) == NULL)
-		_OBJC_ERROR("Not enough memory to allocate selector!");
-
-	freeList[freeListCount++] = selector;
-	freeList[freeListCount++] = (char *)selector->UID;
-
-	_objc_registerSelector(selector);
-
-	_objc_globalMutex_unlock();
-	return (SEL)selector;
 }
 
 void

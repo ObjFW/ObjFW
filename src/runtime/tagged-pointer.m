@@ -40,21 +40,18 @@ objc_setTaggedPointerSecret(uintptr_t secret)
 int
 objc_registerTaggedPointerClass(Class class)
 {
-	int i;
-
 	_objc_globalMutex_lock();
+	@try {
+		if (taggedPointerClassCount == maxNumTaggedPointerClasses)
+			return -1;
 
-	if (taggedPointerClassCount == maxNumTaggedPointerClasses) {
+		int i = taggedPointerClassCount++;
+		_objc_taggedPointerClasses[i] = class;
+
+		return i;
+	} @finally {
 		_objc_globalMutex_unlock();
-		return -1;
 	}
-
-	i = taggedPointerClassCount++;
-	_objc_taggedPointerClasses[i] = class;
-
-	_objc_globalMutex_unlock();
-
-	return i;
 }
 
 bool

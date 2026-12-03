@@ -174,10 +174,6 @@ objc_setPropertyStruct(void *dest, const void *src, ptrdiff_t size, bool atomic,
 objc_property_t *
 class_copyPropertyList(Class class, unsigned int *outCount)
 {
-	unsigned int i, count;
-	struct objc_property_list *iter;
-	objc_property_t *properties;
-
 	if (class == Nil) {
 		if (outCount != NULL)
 			*outCount = 0;
@@ -186,41 +182,45 @@ class_copyPropertyList(Class class, unsigned int *outCount)
 	}
 
 	_objc_globalMutex_lock();
+	@try {
+		struct objc_property_list *iter;
 
-	count = 0;
-	if (class->info & _OBJC_CLASS_INFO_NEW_ABI)
+		unsigned int count = 0;
+		if (class->info & _OBJC_CLASS_INFO_NEW_ABI)
+			for (iter = class->propertyList; iter != NULL;
+			    iter = iter->next)
+				count += iter->count;
+
+		if (count == 0) {
+			if (outCount != NULL)
+				*outCount = 0;
+
+			return NULL;
+		}
+
+		objc_property_t *properties =
+		    malloc((count + 1) * sizeof(objc_property_t));
+		if (properties == NULL)
+			_OBJC_ERROR("Not enough memory to copy properties");
+
+		unsigned int i = 0;
 		for (iter = class->propertyList; iter != NULL;
 		    iter = iter->next)
-			count += iter->count;
+			for (unsigned int j = 0; j < iter->count; j++)
+				properties[i++] = &iter->properties[j];
 
-	if (count == 0) {
+		if (i != count)
+			_OBJC_ERROR("Fatal internal inconsistency!");
+
+		properties[count] = NULL;
+
 		if (outCount != NULL)
-			*outCount = 0;
+			*outCount = count;
 
+		return properties;
+	} @finally {
 		_objc_globalMutex_unlock();
-		return NULL;
 	}
-
-	properties = malloc((count + 1) * sizeof(objc_property_t));
-	if (properties == NULL)
-		_OBJC_ERROR("Not enough memory to copy properties");
-
-	i = 0;
-	for (iter = class->propertyList; iter != NULL; iter = iter->next)
-		for (unsigned int j = 0; j < iter->count; j++)
-			properties[i++] = &iter->properties[j];
-
-	if (i != count)
-		_OBJC_ERROR("Fatal internal inconsistency!");
-
-	properties[count] = NULL;
-
-	if (outCount != NULL)
-		*outCount = count;
-
-	_objc_globalMutex_unlock();
-
-	return properties;
 }
 
 const char *

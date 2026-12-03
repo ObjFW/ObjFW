@@ -25,9 +25,6 @@
 Ivar *
 class_copyIvarList(Class class, unsigned int *outCount)
 {
-	unsigned int count;
-	Ivar *ivars;
-
 	if (class == Nil) {
 		if (outCount != NULL)
 			*outCount = 0;
@@ -36,30 +33,31 @@ class_copyIvarList(Class class, unsigned int *outCount)
 	}
 
 	_objc_globalMutex_lock();
+	@try {
+		unsigned int count =
+		    (class->ivars != NULL ? class->ivars->count : 0);
+		if (count == 0) {
+			if (outCount != NULL)
+				*outCount = 0;
 
-	count = (class->ivars != NULL ? class->ivars->count : 0);
+			return NULL;
+		}
 
-	if (count == 0) {
+		Ivar *ivars = malloc((count + 1) * sizeof(Ivar));
+		if (ivars == NULL)
+			_OBJC_ERROR("Not enough memory to copy ivars!");
+
+		for (unsigned int i = 0; i < count; i++)
+			ivars[i] = &class->ivars->ivars[i];
+		ivars[count] = NULL;
+
 		if (outCount != NULL)
-			*outCount = 0;
+			*outCount = count;
 
+		return ivars;
+	} @finally {
 		_objc_globalMutex_unlock();
-		return NULL;
 	}
-
-	if ((ivars = malloc((count + 1) * sizeof(Ivar))) == NULL)
-		_OBJC_ERROR("Not enough memory to copy ivars!");
-
-	for (unsigned int i = 0; i < count; i++)
-		ivars[i] = &class->ivars->ivars[i];
-	ivars[count] = NULL;
-
-	if (outCount != NULL)
-		*outCount = count;
-
-	_objc_globalMutex_unlock();
-
-	return ivars;
 }
 
 const char *

@@ -58,12 +58,13 @@ void
 class_registerAlias_np(Class class, const char *name)
 {
 	_objc_globalMutex_lock();
-
-	if (classes != NULL)
-		_objc_hashtable_set(classes, name,
-		    (Class)((uintptr_t)class | 1));
-
-	_objc_globalMutex_unlock();
+	@try {
+		if (classes != NULL)
+			_objc_hashtable_set(classes, name,
+			    (Class)((uintptr_t)class | 1));
+	} @finally {
+		_objc_globalMutex_unlock();
+	}
 }
 
 static void
@@ -114,16 +115,18 @@ _objc_classnameToClass(const char *name, bool cache)
 	}
 
 	_objc_globalMutex_lock();
+	@try {
+		class =
+		    (Class)((uintptr_t)_objc_hashtable_get(classes, name) & ~1);
 
-	class = (Class)((uintptr_t)_objc_hashtable_get(classes, name) & ~1);
+		if (cache && fastPath == NULL && --lookupsUntilFastPath == 0)
+			fastPath = _objc_sparsearray_new(sizeof(uintptr_t));
 
-	if (cache && fastPath == NULL && --lookupsUntilFastPath == 0)
-		fastPath = _objc_sparsearray_new(sizeof(uintptr_t));
-
-	if (cache && fastPath != NULL)
-		_objc_sparsearray_set(fastPath, (uintptr_t)name, class);
-
-	_objc_globalMutex_unlock();
+		if (cache && fastPath != NULL)
+			_objc_sparsearray_set(fastPath, (uintptr_t)name, class);
+	} @finally {
+		_objc_globalMutex_unlock();
+	}
 
 	return class;
 }
@@ -391,7 +394,6 @@ static void
 initializeClass(Class class)
 {
 	static SEL initializeSel = NULL;
-
 	if (initializeSel == NULL)
 		initializeSel = sel_registerName("initialize");
 
@@ -417,25 +419,28 @@ initializeClass(Class class)
 	_objc_updateDTable(class);
 	_objc_updateDTable(class->isa);
 
-	if (class_respondsToSelector(object_getClass(class), initializeSel)) {
-		void (*initialize)(id, SEL) = (void (*)(id, SEL))
-		    objc_msg_lookup(class, initializeSel);
+	@try {
+		if (class_respondsToSelector(object_getClass(class),
+		    initializeSel)) {
+			void (*initialize)(id, SEL) = (void (*)(id, SEL))
+			    objc_msg_lookup(class, initializeSel);
 
-		initialize(class, initializeSel);
+			initialize(class, initializeSel);
+		}
+	} @finally {
+		class->info |= _OBJC_CLASS_INFO_INITIALIZED;
+		class->isa->info |= _OBJC_CLASS_INFO_INITIALIZED;
+
+		/*
+		 * As soon as we publish the dTable, other threads consider the
+		 * class initialized, so this has to be last.
+		 */
+		class->dTable = class->initDTable;
+		class->isa->dTable = class->isa->initDTable;
+
+		class->info &= ~_OBJC_CLASS_INFO_INITIALIZING;
+		class->isa->info &= ~_OBJC_CLASS_INFO_INITIALIZING;
 	}
-
-	class->info |= _OBJC_CLASS_INFO_INITIALIZED;
-	class->isa->info |= _OBJC_CLASS_INFO_INITIALIZED;
-
-	/*
-	 * As soon as we publish the dTable, other threads consider the class
-	 * initialized, so this has to be last.
-	 */
-	class->dTable = class->initDTable;
-	class->isa->dTable = class->isa->initDTable;
-
-	class->info &= ~_OBJC_CLASS_INFO_INITIALIZING;
-	class->isa->info &= ~_OBJC_CLASS_INFO_INITIALIZING;
 }
 
 void
@@ -445,27 +450,24 @@ _objc_initializeClass(Class class)
 		return;
 
 	_objc_globalMutex_lock();
+	@try {
+		/*
+		 * It's possible that two threads try to initialize a class at
+		 * the same time. Make sure that the thread which held the lock
+		 * did not already initialize it.
+		 */
+		if (class->info & _OBJC_CLASS_INFO_INITIALIZED)
+			return;
 
-	/*
-	 * It's possible that two threads try to initialize a class at the same
-	 * time. Make sure that the thread which held the lock did not already
-	 * initialize it.
-	 */
-	if (class->info & _OBJC_CLASS_INFO_INITIALIZED) {
+		setUpClass(class);
+
+		if (!(class->info & _OBJC_CLASS_INFO_SETUP))
+			return;
+
+		initializeClass(class);
+	} @finally {
 		_objc_globalMutex_unlock();
-		return;
 	}
-
-	setUpClass(class);
-
-	if (!(class->info & _OBJC_CLASS_INFO_SETUP)) {
-		_objc_globalMutex_unlock();
-		return;
-	}
-
-	initializeClass(class);
-
-	_objc_globalMutex_unlock();
 }
 
 void
@@ -532,75 +534,77 @@ Class
 objc_allocateClassPair(Class superclass, const char *name, size_t extraBytes)
 {
 	_objc_globalMutex_lock();
+	@try {
+		if (_objc_hashtable_get(classes, name) != NULL)
+			return Nil;
 
-	if (_objc_hashtable_get(classes, name) != NULL) {
+		struct objc_class *class, *metaclass;
+		if ((class = calloc(1, sizeof(*class))) == NULL ||
+		    (metaclass = calloc(1, sizeof(*class))) == NULL)
+			_OBJC_ERROR("Not enough memory to allocate class pair "
+			    "for class %s!", name);
+
+		if ((name = _objc_strdup(name)) == NULL)
+			_OBJC_ERROR("Not enough memory to copy class name for "
+			    "new class pair!");
+
+		class->isa = metaclass;
+		class->superclass = superclass;
+		class->name = name;
+		class->info = _OBJC_CLASS_INFO_CLASS;
+		class->instanceSize = (superclass != Nil ?
+		    superclass->instanceSize : 0);
+
+		if (extraBytes > LONG_MAX ||
+		    LONG_MAX - class->instanceSize < (long)extraBytes)
+			_OBJC_ERROR("extraBytes too large!");
+
+		class->instanceSize += (long)extraBytes;
+
+		Class rootclass = Nil;
+		for (Class iter = superclass; iter != Nil;
+		    iter = iter->superclass)
+			rootclass = iter;
+
+		metaclass->isa = (rootclass != Nil ? rootclass->isa : class);
+		metaclass->superclass =
+		    (superclass != Nil ? superclass->isa : Nil);
+		metaclass->name = name;
+		metaclass->info = _OBJC_CLASS_INFO_METACLASS;
+		metaclass->instanceSize = (superclass != Nil ?
+		    superclass->isa->instanceSize : 0) + (long)extraBytes;
+
+		return class;
+	} @finally {
 		_objc_globalMutex_unlock();
-		return Nil;
 	}
-
-	struct objc_class *class, *metaclass;
-	if ((class = calloc(1, sizeof(*class))) == NULL ||
-	    (metaclass = calloc(1, sizeof(*class))) == NULL)
-		_OBJC_ERROR("Not enough memory to allocate class pair for "
-		    "class %s!", name);
-
-	if ((name = _objc_strdup(name)) == NULL)
-		_OBJC_ERROR("Not enough memory to copy class name for new "
-		    "class pair!");
-
-	class->isa = metaclass;
-	class->superclass = superclass;
-	class->name = name;
-	class->info = _OBJC_CLASS_INFO_CLASS;
-	class->instanceSize = (superclass != Nil ?
-	    superclass->instanceSize : 0);
-
-	if (extraBytes > LONG_MAX ||
-	    LONG_MAX - class->instanceSize < (long)extraBytes)
-		_OBJC_ERROR("extraBytes too large!");
-
-	class->instanceSize += (long)extraBytes;
-
-	Class rootclass = Nil;
-	for (Class iter = superclass; iter != Nil; iter = iter->superclass)
-		rootclass = iter;
-
-	metaclass->isa = (rootclass != Nil ? rootclass->isa : class);
-	metaclass->superclass = (superclass != Nil ? superclass->isa : Nil);
-	metaclass->name = name;
-	metaclass->info = _OBJC_CLASS_INFO_METACLASS;
-	metaclass->instanceSize = (superclass != Nil ?
-	    superclass->isa->instanceSize : 0) + (long)extraBytes;
-
-	_objc_globalMutex_unlock();
-
-	return class;
 }
 
 void
 objc_registerClassPair(Class class)
 {
 	_objc_globalMutex_lock();
+	@try {
+		registerClass(class);
 
-	registerClass(class);
+		if (class->superclass != Nil) {
+			addSubclass(class);
+			addSubclass(class->isa);
+		}
 
-	if (class->superclass != Nil) {
-		addSubclass(class);
-		addSubclass(class->isa);
+		class->info |= _OBJC_CLASS_INFO_SETUP;
+		class->isa->info |= _OBJC_CLASS_INFO_SETUP;
+
+		if (hasLoad(class))
+			callLoad(class);
+		else
+			class->info |= _OBJC_CLASS_INFO_LOADED;
+
+		_objc_processClassLoadQueue();
+		_objc_processCategoryLoadQueue();
+	} @finally {
+		_objc_globalMutex_unlock();
 	}
-
-	class->info |= _OBJC_CLASS_INFO_SETUP;
-	class->isa->info |= _OBJC_CLASS_INFO_SETUP;
-
-	if (hasLoad(class))
-		callLoad(class);
-	else
-		class->info |= _OBJC_CLASS_INFO_LOADED;
-
-	_objc_processClassLoadQueue();
-	_objc_processCategoryLoadQueue();
-
-	_objc_globalMutex_unlock();
 }
 
 Class
@@ -615,10 +619,11 @@ objc_lookUpClass(const char *name)
 		return class;
 
 	_objc_globalMutex_lock();
-
-	setUpClass(class);
-
-	_objc_globalMutex_unlock();
+	@try {
+		setUpClass(class);
+	} @finally {
+		_objc_globalMutex_unlock();
+	}
 
 	if (!(class->info & _OBJC_CLASS_INFO_SETUP))
 		return Nil;
@@ -658,72 +663,65 @@ objc_get_class(const char *name)
 unsigned int
 objc_getClassList(Class *buffer, unsigned int count)
 {
-	unsigned int j;
 	_objc_globalMutex_lock();
+	@try {
+		if (buffer == NULL)
+			return classCount;
 
-	if (buffer == NULL) {
-		count = classCount;
+		if (classCount < count)
+			count = classCount;
 
-		_objc_globalMutex_unlock();
+		unsigned int j = 0;
+		for (uint32_t i = 0; i < classes->size; i++) {
+			void *class;
 
-		return count;
-	}
+			if (j >= count)
+				return j;
 
-	if (classCount < count)
-		count = classCount;
+			if (classes->data[i] == NULL ||
+			    classes->data[i] == &_objc_hashtable_tombstone)
+				continue;
 
-	j = 0;
-	for (uint32_t i = 0; i < classes->size; i++) {
-		void *class;
+			if (strcmp(classes->data[i]->key, "Protocol") == 0)
+				continue;
 
-		if (j >= count) {
-			_objc_globalMutex_unlock();
-			return j;
+			class = (Class)classes->data[i]->object;
+
+			if (class == Nil || (uintptr_t)class & 1)
+				continue;
+
+			buffer[j++] = class;
 		}
 
-		if (classes->data[i] == NULL ||
-		    classes->data[i] == &_objc_hashtable_tombstone)
-			continue;
-
-		if (strcmp(classes->data[i]->key, "Protocol") == 0)
-			continue;
-
-		class = (Class)classes->data[i]->object;
-
-		if (class == Nil || (uintptr_t)class & 1)
-			continue;
-
-		buffer[j++] = class;
+		return j;
+	} @finally {
+		_objc_globalMutex_unlock();
 	}
-
-	_objc_globalMutex_unlock();
-
-	return j;
 }
 
 Class *
 objc_copyClassList(unsigned int *length)
 {
-	Class *ret;
-	unsigned int count;
-
 	_objc_globalMutex_lock();
+	@try {
+		Class *ret = malloc((classCount + 1) * sizeof(Class));
+		if (ret == NULL)
+			_OBJC_ERROR("Failed to allocate memory for class "
+			    "list!");
 
-	if ((ret = malloc((classCount + 1) * sizeof(Class))) == NULL)
-		_OBJC_ERROR("Failed to allocate memory for class list!");
+		unsigned int count = objc_getClassList(ret, classCount);
+		if (count != classCount)
+			_OBJC_ERROR("Fatal internal inconsistency!");
 
-	count = objc_getClassList(ret, classCount);
-	if (count != classCount)
-		_OBJC_ERROR("Fatal internal inconsistency!");
+		ret[count] = Nil;
 
-	ret[count] = Nil;
+		if (length != NULL)
+			*length = count;
 
-	if (length != NULL)
-		*length = count;
-
-	_objc_globalMutex_unlock();
-
-	return ret;
+		return ret;
+	} @finally {
+		_objc_globalMutex_unlock();
+	}
 }
 
 bool
@@ -873,15 +871,14 @@ class_getInstanceMethod(Class class, SEL selector)
 		return NULL;
 
 	_objc_globalMutex_lock();
+	@try {
+		if ((method = getMethod(class, selector)) != NULL)
+			return method;
 
-	if ((method = getMethod(class, selector)) != NULL) {
+		superclass = class->superclass;
+	} @finally {
 		_objc_globalMutex_unlock();
-		return method;
 	}
-
-	superclass = class->superclass;
-
-	_objc_globalMutex_unlock();
 
 	if (superclass != Nil)
 		return class_getInstanceMethod(superclass, selector);
@@ -905,17 +902,16 @@ class_addMethod(Class class, SEL selector, IMP implementation,
 		return false;
 
 	_objc_globalMutex_lock();
-
-	bool ret;
-	if (getMethod(class, selector) == NULL) {
-		addMethod(class, selector, implementation, typeEncoding);
-		ret = true;
-	} else
-		ret = false;
-
-	_objc_globalMutex_unlock();
-
-	return ret;
+	@try {
+		if (getMethod(class, selector) == NULL) {
+			addMethod(class, selector, implementation,
+			    typeEncoding);
+			return true;
+		} else
+			return false;
+	} @finally {
+		_objc_globalMutex_unlock();
+	}
 }
 
 IMP
@@ -926,21 +922,23 @@ class_replaceMethod(Class class, SEL selector, IMP implementation,
 		return NULL;
 
 	_objc_globalMutex_lock();
+	@try {
+		struct objc_method *method;
+		IMP oldImplementation;
+		if ((method = getMethod(class, selector)) != NULL) {
+			oldImplementation = method->implementation;
+			method->implementation = implementation;
+			_objc_updateDTable(class);
+		} else {
+			oldImplementation = NULL;
+			addMethod(class, selector, implementation,
+			    typeEncoding);
+		}
 
-	struct objc_method *method;
-	IMP oldImplementation;
-	if ((method = getMethod(class, selector)) != NULL) {
-		oldImplementation = method->implementation;
-		method->implementation = implementation;
-		_objc_updateDTable(class);
-	} else {
-		oldImplementation = NULL;
-		addMethod(class, selector, implementation, typeEncoding);
+		return oldImplementation;
+	} @finally {
+		_objc_globalMutex_unlock();
 	}
-
-	_objc_globalMutex_unlock();
-
-	return oldImplementation;
 }
 
 Class
@@ -1029,28 +1027,31 @@ unregisterClass(Class class)
 void
 _objc_unregisterClass(Class class)
 {
-	static SEL unloadSel = NULL;
-
 	_objc_globalMutex_lock();
+	@try {
+		static SEL unloadSel = NULL;
+		if (unloadSel == NULL)
+			unloadSel = sel_registerName("unload");
 
-	if (unloadSel == NULL)
-		unloadSel = sel_registerName("unload");
+		while (class->subclassList != NULL &&
+		    class->subclassList[0] != Nil)
+			_objc_unregisterClass(class->subclassList[0]);
 
-	while (class->subclassList != NULL && class->subclassList[0] != Nil)
-		_objc_unregisterClass(class->subclassList[0]);
+		@try {
+			if (class->info & _OBJC_CLASS_INFO_LOADED)
+				callSelector(class, unloadSel);
+		} @finally {
+			_objc_hashtable_delete(classes, class->name);
 
-	if (class->info & _OBJC_CLASS_INFO_LOADED)
-		callSelector(class, unloadSel);
+			if (strcmp(class_getName(class), "Protocol") != 0)
+				classCount--;
 
-	_objc_hashtable_delete(classes, class->name);
-
-	if (strcmp(class_getName(class), "Protocol") != 0)
-		classCount--;
-
-	unregisterClass(class);
-	unregisterClass(class->isa);
-
-	_objc_globalMutex_unlock();
+			unregisterClass(class);
+			unregisterClass(class->isa);
+		}
+	} @finally {
+		_objc_globalMutex_unlock();
+	}
 }
 
 void
