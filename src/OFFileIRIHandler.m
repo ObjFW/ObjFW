@@ -205,6 +205,9 @@ static WINAPI BOOLEAN (*CreateHardLinkWFuncPtr)(LPCWSTR, LPCWSTR,
     LPSECURITY_ATTRIBUTES);
 static WINAPI BOOLEAN (*GetFileAttributesExWFuncPtr)(LPCWSTR,
     GET_FILEEX_INFO_LEVELS, LPVOID);
+# ifdef OF_X86
+static WINAPI DWORD (*VxDCall2FuncPtr)(DWORD, DWORD, DWORD);
+# endif
 #endif
 
 #ifdef OF_FREEBSD
@@ -930,6 +933,26 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
 		GetFileAttributesExWFuncPtr =
 		    (WINAPI BOOLEAN (*)(LPCWSTR, GET_FILEEX_INFO_LEVELS,
 		    LPVOID))GetProcAddress(kernel32, "GetFileAttributesExW");
+
+# ifdef OF_X86
+		if (GetVersion() & 0x80000000) {
+			/* We cannot get ordinals via GetProcAddress() */
+			IMAGE_DOS_HEADER *DOSHeader =
+			    (IMAGE_DOS_HEADER *)(void *)kernel32;
+			IMAGE_NT_HEADERS *NTHeader = (IMAGE_NT_HEADERS *)
+			    (void *)((char *)kernel32 + DOSHeader->e_lfanew);
+			IMAGE_EXPORT_DIRECTORY *exportDir =
+			    (IMAGE_EXPORT_DIRECTORY *)(void *)
+			    ((char *)kernel32 + NTHeader->OptionalHeader
+			    .DataDirectory[IMAGE_DIRECTORY_ENTRY_EXPORT]
+			    .VirtualAddress);
+			DWORD *functions = (DWORD *)(void *)
+			    ((char *)kernel32 + exportDir->AddressOfFunctions);
+			VxDCall2FuncPtr = (WINAPI DWORD (*)(DWORD, DWORD,
+			    DWORD))(uintptr_t)((char *)kernel32 +
+			    functions[3 - exportDir->Base]);
+		}
+# endif
 	}
 #endif
 
@@ -2205,15 +2228,14 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
 
 - (bool)moveItemAtIRI: (OFIRI *)source toIRI: (OFIRI *)destination
 {
-	void *pool;
-	OFStringEncoding encoding;
-
 	if (![source.scheme isEqual: _scheme] ||
 	    ![destination.scheme isEqual: _scheme])
 		return false;
 
-	pool = objc_autoreleasePoolPush();
-	encoding = [OFLocale encoding];
+	void *pool = objc_autoreleasePoolPush();
+#if !defined(OF_WINDOWS) || defined(OF_X86)
+	OFStringEncoding encoding = [OFLocale encoding];
+#endif
 
 #ifdef HAVE_RENAMEAT2
 	if (renameat2(AT_FDCWD, [source.fileSystemRepresentation
@@ -2242,13 +2264,76 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
 	OFString *destinationPath = destination.fileSystemRepresentation;
 
 	bool success;
+# ifdef OF_X86
 	if ([OFSystemInfo isWindowsNT])
+# endif
 		success = MoveFileExW(
 		    sourcePath.UTF16String, destinationPath.UTF16String, 0);
-	else
-		success = MoveFileA(
-		    [sourcePath cStringWithEncoding: encoding],
-		    [destinationPath cStringWithEncoding: encoding]);
+# ifdef OF_X86
+	else {
+		/*
+		 * Windows 9x does not have MoveFileExA(), only MoveFileA().
+		 * MoveFileA() behaves like MoveFileExA() with
+		 * MOVEFILE_COPY_ALLOWED, which returns ERROR_ACCESS_DENIED
+		 * instead of ERROR_NOT_SAME_DEVICE for directories when
+		 * crossing devices. So the only option we have is to do what
+		 * MoveFileA() does manually, minus the copying.
+		 */
+		const char *sourcePathCStr =
+		    [sourcePath cStringWithEncoding: encoding];
+		const char *destinationPathCStr =
+		    [destinationPath cStringWithEncoding: encoding];
+		/*
+		 * A copy is needed because it's an input and output to the
+		 * inline asm because a register cannot be an input and
+		 * clobbered at the same time.
+		 */
+		const char *sourcePathCStrCopy = sourcePathCStr;
+		const char *destinationPathCStrCopy = destinationPathCStr;
+		WORD error;
+		__asm__ __volatile__ (
+		    "pushl	%[VxDCall2FuncPtr]\n"
+		    "\n\t"
+		    "pushl	$0\n\t"			/* Unused */
+		    "pushl	$0x7156\n\t"		/* LFN rename */
+		    "pushl	$0x002A0010\n\t"	/* VWIN32 int 21h */
+		    "call	*%[VxDCall2FuncPtr]\n"
+		    "\n\t"
+		    "jnc	0f\n\t"
+		    "popl	%[VxDCall2FuncPtr]\n\t"
+		    "\n\t"
+		    "xorl	%%ebx, %%ebx\n\t"
+		    "pushl	$0\n\t"			/* Unused */
+		    "pushl	$0x5900\n\t"		/* Get extended error */
+		    "pushl	$0x002A0010\n\t"	/* VWIN32 int 21h */
+		    "call	*%[VxDCall2FuncPtr]\n"
+		    "\n\t"
+		    "jmp	1f\n"
+		    "\n"
+		    "0:\n\t"
+		    "addl	$4, %%esp\n\t"
+		    "xorw	%[error], %[error]\n"
+		    "\n"
+		    "1:"
+		    : [error] "=a" (error),
+		      "+d" (sourcePathCStrCopy),
+		      "+D" (destinationPathCStrCopy)
+		    : [VxDCall2FuncPtr] "r" (VxDCall2FuncPtr)
+		    : "ebx", "ecx", "esi", "cc"
+		);
+
+		if (error == ERROR_ACCESS_DENIED &&
+		    GetFileAttributesA(destinationPathCStr) !=
+		    INVALID_FILE_ATTRIBUTES)
+			error = ERROR_ALREADY_EXISTS;
+
+		if (error != 0) {
+			SetLastError(error);
+			success = false;
+		} else
+			success = true;
+	}
+# endif
 
 	if (!success)
 		@throw [OFMoveItemFailedException
