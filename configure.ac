@@ -2019,6 +2019,14 @@ AS_IF([test x"$enable_sockets" != x"no"], [
 			"OFKqueueKernelEventObserver.m")
 		break
 	])
+	AS_IF([test x"$ac_cv_func_kqueue1" != x"yes" -a \
+	    x"$ac_cv_func_kqueue" != x"yes"], [
+		AC_CHECK_LIB(bsd, kqueue, [
+			AC_DEFINE(HAVE_KQUEUE, 1, [Whether we have kqueue])
+			AC_SUBST(OF_KQUEUE_KERNEL_EVENT_OBSERVER_M,
+				"OFKqueueKernelEventObserver.m")
+		])
+	])
 	AC_CHECK_FUNCS(epoll_create1 epoll_create, [
 		AC_DEFINE(HAVE_EPOLL, 1, [Whether we have epoll])
 		AC_SUBST(OF_EPOLL_KERNEL_EVENT_OBSERVER_M,
