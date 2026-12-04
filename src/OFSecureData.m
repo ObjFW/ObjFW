@@ -616,34 +616,10 @@ freeMemory(struct Page *page, void *pointer, size_t bytes)
 
 - (bool)isEqual: (id)object
 {
-	OFData *otherData;
-	const unsigned char *otherItems;
-	size_t otherCount, otherItemSize;
-	size_t minSize;
-	unsigned char diff;
-
-	if (object == self)
-		return true;
-
 	if (![object isKindOfClass: [OFData class]])
 		return false;
 
-	otherData = object;
-	otherItems = otherData.items;
-	otherCount = otherData.count;
-	otherItemSize = otherData.itemSize;
-	minSize = (_count * _itemSize < otherCount * otherItemSize
-	    ? _count * _itemSize : otherCount * otherItemSize);
-
-	diff = 0;
-
-	for (size_t i = 0; i < minSize; i++)
-		diff |= _items[i] ^ otherItems[i];
-
-	if (diff != 0 || _itemSize != otherItemSize || _count != otherCount)
-		return false;
-
-	return true;
+	return [self constantTimeIsEqualToData: object];
 }
 
 - (OFString *)description

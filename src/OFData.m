@@ -465,6 +465,28 @@ OF_SINGLETON_METHODS
 	return self;
 }
 
+- (bool)constantTimeIsEqualToData: (OFData *)data
+{
+	void *pool = objc_autoreleasePoolPush();
+	const unsigned char *items = self.items, *otherItems = data.items;
+	size_t count = self.count, otherCount = data.count;
+	size_t itemSize = self.itemSize, otherItemSize = data.itemSize;
+	size_t length = count * itemSize;
+	size_t otherLength = otherCount * otherItemSize;
+	size_t minLength = (length < otherLength ? length : otherLength);
+	unsigned char diff = 0;
+
+	for (size_t i = 0; i < minLength; i++)
+		diff |= items[i] ^ otherItems[i];
+
+	objc_autoreleasePoolPop(pool);
+
+	if (diff != 0 || itemSize != otherItemSize || count != otherCount)
+		return false;
+
+	return true;
+}
+
 - (size_t)count
 {
 	OF_UNRECOGNIZED_SELECTOR
