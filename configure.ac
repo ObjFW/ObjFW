@@ -2025,6 +2025,8 @@ AS_IF([test x"$enable_sockets" != x"no"], [
 			AC_DEFINE(HAVE_KQUEUE, 1, [Whether we have kqueue])
 			AC_SUBST(OF_KQUEUE_KERNEL_EVENT_OBSERVER_M,
 				"OFKqueueKernelEventObserver.m")
+			LIBS="$LIBS -lbsd"
+			OBJFW_LIBS="$OBJFW_LIBS -lbsd"
 		])
 	])
 	AC_CHECK_FUNCS(epoll_create1 epoll_create, [
