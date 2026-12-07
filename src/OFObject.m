@@ -412,16 +412,13 @@ uncaughtExceptionHandler(id exception)
 # endif
 			}
 		} else {
-			for (size_t i = 0; i < count; i++) {
-				void *address = [[stackTraceAddresses
-				    objectAtIndex: i] pointerValue];
-
+			for (OFValue *address in stackTraceAddresses)
 # ifdef OF_AMIGAOS
-				kprintf("%s:   %p\n", programName, address);
+				kprintf("%s:   %p\n",
+				    programName, address.pointerValue);
 # else
-				OFLog(@"  %p", address);
+				OFLog(@"  %p", address.pointerValue);
 # endif
-			}
 		}
 	}
 
