@@ -666,7 +666,10 @@ typedef enum {
  * @param source The memory to copy
  * @param size The size of the memory to copy
  */
-static OF_INLINE void
+#ifndef DOXYGEN
+static OF_INLINE
+#endif
+void
 OFCopyMemory(void *restrict _Nullable destination,
     const void *restrict _Nullable source, size_t size)
 {

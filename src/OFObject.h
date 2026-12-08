@@ -56,7 +56,10 @@ OF_ASSUME_NONNULL_BEGIN
 /**
  * @brief A special not found index.
  */
-static const size_t OFNotFound = SIZE_MAX;
+#ifndef DOXYGEN
+static
+#endif
+const size_t OFNotFound = SIZE_MAX;
 
 /**
  * @brief A function to compare two objects.

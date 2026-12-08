@@ -30,7 +30,7 @@ OF_ASSUME_NONNULL_BEGIN
 }
 
 /**
- * @brief The `long long` value of the Enumerated`
+ * @brief The `long long` value of the Enumerated
  *
  * @throws OFOutOfRangeException The Enumerated does not fit into a `long long`
  */
