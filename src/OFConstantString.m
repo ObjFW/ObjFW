@@ -233,15 +233,14 @@ OF_SINGLETON_METHODS
 	return [self rangeOfString: string];
 }
 
-- (OFRange)rangeOfString: (OFString *)string
-		 options: (OFStringSearchOptions)options
+- (OFRange)rangeOfString: (OFString *)string options: (int)options
 {
 	[self finishInitialization];
 	return [self rangeOfString: string options: options];
 }
 
 - (OFRange)rangeOfString: (OFString *)string
-		 options: (OFStringSearchOptions)options
+		 options: (int)options
 		   range: (OFRange)range
 {
 	[self finishInitialization];
@@ -255,14 +254,14 @@ OF_SINGLETON_METHODS
 }
 
 - (OFRange)rangeOfCharacterFromSet: (OFCharacterSet *)characterSet
-			   options: (OFStringSearchOptions)options
+			   options: (int)options
 {
 	[self finishInitialization];
 	return [self rangeOfCharacterFromSet: characterSet options: options];
 }
 
 - (OFRange)rangeOfCharacterFromSet: (OFCharacterSet *)characterSet
-			   options: (OFStringSearchOptions)options
+			   options: (int)options
 			     range: (OFRange)range
 {
 	[self finishInitialization];
@@ -395,7 +394,7 @@ OF_SINGLETON_METHODS
 }
 
 - (OFArray *)componentsSeparatedByString: (OFString *)delimiter
-				 options: (OFStringSeparationOptions)options
+				 options: (int)options
 {
 	[self finishInitialization];
 	return [self componentsSeparatedByString: delimiter options: options];
@@ -410,7 +409,7 @@ OF_SINGLETON_METHODS
 
 - (OFArray *)
     componentsSeparatedByCharactersInSet: (OFCharacterSet *)characterSet
-				 options: (OFStringSeparationOptions)options
+				 options: (int)options
 {
 	[self finishInitialization];
 	return [self componentsSeparatedByCharactersInSet: characterSet

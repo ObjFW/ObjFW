@@ -1108,7 +1108,7 @@ _OFUTF8StringIndexToPosition(const char *string, size_t idx, size_t length)
 }
 
 - (OFRange)rangeOfString: (OFString *)string
-		 options: (OFStringSearchOptions)options
+		 options: (int)options
 		   range: (OFRange)range
 {
 	void *pool;
@@ -1263,7 +1263,7 @@ _OFUTF8StringIndexToPosition(const char *string, size_t idx, size_t length)
 }
 
 - (OFArray *)componentsSeparatedByString: (OFString *)delimiter
-				 options: (OFStringSeparationOptions)options
+				 options: (int)options
 {
 	void *pool;
 	OFMutableArray *array;

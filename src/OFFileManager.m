@@ -1507,7 +1507,7 @@ OF_SINGLETON_METHODS
 	return attributeForKeyOrException(self, OFFileExtendedAttributesNames);
 }
 
-- (OFFileAmigaProtectionMask)fileAmigaProtection
+- (int)fileAmigaProtection
 {
 	return [attributeForKeyOrException(self,
 	    OFFileAmigaProtection) intValue];
@@ -1518,7 +1518,7 @@ OF_SINGLETON_METHODS
 	return attributeForKeyOrException(self, OFFileAmigaComment);
 }
 
-- (OFFileMSDOSAttributesMask)fileMSDOSAttributes
+- (int)fileMSDOSAttributes
 {
 	return [attributeForKeyOrException(self,
 	    OFFileMSDOSAttributes) intValue];

@@ -248,30 +248,32 @@ typedef id _Nonnull (^OFArrayReplaceBlock)(id object, size_t index);
  *
  * @param selector The selector to use to sort the array. It's signature
  *		   should be the same as that of -[compare:].
- * @param options The options to use when sorting the array
+ * @param options The options to use when sorting the array.
+ *		  See @ref OFArraySortOptions.
  */
-- (void)sortUsingSelector: (SEL)selector options: (OFArraySortOptions)options;
+- (void)sortUsingSelector: (SEL)selector options: (int)options;
 
 /**
  * @brief Sorts the array using the specified function and options.
  *
  * @param compare The function to use to sort the array
  * @param context Context passed to the function to compare
- * @param options The options to use when sorting the array
+ * @param options The options to use when sorting the array.
+ *		  See @ref OFArraySortOptions.
  */
 - (void)sortUsingFunction: (OFCompareFunction)compare
 		  context: (nullable void *)context
-		  options: (OFArraySortOptions)options;
+		  options: (int)options;
 
 #ifdef OF_HAVE_BLOCKS
 /**
  * @brief Sorts the array using the specified comparator and options.
  *
  * @param comparator The comparator to use to sort the array
- * @param options The options to use when sorting the array
+ * @param options The options to use when sorting the array.
+ *		  See @ref OFArraySortOptions.
  */
-- (void)sortUsingComparator: (OFComparator)comparator
-		    options: (OFArraySortOptions)options;
+- (void)sortUsingComparator: (OFComparator)comparator options: (int)options;
 #endif
 
 /**

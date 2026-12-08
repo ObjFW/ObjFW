@@ -41,7 +41,7 @@ static struct {
 
 static void
 quicksort(OFMutableArray *array, size_t left, size_t right,
-    OFCompareFunction compare, void *context, OFArraySortOptions options)
+    OFCompareFunction compare, void *context, int options)
 {
 	OFComparisonResult ascending, descending;
 
@@ -434,8 +434,7 @@ selectorCompare(id left, id right, void *context)
 	return comparator(left, selector, right);
 }
 
-- (void)sortUsingSelector: (SEL)selector
-		  options: (OFArraySortOptions)options
+- (void)sortUsingSelector: (SEL)selector options: (int)options
 {
 	size_t count = self.count;
 
@@ -448,7 +447,7 @@ selectorCompare(id left, id right, void *context)
 
 - (void)sortUsingFunction: (OFCompareFunction)compare
 		  context: (void *)context
-		  options: (OFArraySortOptions)options
+		  options: (int)options
 {
 	size_t count = self.count;
 
@@ -467,8 +466,7 @@ blockCompare(id left, id right, void *context)
 	return block(left, right);
 }
 
-- (void)sortUsingComparator: (OFComparator)comparator
-		    options: (OFArraySortOptions)options
+- (void)sortUsingComparator: (OFComparator)comparator options: (int)options
 {
 	size_t count = self.count;
 

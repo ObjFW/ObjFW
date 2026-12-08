@@ -1980,15 +1980,13 @@ OF_SINGLETON_METHODS
 	return [self of_JSONRepresentationWithOptions: 0 depth: 0];
 }
 
-- (OFString *)JSONRepresentationWithOptions:
-    (OFJSONRepresentationOptions)options
+- (OFString *)JSONRepresentationWithOptions: (int)options
 {
 	return [self of_JSONRepresentationWithOptions: options depth: 0];
 }
 
-- (OFString *)
-    of_JSONRepresentationWithOptions: (OFJSONRepresentationOptions)options
-			       depth: (size_t)depth
+- (OFString *)of_JSONRepresentationWithOptions: (int)options
+					 depth: (size_t)depth
 {
 	void *pool = objc_autoreleasePoolPush();
 	const char *cString =
@@ -2168,8 +2166,7 @@ OF_SINGLETON_METHODS
 			     range: OFMakeRange(0, self.length)];
 }
 
-- (OFRange)rangeOfString: (OFString *)string
-		 options: (OFStringSearchOptions)options
+- (OFRange)rangeOfString: (OFString *)string options: (int)options
 {
 	return [self rangeOfString: string
 			   options: options
@@ -2177,7 +2174,7 @@ OF_SINGLETON_METHODS
 }
 
 - (OFRange)rangeOfString: (OFString *)string
-		 options: (OFStringSearchOptions)options
+		 options: (int)options
 		   range: (OFRange)range
 {
 	void *pool;
@@ -2245,7 +2242,7 @@ OF_SINGLETON_METHODS
 }
 
 - (OFRange)rangeOfCharacterFromSet: (OFCharacterSet *)characterSet
-			   options: (OFStringSearchOptions)options
+			   options: (int)options
 {
 	return [self rangeOfCharacterFromSet: characterSet
 				     options: options
@@ -2253,7 +2250,7 @@ OF_SINGLETON_METHODS
 }
 
 - (OFRange)rangeOfCharacterFromSet: (OFCharacterSet *)characterSet
-			   options: (OFStringSearchOptions)options
+			   options: (int)options
 			     range: (OFRange)range
 {
 	bool (*characterIsMember)(id, SEL, OFUnichar) =
@@ -2307,7 +2304,7 @@ OF_SINGLETON_METHODS
 }
 
 - (size_t)indexOfCharacterFromSet: (OFCharacterSet *)characterSet
-			  options: (OFStringSearchOptions)options
+			  options: (int)options
 {
 	return [self
 	    rangeOfCharacterFromSet: characterSet
@@ -2316,7 +2313,7 @@ OF_SINGLETON_METHODS
 }
 
 - (size_t)indexOfCharacterFromSet: (OFCharacterSet *)characterSet
-			  options: (OFStringSearchOptions)options
+			  options: (int)options
 			    range: (OFRange)range
 {
 	return [self rangeOfCharacterFromSet: characterSet
@@ -2563,7 +2560,7 @@ OF_SINGLETON_METHODS
 }
 
 - (OFArray *)componentsSeparatedByString: (OFString *)delimiter
-				 options: (OFStringSeparationOptions)options
+				 options: (int)options
 {
 	void *pool;
 	OFMutableArray *array;
@@ -2629,7 +2626,7 @@ OF_SINGLETON_METHODS
 
 - (OFArray *)
    componentsSeparatedByCharactersInSet: (OFCharacterSet *)characterSet
-				options: (OFStringSeparationOptions)options
+				options: (int)options
 {
 	OFMutableArray *array = [OFMutableArray array];
 	void *pool = objc_autoreleasePoolPush();

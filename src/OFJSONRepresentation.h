@@ -26,7 +26,7 @@ OF_ASSUME_NONNULL_BEGIN
 /**
  * @brief Options to change the behavior when creating a JSON representation.
  */
-typedef enum {
+enum OFJSONRepresentationOptions {
 	/** Optimize for readability */
 	OFJSONRepresentationOptionPretty       = 0x01,
 	/** Generate JSON5 */
@@ -34,7 +34,7 @@ typedef enum {
 	/** Sort keys alphabetically */
 	OFJSONRepresentationOptionSorted       = 0x04,
 	OFJSONRepresentationOptionIsIdentifier = 0x10
-} OFJSONRepresentationOptions;
+};
 
 /**
  * @protocol OFJSONRepresentation OFJSONRepresentation.h ObjFW/ObjFW.h
@@ -55,11 +55,11 @@ typedef enum {
 /**
  * @brief Returns the JSON representation of the object as a string.
  *
- * @param options The options to use when creating a JSON representation
+ * @param options The options to use when creating a JSON representation.
+ *		  See @ref OFJSONRepresentationOptions.
  * @return The JSON representation of the object as a string
  */
-- (OFString *)JSONRepresentationWithOptions:
-    (OFJSONRepresentationOptions)options;
+- (OFString *)JSONRepresentationWithOptions: (int)options;
 @end
 
 OF_ASSUME_NONNULL_END

@@ -666,7 +666,7 @@ OF_SINGLETON_METHODS
 }
 
 - (OFRange)rangeOfData: (OFData *)data
-	       options: (OFDataSearchOptions)options
+	       options: (int)options
 		 range: (OFRange)range
 {
 	const unsigned char *items = self.items;
