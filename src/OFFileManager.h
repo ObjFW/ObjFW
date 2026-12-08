@@ -54,9 +54,11 @@ OF_ASSUME_NONNULL_BEGIN
 @class OFString;
 
 /**
- * @brief Amiga file protection. This is a bit mask and the values are ORed.
+ * @brief Amiga file protection.
+ *
+ * This is a bit mask.
  */
-typedef enum {
+OF_OPTIONS(OFFileAmigaProtectionMask) {
 	/** @brief The file cannot be deleted. */
 	OFFileAmigaDeleteProtected  = 0x0001,
 	/** @brief The file cannot be executed. */
@@ -89,12 +91,14 @@ typedef enum {
 	OFFileAmigaOtherWritable    = 0x4000,
 	/** @brief The file can be read by others. */
 	OFFileAmigaOtherReadable    = 0x8000
-} OFFileAmigaProtectionMask;
+};
 
 /**
- * @brief MS-DOS attributes. This is a bit mask and the values are ORed.
+ * @brief MS-DOS attributes.
+ *
+ * This is a bit mask.
  */
-typedef enum {
+OF_OPTIONS(OFFileMSDOSAttributesMask) {
 	/** @brief The file is read-only. */
 	OFFileMSDOSAttributeReadOnly    = 0x01,
 	/** @brief The file is hidden. */
@@ -107,7 +111,7 @@ typedef enum {
 	OFFileMSDOSAttributeDirectory   = 0x10,
 	/** @brief The file should be archived. */
 	OFFileMSDOSAttributeArchive     = 0x20,
-} OFFileMSDOSAttributesMask;
+};
 
 /**
  * @brief A key for a file attribute in the file attributes dictionary.

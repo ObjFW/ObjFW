@@ -108,20 +108,20 @@ typedef enum {
  *
  * This is a bit mask.
  */
-typedef enum {
+OF_OPTIONS(OFStringSearchOptions) {
 	/** Search backwards in the string */
 	OFStringSearchBackwards = 1
-} OFStringSearchOptions;
+};
 
 /**
  * @brief Options for separating strings.
  *
  * This is a bit mask.
  */
-typedef enum {
+OF_OPTIONS(OFStringSeparationOptions) {
 	/** Skip empty components */
 	OFStringSkipEmptyComponents = 1
-} OFStringSeparationOptions;
+};
 
 #ifdef OF_HAVE_BLOCKS
 /**

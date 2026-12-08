@@ -32,10 +32,10 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * This is a bit mask.
  */
-typedef enum {
+OF_OPTIONS(OFDataSearchOptions) {
 	/** Search backwards in the data */
 	OFDataSearchBackwards = 1
-} OFDataSearchOptions;
+};
 
 /**
  * @class OFData OFData.h ObjFW/ObjFW.h

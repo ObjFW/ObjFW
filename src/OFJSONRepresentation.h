@@ -25,8 +25,10 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Options to change the behavior when creating a JSON representation.
+ *
+ * This is a bit mask.
  */
-typedef enum {
+OF_OPTIONS(OFJSONRepresentationOptions) {
 	/** Optimize for readability */
 	OFJSONRepresentationOptionPretty       = 0x01,
 	/** Generate JSON5 */
@@ -34,7 +36,7 @@ typedef enum {
 	/** Sort keys alphabetically */
 	OFJSONRepresentationOptionSorted       = 0x04,
 	OFJSONRepresentationOptionIsIdentifier = 0x10
-} OFJSONRepresentationOptions;
+};
 
 /**
  * @protocol OFJSONRepresentation OFJSONRepresentation.h ObjFW/ObjFW.h

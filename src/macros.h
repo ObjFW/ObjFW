@@ -62,6 +62,8 @@
 # define restrict
 #endif
 
+#define OF_OPTIONS(name) typedef unsigned name; enum
+
 #if __STDC_VERSION__ >= 201112L && __STDC_VERSION__ < 202000L && \
     !defined(static_assert)
 /* C11 compiler, but old libc */
