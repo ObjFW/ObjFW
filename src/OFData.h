@@ -32,10 +32,10 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * This is a bit mask.
  */
-enum OFDataSearchOptions {
+typedef enum {
 	/** Search backwards in the data */
 	OFDataSearchBackwards = 1
-};
+} OFDataSearchOptions;
 
 /**
  * @class OFData OFData.h ObjFW/ObjFW.h
@@ -358,14 +358,13 @@ enum OFDataSearchOptions {
  * @brief Returns the range of the data.
  *
  * @param data The data to search for
- * @param options Options modifying search behavior.
- *		  See @ref OFDataSearchOptions.
+ * @param options Options modifying search behavior
  * @param range The range in which to search
  * @return The range of the first occurrence of the data or a range with
  *	   `OFNotFound` as start position if it was not found.
  */
 - (OFRange)rangeOfData: (OFData *)data
-	       options: (int)options
+	       options: (OFDataSearchOptions)options
 		 range: (OFRange)range;
 
 #ifdef OF_HAVE_FILES

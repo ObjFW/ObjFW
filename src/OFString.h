@@ -108,20 +108,20 @@ typedef enum {
  *
  * This is a bit mask.
  */
-enum OFStringSearchOptions {
+typedef enum {
 	/** Search backwards in the string */
 	OFStringSearchBackwards = 1
-};
+} OFStringSearchOptions;
 
 /**
  * @brief Options for separating strings.
  *
  * This is a bit mask.
  */
-enum OFStringSeparationOptions {
+typedef enum {
 	/** Skip empty components */
 	OFStringSkipEmptyComponents = 1
-};
+} OFStringSeparationOptions;
 
 #ifdef OF_HAVE_BLOCKS
 /**
@@ -1089,26 +1089,24 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @brief Returns the range of the string.
  *
  * @param string The string to search
- * @param options Options modifying search behavior.
- *		  See @ref OFStringSearchOptions.
+ * @param options Options modifying search behavior
  * @return The range of the first occurrence of the string or a range with
  *	   `OFNotFound` as start position if it was not found
  */
 - (OFRange)rangeOfString: (OFString *)string
-		 options: (int)options;
+		 options: (OFStringSearchOptions)options;
 
 /**
  * @brief Returns the range of the string in the specified range.
  *
  * @param string The string to search
- * @param options Options modifying search behavior.
- *		  See @ref OFStringSearchOptions.
+ * @param options Options modifying search behavior
  * @param range The range in which to search
  * @return The range of the first occurrence of the string or a range with
  *	   `OFNotFound` as start position if it was not found
  */
 - (OFRange)rangeOfString: (OFString *)string
-		 options: (int)options
+		 options: (OFStringSearchOptions)options
 		   range: (OFRange)range;
 
 /**
@@ -1124,26 +1122,24 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @brief Returns the range of the first character from the set.
  *
  * @param characterSet The set of characters to search for
- * @param options Options modifying search behavior.
- *		  See @ref OFStringSearchOptions.
+ * @param options Options modifying search behavior
  * @return The range of the first occurrence of a character from the set or a
  *	   range with `OFNotFound` as start position if it was not found
  */
 - (OFRange)rangeOfCharacterFromSet: (OFCharacterSet *)characterSet
-			   options: (int)options;
+			   options: (OFStringSearchOptions)options;
 
 /**
  * @brief Returns the index of the first character from the set.
  *
  * @param characterSet The set of characters to search for
- * @param options Options modifying search behavior.
- *		  See @ref OFStringSearchOptions.
+ * @param options Options modifying search behavior
  * @param range The range in which to search
  * @return The range of the first occurrence of a character from the set or a
  *	   range with `OFNotFound` as start position if it was not found
  */
 - (OFRange)rangeOfCharacterFromSet: (OFCharacterSet *)characterSet
-			   options: (int)options
+			   options: (OFStringSearchOptions)options
 			     range: (OFRange)range;
 
 /**
@@ -1160,13 +1156,12 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @brief Returns the index of the first character from the set.
  *
  * @param characterSet The set of characters to search for
- * @param options Options modifying search behavior.
- *		  See @ref OFStringSearchOptions.
+ * @param options Options modifying search behavior
  * @return The index of the first occurrence of a character from the set or
  *	   `OFNotFound` if it was not found
  */
 - (size_t)indexOfCharacterFromSet: (OFCharacterSet *)characterSet
-			  options: (int)options
+			  options: (OFStringSearchOptions)options
     OF_DEPRECATED(ObjFW, 1, 3,
 	"Use -[rangeOfCharacterFromSet:options:] instead");
 
@@ -1174,14 +1169,13 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @brief Returns the index of the first character from the set.
  *
  * @param characterSet The set of characters to search for
- * @param options Options modifying search behavior.
- *		  See @ref OFStringSearchOptions.
+ * @param options Options modifying search behavior
  * @param range The range in which to search
  * @return The index of the first occurrence of a character from the set or
  *	   `OFNotFound` if it was not found
  */
 - (size_t)indexOfCharacterFromSet: (OFCharacterSet *)characterSet
-			  options: (int)options
+			  options: (OFStringSearchOptions)options
 			    range: (OFRange)range
     OF_DEPRECATED(ObjFW, 1, 3,
 	"Use -[rangeOfCharacterFromSet:options:range:] instead");
@@ -1470,13 +1464,12 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  *	  delimiter.
  *
  * @param delimiter The delimiter for separating
- * @param options Options according to which the string should be separated.
- *		  See @ref OFStringSeparationOptions.
+ * @param options Options according to which the string should be separated
  * @return An autoreleased OFArray with the separated string
  */
 - (OFArray OF_GENERIC(OFString *) *)
     componentsSeparatedByString: (OFString *)delimiter
-			options: (int)options;
+			options: (OFStringSeparationOptions)options;
 
 /**
  * @brief Separates the string into an array of strings, split by characters in
@@ -1493,13 +1486,12 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  *	  the specified set.
  *
  * @param characterSet The character set for separating
- * @param options Options according to which the string should be separated.
- *		  See @ref OFStringSeparationOptions.
+ * @param options Options according to which the string should be separated
  * @return An autoreleased OFArray with the separated string
  */
 - (OFArray OF_GENERIC(OFString *) *)
     componentsSeparatedByCharactersInSet: (OFCharacterSet *)characterSet
-				 options: (int)options;
+				 options: (OFStringSeparationOptions)options;
 
 /**
  * @brief Returns the string in UTF-16 encoding with the specified byte order.

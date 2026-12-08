@@ -568,7 +568,8 @@ parseNetStackArray(OFString *string)
 
 	OFCharacterSet *separatorsCS =
 	    [OFCharacterSet characterSetWithCharactersInString: @", \t"];
-	static const int skipEmpty = OFStringSkipEmptyComponents;
+	static const OFStringSeparationOptions skipEmpty =
+	    OFStringSkipEmptyComponents;
 	OFWindowsRegistryKey *key;
 
 	@try {

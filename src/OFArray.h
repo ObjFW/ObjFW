@@ -44,20 +44,20 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * This is a bit mask.
  */
-enum OFArrayJoinOptions {
+typedef enum {
 	/** Skip empty components */
 	OFArraySkipEmptyComponents = 1
-};
+} OFArrayJoinOptions;
 
 /**
  * @brief Options for sorting an array.
  *
  * This is a bit mask.
  */
-enum OFArraySortOptions {
+typedef enum {
 	/** Sort the array descending */
 	OFArraySortDescending = 1
-};
+} OFArraySortOptions;
 
 #ifdef OF_HAVE_BLOCKS
 /**
@@ -361,12 +361,11 @@ typedef id _Nullable (^OFArrayFoldBlock)(id _Nullable left, id right);
  * @brief Creates a string by joining all objects of the array.
  *
  * @param separator The string with which the objects should be joined
- * @param options Options according to which the objects should be joined.
- *		  See @ref OFArrayJoinOptions.
+ * @param options Options according to which the objects should be joined
  * @return A string containing all objects joined by the separator
  */
 - (OFString *)componentsJoinedByString: (OFString *)separator
-			       options: (int)options;
+			       options: (OFArrayJoinOptions)options;
 
 /**
  * @brief Creates a string by calling the selector on all objects of the array
@@ -385,13 +384,12 @@ typedef id _Nullable (^OFArrayFoldBlock)(id _Nullable left, id right);
  *
  * @param separator The string with which the objects should be joined
  * @param selector The selector to perform on the objects
- * @param options Options according to which the objects should be joined.
- *		  See @ref OFArrayJoinOptions.
+ * @param options Options according to which the objects should be joined
  * @return A string containing all objects joined by the separator
  */
 - (OFString *)componentsJoinedByString: (OFString *)separator
 			 usingSelector: (SEL)selector
-			       options: (int)options;
+			       options: (OFArrayJoinOptions)options;
 
 /**
  * @brief Performs the specified selector on all objects in the array.
@@ -423,12 +421,12 @@ typedef id _Nullable (^OFArrayFoldBlock)(id _Nullable left, id right);
  *
  * @param selector The selector to use to sort the array. It's signature
  *		   should be the same as that of -[compare:].
- * @param options The options to use when sorting the array.
- *		  See @ref OFArraySortOptions.
+ * @param options The options to use when sorting the array
  * @return A sorted copy of the array
  */
-- (OFArray OF_GENERIC(ObjectType) *)sortedArrayUsingSelector: (SEL)selector
-						     options: (int)options;
+- (OFArray OF_GENERIC(ObjectType) *)
+    sortedArrayUsingSelector: (SEL)selector
+		     options: (OFArraySortOptions)options;
 
 /**
  * @brief Returns a copy of the array sorted using the specified function and
@@ -436,14 +434,13 @@ typedef id _Nullable (^OFArrayFoldBlock)(id _Nullable left, id right);
  *
  * @param compare The function to use to sort the array
  * @param context Context passed to the function to compare
- * @param options The options to use when sorting the array.
- *		  See @ref OFArraySortOptions.
+ * @param options The options to use when sorting the array
  * @return A sorted copy of the array
  */
 - (OFArray OF_GENERIC(ObjectType) *)
     sortedArrayUsingFunction: (OFCompareFunction)compare
 		     context: (nullable void *)context
-		     options: (int)options;
+		     options: (OFArraySortOptions)options;
 
 #ifdef OF_HAVE_BLOCKS
 /**
@@ -451,13 +448,12 @@ typedef id _Nullable (^OFArrayFoldBlock)(id _Nullable left, id right);
  *	  options.
  *
  * @param comparator The comparator to use to sort the array
- * @param options The options to use when sorting the array.
- *		  See @ref OFArraySortOptions.
+ * @param options The options to use when sorting the array
  * @return A sorted copy of the array
  */
 - (OFArray OF_GENERIC(ObjectType) *)
     sortedArrayUsingComparator: (OFComparator)comparator
-		       options: (int)options;
+		       options: (OFArraySortOptions)options;
 #endif
 
 /**

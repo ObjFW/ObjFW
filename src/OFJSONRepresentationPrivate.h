@@ -24,8 +24,9 @@
 OF_ASSUME_NONNULL_BEGIN
 
 @protocol OFJSONRepresentationPrivate
-- (OFString *)of_JSONRepresentationWithOptions: (int)options
-					 depth: (size_t)depth;
+- (OFString *)
+    of_JSONRepresentationWithOptions: (OFJSONRepresentationOptions)options
+			       depth: (size_t)depth;
 @end
 
 OF_ASSUME_NONNULL_END
