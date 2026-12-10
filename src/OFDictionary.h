@@ -43,7 +43,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @param key The current key
  * @param object The object for the current key
  * @param stop A pointer to a variable that can be set to true to stop the
- *	       enumeration.
+ *             enumeration.
  */
 typedef void (^OFDictionaryEnumerationBlock)(id key, id object, bool *stop);
 
@@ -74,14 +74,14 @@ typedef id _Nonnull (^OFDictionaryMapBlock)(id key, id object);
  * Keys are copied and thus must conform to the OFCopying protocol.
  *
  * @note Fast enumeration on a dictionary enumerates through the keys of the
- *	 dictionary.
+ *       dictionary.
  *
  * @note Subclasses must implement @ref objectForKey:, @ref count and
- *	 @ref keyEnumerator.
+ *       @ref keyEnumerator.
  */
 @interface OFDictionary OF_GENERIC(KeyType, ObjectType): OFObject <OFCopying,
-    OFMutableCopying, OFCollection, OFJSONRepresentation,
-    OFMessagePackRepresentation>
+  OFMutableCopying, OFCollection, OFJSONRepresentation,
+  OFMessagePackRepresentation>
 #if !defined(OF_HAVE_GENERICS) && !defined(DOXYGEN)
 # define KeyType id
 # define ObjectType id
@@ -110,7 +110,7 @@ typedef id _Nonnull (^OFDictionaryMapBlock)(id key, id object);
  * @return A new autoreleased OFDictionary
  */
 + (instancetype)dictionaryWithDictionary:
-   (OFDictionary OF_GENERIC(KeyType, ObjectType) *)dictionary;
+  (OFDictionary OF_GENERIC(KeyType, ObjectType) *)dictionary;
 
 /**
  * @brief Creates a new OFDictionary with the specified key and object.
@@ -129,7 +129,7 @@ typedef id _Nonnull (^OFDictionaryMapBlock)(id key, id object);
  * @return A new autoreleased OFDictionary
  */
 + (instancetype)dictionaryWithObjects: (OFArray OF_GENERIC(ObjectType) *)objects
-			      forKeys: (OFArray OF_GENERIC(KeyType) *)keys;
+                              forKeys: (OFArray OF_GENERIC(KeyType) *)keys;
 
 /**
  * @brief Creates a new OFDictionary with the specified keys and objects.
@@ -140,9 +140,9 @@ typedef id _Nonnull (^OFDictionaryMapBlock)(id key, id object);
  * @return A new autoreleased OFDictionary
  */
 + (instancetype)
-    dictionaryWithObjects: (ObjectType const _Nonnull *_Nonnull)objects
-		  forKeys: (KeyType const _Nonnull *_Nonnull)keys
-		    count: (size_t)count;
+  dictionaryWithObjects: (ObjectType const _Nonnull *_Nonnull)objects
+                forKeys: (KeyType const _Nonnull *_Nonnull)keys
+                  count: (size_t)count;
 
 /**
  * @brief Creates a new OFDictionary with the specified keys objects.
@@ -151,7 +151,7 @@ typedef id _Nonnull (^OFDictionaryMapBlock)(id key, id object);
  * @return A new autoreleased OFDictionary
  */
 + (instancetype)dictionaryWithKeysAndObjects: (KeyType)firstKey, ...
-    OF_SENTINEL;
+  OF_SENTINEL;
 
 /**
  * @brief Initializes an already allocated OFDictionary to be empty.
@@ -162,17 +162,17 @@ typedef id _Nonnull (^OFDictionaryMapBlock)(id key, id object);
 
 /**
  * @brief Initializes an already allocated OFDictionary with the specified
- *	  OFDictionary.
+ *        OFDictionary.
  *
  * @param dictionary An OFDictionary
  * @return An initialized OFDictionary
  */
 - (instancetype)initWithDictionary:
-    (OFDictionary OF_GENERIC(KeyType, ObjectType) *)dictionary;
+  (OFDictionary OF_GENERIC(KeyType, ObjectType) *)dictionary;
 
 /**
  * @brief Initializes an already allocated OFDictionary with the specified key
- *	  and object.
+ *        and object.
  *
  * @param key The key
  * @param object The object
@@ -182,18 +182,18 @@ typedef id _Nonnull (^OFDictionaryMapBlock)(id key, id object);
 
 /**
  * @brief Initializes an already allocated OFDictionary with the specified keys
- *	  and objects.
+ *        and objects.
  *
  * @param keys An array of keys
  * @param objects An array of objects
  * @return An initialized OFDictionary
  */
 - (instancetype)initWithObjects: (OFArray OF_GENERIC(ObjectType) *)objects
-			forKeys: (OFArray OF_GENERIC(KeyType) *)keys;
+                        forKeys: (OFArray OF_GENERIC(KeyType) *)keys;
 
 /**
  * @brief Initializes an already allocated OFDictionary with the specified keys
- *	  and objects.
+ *        and objects.
  *
  * @param keys An array of keys
  * @param objects An array of objects
@@ -201,12 +201,12 @@ typedef id _Nonnull (^OFDictionaryMapBlock)(id key, id object);
  * @return An initialized OFDictionary
  */
 - (instancetype)initWithObjects: (ObjectType const _Nonnull *_Nonnull)objects
-			forKeys: (KeyType const _Nonnull *_Nonnull)keys
-			  count: (size_t)count OF_DESIGNATED_INITIALIZER;
+                        forKeys: (KeyType const _Nonnull *_Nonnull)keys
+                          count: (size_t)count OF_DESIGNATED_INITIALIZER;
 
 /**
  * @brief Initializes an already allocated OFDictionary with the specified keys
- *	  and objects.
+ *        and objects.
  *
  * @param firstKey The first key
  * @return An initialized OFDictionary
@@ -215,7 +215,7 @@ typedef id _Nonnull (^OFDictionaryMapBlock)(id key, id object);
 
 /**
  * @brief Initializes an already allocated OFDictionary with the specified key
- *	  and va_list.
+ *        and va_list.
  *
  * @param firstKey The first key
  * @param arguments A va_list of the other arguments
@@ -225,10 +225,10 @@ typedef id _Nonnull (^OFDictionaryMapBlock)(id key, id object);
 
 /**
  * @brief Returns the object for the given key or `nil` if the key was not
- *	  found.
+ *        found.
  *
  * @warning The returned object is *not* retained and autoreleased for
- *	    performance reasons!
+ *          performance reasons!
  *
  * @param key The key whose object should be returned
  * @return The object for the given key or `nil` if the key was not found
@@ -238,7 +238,7 @@ typedef id _Nonnull (^OFDictionaryMapBlock)(id key, id object);
 
 /**
  * @brief Returns the value for the given key or `nil` if the key was not
- *	  found.
+ *        found.
  *
  * This is equivalent to @ref objectForKey:.
  *
@@ -262,7 +262,7 @@ typedef id _Nonnull (^OFDictionaryMapBlock)(id key, id object);
 
 /**
  * @brief Checks whether the dictionary contains an object equal to the
- *	  specified object.
+ *        specified object.
  *
  * @param object The object which is checked for being in the dictionary
  * @return A boolean whether the dictionary contains the specified object
@@ -271,11 +271,11 @@ typedef id _Nonnull (^OFDictionaryMapBlock)(id key, id object);
 
 /**
  * @brief Checks whether the dictionary contains an object with the specified
- *	  address.
+ *        address.
  *
  * @param object The object which is checked for being in the dictionary
  * @return A boolean whether the dictionary contains an object with the
- *	   specified address
+ *         specified address
  */
 - (bool)containsObjectIdenticalTo: (ObjectType)object;
 
@@ -303,24 +303,24 @@ typedef id _Nonnull (^OFDictionaryMapBlock)(id key, id object);
 
 /**
  * @brief Creates a new dictionary, mapping each object using the specified
- *	  block.
+ *        block.
  *
  * @param block A block which maps an object for each object
  * @return A new autoreleased OFDictionary
  */
 - (OFDictionary OF_GENERIC(KeyType, id) *)
-    mappedDictionaryUsingBlock: (OFDictionaryMapBlock)block;
+  mappedDictionaryUsingBlock: (OFDictionaryMapBlock)block;
 
 /**
  * @brief Creates a new dictionary, only containing the objects for which the
- *	  block returns true.
+ *        block returns true.
  *
  * @param block A block which determines if the object should be in the new
- *		dictionary
+ *              dictionary
  * @return A new autoreleased OFDictionary
  */
 - (OFDictionary OF_GENERIC(KeyType, ObjectType) *)
-    filteredDictionaryUsingBlock: (OFDictionaryFilterBlock)block;
+  filteredDictionaryUsingBlock: (OFDictionaryFilterBlock)block;
 #endif
 #if !defined(OF_HAVE_GENERICS) && !defined(DOXYGEN)
 # undef KeyType

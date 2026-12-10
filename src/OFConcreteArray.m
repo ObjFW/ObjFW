@@ -271,8 +271,8 @@
         return true;
 
     if (![object isKindOfClass: [OFConcreteArray class]] &&
-        ![object isKindOfClass: [OFConcreteMutableArray class]])
-         return [super isEqual: object];
+      ![object isKindOfClass: [OFConcreteMutableArray class]])
+        return [super isEqual: object];
 
     OFArray *otherArray = object;
 

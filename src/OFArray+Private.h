@@ -24,7 +24,7 @@ OF_ASSUME_NONNULL_BEGIN
 OF_DIRECT_MEMBERS
 @interface OFArrayEnumerator: OFEnumerator
 {
-    OFArray	*_array;
+    OFArray *_array;
     size_t _count;
     unsigned long _mutations;
     unsigned long *_Nullable _mutationsPtr;

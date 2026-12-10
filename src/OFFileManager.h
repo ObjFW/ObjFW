@@ -32,16 +32,16 @@ OF_ASSUME_NONNULL_BEGIN
 #  define OF_FILE_MANAGER_SUPPORTS_OWNER
 # endif
 # if (defined(OF_HAVE_LINK) && !defined(OF_AMIGAOS) && \
-    !defined(OF_NINTENDO_DS)) || defined(OF_WINDOWS) || defined(DOXYGEN)
+  !defined(OF_NINTENDO_DS)) || defined(OF_WINDOWS) || defined(DOXYGEN)
 #  define OF_FILE_MANAGER_SUPPORTS_LINKS
 # endif
 # if (defined(OF_HAVE_SYMLINK) && !defined(OF_AMIGAOS) && \
-    !defined(OF_NINTENDO_DS)) || defined(OF_WINDOWS) || defined(DOXYGEN)
+  !defined(OF_NINTENDO_DS)) || defined(OF_WINDOWS) || defined(DOXYGEN)
 #  define OF_FILE_MANAGER_SUPPORTS_SYMLINKS
 # endif
 # if defined(OF_LINUX) || defined(OF_MACOS) || defined(OF_FREEBSD) || \
-    defined(OF_NETBSD) || defined(OF_HAIKU) || defined(OF_SOLARIS) || \
-    defined(DOXYGEN)
+  defined(OF_NETBSD) || defined(OF_HAIKU) || defined(OF_SOLARIS) || \
+  defined(DOXYGEN)
 #  define OF_FILE_MANAGER_SUPPORTS_EXTENDED_ATTRIBUTES
 # endif
 #endif
@@ -59,38 +59,38 @@ OF_ASSUME_NONNULL_BEGIN
  * This is a bit mask.
  */
 OF_OPTIONS(OFFileAmigaProtectionMask) {
-	/** @brief The file cannot be deleted. */
-	OFFileAmigaDeleteProtected  = 0x0001,
-	/** @brief The file cannot be executed. */
-	OFFileAmigaExecuteProtected = 0x0002,
-	/** @brief The file cannot be written to. */
-	OFFileAmigaWriteProtected   = 0x0004,
-	/** @brief The file cannot be read. */
-	OFFileAmigaReadProtected    = 0x0008,
-	/** @brief The file has not been changed since it was archived. */
-	OFFileAmigaArchived         = 0x0010,
-	/** @brief The file is a reentrant program and can be made resident. */
-	OFFileAmigaPure             = 0x0020,
-	/** @brief The file is a script. */
-	OFFileAmigaScript           = 0x0040,
-	/** @brief The file is made resident on first execution. */
-	OFFileAmigaHold             = 0x0080,
-	/** @brief The file can be deleted by the group. */
-	OFFileAmigaGroupDeletable   = 0x0100,
-	/** @brief The file can be executed by the group. */
-	OFFileAmigaGroupExecutable  = 0x0200,
-	/** @brief The file can be written to by the group. */
-	OFFileAmigaGroupWritable    = 0x0400,
-	/** @brief The file can be read by group. */
-	OFFileAmigaGroupReadable    = 0x0800,
-	/** @brief The file can be deleted by others. */
-	OFFileAmigaOtherDeletable   = 0x1000,
-	/** @brief The file can be executed by others. */
-	OFFileAmigaOtherExecutable  = 0x2000,
-	/** @brief The file can be written to by others. */
-	OFFileAmigaOtherWritable    = 0x4000,
-	/** @brief The file can be read by others. */
-	OFFileAmigaOtherReadable    = 0x8000
+    /** @brief The file cannot be deleted. */
+    OFFileAmigaDeleteProtected  = 0x0001,
+    /** @brief The file cannot be executed. */
+    OFFileAmigaExecuteProtected = 0x0002,
+    /** @brief The file cannot be written to. */
+    OFFileAmigaWriteProtected   = 0x0004,
+    /** @brief The file cannot be read. */
+    OFFileAmigaReadProtected    = 0x0008,
+    /** @brief The file has not been changed since it was archived. */
+    OFFileAmigaArchived         = 0x0010,
+    /** @brief The file is a reentrant program and can be made resident. */
+    OFFileAmigaPure             = 0x0020,
+    /** @brief The file is a script. */
+    OFFileAmigaScript           = 0x0040,
+    /** @brief The file is made resident on first execution. */
+    OFFileAmigaHold             = 0x0080,
+    /** @brief The file can be deleted by the group. */
+    OFFileAmigaGroupDeletable   = 0x0100,
+    /** @brief The file can be executed by the group. */
+    OFFileAmigaGroupExecutable  = 0x0200,
+    /** @brief The file can be written to by the group. */
+    OFFileAmigaGroupWritable    = 0x0400,
+    /** @brief The file can be read by group. */
+    OFFileAmigaGroupReadable    = 0x0800,
+    /** @brief The file can be deleted by others. */
+    OFFileAmigaOtherDeletable   = 0x1000,
+    /** @brief The file can be executed by others. */
+    OFFileAmigaOtherExecutable  = 0x2000,
+    /** @brief The file can be written to by others. */
+    OFFileAmigaOtherWritable    = 0x4000,
+    /** @brief The file can be read by others. */
+    OFFileAmigaOtherReadable    = 0x8000
 };
 
 /**
@@ -99,18 +99,18 @@ OF_OPTIONS(OFFileAmigaProtectionMask) {
  * This is a bit mask.
  */
 OF_OPTIONS(OFFileMSDOSAttributesMask) {
-	/** @brief The file is read-only. */
-	OFFileMSDOSAttributeReadOnly    = 0x01,
-	/** @brief The file is hidden. */
-	OFFileMSDOSAttributeHidden      = 0x02,
-	/** @brief The file is a system file. */
-	OFFileMSDOSAttributeSystem      = 0x04,
-	/** @brief The file is a volume label. */
-	OFFileMSDOSAttributeVolumeLabel = 0x08,
-	/** @brief The file is a directory. */
-	OFFileMSDOSAttributeDirectory   = 0x10,
-	/** @brief The file should be archived. */
-	OFFileMSDOSAttributeArchive     = 0x20,
+    /** @brief The file is read-only. */
+    OFFileMSDOSAttributeReadOnly    = 0x01,
+    /** @brief The file is hidden. */
+    OFFileMSDOSAttributeHidden      = 0x02,
+    /** @brief The file is a system file. */
+    OFFileMSDOSAttributeSystem      = 0x04,
+    /** @brief The file is a volume label. */
+    OFFileMSDOSAttributeVolumeLabel = 0x08,
+    /** @brief The file is a directory. */
+    OFFileMSDOSAttributeDirectory   = 0x10,
+    /** @brief The file should be archived. */
+    OFFileMSDOSAttributeArchive     = 0x20,
 };
 
 /**
@@ -159,16 +159,16 @@ typedef OFConstantString *OFFileAttributeType;
 
 /**
  * @brief A dictionary mapping keys of type @ref OFFileAttributeKey to their
- *	  attribute values.
+ *        attribute values.
  */
 typedef OFDictionary OF_GENERIC(OFFileAttributeKey, id) *OFFileAttributes;
 
 /**
  * @brief A mutable dictionary mapping keys of type @ref OFFileAttributeKey to
- *	  their attribute values.
+ *        their attribute values.
  */
 typedef OFMutableDictionary OF_GENERIC(OFFileAttributeKey, id)
-    *OFMutableFileAttributes;
+  *OFMutableFileAttributes;
 
 #ifdef __cplusplus
 extern "C" {
@@ -273,8 +273,8 @@ extern const OFFileAttributeKey OFFileCreationDate;
 extern const OFFileAttributeKey OFFileSymbolicLinkDestination;
 
 /**
- * @brief The names of the extended attributes as an @ref OFArray of
- *	  @ref OFString.
+ * @brief The names of the extended attributes as an @ref OFArray of @ref
+ *        OFString.
  *
  * For convenience, a category on @ref OFDictionary is provided to access this
  * via @ref OFDictionary#fileExtendedAttributesNames.
@@ -356,9 +356,9 @@ extern const OFFileAttributeKey *_Nonnull OFFileModificationDateRef(void);
 extern const OFFileAttributeKey *_Nonnull OFFileStatusChangeDateRef(void);
 extern const OFFileAttributeKey *_Nonnull OFFileCreationDateRef(void);
 extern const OFFileAttributeKey *_Nonnull
-    OFFileSymbolicLinkDestinationRef(void);
+  OFFileSymbolicLinkDestinationRef(void);
 extern const OFFileAttributeKey *_Nonnull
-    OFFileExtendedAttributesNamesRef(void);
+  OFFileExtendedAttributesNamesRef(void);
 extern const OFFileAttributeKey *_Nonnull OFFileAmigaProtectionRef(void);
 extern const OFFileAttributeKey *_Nonnull OFFileAmigaCommentRef(void);
 extern const OFFileAttributeKey *_Nonnull OFFileMSDOSAttributesRef(void);
@@ -403,7 +403,7 @@ extern const OFFileAttributeType *_Nonnull OFFileTypeUnknownRef(void);
  * @class OFFileManager OFFileManager.h ObjFW/ObjFW.h
  *
  * @brief A class which provides management for files, e.g. reading contents of
- *	  directories, deleting files, renaming files, etc.
+ *        directories, deleting files, renaming files, etc.
  */
 #ifndef OF_FILE_MANAGER_M
 OF_SUBCLASSING_RESTRICTED
@@ -440,9 +440,9 @@ OF_SUBCLASSING_RESTRICTED
  *
  * @param path The path to return the attributes for
  * @return A dictionary of attributes for the specified path, with the keys of
- *	   type @ref OFFileAttributeKey
+ *         type @ref OFFileAttributeKey
  * @throw OFGetItemAttributesFailedException Failed to get the attributes of
- *					     the item
+ *                                           the item
  */
 - (OFFileAttributes)attributesOfItemAtPath: (OFString *)path;
 #endif
@@ -452,11 +452,11 @@ OF_SUBCLASSING_RESTRICTED
  *
  * @param IRI The IRI to return the attributes for
  * @return A dictionary of attributes for the specified IRI, with the keys of
- *	   type @ref OFFileAttributeKey
+ *         type @ref OFFileAttributeKey
  * @throw OFGetItemAttributesFailedException Failed to get the attributes of
- *					     the item
+ *                                           the item
  * @throw OFUnsupportedProtocolException No handler is registered for the IRI's
- *					 scheme
+ *                                       scheme
  */
 - (OFFileAttributes)attributesOfItemAtIRI: (OFIRI *)IRI;
 
@@ -469,13 +469,13 @@ OF_SUBCLASSING_RESTRICTED
  * @param attributes The attributes to set for the specified path
  * @param path The path of the item to set the attributes for
  * @throw OFSetItemAttributesFailedException Failed to set the attributes of
- *					     the item
+ *                                           the item
  * @throw OFNotImplementedException Setting one or more of the specified
- *				    attributes is not implemented for the
- *				    specified item
+ *                                  attributes is not implemented for the
+ *                                  specified item
  */
 - (void)setAttributes: (OFFileAttributes)attributes
-	 ofItemAtPath: (OFString *)path;
+         ofItemAtPath: (OFString *)path;
 #endif
 
 /**
@@ -486,12 +486,12 @@ OF_SUBCLASSING_RESTRICTED
  * @param attributes The attributes to set for the specified IRI
  * @param IRI The IRI of the item to set the attributes for
  * @throw OFSetItemAttributesFailedException Failed to set the attributes of
- *					     the item
+ *                                           the item
  * @throw OFUnsupportedProtocolException No handler is registered for the IRI's
- *					 scheme
+ *                                       scheme
  * @throw OFNotImplementedException Setting one or more of the specified
- *				    attributes is not implemented for the
- *				    specified item
+ *                                  attributes is not implemented for the
+ *                                  specified item
  */
 - (void)setAttributes: (OFFileAttributes)attributes ofItemAtIRI: (OFIRI *)IRI;
 
@@ -511,7 +511,7 @@ OF_SUBCLASSING_RESTRICTED
  * @param IRI The IRI to check
  * @return A boolean whether there is a file at the specified IRI
  * @throw OFUnsupportedProtocolException No handler is registered for the IRI's
- *					 scheme
+ *                                       scheme
  */
 - (bool)fileExistsAtIRI: (OFIRI *)IRI;
 
@@ -531,7 +531,7 @@ OF_SUBCLASSING_RESTRICTED
  * @param IRI The IRI to check
  * @return A boolean whether there is a directory at the specified IRI
  * @throw OFUnsupportedProtocolException No handler is registered for the IRI's
- *					 scheme
+ *                                       scheme
  */
 - (bool)directoryExistsAtIRI: (OFIRI *)IRI;
 
@@ -550,10 +550,10 @@ OF_SUBCLASSING_RESTRICTED
  * @param path The path of the directory to create
  * @param createParents Whether to create the parents of the directory
  * @throw OFCreateDirectoryFailedException Creating the directory or one of its
- *					   parents failed
+ *                                         parents failed
  */
 - (void)createDirectoryAtPath: (OFString *)path
-		createParents: (bool)createParents;
+                createParents: (bool)createParents;
 #endif
 
 /**
@@ -562,7 +562,7 @@ OF_SUBCLASSING_RESTRICTED
  * @param IRI The IRI of the directory to create
  * @throw OFCreateDirectoryFailedException Creating the directory failed
  * @throw OFUnsupportedProtocolException No handler is registered for the IRI's
- *					 scheme
+ *                                       scheme
  */
 - (void)createDirectoryAtIRI: (OFIRI *)IRI;
 
@@ -572,9 +572,9 @@ OF_SUBCLASSING_RESTRICTED
  * @param IRI The IRI of the directory to create
  * @param createParents Whether to create the parents of the directory
  * @throw OFCreateDirectoryFailedException Creating the directory or one of its
- *					   parents failed
+ *                                         parents failed
  * @throw OFUnsupportedProtocolException No handler is registered for the IRI's
- *					 scheme
+ *                                       scheme
  */
 - (void)createDirectoryAtIRI: (OFIRI *)IRI createParents: (bool)createParents;
 
@@ -594,7 +594,7 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief Returns an array with the IRIs of the items in the specified
- *	  directory.
+ *        directory.
  *
  * @note `.` and `..` are not part of the returned array.
  *
@@ -603,7 +603,7 @@ OF_SUBCLASSING_RESTRICTED
  * @throw OFOpenItemFailedException Opening the directory failed
  * @throw OFReadFailedException Reading from the directory failed
  * @throw OFUnsupportedProtocolException No handler is registered for the IRI's
- *					 scheme
+ *                                       scheme
  */
 - (OFArray OF_GENERIC(OFIRI *) *)contentsOfDirectoryAtIRI: (OFIRI *)IRI;
 
@@ -624,7 +624,7 @@ OF_SUBCLASSING_RESTRICTED
  *
  * @param path The new directory to change to
  * @throw OFChangeCurrentDirectoryFailedException Changing the current working
- *						  directory failed
+ *                                                directory failed
  */
 - (void)changeCurrentDirectoryPath: (OFString *)path;
 
@@ -633,7 +633,7 @@ OF_SUBCLASSING_RESTRICTED
  *
  * @param IRI The new directory to change to
  * @throw OFChangeCurrentDirectoryFailedException Changing the current working
- *						  directory failed
+ *                                                directory failed
  */
 - (void)changeCurrentDirectoryIRI: (OFIRI *)IRI;
 
@@ -668,7 +668,7 @@ OF_SUBCLASSING_RESTRICTED
  * @param destination The destination IRI
  * @throw OFCopyItemFailedException Copying failed
  * @throw OFUnsupportedProtocolException No handler is registered for either of
- *					 the IRI's scheme
+ *                                       the IRI's scheme
  */
 - (void)copyItemAtIRI: (OFIRI *)source toIRI: (OFIRI *)destination;
 
@@ -704,7 +704,7 @@ OF_SUBCLASSING_RESTRICTED
  * @param destination The new name for the item
  * @throw OFMoveItemFailedException Moving failed
  * @throw OFUnsupportedProtocolException No handler is registered for either of
- *					 the IRI's scheme
+ *                                       the IRI's scheme
  */
 - (void)moveItemAtIRI: (OFIRI *)source toIRI: (OFIRI *)destination;
 
@@ -727,7 +727,7 @@ OF_SUBCLASSING_RESTRICTED
  * @throw OFReplaceItemFailedException Replacing failed
  */
 - (void)replaceItemAtPath: (OFString *)destination
-	   withItemAtPath: (OFString *)source;
+           withItemAtPath: (OFString *)source;
 #endif
 
 /**
@@ -747,7 +747,7 @@ OF_SUBCLASSING_RESTRICTED
  * @param source The item to replace the item with
  * @throw OFReplaceItemFailedException Replacing failed
  * @throw OFUnsupportedProtocolException No handler is registered for either of
- *					 the IRI's scheme
+ *                                       the IRI's scheme
  */
 - (void)replaceItemAtIRI: (OFIRI *)destination withItemAtIRI: (OFIRI *)source;
 
@@ -771,7 +771,7 @@ OF_SUBCLASSING_RESTRICTED
  * @param IRI The IRI to the item which should be removed
  * @throw OFRemoveItemFailedException Removing the item failed
  * @throw OFUnsupportedProtocolException No handler is registered for the IRI's
- *					 scheme
+ *                                       scheme
  */
 - (void)removeItemAtIRI: (OFIRI *)IRI;
 
@@ -788,7 +788,7 @@ OF_SUBCLASSING_RESTRICTED
  * @param destination The path to the item which should link to the source
  * @throw OFLinkItemFailedException Linking the item failed
  * @throw OFNotImplementedException Hardlinks are not implemented for the
- *				    specified IRI
+ *                                  specified IRI
  */
 - (void)linkItemAtPath: (OFString *)source toPath: (OFString *)destination;
 #endif
@@ -805,9 +805,9 @@ OF_SUBCLASSING_RESTRICTED
  * @param destination The IRI to the item which should link to the source
  * @throw OFLinkItemFailedException Linking the item failed
  * @throw OFUnsupportedProtocolException No handler is registered for the IRI's
- *					 scheme
+ *                                       scheme
  * @throw OFNotImplementedException Hardlinks are not implemented for the
- *				    specified IRI
+ *                                  specified IRI
  */
 - (void)linkItemAtIRI: (OFIRI *)source toIRI: (OFIRI *)destination;
 
@@ -821,16 +821,16 @@ OF_SUBCLASSING_RESTRICTED
  * This method is not available on some systems.
  *
  * @note On Windows, this requires at least Windows Vista and administrator
- *	 privileges!
+ *       privileges!
  *
  * @param path The path to the item which should symbolically link to the target
  * @param target The target of the symbolic link
  * @throw OFCreateSymbolicLinkFailedException Creating the symbolic link failed
  * @throw OFNotImplementedException Symbolic links are not implemented for the
- *				    specified IRI
+ *                                  specified IRI
  */
 - (void)createSymbolicLinkAtPath: (OFString *)path
-	     withDestinationPath: (OFString *)target;
+             withDestinationPath: (OFString *)target;
 #endif
 
 /**
@@ -842,111 +842,111 @@ OF_SUBCLASSING_RESTRICTED
  * This method is not available for all IRIs.
  *
  * @note For file IRIs on Windows, this requires at least Windows Vista and
- *	 administrator privileges!
+ *       administrator privileges!
  *
  * @param IRI The IRI to the item which should symbolically link to the target
  * @param target The target of the symbolic link
  * @throw OFOFCreateSymbolicLinkFailedException Creating a symbolic link failed
  * @throw OFUnsupportedProtocolException No handler is registered for the IRI's
- *					 scheme
+ *                                       scheme
  */
 - (void)createSymbolicLinkAtIRI: (OFIRI *)IRI
-	    withDestinationPath: (OFString *)target;
+            withDestinationPath: (OFString *)target;
 
 #ifdef OF_FILE_MANAGER_SUPPORTS_EXTENDED_ATTRIBUTES
 /**
  * @brief Returns the extended attribute data for the specified name of the
- *	  item at the specified path.
+ *        item at the specified path.
  *
  * This method is not available on some systems.
  *
  * @param name The name of the extended attribute
  * @param path The path of the item to return the extended attribute from
  * @return The extended attribute data for the specified name of the item at
- *	   the specified IRI
+ *         the specified IRI
  * @throw OFGetItemAttributesFailedException Getting the extended attribute
- *					     failed
+ *                                           failed
  * @throw OFNotImplementedException Getting extended attributes is not
- *				    implemented for the specified item
+ *                                  implemented for the specified item
  */
 - (OFData *)extendedAttributeDataForName: (OFString *)name
-			    ofItemAtPath: (OFString *)path;
+                            ofItemAtPath: (OFString *)path;
 
 /**
- * @brief Gets the extended attribute data and type for the specified name
- *	  of the item at the specified path.
+ * @brief Gets the extended attribute data and type for the specified name of
+ * the item at the specified path.
  *
  * This method is not available on some systems.
  *
  * @param data A pointer to `OFData *` that gets set to the data of the
- *	       extended attribute
+ *             extended attribute
  * @param type A pointer to `id` that gets set to the type of the extended
- *	       attribute, if not `NULL`. Gets set to `nil` if the extended
- *	       attribute has no type. The type of the type depends on the
- *	       system.
+ *             attribute, if not `NULL`. Gets set to `nil` if the extended
+ *             attribute has no type. The type of the type depends on the
+ *             system.
  * @param name The name of the extended attribute
  * @param path The path of the item to return the extended attribute from
  * @throw OFGetItemAttributesFailedException Getting the extended attribute
- *					     failed
+ *                                           failed
  * @throw OFNotImplementedException Getting extended attributes is not
- *				    implemented for the specified item
+ *                                  implemented for the specified item
  */
 - (void)getExtendedAttributeData: (OFData *_Nonnull *_Nonnull)data
-			 andType: (id _Nullable *_Nullable)type
-			 forName: (OFString *)name
-		    ofItemAtPath: (OFString *)path;
+                         andType: (id _Nullable *_Nullable)type
+                         forName: (OFString *)name
+                    ofItemAtPath: (OFString *)path;
 #endif
 
 /**
  * @brief Returns the extended attribute data for the specified name of the
- *	  item at the specified IRI.
+ *        item at the specified IRI.
  *
  * This method is not available for all IRIs.
  *
  * @param name The name of the extended attribute
  * @param IRI The IRI of the item to return the extended attribute from
  * @return The extended attribute data for the specified name of the item at
- *	   the specified IRI
+ *         the specified IRI
  * @throw OFGetItemAttributesFailedException Getting the extended attribute
- *					     failed
+ *                                           failed
  * @throw OFUnsupportedProtocolException No handler is registered for the IRI's
- *					 scheme
+ *                                       scheme
  * @throw OFNotImplementedException Getting extended attributes is not
- *				    implemented for the specified item
+ *                                  implemented for the specified item
  */
 - (OFData *)extendedAttributeDataForName: (OFString *)name
-			     ofItemAtIRI: (OFIRI *)IRI;
+                             ofItemAtIRI: (OFIRI *)IRI;
 
 /**
- * @brief Gets the extended attribute data and type for the specified name
- *	  of the item at the specified IRI.
+ * @brief Gets the extended attribute data and type for the specified name of
+ *        the item at the specified IRI.
  *
  * This method is not available for all IRIs.
  *
  * @param data A pointer to `OFData *` that gets set to the data of the
- *	       extended attribute
+ *             extended attribute
  * @param type A pointer to `id` that gets set to the type of the extended
- *	       attribute, if not `NULL`. Gets set to `nil` if the extended
- *	       attribute has no type. The type of the type depends on the IRI
- *	       handler.
+ *             attribute, if not `NULL`. Gets set to `nil` if the extended
+ *             attribute has no type. The type of the type depends on the IRI
+ *             handler.
  * @param name The name of the extended attribute
  * @param IRI The IRI of the item to return the extended attribute from
  * @throw OFGetItemAttributesFailedException Getting the extended attribute
- *					     failed
+ *                                           failed
  * @throw OFUnsupportedProtocolException No handler is registered for the IRI's
- *					 scheme
+ *                                       scheme
  * @throw OFNotImplementedException Getting extended attributes is not
- *				    implemented for the specified item
+ *                                  implemented for the specified item
  */
 - (void)getExtendedAttributeData: (OFData *_Nonnull *_Nonnull)data
-			 andType: (id _Nullable *_Nullable)type
-			 forName: (OFString *)name
-		     ofItemAtIRI: (OFIRI *)IRI;
+                         andType: (id _Nullable *_Nullable)type
+                         forName: (OFString *)name
+                     ofItemAtIRI: (OFIRI *)IRI;
 
 #ifdef OF_FILE_MANAGER_SUPPORTS_EXTENDED_ATTRIBUTES
 /**
  * @brief Sets the extended attribute data for the specified name of the item
- *	  at the specified path.
+ *        at the specified path.
  *
  * This method is not available on some systems.
  *
@@ -954,42 +954,42 @@ OF_SUBCLASSING_RESTRICTED
  * @param name The name of the extended attribute
  * @param path The path of the item to set the extended attribute on
  * @throw OFSetItemAttributesFailedException Setting the extended attribute
- *					     failed
+ *                                           failed
  * @throw OFNotImplementedException Setting extended attributes is not
- *				    implemented for the specified item
+ *                                  implemented for the specified item
  */
 - (void)setExtendedAttributeData: (OFData *)data
-			 forName: (OFString *)name
-		    ofItemAtPath: (OFString *)path;
+                         forName: (OFString *)name
+                    ofItemAtPath: (OFString *)path;
 
 /**
  * @brief Sets the extended attribute data for the specified name of the item
- *	  at the specified path.
+ *        at the specified path.
  *
  * This method is not available on some systems.
  *
  * @param data The data for the extended attribute
  * @param type The type for the extended attribute. `nil` does not mean to keep
- *	       the existing type, but to set it to no type. The type of the
- *	       type depends on the system.
+ *             the existing type, but to set it to no type. The type of the
+ *             type depends on the system.
  * @param name The name of the extended attribute
  * @param path The path of the item to set the extended attribute on
  * @throw OFSetItemAttributesFailedException Setting the extended attribute
- *					     failed
+ *                                           failed
  * @throw OFNotImplementedException Setting extended attributes is not
- *				    implemented for the specified item or a
- *				    type was specified and typed extended
- *				    attributes are not supported
+ *                                  implemented for the specified item or a
+ *                                  type was specified and typed extended
+ *                                  attributes are not supported
  */
 - (void)setExtendedAttributeData: (OFData *)data
-			 andType: (nullable id)type
-			 forName: (OFString *)name
-		    ofItemAtPath: (OFString *)path;
+                         andType: (nullable id)type
+                         forName: (OFString *)name
+                    ofItemAtPath: (OFString *)path;
 #endif
 
 /**
  * @brief Sets the extended attribute data for the specified name of the item
- *	  at the specified IRI.
+ *        at the specified IRI.
  *
  * This method is not available for all IRIs.
  *
@@ -997,77 +997,77 @@ OF_SUBCLASSING_RESTRICTED
  * @param name The name of the extended attribute
  * @param IRI The IRI of the item to set the extended attribute on
  * @throw OFSetItemAttributesFailedException Setting the extended attribute
- *					     failed
+ *                                           failed
  * @throw OFUnsupportedProtocolException No handler is registered for the IRI's
- *					 scheme
+ *                                       scheme
  * @throw OFNotImplementedException Setting extended attributes is not
- *				    implemented for the specified item
+ *                                  implemented for the specified item
  */
 - (void)setExtendedAttributeData: (OFData *)data
-			 forName: (OFString *)name
-		     ofItemAtIRI: (OFIRI *)IRI;
+                         forName: (OFString *)name
+                     ofItemAtIRI: (OFIRI *)IRI;
 
 /**
  * @brief Sets the extended attribute data for the specified name of the item
- *	  at the specified IRI.
+ *        at the specified IRI.
  *
  * This method is not available for all IRIs.
  *
  * @param data The data for the extended attribute
  * @param type The type for the extended attribute. `nil` does not mean to keep
- *	       the existing type, but to set it to no type. The type of the
- *	       type depends on the IRI handler.
+ *             the existing type, but to set it to no type. The type of the
+ *             type depends on the IRI handler.
  * @param name The name of the extended attribute
  * @param IRI The IRI of the item to set the extended attribute on
  * @throw OFSetItemAttributesFailedException Setting the extended attribute
- *					     failed
+ *                                           failed
  * @throw OFUnsupportedProtocolException No handler is registered for the IRI's
- *					 scheme
+ *                                       scheme
  * @throw OFNotImplementedException Setting extended attributes is not
- *				    implemented for the specified item or a
- *				    type was specified and typed extended
- *				    attributes are not supported
+ *                                  implemented for the specified item or a
+ *                                  type was specified and typed extended
+ *                                  attributes are not supported
  */
 - (void)setExtendedAttributeData: (OFData *)data
-			 andType: (nullable id)type
-			 forName: (OFString *)name
-		     ofItemAtIRI: (OFIRI *)IRI;
+                         andType: (nullable id)type
+                         forName: (OFString *)name
+                     ofItemAtIRI: (OFIRI *)IRI;
 
 #ifdef OF_FILE_MANAGER_SUPPORTS_EXTENDED_ATTRIBUTES
 /**
  * @brief Removes the extended attribute for the specified name of the item at
- *	  the specified path.
+ *        the specified path.
  *
  * This method is not available on some systems.
  *
  * @param name The name of the extended attribute to remove
  * @param path The path of the item to remove the extended attribute from
  * @throw OFSetItemAttributesFailedException Removing the extended attribute
- *					     failed
+ *                                           failed
  * @throw OFNotImplementedException Removing extended attributes is not
- *				    implemented for the specified item
+ *                                  implemented for the specified item
  */
 - (void)removeExtendedAttributeForName: (OFString *)name
-			  ofItemAtPath: (OFString *)path;
+                          ofItemAtPath: (OFString *)path;
 #endif
 
 /**
  * @brief Removes the extended attribute for the specified name of the item at
- *	  the specified IRI.
+ *        the specified IRI.
  *
  * This method is not available for all IRIs.
  *
  * @param name The name of the extended attribute to remove
  * @param IRI The IRI of the item to remove the extended attribute from
  * @throw OFSetItemAttributesFailedException Removing the extended attribute
- *					     failed
+ *                                           failed
  * @throw OFUnsupportedProtocolException No handler is registered for the IRI's
- *					 scheme
+ *                                       scheme
  * @throw OFNotImplementedException Removing extended attributes is not
- *				    implemented for the specified item
+ *                                  implemented for the specified item
  */
 - (void)removeExtendedAttributeForName: (OFString *)name
-			   ofItemAtIRI: (OFIRI *)IRI;
+                           ofItemAtIRI: (OFIRI *)IRI;
 @end
 
 @interface OFDictionary (FileAttributes)
@@ -1161,7 +1161,7 @@ OF_SUBCLASSING_RESTRICTED
  * @throw OFUndefinedKeyException The key is missing
  */
 @property (readonly, nonatomic)
-    OFArray OF_GENERIC(OFString *) *fileExtendedAttributesNames;
+  OFArray OF_GENERIC(OFString *) *fileExtendedAttributesNames;
 
 /**
  * @brief The @ref OFFileAmigaProtection key from the dictionary.

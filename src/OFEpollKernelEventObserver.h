@@ -25,8 +25,8 @@ OF_ASSUME_NONNULL_BEGIN
 
 @interface OFEpollKernelEventObserver: OFKernelEventObserver
 {
-	int _epfd;
-	OFMapTable *_FDToEvents;
+    int _epfd;
+    OFMapTable *_FDToEvents;
 }
 @end
 

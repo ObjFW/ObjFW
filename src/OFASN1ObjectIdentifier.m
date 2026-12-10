@@ -275,9 +275,7 @@ addBase128ValueToData(OFMutableData *data, unsigned long long value)
         @throw e;
     }
 
-    self = [self initWithArcs: arcs
-                     tagClass: tagClass
-                    tagNumber: tagNumber];
+    self = [self initWithArcs: arcs tagClass: tagClass tagNumber: tagNumber];
 
     objc_autoreleasePoolPop(pool);
 

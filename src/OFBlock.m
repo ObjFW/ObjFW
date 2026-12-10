@@ -167,7 +167,7 @@ static struct {
 } allocFailedException;
 
 #ifndef OF_HAVE_ATOMIC_OPS
-# define numSpinlocks 8	/* needs to be a power of 2 */
+# define numSpinlocks 8 /* needs to be a power of 2 */
 # define SPINLOCK_HASH(p) ((uintptr_t)p >> 4) & (numSpinlocks - 1)
 static OFSpinlock blockSpinlocks[numSpinlocks];
 static OFSpinlock byrefSpinlocks[numSpinlocks];
@@ -394,8 +394,7 @@ _Block_object_dispose(const void *object_, const int flags_)
     for (size_t i = 0; i < numSpinlocks; i++)
         if (OFSpinlockNew(&blockSpinlocks[i]) != 0 ||
           OFSpinlockNew(&byrefSpinlocks[i]) != 0)
-            @throw [OFInitializationFailedException
-              exceptionWithClass: self];
+            @throw [OFInitializationFailedException exceptionWithClass: self];
 #endif
 
 #ifdef OF_APPLE_RUNTIME

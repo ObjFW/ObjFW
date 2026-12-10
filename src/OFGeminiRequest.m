@@ -35,132 +35,128 @@
 
 + (instancetype)requestWithIRI: (OFIRI *)IRI
 {
-	return objc_autoreleaseReturnValue([[self alloc] initWithIRI: IRI]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithIRI: IRI]);
 }
 
 - (instancetype)initWithIRI: (OFIRI *)IRI
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_IRI = [IRI copy];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _IRI = [IRI copy];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (void)dealloc
 {
-	objc_release(_IRI);
-	objc_release(_certificateChain);
-	objc_release(_privateKey);
+    objc_release(_IRI);
+    objc_release(_certificateChain);
+    objc_release(_privateKey);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (void)setRemoteAddress: (const OFSocketAddress *)remoteAddress
 {
-	_hasRemoteAddress = (remoteAddress != NULL);
+    _hasRemoteAddress = (remoteAddress != NULL);
 
-	if (_hasRemoteAddress)
-		_remoteAddress = *remoteAddress;
+    if (_hasRemoteAddress)
+        _remoteAddress = *remoteAddress;
 }
 
 - (const OFSocketAddress *)remoteAddress
 {
-	if (_hasRemoteAddress)
-		return &_remoteAddress;
+    if (_hasRemoteAddress)
+        return &_remoteAddress;
 
-	return NULL;
+    return NULL;
 }
 
 - (id)copy
 {
-	OFGeminiRequest *copy = [[OFGeminiRequest alloc] initWithIRI: _IRI];
+    OFGeminiRequest *copy = [[OFGeminiRequest alloc] initWithIRI: _IRI];
 
-	@try {
-		copy.remoteAddress = self.remoteAddress;
-		copy->_certificateChain = [_certificateChain copy];
-		copy->_privateKey = objc_retain(_privateKey);
-	} @catch (id e) {
-		objc_release(copy);
-		@throw e;
-	}
+    @try {
+        copy.remoteAddress = self.remoteAddress;
+        copy->_certificateChain = [_certificateChain copy];
+        copy->_privateKey = objc_retain(_privateKey);
+    } @catch (id e) {
+        objc_release(copy);
+        @throw e;
+    }
 
-	return copy;
+    return copy;
 }
 
 - (bool)isEqual: (id)object
 {
-	OFGeminiRequest *request;
+    if (object == self)
+        return true;
 
-	if (object == self)
-		return true;
+    if (![object isKindOfClass: [OFGeminiRequest class]])
+        return false;
 
-	if (![object isKindOfClass: [OFGeminiRequest class]])
-		return false;
+    OFGeminiRequest *request = object;
 
-	request = object;
+    if (![request->_IRI isEqual: _IRI])
+        return false;
 
-	if (![request->_IRI isEqual: _IRI])
-		return false;
+    if (request.remoteAddress != self.remoteAddress &&
+      !OFSocketAddressEqual(request.remoteAddress, self.remoteAddress))
+        return false;
 
-	if (request.remoteAddress != self.remoteAddress &&
-	    !OFSocketAddressEqual(request.remoteAddress, self.remoteAddress))
-		return false;
+    if (request.certificateChain != self.certificateChain &&
+      ![request.certificateChain isEqual: self.certificateChain])
+        return false;
 
-	if (request.certificateChain != self.certificateChain &&
-	    ![request.certificateChain isEqual: self.certificateChain])
-		return false;
+    if (request.privateKey != self.privateKey &&
+      ![request.privateKey isEqual: self.privateKey])
+        return false;
 
-	if (request.privateKey != self.privateKey &&
-	    ![request.privateKey isEqual: self.privateKey])
-		return false;
-
-	return true;
+    return true;
 }
 
 - (unsigned long)hash
 {
-	unsigned long hash;
+    unsigned long hash;
 
-	OFHashInit(&hash);
+    OFHashInit(&hash);
 
-	OFHashAddHash(&hash, _IRI.hash);
-	if (_hasRemoteAddress)
-		OFHashAddHash(&hash, OFSocketAddressHash(&_remoteAddress));
+    OFHashAddHash(&hash, _IRI.hash);
+    if (_hasRemoteAddress)
+        OFHashAddHash(&hash, OFSocketAddressHash(&_remoteAddress));
 
-	OFHashFinalize(&hash);
+    OFHashFinalize(&hash);
 
-	return hash;
+    return hash;
 }
 
 - (OFString *)description
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFString *remoteAddress, *ret;
+    void *pool = objc_autoreleasePoolPush();
 
-	if (_hasRemoteAddress)
-		remoteAddress = OFSocketAddressString(&_remoteAddress);
-	else
-		remoteAddress = nil;
+    OFString *remoteAddress = nil;
+    if (_hasRemoteAddress)
+        remoteAddress = OFSocketAddressString(&_remoteAddress);
 
-	ret = [[OFString alloc] initWithFormat:
-	    @"<%@:\n\tIRI = %@\n"
-	    @"\tRemote address = %@\n"
-	    @">",
-	    self.class, _IRI, remoteAddress];
+    OFString *ret = [[OFString alloc] initWithFormat:
+      @"<%@:\n\tIRI = %@\n"
+      @"\tRemote address = %@\n"
+      @">",
+      self.class, _IRI, remoteAddress];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return objc_autoreleaseReturnValue(ret);
+    return objc_autoreleaseReturnValue(ret);
 }
 @end

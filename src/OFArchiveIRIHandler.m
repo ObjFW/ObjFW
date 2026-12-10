@@ -67,8 +67,7 @@ initPathAllowedCharacters(void)
     if (![mode isEqual: @"r"])
         /*
          * Writing has some implications that are not decided yet: Will it
-         * always append to an archive? What happens if the file already
-         * exists?
+         * always append to an archive? What happens if the file already exists?
          */
         @throw [OFOpenItemFailedException exceptionWithIRI: IRI
                                                       mode: mode
@@ -203,8 +202,8 @@ _OFArchiveIRIHandlerIRIForFileInArchive(OFString *scheme,
       stringByAddingPercentEncodingWithAllowedCharacters:
       pathAllowedCharacters];
 
-    ret.percentEncodedPath = [OFString stringWithFormat:
-      @"%@!%@", archiveIRI.string, pathInArchive];
+    ret.percentEncodedPath =
+      [OFString stringWithFormat: @"%@!%@", archiveIRI.string, pathInArchive];
     [ret makeImmutable];
 
     objc_autoreleasePoolPop(pool);

@@ -33,8 +33,8 @@ OF_ASSUME_NONNULL_BEGIN
  * This is a bit mask.
  */
 OF_OPTIONS(OFDataSearchOptions) {
-	/** Search backwards in the data */
-	OFDataSearchBackwards = 1
+    /** Search backwards in the data */
+    OFDataSearchBackwards = 1
 };
 
 /**
@@ -43,7 +43,7 @@ OF_OPTIONS(OFDataSearchOptions) {
  * @brief A class for storing arbitrary data in an array.
  */
 @interface OFData: OFObject <OFCopying, OFMutableCopying, OFComparing,
-    OFMessagePackRepresentation>
+  OFMessagePackRepresentation>
 /**
  * @brief The size of a single item in the OFData in bytes.
  */
@@ -60,19 +60,19 @@ OF_OPTIONS(OFDataSearchOptions) {
  * @warning The pointer is only valid until the OFData is changed!
  */
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic) const void *items
-    OF_RETURNS_INNER_POINTER;
+  OF_RETURNS_INNER_POINTER;
 
 /**
  * @brief The first item of the OFData or `NULL`.
  */
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic) const void *firstItem
-    OF_RETURNS_INNER_POINTER;
+  OF_RETURNS_INNER_POINTER;
 
 /**
  * @brief The last item of the OFData or `NULL`.
  */
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic) const void *lastItem
-    OF_RETURNS_INNER_POINTER;
+  OF_RETURNS_INNER_POINTER;
 
 /**
  * @brief The string representation of the data.
@@ -113,7 +113,7 @@ OF_OPTIONS(OFDataSearchOptions) {
 
 /**
  * @brief Creates a new OFData with the specified `count` items of the
- *	  specified size.
+ *        specified size.
  *
  * @param items The items to store in the OFData
  * @param count The number of items
@@ -121,12 +121,12 @@ OF_OPTIONS(OFDataSearchOptions) {
  * @return A new autoreleased OFData
  */
 + (instancetype)dataWithItems: (const void *)items
-			count: (size_t)count
-		     itemSize: (size_t)itemSize;
+                        count: (size_t)count
+                     itemSize: (size_t)itemSize;
 
 /**
  * @brief Creates a new OFData with the specified `count` items of size 1 by
- *	  taking over ownership of the specified items pointer.
+ *        taking over ownership of the specified items pointer.
  *
  * If initialization fails for whatever reason, the passed memory is *not*
  * freed if `freeWhenDone` is true.
@@ -134,16 +134,16 @@ OF_OPTIONS(OFDataSearchOptions) {
  * @param items The items to store in the OFData
  * @param count The number of items
  * @param freeWhenDone Whether to free the pointer when it is no longer needed
- *		       by the OFData
+ *                     by the OFData
  * @return A new autoreleased OFData
  */
 + (instancetype)dataWithItemsNoCopy: (void *)items
-			      count: (size_t)count
-		       freeWhenDone: (bool)freeWhenDone;
+                              count: (size_t)count
+                       freeWhenDone: (bool)freeWhenDone;
 
 /**
  * @brief Creates a new OFData with the specified `count` items of the
- *	  specified size by taking ownership of the specified items pointer.
+ *        specified size by taking ownership of the specified items pointer.
  *
  * If initialization fails for whatever reason, the passed memory is *not*
  * freed if `freeWhenDone` is true.
@@ -152,18 +152,18 @@ OF_OPTIONS(OFDataSearchOptions) {
  * @param count The number of items
  * @param itemSize The item size of a single item in bytes
  * @param freeWhenDone Whether to free the pointer when it is no longer needed
- *		       by the OFData
+ *                     by the OFData
  * @return A new autoreleased OFData
  */
 + (instancetype)dataWithItemsNoCopy: (void *)items
-			      count: (size_t)count
-			   itemSize: (size_t)itemSize
-		       freeWhenDone: (bool)freeWhenDone;
+                              count: (size_t)count
+                           itemSize: (size_t)itemSize
+                       freeWhenDone: (bool)freeWhenDone;
 
 #ifdef OF_HAVE_FILES
 /**
  * @brief Creates a new OFData with an item size of 1, containing the data of
- *	  the specified file.
+ *        the specified file.
  *
  * @param path The path of the file
  * @return A new autoreleased OFData
@@ -173,7 +173,7 @@ OF_OPTIONS(OFDataSearchOptions) {
 
 /**
  * @brief Creates a new OFData with an item size of 1, containing the data of
- *	  the specified IRI.
+ *        the specified IRI.
  *
  * @param IRI The IRI to the contents for the OFData
  * @return A new autoreleased OFData
@@ -182,23 +182,23 @@ OF_OPTIONS(OFDataSearchOptions) {
 
 /**
  * @brief Creates a new OFData with an item size of 1, containing the data of
- *	  the hex string representation.
+ *        the hex string representation.
  *
  * @param string The hex string representation of the data
  * @return A new autoreleased OFData
  * @throw OFInvalidFormatException The specified string is not correctly
- *				   formatted
+ *                                 formatted
  */
 + (instancetype)dataWithStringRepresentation: (OFString *)string;
 
 /**
  * @brief Creates a new OFData with an item size of 1, containing the data of
- *	  the Base64-encoded string.
+ *        the Base64-encoded string.
  *
  * @param string The string with the Base64-encoded data
  * @return A new autoreleased OFData
  * @throw OFInvalidFormatException The specified string is not correctly
- *				   formatted
+ *                                 formatted
  */
 + (instancetype)dataWithBase64EncodedString: (OFString *)string;
 
@@ -212,7 +212,7 @@ OF_OPTIONS(OFDataSearchOptions) {
 
 /**
  * @brief Initializes an already allocated OFData to be empty with an item size
- *	  of 1.
+ *        of 1.
  *
  * @return An initialized OFData
  */
@@ -220,7 +220,7 @@ OF_OPTIONS(OFDataSearchOptions) {
 
 /**
  * @brief Initializes an already allocated OFData to be empty with the
- *	  specified item size.
+ *        specified item size.
  *
  * @param itemSize The size of a single element in the OFData
  * @return An initialized OFData
@@ -229,7 +229,7 @@ OF_OPTIONS(OFDataSearchOptions) {
 
 /**
  * @brief Initializes an already allocated OFData with the specified `count`
- *	  items of size 1.
+ *        items of size 1.
  *
  * @param items The items to store in the OFData
  * @param count The number of items
@@ -239,7 +239,7 @@ OF_OPTIONS(OFDataSearchOptions) {
 
 /**
  * @brief Initializes an already allocated OFData with the specified `count`
- *	  items of the specified size.
+ *        items of the specified size.
  *
  * @param items The items to store in the OFData
  * @param count The number of items
@@ -247,13 +247,13 @@ OF_OPTIONS(OFDataSearchOptions) {
  * @return An initialized OFData
  */
 - (instancetype)initWithItems: (const void *)items
-			count: (size_t)count
-		     itemSize: (size_t)itemSize;
+                        count: (size_t)count
+                     itemSize: (size_t)itemSize;
 
 /**
  * @brief Initializes an already allocated OFData with the specified `count`
- *	  items of size 1 by taking over ownership of the specified items
- *	  pointer.
+ *        items of size 1 by taking over ownership of the specified items
+ *        pointer.
  *
  * If initialization fails for whatever reason, the passed memory is *not*
  * freed if `freeWhenDone` is true.
@@ -261,17 +261,17 @@ OF_OPTIONS(OFDataSearchOptions) {
  * @param items The items to store in the OFData
  * @param count The number of items
  * @param freeWhenDone Whether to free the pointer when it is no longer needed
- *		       by the OFData
+ *                     by the OFData
  * @return An initialized OFData
  */
 - (instancetype)initWithItemsNoCopy: (void *)items
-			      count: (size_t)count
-		       freeWhenDone: (bool)freeWhenDone;
+                              count: (size_t)count
+                       freeWhenDone: (bool)freeWhenDone;
 
 /**
  * @brief Initializes an already allocated OFData with the specified `count`
- *	  items of the specified size by taking ownership of the specified
- *	  items pointer.
+ *        items of the specified size by taking ownership of the specified
+ *        items pointer.
  *
  * If initialization fails for whatever reason, the passed memory is *not*
  * freed if `freeWhenDone` is true.
@@ -280,18 +280,18 @@ OF_OPTIONS(OFDataSearchOptions) {
  * @param count The number of items
  * @param itemSize The item size of a single item in bytes
  * @param freeWhenDone Whether to free the pointer when it is no longer needed
- *		       by the OFData
+ *                     by the OFData
  * @return An initialized OFData
  */
 - (instancetype)initWithItemsNoCopy: (void *)items
-			      count: (size_t)count
-			   itemSize: (size_t)itemSize
-		       freeWhenDone: (bool)freeWhenDone;
+                              count: (size_t)count
+                           itemSize: (size_t)itemSize
+                       freeWhenDone: (bool)freeWhenDone;
 
 #ifdef OF_HAVE_FILES
 /**
  * @brief Initializes an already allocated OFData with an item size of 1,
- *	  containing the data of the specified file.
+ *        containing the data of the specified file.
  *
  * @param path The path of the file
  * @return An initialized OFData
@@ -301,7 +301,7 @@ OF_OPTIONS(OFDataSearchOptions) {
 
 /**
  * @brief Initializes an already allocated OFData with an item size of 1,
- *	  containing the data of the specified IRI.
+ *        containing the data of the specified IRI.
  *
  * @param IRI The IRI to the contents for the OFData
  * @return A new autoreleased OFData
@@ -310,23 +310,23 @@ OF_OPTIONS(OFDataSearchOptions) {
 
 /**
  * @brief Initializes an already allocated OFData with an item size of 1,
- *	  containing the data of the hex string representation.
+ *        containing the data of the hex string representation.
  *
  * @param string The hex string representation of the data
  * @return A new autoreleased OFData
  * @throw OFInvalidFormatException The specified string is not correctly
- *				   formatted
+ *                                 formatted
  */
 - (instancetype)initWithStringRepresentation: (OFString *)string;
 
 /**
  * @brief Initializes an already allocated OFData with an item size of 1,
- *	  containing the data of the Base64-encoded string.
+ *        containing the data of the Base64-encoded string.
  *
  * @param string The string with the Base64-encoded data
  * @return An initialized OFData
  * @throw OFInvalidFormatException The specified string is not correctly
- *				   formatted
+ *                                 formatted
  */
 - (instancetype)initWithBase64EncodedString: (OFString *)string;
 
@@ -361,11 +361,11 @@ OF_OPTIONS(OFDataSearchOptions) {
  * @param options Options modifying search behavior
  * @param range The range in which to search
  * @return The range of the first occurrence of the data or a range with
- *	   `OFNotFound` as start position if it was not found.
+ *         @ref OFNotFound as start position if it was not found.
  */
 - (OFRange)rangeOfData: (OFData *)data
-	       options: (OFDataSearchOptions)options
-		 range: (OFRange)range;
+               options: (OFDataSearchOptions)options
+                 range: (OFRange)range;
 
 #ifdef OF_HAVE_FILES
 /**

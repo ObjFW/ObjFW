@@ -29,114 +29,112 @@
 @synthesize additionalRecords = _additionalRecords;
 
 + (instancetype)responseWithDomainName: (OFString *)domainName
-			 answerRecords: (OFDNSResponseRecords)answerRecords
-		      authorityRecords: (OFDNSResponseRecords)authorityRecords
-		     additionalRecords: (OFDNSResponseRecords)additionalRecords
+                         answerRecords: (OFDNSResponseRecords)answerRecords
+                      authorityRecords: (OFDNSResponseRecords)authorityRecords
+                     additionalRecords: (OFDNSResponseRecords)additionalRecords
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithDomainName: domainName
-			       answerRecords: answerRecords
-			    authorityRecords: authorityRecords
-			   additionalRecords: additionalRecords]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithDomainName: domainName
+                         answerRecords: answerRecords
+                      authorityRecords: authorityRecords
+                     additionalRecords: additionalRecords]);
 }
 
 - (instancetype)initWithDomainName: (OFString *)domainName
-		     answerRecords: (OFDNSResponseRecords)answerRecords
-		  authorityRecords: (OFDNSResponseRecords)authorityRecords
-		 additionalRecords: (OFDNSResponseRecords)additionalRecords
+                     answerRecords: (OFDNSResponseRecords)answerRecords
+                  authorityRecords: (OFDNSResponseRecords)authorityRecords
+                 additionalRecords: (OFDNSResponseRecords)additionalRecords
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_domainName = [domainName copy];
-		_answerRecords = [answerRecords copy];
-		_authorityRecords = [authorityRecords copy];
-		_additionalRecords = [additionalRecords copy];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _domainName = [domainName copy];
+        _answerRecords = [answerRecords copy];
+        _authorityRecords = [authorityRecords copy];
+        _additionalRecords = [additionalRecords copy];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (void)dealloc
 {
-	objc_release(_domainName);
-	objc_release(_answerRecords);
-	objc_release(_authorityRecords);
-	objc_release(_additionalRecords);
+    objc_release(_domainName);
+    objc_release(_answerRecords);
+    objc_release(_authorityRecords);
+    objc_release(_additionalRecords);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (bool)isEqual: (id)object
 {
-	OFDNSResponse *response;
+    if (object == self)
+        return true;
 
-	if (object == self)
-		return true;
+    if (![object isKindOfClass: [OFDNSResponse class]])
+        return false;
 
-	if (![object isKindOfClass: [OFDNSResponse class]])
-		return false;
+    OFDNSResponse *response = object;
 
-	response = object;
+    if (response->_domainName != _domainName &&
+      ![response->_domainName isEqual: _domainName])
+        return false;
+    if (response->_answerRecords != _answerRecords &&
+      ![response->_answerRecords isEqual: _answerRecords])
+        return false;
+    if (response->_authorityRecords != _authorityRecords &&
+      ![response->_authorityRecords isEqual: _authorityRecords])
+        return false;
+    if (response->_additionalRecords != _additionalRecords &&
+      ![response->_additionalRecords isEqual: _additionalRecords])
+        return false;
 
-	if (response->_domainName != _domainName &&
-	    ![response->_domainName isEqual: _domainName])
-		return false;
-	if (response->_answerRecords != _answerRecords &&
-	    ![response->_answerRecords isEqual: _answerRecords])
-		return false;
-	if (response->_authorityRecords != _authorityRecords &&
-	    ![response->_authorityRecords isEqual: _authorityRecords])
-		return false;
-	if (response->_additionalRecords != _additionalRecords &&
-	    ![response->_additionalRecords isEqual: _additionalRecords])
-		return false;
-
-	return true;
+    return true;
 }
 
 - (unsigned long)hash
 {
-	unsigned long hash;
+    unsigned long hash;
 
-	OFHashInit(&hash);
-	OFHashAddHash(&hash, _domainName.hash);
-	OFHashAddHash(&hash, [_answerRecords hash]);
-	OFHashAddHash(&hash, [_authorityRecords hash]);
-	OFHashAddHash(&hash, [_additionalRecords hash]);
-	OFHashFinalize(&hash);
+    OFHashInit(&hash);
+    OFHashAddHash(&hash, _domainName.hash);
+    OFHashAddHash(&hash, [_answerRecords hash]);
+    OFHashAddHash(&hash, [_authorityRecords hash]);
+    OFHashAddHash(&hash, [_additionalRecords hash]);
+    OFHashFinalize(&hash);
 
-	return hash;
+    return hash;
 }
 
 - (OFString *)description
 {
-	OFString *answerRecords = [_answerRecords.description
-	    stringByReplacingOccurrencesOfString: @"\n"
-				      withString: @"\n\t"];
-	OFString *authorityRecords = [_authorityRecords.description
-	    stringByReplacingOccurrencesOfString: @"\n"
-				      withString: @"\n\t"];
-	OFString *additionalRecords = [_additionalRecords.description
-	    stringByReplacingOccurrencesOfString: @"\n"
-				      withString: @"\n\t"];
+    OFString *answerRecords = [_answerRecords.description
+      stringByReplacingOccurrencesOfString: @"\n"
+                                withString: @"\n\t"];
+    OFString *authorityRecords = [_authorityRecords.description
+      stringByReplacingOccurrencesOfString: @"\n"
+                                withString: @"\n\t"];
+    OFString *additionalRecords = [_additionalRecords.description
+      stringByReplacingOccurrencesOfString: @"\n"
+                                withString: @"\n\t"];
 
-	return [OFString stringWithFormat:
-	    @"<%@:\n"
-	    @"\tDomain name = %@\n"
-	    @"\tAnswer records = %@\n"
-	    @"\tAuthority records = %@\n"
-	    @"\tAdditional records = %@\n"
-	    @">",
-	    self.className, _domainName, answerRecords, authorityRecords,
-	    additionalRecords];
+    return [OFString stringWithFormat:
+      @"<%@:\n"
+      @"\tDomain name = %@\n"
+      @"\tAnswer records = %@\n"
+      @"\tAuthority records = %@\n"
+      @"\tAdditional records = %@\n"
+      @">",
+      self.className, _domainName, answerRecords, authorityRecords,
+      additionalRecords];
 }
 @end

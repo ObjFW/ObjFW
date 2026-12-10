@@ -44,24 +44,24 @@
 #import "OFUnsupportedProtocolException.h"
 
 static const OFRunLoopMode geminiClientRunLoopMode =
-    @"OFGeminiClientRunLoopMode";
+  @"OFGeminiClientRunLoopMode";
 static const unsigned int defaultRedirects = 10;
 static OFCharacterSet *whitespaceCS, *nonWhitespaceCS;
 
 @interface OFGeminiClientRequestHandler: OFObject <OFTCPSocketDelegate,
-    OFTLSStreamDelegate>
+  OFTLSStreamDelegate>
 {
 @public
-	OFGeminiClient *_client;
-	OFGeminiRequest *_request;
-	unsigned int _redirects;
-	unsigned char _statusCode;
-	OFString *_metadata;
+    OFGeminiClient *_client;
+    OFGeminiRequest *_request;
+    unsigned int _redirects;
+    unsigned char _statusCode;
+    OFString *_metadata;
 }
 
 - (instancetype)initWithClient: (OFGeminiClient *)client
-		       request: (OFGeminiRequest *)request
-		     redirects: (unsigned int)redirects OF_DIRECT;
+                       request: (OFGeminiRequest *)request
+                     redirects: (unsigned int)redirects OF_DIRECT;
 - (void)raiseException: (id)exception OF_DIRECT;
 - (void)startWithRunLoopMode: (OFRunLoopMode)runLoopMode;
 - (void)handleStream: (OFStream *)stream;
@@ -70,7 +70,7 @@ static OFCharacterSet *whitespaceCS, *nonWhitespaceCS;
 OF_DIRECT_MEMBERS
 @interface OFGeminiClientResponse: OFGeminiResponse <OFReadyForReadingObserving>
 {
-	OFStream *_stream;
+    OFStream *_stream;
 }
 
 - (instancetype)initWithStream: (OFStream *)stream;
@@ -80,10 +80,10 @@ OF_DIRECT_MEMBERS
 @interface OFGeminiClientPerformDelegate: OFObject <OFGeminiClientDelegate>
 {
 @public
-	bool _done;
-	OFObject <OFGeminiClientDelegate> *_delegate;
-	OFGeminiResponse *_response;
-	id _exception;
+    bool _done;
+    OFObject <OFGeminiClientDelegate> *_delegate;
+    OFGeminiResponse *_response;
+    id _exception;
 }
 
 - (instancetype)initWithDelegate: (OFObject <OFGeminiClientDelegate> *)delegate;
@@ -92,443 +92,418 @@ OF_DIRECT_MEMBERS
 static bool
 defaultShouldFollow(OFIRI *fromIRI, OFIRI *toIRI)
 {
-	return [toIRI.scheme isEqual: @"gemini"];
+    return [toIRI.scheme isEqual: @"gemini"];
 }
 
 @implementation OFGeminiClientRequestHandler
 - (instancetype)initWithClient: (OFGeminiClient *)client
-		       request: (OFGeminiRequest *)request
-		     redirects: (unsigned int)redirects
+                       request: (OFGeminiRequest *)request
+                     redirects: (unsigned int)redirects
 {
-	self = [super init];
+    self = [super init];
 
-	_client = objc_retain(client);
-	_request = objc_retain(request);
-	_redirects = redirects;
+    _client = objc_retain(client);
+    _request = objc_retain(request);
+    _redirects = redirects;
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_client);
-	objc_release(_request);
-	objc_release(_metadata);
+    objc_release(_client);
+    objc_release(_request);
+    objc_release(_metadata);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (void)raiseException: (id)exception
 {
-	[_client cancelAsyncRequests];
-	_client->_inProgress = false;
+    [_client cancelAsyncRequests];
+    _client->_inProgress = false;
 
-	[_client->_delegate client: _client
-		 didPerformRequest: _request
-			  response: nil
-			 exception: exception];
+    [_client->_delegate client: _client
+             didPerformRequest: _request
+                      response: nil
+                     exception: exception];
 }
 
 - (void)startWithRunLoopMode: (OFRunLoopMode)runLoopMode
 {
-	@try {
-		OFIRI *IRI = _request.IRI;
-		OFTCPSocket *sock;
-		uint16_t port = 1965;
-		OFNumber *IRIPort;
+    @try {
+        OFIRI *IRI = _request.IRI;
 
-		objc_release(_client->_streamToCancel);
-		_client->_streamToCancel = nil;
+        objc_release(_client->_streamToCancel);
+        _client->_streamToCancel = nil;
 
-		sock = [OFTCPSocket socket];
-		sock.allowsIPv4 = _client.allowsIPv4;
-		sock.allowsIPv6 = _client.allowsIPv6;
-		sock.allowsMPTCP = _client.allowsMPTCP;
+        OFTCPSocket *sock = [OFTCPSocket socket];
+        sock.allowsIPv4 = _client.allowsIPv4;
+        sock.allowsIPv6 = _client.allowsIPv6;
+        sock.allowsMPTCP = _client.allowsMPTCP;
 
-		IRIPort = IRI.port;
-		if (IRIPort != nil)
-			port = IRIPort.unsignedShortValue;
+        uint16_t port = 1965;
+        OFNumber *IRIPort = IRI.port;
+        if (IRIPort != nil)
+            port = IRIPort.unsignedShortValue;
 
-		sock.delegate = self;
-		[sock asyncConnectToHost: IRI.host
-				    port: port
-			     runLoopMode: runLoopMode];
-		_client->_streamToCancel = objc_retain(sock);
-	} @catch (id e) {
-		[self raiseException: e];
-	}
+        sock.delegate = self;
+        [sock asyncConnectToHost: IRI.host port: port runLoopMode: runLoopMode];
+        _client->_streamToCancel = objc_retain(sock);
+    } @catch (id e) {
+        [self raiseException: e];
+    }
 }
 
 -     (void)socket: (OFTCPSocket *)sock
   didConnectToHost: (OFString *)host
-	      port: (uint16_t)port
-	 exception: (id)exception
+              port: (uint16_t)port
+         exception: (id)exception
 {
-	OFRunLoop *runLoop = [OFRunLoop currentRunLoop];
-	OFTLSStream *TLSStream;
-	OFString *TLSHost;
+    OFRunLoop *runLoop = [OFRunLoop currentRunLoop];
 
-	objc_release(_client->_streamToCancel);
-	_client->_streamToCancel = nil;
+    objc_release(_client->_streamToCancel);
+    _client->_streamToCancel = nil;
 
-	if (exception != nil) {
-		[self raiseException: exception];
-		return;
-	}
+    if (exception != nil) {
+        [self raiseException: exception];
+        return;
+    }
 
-	if ([_client->_delegate respondsToSelector:
-	    @selector(client:didCreateTCPSocket:request:)])
-		[_client->_delegate client: _client
-			didCreateTCPSocket: sock
-				   request: _request];
+    if ([_client->_delegate respondsToSelector:
+      @selector(client:didCreateTCPSocket:request:)])
+        [_client->_delegate client: _client
+                didCreateTCPSocket: sock
+                           request: _request];
 
-	@try {
-		TLSStream = [OFTLSStream streamWithStream: sock];
-	} @catch (OFNotImplementedException *e) {
-		[self raiseException: [OFUnsupportedProtocolException
-		    exceptionWithIRI: _request.IRI]];
-		return;
-	}
+    OFTLSStream *TLSStream;
+    @try {
+        TLSStream = [OFTLSStream streamWithStream: sock];
+    } @catch (OFNotImplementedException *e) {
+        [self raiseException: [OFUnsupportedProtocolException
+            exceptionWithIRI: _request.IRI]];
+        return;
+    }
 
-	TLSStream.certificateChain = _request.certificateChain;
-	TLSStream.privateKey = _request.privateKey;
+    TLSStream.certificateChain = _request.certificateChain;
+    TLSStream.privateKey = _request.privateKey;
 
-	if ([_client->_delegate respondsToSelector:
-	    @selector(client:didCreateTLSStream:request:)])
-		[_client->_delegate client: _client
-			didCreateTLSStream: TLSStream
-				   request: _request];
+    if ([_client->_delegate respondsToSelector:
+      @selector(client:didCreateTLSStream:request:)])
+        [_client->_delegate client: _client
+                didCreateTLSStream: TLSStream
+                           request: _request];
 
-	TLSStream.delegate = self;
+    TLSStream.delegate = self;
 
-	TLSHost =
-	    _request.IRI.IRIByAddingPercentEncodingForUnicodeCharacters.host;
-	[TLSStream
-	    asyncPerformClientHandshakeWithHost: TLSHost
-				    runLoopMode: runLoop.currentMode];
-	_client->_streamToCancel = objc_retain(TLSStream);
+    OFString *TLSHost =
+      _request.IRI.IRIByAddingPercentEncodingForUnicodeCharacters.host;
+    [TLSStream asyncPerformClientHandshakeWithHost: TLSHost
+                                       runLoopMode: runLoop.currentMode];
+    _client->_streamToCancel = objc_retain(TLSStream);
 }
 
--		       (void)stream: (OFTLSStream *)stream
+-                      (void)stream: (OFTLSStream *)stream
   didPerformClientHandshakeWithHost: (OFString *)host
-			  exception: (id)exception
+                          exception: (id)exception
 {
-	OFRunLoop *runLoop = [OFRunLoop currentRunLoop];
-	OFTimer *timer;
+    OFRunLoop *runLoop = [OFRunLoop currentRunLoop];
 
-	if (exception != nil) {
-		[self raiseException: exception];
-		return;
-	}
+    if (exception != nil) {
+        [self raiseException: exception];
+        return;
+    }
 
-	timer = [OFTimer
-	    timerWithTimeInterval: 0
-			   target: self
-			 selector: @selector(handleStream:)
-			   object: stream
-			  repeats: false];
-	[runLoop addTimer: timer forMode: runLoop.currentMode];
+    OFTimer *timer = [OFTimer timerWithTimeInterval: 0
+                                             target: self
+                                           selector: @selector(handleStream:)
+                                             object: stream
+                                            repeats: false];
+    [runLoop addTimer: timer forMode: runLoop.currentMode];
 }
 
 - (void)handleStream: (OFStream *)stream
 {
-	@try {
-		OFString *request =
-		    [OFString stringWithFormat: @"%@\r\n", _request.IRI.string];
-		OFRunLoopMode runLoopMode =
-		    [OFRunLoop currentRunLoop].currentMode;
+    @try {
+        OFString *request =
+          [OFString stringWithFormat: @"%@\r\n", _request.IRI.string];
+        OFRunLoopMode runLoopMode = [OFRunLoop currentRunLoop].currentMode;
 
-		[stream setMaxStringReadLength: 1024];
-		[stream asyncWriteString: request
-				encoding: OFStringEncodingUTF8
-			     runLoopMode: runLoopMode];
-	} @catch (id e) {
-		[self raiseException: e];
-		return;
-	}
+        [stream setMaxStringReadLength: 1024];
+        [stream asyncWriteString: request
+                        encoding: OFStringEncodingUTF8
+                     runLoopMode: runLoopMode];
+    } @catch (id e) {
+        [self raiseException: e];
+        return;
+    }
 }
 
 - (OFString *)stream: (OFStream *)stream
       didWriteString: (OFString *)string
-	    encoding: (OFStringEncoding)encoding
-	bytesWritten: (size_t)bytesWritten
-	   exception: (id)exception
+            encoding: (OFStringEncoding)encoding
+        bytesWritten: (size_t)bytesWritten
+           exception: (id)exception
 {
-	OFRunLoopMode runLoopMode = [OFRunLoop currentRunLoop].currentMode;
+    OFRunLoopMode runLoopMode = [OFRunLoop currentRunLoop].currentMode;
 
-	if (exception != nil) {
-		[self raiseException: exception];
-		return nil;
-	}
+    if (exception != nil) {
+        [self raiseException: exception];
+        return nil;
+    }
 
-	[stream asyncReadLineWithEncoding: OFStringEncodingUTF8
-			      runLoopMode: runLoopMode];
-	return nil;
+    [stream asyncReadLineWithEncoding: OFStringEncodingUTF8
+                          runLoopMode: runLoopMode];
+    return nil;
 }
 
 - (bool)stream: (OFStream *)stream
    didReadLine: (OFString *)line
      exception: (id)exception
 {
-	OFRunLoop *runLoop = [OFRunLoop currentRunLoop];
-	OFRange range;
-	unsigned char statusCode;
-	OFString *metadata = nil, *statusCodeString;
-	OFGeminiClientResponse *response;
-	OFTimer *timer;
+    OFRunLoop *runLoop = [OFRunLoop currentRunLoop];
 
-	if (exception != nil) {
-		[self raiseException: exception];
-		return false;
-	}
+    if (exception != nil) {
+        [self raiseException: exception];
+        return false;
+    }
 
-	range = [line rangeOfCharacterFromSet: whitespaceCS];
-	if (range.location != OFNotFound) {
-		size_t firstSpacePos = range.location;
-		OFRange range2;
+    OFString *statusCodeString, *metadata = nil;
+    OFRange range = [line rangeOfCharacterFromSet: whitespaceCS];
+    if (range.location != OFNotFound) {
+        size_t firstSpacePos = range.location;
 
-		range.length = line.length - range.location;
+        range.length = line.length - range.location;
+        OFRange range2 = [line rangeOfCharacterFromSet: nonWhitespaceCS
+                                               options: 0
+                                                 range: range];
+        if (range2.location != OFNotFound) {
+            range.location = range2.location;
+            range.length = line.length - range.location;
+        }
 
-		range2 = [line rangeOfCharacterFromSet: nonWhitespaceCS
-					       options: 0
-						 range: range];
-		if (range2.location != OFNotFound) {
-			range.location = range2.location;
-			range.length = line.length - range.location;
-		}
+        statusCodeString = [line substringToIndex: firstSpacePos];
+        metadata = [line substringWithRange: range];
+    } else
+        statusCodeString = line;
 
-		statusCodeString = [line substringToIndex: firstSpacePos];
-		metadata = [line substringWithRange: range];
-	} else
-		statusCodeString = line;
+    unsigned char statusCode;
+    @try {
+        statusCode = statusCodeString.unsignedCharValue;
+    } @catch (OFInvalidFormatException *e) {
+        [self raiseException: [OFInvalidServerResponseException exception]];
+        return false;
+    } @catch (OFOutOfRangeException *e) {
+        [self raiseException: [OFInvalidServerResponseException exception]];
+        return false;
+    }
 
-	@try {
-		statusCode = statusCodeString.unsignedCharValue;
-	} @catch (OFInvalidFormatException *e) {
-		[self raiseException:
-		    [OFInvalidServerResponseException exception]];
-		return false;
-	} @catch (OFOutOfRangeException *e) {
-		[self raiseException:
-		    [OFInvalidServerResponseException exception]];
-		return false;
-	}
+    if (statusCode < 10 || statusCode > 69) {
+        [self raiseException: [OFInvalidServerResponseException exception]];
+        return false;
+    }
 
-	if (statusCode < 10 || statusCode > 69) {
-		[self raiseException:
-		    [OFInvalidServerResponseException exception]];
-		return false;
-	}
+    OFGeminiClientResponse *response =
+      objc_autorelease([[OFGeminiClientResponse alloc] initWithStream: stream]);
+    response.statusCode = statusCode;
+    response.metadata = metadata;
 
-	response = objc_autorelease([[OFGeminiClientResponse alloc]
-	    initWithStream: stream]);
-	response.statusCode = statusCode;
-	response.metadata = metadata;
+    switch (statusCode / 10) {
+    case 2:
+        exception = nil;
+        break;
+    case 3:
+        if (_redirects > 0) {
+            OFIRI *IRI;
+            @try {
+                IRI = [OFIRI IRIWithString: metadata
+                             relativeToIRI: _request.IRI];
+            } @catch (OFInvalidFormatException *e) {
+                [self raiseException: e];
+                return false;
+            }
 
-	switch (statusCode / 10) {
-	case 2:
-		exception = nil;
-		break;
-	case 3:
-		if (_redirects > 0) {
-			OFIRI *IRI;
-			bool follow;
+            bool follow;
+            if ([_client->_delegate respondsToSelector:
+              @selector(client:shouldFollowRedirectToIRI:request:statusCode:)])
+                follow = [_client->_delegate
+                                     client: _client
+                  shouldFollowRedirectToIRI: IRI
+                                    request: _request
+                                 statusCode: statusCode];
+            else
+                follow = defaultShouldFollow(_request.IRI, IRI);
 
-			@try {
-				IRI = [OFIRI IRIWithString: metadata
-					     relativeToIRI: _request.IRI];
-			} @catch (OFInvalidFormatException *e) {
-				[self raiseException: e];
-				return false;
-			}
+            if (follow) {
+                _redirects--;
 
-			if ([_client->_delegate respondsToSelector:
-			    @selector(client:shouldFollowRedirectToIRI:request:
-			    statusCode:)])
-				follow = [_client->_delegate
-						       client: _client
-				    shouldFollowRedirectToIRI: IRI
-						      request: _request
-						   statusCode: statusCode];
-			else
-				follow = defaultShouldFollow(_request.IRI, IRI);
+                OFGeminiRequest *newRequest = objc_autorelease([_request copy]);
+                newRequest.IRI = IRI;
 
-			if (follow) {
-				SEL selector = @selector(startWithRunLoopMode:);
-				OFGeminiRequest *newRequest =
-				    objc_autorelease([_request copy]);
+                objc_release(_request);
+                _request = objc_retain(newRequest);
 
-				_redirects--;
+                OFTimer *timer = [OFTimer
+                  timerWithTimeInterval: 0
+                                 target: self
+                               selector: @selector(startWithRunLoopMode:)
+                                 object: runLoop.currentMode
+                                repeats: false];
+                [runLoop addTimer: timer forMode: runLoop.currentMode];
+                return false;
+            }
+        }
+    default:
+        exception = [OFGeminiRequestFailedException
+          exceptionWithRequest: _request
+                      response: response];
+    }
 
-				newRequest.IRI = IRI;
+    _client->_inProgress = false;
 
-				objc_release(_request);
-				_request = objc_retain(newRequest);
-
-				timer = [OFTimer
-				    timerWithTimeInterval: 0
-						   target: self
-						 selector: selector
-						   object: runLoop.currentMode
-						  repeats: false];
-				[runLoop addTimer: timer
-					  forMode: runLoop.currentMode];
-				return false;
-			}
-		}
-	default:
-		exception = [OFGeminiRequestFailedException
-		    exceptionWithRequest: _request
-				response: response];
-	}
-
-	_client->_inProgress = false;
-
-	timer = [OFTimer
-	    timerWithTimeInterval: 0
-			   target: _client->_delegate
-			 selector: @selector(client:didPerformRequest:response:
-				       exception:)
-			   object: _client
-			   object: _request
-			   object: response
-			   object: exception
-			  repeats: false];
-	[runLoop addTimer: timer forMode: runLoop.currentMode];
-	return false;
+    OFTimer *timer = [OFTimer
+      timerWithTimeInterval: 0
+                     target: _client->_delegate
+                   selector: @selector(client:didPerformRequest:response:
+                               exception:)
+                     object: _client
+                     object: _request
+                     object: response
+                     object: exception
+                    repeats: false];
+    [runLoop addTimer: timer forMode: runLoop.currentMode];
+    return false;
 }
 @end
 
 @implementation OFGeminiClientResponse
 - (instancetype)initWithStream: (OFStream *)stream
 {
-	self = [super init];
+    self = [super init];
 
-	_stream = objc_retain(stream);
+    _stream = objc_retain(stream);
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	if (_stream != nil)
-		[_stream close];
+    if (_stream != nil)
+        [_stream close];
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (size_t)lowlevelReadIntoBuffer: (void *)buffer length: (size_t)length
 {
-	if (_stream == nil)
-		@throw [OFNotOpenException exceptionWithObject: self];
+    if (_stream == nil)
+        @throw [OFNotOpenException exceptionWithObject: self];
 
-	return [_stream readIntoBuffer: buffer length: length];
+    return [_stream readIntoBuffer: buffer length: length];
 }
 
 - (bool)lowlevelIsAtEndOfStream
 {
-	if (_stream == nil)
-		@throw [OFNotOpenException exceptionWithObject: self];
+    if (_stream == nil)
+        @throw [OFNotOpenException exceptionWithObject: self];
 
-	return _stream.atEndOfStream;
+    return _stream.atEndOfStream;
 }
 
 - (int)fileDescriptorForReading
 {
-	if (_stream == nil)
-		return -1;
+    if (_stream == nil)
+        return -1;
 
-	return ((OFStream <OFReadyForReadingObserving> *)_stream)
-	    .fileDescriptorForReading;
+    return ((OFStream <OFReadyForReadingObserving> *)_stream)
+      .fileDescriptorForReading;
 }
 
 - (bool)lowlevelHasDataInReadBuffer
 {
-	return _stream.hasDataInReadBuffer;
+    return _stream.hasDataInReadBuffer;
 }
 
 - (void)close
 {
-	if (_stream == nil)
-		@throw [OFNotOpenException exceptionWithObject: self];
+    if (_stream == nil)
+        @throw [OFNotOpenException exceptionWithObject: self];
 
-	objc_release(_stream);
-	_stream = nil;
+    objc_release(_stream);
+    _stream = nil;
 
-	[super close];
+    [super close];
 }
 @end
 
 @implementation OFGeminiClientPerformDelegate
 - (instancetype)initWithDelegate: (OFObject <OFGeminiClientDelegate> *)delegate
 {
-	self = [super init];
+    self = [super init];
 
-	_delegate = delegate;
+    _delegate = delegate;
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_response);
-	objc_release(_exception);
+    objc_release(_response);
+    objc_release(_exception);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 -      (void)client: (OFGeminiClient *)client
   didPerformRequest: (OFGeminiRequest *)request
-	   response: (OFGeminiResponse *)response
-	  exception: (id)exception
+           response: (OFGeminiResponse *)response
+          exception: (id)exception
 {
-	[_delegate     client: client
-	    didPerformRequest: request
-		     response: response
-		    exception: exception];
+    [_delegate   client: client
+      didPerformRequest: request
+               response: response
+              exception: exception];
 
-	_done = true;
-	_response = objc_retain(response);
-	_exception = objc_retain(exception);
+    _done = true;
+    _response = objc_retain(response);
+    _exception = objc_retain(exception);
 }
 
--	(void)client: (OFGeminiClient *)client
+-      (void)client: (OFGeminiClient *)client
   didCreateTCPSocket: (OFTCPSocket *)TCPSocket
-	     request: (OFGeminiRequest *)request
-
+             request: (OFGeminiRequest *)request
 {
-	if ([_delegate respondsToSelector:
-	    @selector(client:didCreateTCPSocket:request:)])
-		[_delegate	client: client
-		    didCreateTCPSocket: TCPSocket
-			       request: request];
+    if ([_delegate respondsToSelector:
+      @selector(client:didCreateTCPSocket:request:)])
+        [_delegate    client: client
+          didCreateTCPSocket: TCPSocket
+                     request: request];
 }
 
--	(void)client: (OFGeminiClient *)client
+-       (void)client: (OFGeminiClient *)client
   didCreateTLSStream: (OFTLSStream *)TLSStream
-	     request: (OFGeminiRequest *)request
+             request: (OFGeminiRequest *)request
 {
-	if ([_delegate respondsToSelector:
-	    @selector(client:didCreateTLSStream:request:)])
-		[_delegate	client: client
-		    didCreateTLSStream: TLSStream
-			       request: request];
+    if ([_delegate respondsToSelector:
+      @selector(client:didCreateTLSStream:request:)])
+        [_delegate    client: client
+          didCreateTLSStream: TLSStream
+                     request: request];
 }
 
--	       (bool)client: (OFGeminiClient *)client
+-              (bool)client: (OFGeminiClient *)client
   shouldFollowRedirectToIRI: (OFIRI *)IRI
-		    request: (OFGeminiRequest *)request
-		 statusCode: (unsigned char)statusCode
-
+                    request: (OFGeminiRequest *)request
+                 statusCode: (unsigned char)statusCode
 {
-	if ([_delegate respondsToSelector:
-	    @selector(client:shouldFollowRedirectToIRI:request:statusCode:)])
-		return [_delegate      client: client
-		    shouldFollowRedirectToIRI: IRI
-				      request: request
-				   statusCode: statusCode];
-	else
-		return defaultShouldFollow(request.IRI, IRI);
+    if ([_delegate respondsToSelector:
+      @selector(client:shouldFollowRedirectToIRI:request:statusCode:)])
+        return [_delegate    client: client
+          shouldFollowRedirectToIRI: IRI
+                            request: request
+                         statusCode: statusCode];
+    else
+        return defaultShouldFollow(request.IRI, IRI);
 }
 @end
 
@@ -538,131 +513,126 @@ defaultShouldFollow(OFIRI *fromIRI, OFIRI *toIRI)
 
 + (void)initialize
 {
-	if (self != [OFGeminiClient class])
-		return;
+    if (self != [OFGeminiClient class])
+        return;
 
-	void *pool = objc_autoreleasePoolPush();
-	whitespaceCS = [[OFCharacterSet alloc]
-	    initWithCharactersInString: @" \t"];
-	nonWhitespaceCS = objc_retain(whitespaceCS.invertedSet);
-	objc_autoreleasePoolPop(pool);
+    void *pool = objc_autoreleasePoolPush();
+    whitespaceCS = [[OFCharacterSet alloc] initWithCharactersInString: @" \t"];
+    nonWhitespaceCS = objc_retain(whitespaceCS.invertedSet);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (instancetype)init
 {
-	self = [super init];
+    self = [super init];
 
-	_allowsIPv4 = true;
+    _allowsIPv4 = true;
 #ifdef OF_HAVE_IPV6
-	_allowsIPv6 = true;
+    _allowsIPv6 = true;
 #endif
-	_allowsMPTCP = true;
+    _allowsMPTCP = true;
 
-	return self;
+    return self;
 }
 
 + (instancetype)client
 {
-	return objc_autoreleaseReturnValue([[self alloc] init]);
+    return objc_autoreleaseReturnValue([[self alloc] init]);
 }
 
 - (void)dealloc
 {
-	objc_release(_streamToCancel);
+    objc_release(_streamToCancel);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFGeminiResponse *)performRequest: (OFGeminiRequest *)request
 {
-	return [self performRequest: request redirects: defaultRedirects];
+    return [self performRequest: request redirects: defaultRedirects];
 }
 
 - (OFGeminiResponse *)performRequest: (OFGeminiRequest *)request
-			   redirects: (unsigned int)redirects
+                           redirects: (unsigned int)redirects
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFGeminiClientPerformDelegate *performDelegate = objc_autorelease(
-	    [[OFGeminiClientPerformDelegate alloc]
-	    initWithDelegate: _delegate]);
-	OFRunLoop *runLoop = [OFRunLoop currentRunLoop];
-	OFGeminiResponse *response;
+    void *pool = objc_autoreleasePoolPush();
+    OFGeminiClientPerformDelegate *performDelegate = objc_autorelease(
+      [[OFGeminiClientPerformDelegate alloc] initWithDelegate: _delegate]);
+    OFRunLoop *runLoop = [OFRunLoop currentRunLoop];
 
-	_delegate = performDelegate;
-	@try {
-		[self asyncPerformRequest: request
-				redirects: redirects
-			      runLoopMode: geminiClientRunLoopMode];
+    _delegate = performDelegate;
+    @try {
+        [self asyncPerformRequest: request
+                        redirects: redirects
+                      runLoopMode: geminiClientRunLoopMode];
 
-		while (!performDelegate->_done)
-			[runLoop runMode: geminiClientRunLoopMode
-			      beforeDate: nil];
+        while (!performDelegate->_done)
+            [runLoop runMode: geminiClientRunLoopMode beforeDate: nil];
 
-		/* Cleanup */
-		[runLoop runMode: geminiClientRunLoopMode
-		      beforeDate: [OFDate date]];
-	} @finally {
-		_delegate = performDelegate->_delegate;
-	}
+        /* Cleanup */
+        [runLoop runMode: geminiClientRunLoopMode beforeDate: [OFDate date]];
+    } @finally {
+        _delegate = performDelegate->_delegate;
+    }
 
-	if (performDelegate->_exception != nil)
-		@throw performDelegate->_exception;
+    if (performDelegate->_exception != nil)
+        @throw performDelegate->_exception;
 
-	response = objc_retain(performDelegate->_response);
+    OFGeminiResponse *response = objc_retain(performDelegate->_response);
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return objc_autoreleaseReturnValue(response);
+    return objc_autoreleaseReturnValue(response);
 }
 
 - (void)asyncPerformRequest: (OFGeminiRequest *)request
 {
-	[self asyncPerformRequest: request
-			redirects: defaultRedirects
-		      runLoopMode: OFDefaultRunLoopMode];
+    [self asyncPerformRequest: request
+                    redirects: defaultRedirects
+                  runLoopMode: OFDefaultRunLoopMode];
 }
 
 - (void)asyncPerformRequest: (OFGeminiRequest *)request
-		  redirects: (unsigned int)redirects
+                  redirects: (unsigned int)redirects
 {
-	[self asyncPerformRequest: request
-			redirects: redirects
-		      runLoopMode: OFDefaultRunLoopMode];
+    [self asyncPerformRequest: request
+                    redirects: redirects
+                  runLoopMode: OFDefaultRunLoopMode];
 }
 
 - (void)asyncPerformRequest: (OFGeminiRequest *)request
-		  redirects: (unsigned int)redirects
-		runLoopMode: (OFRunLoopMode)runLoopMode
+                  redirects: (unsigned int)redirects
+                runLoopMode: (OFRunLoopMode)runLoopMode
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFIRI *IRI = request.IRI;
+    void *pool = objc_autoreleasePoolPush();
+    OFIRI *IRI = request.IRI;
 
-	if (![IRI.scheme isEqual: @"gemini"])
-		@throw [OFUnsupportedProtocolException exceptionWithIRI: IRI];
+    if (![IRI.scheme isEqual: @"gemini"])
+        @throw [OFUnsupportedProtocolException exceptionWithIRI: IRI];
 
-	if (IRI.user != nil || IRI.password != nil)
-		@throw [OFInvalidArgumentException exception];
+    if (IRI.user != nil || IRI.password != nil)
+        @throw [OFInvalidArgumentException exception];
 
-	if (_inProgress)
-		@throw [OFAlreadyOpenException exceptionWithObject: self];
+    if (_inProgress)
+        @throw [OFAlreadyOpenException exceptionWithObject: self];
 
-	_inProgress = true;
+    _inProgress = true;
 
-	[[[[OFGeminiClientRequestHandler alloc]
-	    initWithClient: self
-		   request: request
-		 redirects: redirects] autorelease]
-	    startWithRunLoopMode: runLoopMode];
+    [[[[OFGeminiClientRequestHandler alloc]
+            initWithClient: self
+                   request: request
+                 redirects: redirects] autorelease]
+      startWithRunLoopMode: runLoopMode];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)cancelAsyncRequests
 {
-	[_streamToCancel cancelAsyncRequests];
-	objc_release(_streamToCancel);
-	_streamToCancel = nil;
+    [_streamToCancel cancelAsyncRequests];
+    objc_release(_streamToCancel);
+    _streamToCancel = nil;
 
-	_inProgress = false;
+    _inProgress = false;
 }
 @end

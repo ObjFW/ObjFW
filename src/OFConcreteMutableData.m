@@ -117,8 +117,8 @@
         _capacity = _count + count;
     }
 
-    OFMoveMemory(_items + (idx + count) * _itemSize,
-      _items + idx * _itemSize, (_count - idx) * _itemSize);
+    OFMoveMemory(_items + (idx + count) * _itemSize, _items + idx * _itemSize,
+      (_count - idx) * _itemSize);
     OFCopyMemory(_items + idx * _itemSize, items, count * _itemSize);
 
     _count += count;

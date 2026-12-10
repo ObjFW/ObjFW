@@ -513,8 +513,8 @@ SIGNAL_HANDLER(SIGUSR2)
         [_environment makeImmutable];
 
 #ifdef OF_MORPHOS
-        NewGetTaskAttrs(NULL, &_processID, sizeof(_processID),
-          TASKINFOTYPE_PID, TAG_END);
+        NewGetTaskAttrs(NULL, &_processID, sizeof(_processID), TASKINFOTYPE_PID,
+          TAG_END);
 #else
         _processID = (long)getpid();
 #endif

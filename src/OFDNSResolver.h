@@ -47,31 +47,31 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief An enum describing why resolving a host failed.
  */
 typedef enum {
-	/** An unknown error */
-	OFDNSResolverErrorCodeUnknown,
-	/** The query timed out */
-	OFDNSResolverErrorCodeTimeout,
-	/** The query was canceled */
-	OFDNSResolverErrorCodeCanceled,
-	/**
-	 * No result for the specified host with the specified type and class.
-	 *
-	 * This is only used in situations where this is an error, e.g. when
-	 * trying to connect to a host.
-	 */
-	OFDNSResolverErrorCodeNoResult,
-	/** The server considered the query to be malformed */
-	OFDNSResolverErrorCodeServerInvalidFormat,
-	/** The server was unable to process due to an internal error */
-	OFDNSResolverErrorCodeServerFailure,
-	/** The server returned an error that the domain does not exist */
-	OFDNSResolverErrorCodeServerNameError,
-	/** The server does not have support for the requested query */
-	OFDNSResolverErrorCodeServerNotImplemented,
-	/** The server refused the query */
-	OFDNSResolverErrorCodeServerRefused,
-	/** There was no name server to query */
-	OFDNSResolverErrorCodeNoNameServer
+    /** An unknown error */
+    OFDNSResolverErrorCodeUnknown,
+    /** The query timed out */
+    OFDNSResolverErrorCodeTimeout,
+    /** The query was canceled */
+    OFDNSResolverErrorCodeCanceled,
+    /**
+     * No result for the specified host with the specified type and class.
+     *
+     * This is only used in situations where this is an error, e.g. when trying
+     * to connect to a host.
+     */
+    OFDNSResolverErrorCodeNoResult,
+    /** The server considered the query to be malformed */
+    OFDNSResolverErrorCodeServerInvalidFormat,
+    /** The server was unable to process due to an internal error */
+    OFDNSResolverErrorCodeServerFailure,
+    /** The server returned an error that the domain does not exist */
+    OFDNSResolverErrorCodeServerNameError,
+    /** The server does not have support for the requested query */
+    OFDNSResolverErrorCodeServerNotImplemented,
+    /** The server refused the query */
+    OFDNSResolverErrorCodeServerRefused,
+    /** There was no name server to query */
+    OFDNSResolverErrorCodeNoNameServer
 } OFDNSResolverErrorCode;
 
 /**
@@ -87,12 +87,12 @@ typedef enum {
  * @param query The query performed by the resolver
  * @param response The response from the DNS server, or nil on error
  * @param exception An exception that happened during resolving, or nil on
- *		    success
+ *                  success
  */
 -  (void)resolver: (OFDNSResolver *)resolver
   didPerformQuery: (OFDNSQuery *)query
-	 response: (nullable OFDNSResponse *)response
-	exception: (nullable id)exception;
+         response: (nullable OFDNSResponse *)response
+        exception: (nullable id)exception;
 @end
 
 /**
@@ -103,13 +103,13 @@ typedef enum {
 @protocol OFDNSResolverHostDelegate <OFObject>
 /**
  * @brief This method is called when a DNS resolver resolved a host to
- *	  addresses.
+ *        addresses.
  *
  * @param resolver The acting resolver
  * @param host The host the resolver resolved
  * @param addresses OFData containing several OFSocketAddress
  * @param exception The exception that occurred during resolving, or nil on
- *		    success
+ *                  success
  */
 - (void)resolver: (OFDNSResolver *)resolver
   didResolveHost: (OFString *)host
@@ -123,27 +123,27 @@ typedef enum {
  * @brief A class for resolving DNS names.
  *
  * @note If you change any of the properties, make sure to set
- *	 @ref configReloadInterval to 0, as otherwise your changes will be
- *	 reverted back to the system configuration on the next periodic config
- *	 reload.
+ *       @ref configReloadInterval to 0, as otherwise your changes will be
+ *       reverted back to the system configuration on the next periodic config
+ *       reload.
  */
 OF_SUBCLASSING_RESTRICTED
 @interface OFDNSResolver: OFObject
 {
-	OFDNSResolverSettings *_settings;
-	OFUDPSocket *_IPv4Socket;
+    OFDNSResolverSettings *_settings;
+    OFUDPSocket *_IPv4Socket;
 #ifdef OF_HAVE_IPV6
-	OFUDPSocket *_IPv6Socket;
+    OFUDPSocket *_IPv6Socket;
 #endif
-	char _buffer[OFDNSResolverBufferLength];
-	OFMutableDictionary OF_GENERIC(OFNumber *, OFDNSResolverContext *)
-	    *_queries;
-	OFMutableDictionary OF_GENERIC(OFTCPSocket *, OFDNSResolverContext *)
-	    *_TCPQueries;
-	OFMutableDictionary OF_GENERIC(OFDNSQuery *,
-	    OFPair OF_GENERIC(OFDate *, OFDNSResponse *) *) *_cache;
-	OFMutableArray OF_GENERIC(OFString *) *_lastNameServers;
-	OFTimeInterval _lastCacheCleanup;
+    char _buffer[OFDNSResolverBufferLength];
+    OFMutableDictionary OF_GENERIC(OFNumber *, OFDNSResolverContext *)
+      *_queries;
+    OFMutableDictionary OF_GENERIC(OFTCPSocket *, OFDNSResolverContext *)
+      *_TCPQueries;
+    OFMutableDictionary OF_GENERIC(OFDNSQuery *,
+      OFPair OF_GENERIC(OFDate *, OFDNSResponse *) *) *_cache;
+    OFMutableArray OF_GENERIC(OFString *) *_lastNameServers;
+    OFTimeInterval _lastCacheCleanup;
 }
 
 /**
@@ -152,11 +152,11 @@ OF_SUBCLASSING_RESTRICTED
  * This dictionary is checked before actually looking up a host.
  *
  * @warning If you change this, you need to set @ref configReloadInterval to 0
- *	    to disable reloading the config after some time. If you don't, the
- *	    config will be reloaded and your change overridden.
+ *          to disable reloading the config after some time. If you don't, the
+ *          config will be reloaded and your change overridden.
  */
 @property (copy, nonatomic) OFDictionary OF_GENERIC(OFString *,
-    OFArray OF_GENERIC(OFString *) *) *staticHosts;
+  OFArray OF_GENERIC(OFString *) *) *staticHosts;
 
 /**
  * @brief An array of name servers to use.
@@ -164,8 +164,8 @@ OF_SUBCLASSING_RESTRICTED
  * The name servers are tried in order.
  *
  * @warning If you change this, you need to set @ref configReloadInterval to 0
- *	    to disable reloading the config after some time. If you don't, the
- *	    config will be reloaded and your change overridden.
+ *          to disable reloading the config after some time. If you don't, the
+ *          config will be reloaded and your change overridden.
  */
 @property (copy, nonatomic) OFArray OF_GENERIC(OFString *) *nameServers;
 
@@ -178,18 +178,18 @@ OF_SUBCLASSING_RESTRICTED
  * @brief The domains to search for queries for short names.
  *
  * @warning If you change this, you need to set @ref configReloadInterval to 0
- *	    to disable reloading the config after some time. If you don't, the
- *	    config will be reloaded and your change overridden.
+ *          to disable reloading the config after some time. If you don't, the
+ *          config will be reloaded and your change overridden.
  */
 @property (copy, nonatomic) OFArray OF_GENERIC(OFString *) *searchDomains;
 
 /**
  * @brief The timeout, in seconds, after which the next name server should be
- *	  tried.
+ *        tried.
  *
  * @warning If you change this, you need to set @ref configReloadInterval to 0
- *	    to disable reloading the config after some time. If you don't, the
- *	    config will be reloaded and your change overridden.
+ *          to disable reloading the config after some time. If you don't, the
+ *          config will be reloaded and your change overridden.
  */
 @property (nonatomic) OFTimeInterval timeout;
 
@@ -199,8 +199,8 @@ OF_SUBCLASSING_RESTRICTED
  * Trying all name servers once is considered a single attempt.
  *
  * @warning If you change this, you need to set @ref configReloadInterval to 0
- *	    to disable reloading the config after some time. If you don't, the
- *	    config will be reloaded and your change overridden.
+ *          to disable reloading the config after some time. If you don't, the
+ *          config will be reloaded and your change overridden.
  */
 @property (nonatomic) unsigned int maxAttempts;
 
@@ -208,8 +208,8 @@ OF_SUBCLASSING_RESTRICTED
  * @brief The minimum number of dots for a name to be considered absolute.
  *
  * @warning If you change this, you need to set @ref configReloadInterval to 0
- *	    to disable reloading the config after some time. If you don't, the
- *	    config will be reloaded and your change overridden.
+ *          to disable reloading the config after some time. If you don't, the
+ *          config will be reloaded and your change overridden.
  */
 @property (nonatomic) unsigned int minNumberOfDotsInAbsoluteName;
 
@@ -217,8 +217,8 @@ OF_SUBCLASSING_RESTRICTED
  * @brief Whether the resolver forces TCP to talk to a name server.
  *
  * @warning If you change this, you need to set @ref configReloadInterval to 0
- *	    to disable reloading the config after some time. If you don't, the
- *	    config will be reloaded and your change overridden.
+ *          to disable reloading the config after some time. If you don't, the
+ *          config will be reloaded and your change overridden.
  */
 @property (nonatomic) bool forcesTCP;
 
@@ -228,8 +228,8 @@ OF_SUBCLASSING_RESTRICTED
  * Setting this to 0 disables config reloading.
  *
  * @warning If you change this to anything other than 0, the config will be
- *	    reloaded eventually, which in turn can override the config
- *	    reloading interval itself again.
+ *          reloaded eventually, which in turn can override the config
+ *          reloading interval itself again.
  */
 @property (nonatomic) OFTimeInterval configReloadInterval;
 
@@ -250,7 +250,7 @@ OF_SUBCLASSING_RESTRICTED
  * @param delegate The delegate to use for callbacks
  */
 - (void)asyncPerformQuery: (OFDNSQuery *)query
-		 delegate: (id <OFDNSResolverQueryDelegate>)delegate;
+                 delegate: (id <OFDNSResolverQueryDelegate>)delegate;
 
 /**
  * @brief Asynchronously performs the specified query.
@@ -260,8 +260,8 @@ OF_SUBCLASSING_RESTRICTED
  * @param delegate The delegate to use for callbacks
  */
 - (void)asyncPerformQuery: (OFDNSQuery *)query
-	      runLoopMode: (OFRunLoopMode)runLoopMode
-		 delegate: (id <OFDNSResolverQueryDelegate>)delegate;
+              runLoopMode: (OFRunLoopMode)runLoopMode
+                 delegate: (id <OFDNSResolverQueryDelegate>)delegate;
 
 /**
  * @brief Asynchronously resolves the specified host to socket addresses.
@@ -270,7 +270,7 @@ OF_SUBCLASSING_RESTRICTED
  * @param delegate The delegate to use for callbacks
  */
 - (void)asyncResolveAddressesForHost: (OFString *)host
-			    delegate: (id <OFDNSResolverHostDelegate>)delegate;
+                            delegate: (id <OFDNSResolverHostDelegate>)delegate;
 
 /**
  * @brief Asynchronously resolves the specified host to socket addresses.
@@ -280,8 +280,8 @@ OF_SUBCLASSING_RESTRICTED
  * @param delegate The delegate to use for callbacks
  */
 - (void)asyncResolveAddressesForHost: (OFString *)host
-		       addressFamily: (OFSocketAddressFamily)addressFamily
-			    delegate: (id <OFDNSResolverHostDelegate>)delegate;
+                       addressFamily: (OFSocketAddressFamily)addressFamily
+                            delegate: (id <OFDNSResolverHostDelegate>)delegate;
 
 /**
  * @brief Asynchronously resolves the specified host to socket addresses.
@@ -292,9 +292,9 @@ OF_SUBCLASSING_RESTRICTED
  * @param delegate The delegate to use for callbacks
  */
 - (void)asyncResolveAddressesForHost: (OFString *)host
-		       addressFamily: (OFSocketAddressFamily)addressFamily
-			 runLoopMode: (OFRunLoopMode)runLoopMode
-			    delegate: (id <OFDNSResolverHostDelegate>)delegate;
+                       addressFamily: (OFSocketAddressFamily)addressFamily
+                         runLoopMode: (OFRunLoopMode)runLoopMode
+                            delegate: (id <OFDNSResolverHostDelegate>)delegate;
 
 /**
  * @brief Synchronously resolves the specified host to socket addresses.
@@ -306,7 +306,7 @@ OF_SUBCLASSING_RESTRICTED
  * @throw OFTruncatedDataException The received response was truncated
  */
 - (OFData *)resolveAddressesForHost: (OFString *)host
-		      addressFamily: (OFSocketAddressFamily)addressFamily;
+                      addressFamily: (OFSocketAddressFamily)addressFamily;
 
 /**
  * @brief Closes all sockets and cancels all ongoing queries.

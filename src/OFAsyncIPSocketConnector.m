@@ -165,8 +165,7 @@
                                             target: self
                                           selector: @selector(didConnect)
                                            repeats: false];
-            [[OFRunLoop currentRunLoop] addTimer: timer
-                                         forMode: runLoopMode];
+            [[OFRunLoop currentRunLoop] addTimer: timer forMode: runLoopMode];
             return;
         }
 

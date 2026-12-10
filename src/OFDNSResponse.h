@@ -26,7 +26,7 @@ OF_ASSUME_NONNULL_BEGIN
 @class OFDictionary OF_GENERIC(KeyType, ObjectType);
 
 typedef OFDictionary OF_GENERIC(OFString *, OFArray OF_GENERIC(
-    OF_KINDOF(OFDNSResourceRecord *)) *) *OFDNSResponseRecords;
+  OF_KINDOF(OFDNSResourceRecord *)) *) *OFDNSResponseRecords;
 
 /**
  * @class OFDNSResponse OFDNSResponse.h ObjFW/ObjFW.h
@@ -36,9 +36,9 @@ typedef OFDictionary OF_GENERIC(OFString *, OFArray OF_GENERIC(
 OF_SUBCLASSING_RESTRICTED
 @interface OFDNSResponse: OFObject
 {
-	OFString *_domainName;
-	OFDNSResponseRecords _answerRecords, _authorityRecords;
-	OFDNSResponseRecords _additionalRecords;
+    OFString *_domainName;
+    OFDNSResponseRecords _answerRecords, _authorityRecords;
+    OFDNSResponseRecords _additionalRecords;
 }
 
 /**
@@ -80,9 +80,9 @@ OF_SUBCLASSING_RESTRICTED
  * @return A new, autoreleased OFDNSResponse
  */
 + (instancetype)responseWithDomainName: (OFString *)domainName
-			 answerRecords: (OFDNSResponseRecords)answerRecords
-		      authorityRecords: (OFDNSResponseRecords)authorityRecords
-		     additionalRecords: (OFDNSResponseRecords)additionalRecords;
+                         answerRecords: (OFDNSResponseRecords)answerRecords
+                      authorityRecords: (OFDNSResponseRecords)authorityRecords
+                     additionalRecords: (OFDNSResponseRecords)additionalRecords;
 
 /**
  * @brief Initializes an already allocated OFDNSResponse.
@@ -94,10 +94,10 @@ OF_SUBCLASSING_RESTRICTED
  * @return An initialized OFDNSResponse
  */
 - (instancetype)initWithDomainName: (OFString *)domainName
-		     answerRecords: (OFDNSResponseRecords)answerRecords
-		  authorityRecords: (OFDNSResponseRecords)authorityRecords
-		 additionalRecords: (OFDNSResponseRecords)additionalRecords
-    OF_DESIGNATED_INITIALIZER;
+                     answerRecords: (OFDNSResponseRecords)answerRecords
+                  authorityRecords: (OFDNSResponseRecords)authorityRecords
+                 additionalRecords: (OFDNSResponseRecords)additionalRecords
+  OF_DESIGNATED_INITIALIZER;
 
 - (instancetype)init OF_UNAVAILABLE;
 @end

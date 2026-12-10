@@ -27,97 +27,95 @@
 @synthesize recordType = _recordType;
 
 + (instancetype)queryWithDomainName: (OFString *)domainName
-			   DNSClass: (OFDNSClass)DNSClass
-			 recordType: (OFDNSRecordType)recordType
+                           DNSClass: (OFDNSClass)DNSClass
+                         recordType: (OFDNSRecordType)recordType
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithDomainName: domainName
-				    DNSClass: DNSClass
-				  recordType: recordType]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithDomainName: domainName
+                              DNSClass: DNSClass
+                            recordType: recordType]);
 }
 
 - (instancetype)initWithDomainName: (OFString *)domainName
-			  DNSClass: (OFDNSClass)DNSClass
-			recordType: (OFDNSRecordType)recordType
+                          DNSClass: (OFDNSClass)DNSClass
+                        recordType: (OFDNSRecordType)recordType
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		void *pool = objc_autoreleasePoolPush();
+    @try {
+        void *pool = objc_autoreleasePoolPush();
 
-		if (![domainName hasSuffix: @"."])
-			domainName = [domainName stringByAppendingString: @"."];
+        if (![domainName hasSuffix: @"."])
+            domainName = [domainName stringByAppendingString: @"."];
 
-		_domainName = [domainName.lowercaseString copy];
-		_DNSClass = DNSClass;
-		_recordType = recordType;
+        _domainName = [domainName.lowercaseString copy];
+        _DNSClass = DNSClass;
+        _recordType = recordType;
 
-		objc_autoreleasePoolPop(pool);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        objc_autoreleasePoolPop(pool);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (void)dealloc
 {
-	objc_release(_domainName);
+    objc_release(_domainName);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (bool)isEqual: (id)object
 {
-	OFDNSQuery *query;
+    if (object == self)
+        return true;
 
-	if (object == self)
-		return true;
+    if (![object isKindOfClass: [OFDNSQuery class]])
+        return false;
 
-	if (![object isKindOfClass: [OFDNSQuery class]])
-		return false;
+    OFDNSQuery *query = object;
 
-	query = object;
+    if (query->_domainName != _domainName &&
+      ![query->_domainName isEqual: _domainName])
+        return false;
+    if (query->_DNSClass != _DNSClass)
+        return false;
+    if (query->_recordType != _recordType)
+        return false;
 
-	if (query->_domainName != _domainName &&
-	    ![query->_domainName isEqual: _domainName])
-		return false;
-	if (query->_DNSClass != _DNSClass)
-		return false;
-	if (query->_recordType != _recordType)
-		return false;
-
-	return true;
+    return true;
 }
 
 - (unsigned long)hash
 {
-	unsigned long hash;
+    unsigned long hash;
 
-	OFHashInit(&hash);
-	OFHashAddHash(&hash, _domainName.hash);
-	OFHashAddByte(&hash, _DNSClass);
-	OFHashAddByte(&hash, _recordType);
-	OFHashFinalize(&hash);
+    OFHashInit(&hash);
+    OFHashAddHash(&hash, _domainName.hash);
+    OFHashAddByte(&hash, _DNSClass);
+    OFHashAddByte(&hash, _recordType);
+    OFHashFinalize(&hash);
 
-	return hash;
+    return hash;
 }
 
 - (id)copy
 {
-	return objc_retain(self);
+    return objc_retain(self);
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat: @"<%@ %@ %@ %@>",
-	    self.className, _domainName, OFDNSClassName(_DNSClass),
-	    OFDNSRecordTypeName(_recordType)];
+    return [OFString stringWithFormat: @"<%@ %@ %@ %@>",
+      self.className, _domainName, OFDNSClassName(_DNSClass),
+      OFDNSRecordTypeName(_recordType)];
 }
 @end

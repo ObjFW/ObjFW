@@ -55,11 +55,11 @@
 
 /* Unfortunately, there is no struct for the following in userland headers */
 struct ATInterfaceConfig {
-	char interfaceName[16];
-	unsigned int flags;
-	struct at_addr address, router;
-	unsigned short netStart, netEnd;
-	at_nvestr_t zoneName;
+    char interfaceName[16];
+    unsigned int flags;
+    struct at_addr address, router;
+    unsigned short netStart, netEnd;
+    at_nvestr_t zoneName;
 };
 #endif
 
@@ -67,129 +67,128 @@ struct ATInterfaceConfig {
 @dynamic delegate;
 
 - (OFSocketAddress)bindToNetwork: (uint16_t)network
-			    node: (uint8_t)node
-			    port: (uint8_t)port
-		    protocolType: (uint8_t)protocolType
+                            node: (uint8_t)node
+                            port: (uint8_t)port
+                    protocolType: (uint8_t)protocolType
 {
 #ifdef OF_MACOS
-	const int one = 1;
-	struct ATInterfaceConfig config = { { 0 } };
+    const int one = 1;
+    struct ATInterfaceConfig config = { { 0 } };
 #endif
-	OFSocketAddress address;
+    OFSocketAddress address;
 #if SOCK_CLOEXEC == 0 && defined(HAVE_FCNTL_H) && defined(FD_CLOEXEC)
-	int flags;
+    int flags;
 #endif
 
-	if (protocolType == 0)
-		@throw [OFInvalidArgumentException exception];
+    if (protocolType == 0)
+        @throw [OFInvalidArgumentException exception];
 
-	if (_socket != OFInvalidSocketHandle)
-		@throw [OFAlreadyOpenException exceptionWithObject: self];
+    if (_socket != OFInvalidSocketHandle)
+        @throw [OFAlreadyOpenException exceptionWithObject: self];
 
-	address = OFSocketAddressMakeAppleTalk(network, node, port);
+    address = OFSocketAddressMakeAppleTalk(network, node, port);
 
 #if defined(OF_MACOS)
-	if ((_socket = socket(address.sockaddr.at.sat_family,
-	    SOCK_RAW | SOCK_CLOEXEC, protocolType)) == OFInvalidSocketHandle)
+    if ((_socket = socket(address.sockaddr.at.sat_family, SOCK_RAW |
+      SOCK_CLOEXEC, protocolType)) == OFInvalidSocketHandle)
 #elif defined(OF_WINDOWS)
-	if ((_socket = socket(address.sockaddr.at.sat_family,
-	    SOCK_DGRAM | SOCK_CLOEXEC, ATPROTO_BASE + protocolType)) ==
-	    OFInvalidSocketHandle)
+    if ((_socket = socket(address.sockaddr.at.sat_family, SOCK_DGRAM |
+      SOCK_CLOEXEC, ATPROTO_BASE + protocolType)) == OFInvalidSocketHandle)
 #else
-	if ((_socket = socket(address.sockaddr.at.sat_family,
-	    SOCK_DGRAM | SOCK_CLOEXEC, 0)) == OFInvalidSocketHandle)
+    if ((_socket = socket(address.sockaddr.at.sat_family, SOCK_DGRAM |
+      SOCK_CLOEXEC, 0)) == OFInvalidSocketHandle)
 #endif
-		@throw [OFBindDDPSocketFailedException
-		    exceptionWithNetwork: network
-				    node: node
-				    port: port
-			    protocolType: protocolType
-				  socket: self
-				   errNo: _OFSocketErrNo()];
+        @throw [OFBindDDPSocketFailedException
+          exceptionWithNetwork: network
+                          node: node
+                          port: port
+                  protocolType: protocolType
+                        socket: self
+                         errNo: _OFSocketErrNo()];
 
-	_canBlock = true;
+    _canBlock = true;
 
 #if SOCK_CLOEXEC == 0 && defined(HAVE_FCNTL_H) && defined(FD_CLOEXEC)
-	if ((flags = fcntl(_socket, F_GETFD, 0)) != -1)
-		fcntl(_socket, F_SETFD, flags | FD_CLOEXEC);
+    if ((flags = fcntl(_socket, F_GETFD, 0)) != -1)
+        fcntl(_socket, F_SETFD, flags | FD_CLOEXEC);
 #endif
 
-	if (bind(_socket, (struct sockaddr *)&address.sockaddr,
-	    address.length) != 0) {
-		int errNo = _OFSocketErrNo();
+    if (bind(_socket, (struct sockaddr *)&address.sockaddr, address.length) !=
+      0) {
+        int errNo = _OFSocketErrNo();
 
-		closesocket(_socket);
-		_socket = OFInvalidSocketHandle;
+        closesocket(_socket);
+        _socket = OFInvalidSocketHandle;
 
-		@throw [OFBindDDPSocketFailedException
-		    exceptionWithNetwork: network
-				    node: node
-				    port: port
-			    protocolType: protocolType
-				  socket: self
-				   errNo: errNo];
-	}
+        @throw [OFBindDDPSocketFailedException
+          exceptionWithNetwork: network
+                          node: node
+                          port: port
+                  protocolType: protocolType
+                        socket: self
+                         errNo: errNo];
+    }
 
-	OFFillMemory(&address, 0, sizeof(address));
-	address.family = OFSocketAddressFamilyAppleTalk;
-	address.length = (socklen_t)sizeof(address.sockaddr);
+    OFFillMemory(&address, 0, sizeof(address));
+    address.family = OFSocketAddressFamilyAppleTalk;
+    address.length = (socklen_t)sizeof(address.sockaddr);
 
-	if (_OFGetSockName(_socket, (struct sockaddr *)&address.sockaddr,
-	    &address.length) != 0) {
-		int errNo = _OFSocketErrNo();
+    if (_OFGetSockName(_socket, (struct sockaddr *)&address.sockaddr,
+      &address.length) != 0) {
+        int errNo = _OFSocketErrNo();
 
-		closesocket(_socket);
-		_socket = OFInvalidSocketHandle;
+        closesocket(_socket);
+        _socket = OFInvalidSocketHandle;
 
-		@throw [OFBindDDPSocketFailedException
-		    exceptionWithNetwork: network
-				    node: node
-				    port: port
-			    protocolType: protocolType
-				  socket: self
-				   errNo: errNo];
-	}
+        @throw [OFBindDDPSocketFailedException
+          exceptionWithNetwork: network
+                          node: node
+                          port: port
+                  protocolType: protocolType
+                        socket: self
+                         errNo: errNo];
+    }
 
-	if (address.sockaddr.at.sat_family != AF_APPLETALK) {
-		closesocket(_socket);
-		_socket = OFInvalidSocketHandle;
+    if (address.sockaddr.at.sat_family != AF_APPLETALK) {
+        closesocket(_socket);
+        _socket = OFInvalidSocketHandle;
 
-		@throw [OFBindDDPSocketFailedException
-		    exceptionWithNetwork: network
-				    node: node
-				    port: port
-			    protocolType: protocolType
-				  socket: self
-				   errNo: EAFNOSUPPORT];
-	}
+        @throw [OFBindDDPSocketFailedException
+          exceptionWithNetwork: network
+                          node: node
+                          port: port
+                  protocolType: protocolType
+                        socket: self
+                         errNo: EAFNOSUPPORT];
+    }
 
 #ifdef OF_MACOS
-	if (setsockopt(_socket, ATPROTO_NONE, DDP_STRIPHDR, &one,
-	    (socklen_t)sizeof(one)) != 0 || ioctlsocket(_socket, _IOWR('a', 2,
-	    struct ATInterfaceConfig), &config) != 0) {
-		int errNo = _OFSocketErrNo();
+    if (setsockopt(_socket, ATPROTO_NONE, DDP_STRIPHDR, &one,
+      (socklen_t)sizeof(one)) != 0 || ioctlsocket(_socket, _IOWR('a', 2,
+      struct ATInterfaceConfig), &config) != 0) {
+        int errNo = _OFSocketErrNo();
 
-		closesocket(_socket);
-		_socket = OFInvalidSocketHandle;
+        closesocket(_socket);
+        _socket = OFInvalidSocketHandle;
 
-		@throw [OFBindDDPSocketFailedException
-		    exceptionWithNetwork: network
-				    node: node
-				    port: port
-			    protocolType: protocolType
-				  socket: self
-				   errNo: errNo];
-	}
+        @throw [OFBindDDPSocketFailedException
+          exceptionWithNetwork: network
+                          node: node
+                          port: port
+                  protocolType: protocolType
+                        socket: self
+                         errNo: errNo];
+    }
 
-	OFSocketAddressSetAppleTalkNetwork(&address, config.address.s_net);
-	OFSocketAddressSetAppleTalkNode(&address, config.address.s_node);
+    OFSocketAddressSetAppleTalkNetwork(&address, config.address.s_net);
+    OFSocketAddressSetAppleTalkNode(&address, config.address.s_node);
 #endif
 
 #if !defined(OF_MACOS) && !defined(OF_WINDOWS)
-	_protocolType = protocolType;
+    _protocolType = protocolType;
 #endif
 
-	return address;
+    return address;
 }
 
 /*
@@ -208,83 +207,81 @@ struct ATInterfaceConfig {
  */
 #if !defined(OF_MACOS) && !defined(OF_WINDOWS)
 - (size_t)receiveIntoBuffer: (void *)buffer
-		     length: (size_t)length
-		     sender: (OFSocketAddress *)sender
+                     length: (size_t)length
+                     sender: (OFSocketAddress *)sender
 {
-	ssize_t ret;
-	uint8_t protocolType;
-	struct iovec iov[2] = {
-		{ &protocolType, 1 },
-		{ buffer, length }
-	};
-	struct msghdr msg = {
-		.msg_name = (sender != NULL
-		    ? (struct sockaddr *)&sender->sockaddr : NULL),
-		.msg_namelen = (sender != NULL
-		    ? (socklen_t)sizeof(sender->sockaddr) : 0),
-		.msg_iov = iov,
-		.msg_iovlen = 2
-	};
+    ssize_t ret;
+    uint8_t protocolType;
+    struct iovec iov[2] = {
+        { &protocolType, 1 },
+        { buffer, length }
+    };
+    struct msghdr msg = {
+        .msg_name = (sender != NULL
+          ? (struct sockaddr *)&sender->sockaddr : NULL),
+        .msg_namelen = (sender != NULL
+          ? (socklen_t)sizeof(sender->sockaddr) : 0),
+        .msg_iov = iov,
+        .msg_iovlen = 2
+    };
 
-	if (_socket == OFInvalidSocketHandle)
-		@throw [OFNotOpenException exceptionWithObject: self];
+    if (_socket == OFInvalidSocketHandle)
+        @throw [OFNotOpenException exceptionWithObject: self];
 
-	if ((ret = recvmsg(_socket, &msg, 0)) < 0)
-		@throw [OFReadFailedException
-		    exceptionWithObject: self
-			requestedLength: length
-				  errNo: _OFSocketErrNo()];
+    if ((ret = recvmsg(_socket, &msg, 0)) < 0)
+        @throw [OFReadFailedException exceptionWithObject: self
+                                          requestedLength: length
+                                                    errNo: _OFSocketErrNo()];
 
-	if (ret < 1 || protocolType != _protocolType)
-		@throw [OFReadFailedException exceptionWithObject: self
-						  requestedLength: length
-							    errNo: ENOMSG];
+    if (ret < 1 || protocolType != _protocolType)
+        @throw [OFReadFailedException exceptionWithObject: self
+                                          requestedLength: length
+                                                    errNo: ENOMSG];
 
-	if (sender != NULL) {
-		sender->length = msg.msg_namelen;
-		sender->family = OFSocketAddressFamilyAppleTalk;
-	}
+    if (sender != NULL) {
+        sender->length = msg.msg_namelen;
+        sender->family = OFSocketAddressFamilyAppleTalk;
+    }
 
-	return ret - 1;
+    return ret - 1;
 }
 
 - (void)sendBuffer: (const void *)buffer
-	    length: (size_t)length
-	  receiver: (const OFSocketAddress *)receiver
+            length: (size_t)length
+          receiver: (const OFSocketAddress *)receiver
 {
-	struct iovec iov[2] = {
-		{ &_protocolType, 1 },
-		{ (void *)buffer, length }
-	};
-	struct msghdr msg = {
-		.msg_name = (struct sockaddr *)&receiver->sockaddr,
-		.msg_namelen = receiver->length,
-		.msg_iov = iov,
-		.msg_iovlen = 2
-	};
-	ssize_t bytesWritten;
+    struct iovec iov[2] = {
+        { &_protocolType, 1 },
+        { (void *)buffer, length }
+    };
+    struct msghdr msg = {
+        .msg_name = (struct sockaddr *)&receiver->sockaddr,
+        .msg_namelen = receiver->length,
+        .msg_iov = iov,
+        .msg_iovlen = 2
+    };
+    ssize_t bytesWritten;
 
-	if (_socket == OFInvalidSocketHandle)
-		@throw [OFNotOpenException exceptionWithObject: self];
+    if (_socket == OFInvalidSocketHandle)
+        @throw [OFNotOpenException exceptionWithObject: self];
 
-	if ((bytesWritten = sendmsg(_socket, &msg, 0)) < 0)
-		@throw [OFWriteFailedException
-		    exceptionWithObject: self
-			requestedLength: length
-			   bytesWritten: 0
-				  errNo: _OFSocketErrNo()];
+    if ((bytesWritten = sendmsg(_socket, &msg, 0)) < 0)
+        @throw [OFWriteFailedException exceptionWithObject: self
+                                           requestedLength: length
+                                              bytesWritten: 0
+                                                     errNo: _OFSocketErrNo()];
 
-	if ((size_t)bytesWritten != length + 1) {
-		bytesWritten--;
+    if ((size_t)bytesWritten != length + 1) {
+        bytesWritten--;
 
-		if (bytesWritten < 0)
-			bytesWritten = 0;
+        if (bytesWritten < 0)
+            bytesWritten = 0;
 
-		@throw [OFWriteFailedException exceptionWithObject: self
-						   requestedLength: length
-						      bytesWritten: bytesWritten
-							     errNo: 0];
-	}
+        @throw [OFWriteFailedException exceptionWithObject: self
+                                           requestedLength: length
+                                              bytesWritten: bytesWritten
+                                                     errNo: 0];
+    }
 }
 #endif
 @end

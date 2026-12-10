@@ -40,9 +40,9 @@
 #endif
 
 static struct EmbeddedFile {
-	OFString *path;
-	const uint8_t *bytes;
-	size_t size;
+    OFString *path;
+    const uint8_t *bytes;
+    size_t size;
 } *embeddedFilesQueue = NULL;
 static size_t embeddedFilesQueueCount = 0;
 static OFMutableDictionary *embeddedFiles = nil;
@@ -53,7 +53,7 @@ static OFOnceControl mutexOnceControl = OFOnceControlInitValue;
 static void
 initMutex(void)
 {
-	OFEnsure(OFPlainMutexNew(&mutex) == 0);
+    OFEnsure(OFPlainMutexNew(&mutex) == 0);
 }
 #endif
 
@@ -61,143 +61,135 @@ void
 OFRegisterEmbeddedFile(OFString *path, const uint8_t *bytes, size_t size)
 {
 #ifdef OF_HAVE_THREADS
-	OFOnce(&mutexOnceControl, initMutex);
+    OFOnce(&mutexOnceControl, initMutex);
 
-	OFEnsure(OFPlainMutexLock(&mutex) == 0);
+    OFEnsure(OFPlainMutexLock(&mutex) == 0);
 #endif
 
-	embeddedFilesQueue = realloc(embeddedFilesQueue,
-	    sizeof(*embeddedFilesQueue) * (embeddedFilesQueueCount + 1));
-	OFEnsure(embeddedFilesQueue != NULL);
+    embeddedFilesQueue = realloc(embeddedFilesQueue,
+      sizeof(*embeddedFilesQueue) * (embeddedFilesQueueCount + 1));
+    OFEnsure(embeddedFilesQueue != NULL);
 
-	embeddedFilesQueue[embeddedFilesQueueCount].path = path;
-	embeddedFilesQueue[embeddedFilesQueueCount].bytes = bytes;
-	embeddedFilesQueue[embeddedFilesQueueCount].size = size;
-	embeddedFilesQueueCount++;
+    embeddedFilesQueue[embeddedFilesQueueCount].path = path;
+    embeddedFilesQueue[embeddedFilesQueueCount].bytes = bytes;
+    embeddedFilesQueue[embeddedFilesQueueCount].size = size;
+    embeddedFilesQueueCount++;
 
 #ifdef OF_HAVE_THREADS
-	OFEnsure(OFPlainMutexUnlock(&mutex) == 0);
+    OFEnsure(OFPlainMutexUnlock(&mutex) == 0);
 #endif
 }
 
 static void
 processQueueLocked(void)
 {
-	void *pool;
+    if (embeddedFilesQueueCount == 0)
+        return;
 
-	if (embeddedFilesQueueCount == 0)
-		return;
+    if (embeddedFiles == nil)
+        embeddedFiles = [[OFMutableDictionary alloc] init];
 
-	if (embeddedFiles == nil)
-		embeddedFiles = [[OFMutableDictionary alloc] init];
+    void *pool = objc_autoreleasePoolPush();
 
-	pool = objc_autoreleasePoolPush();
+    for (size_t i = 0; i < embeddedFilesQueueCount; i++) {
+        OFData *data = [OFData
+          dataWithItemsNoCopy: (void *)embeddedFilesQueue[i].bytes
+                        count: embeddedFilesQueue[i].size
+                 freeWhenDone: false];
 
-	for (size_t i = 0; i < embeddedFilesQueueCount; i++) {
-		OFData *data = [OFData
-		    dataWithItemsNoCopy: (void *)embeddedFilesQueue[i].bytes
-				  count: embeddedFilesQueue[i].size
-			   freeWhenDone: false];
+        [embeddedFiles setObject: data forKey: embeddedFilesQueue[i].path];
+    }
 
-		[embeddedFiles setObject: data
-				  forKey: embeddedFilesQueue[i].path];
-	}
+    free(embeddedFilesQueue);
+    embeddedFilesQueue = NULL;
+    embeddedFilesQueueCount = 0;
 
-	free(embeddedFilesQueue);
-	embeddedFilesQueue = NULL;
-	embeddedFilesQueueCount = 0;
-
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 @implementation OFEmbeddedIRIHandler
 #ifdef OF_HAVE_THREADS
 + (void)initialize
 {
-	if (self == [OFEmbeddedIRIHandler class])
-		OFOnce(&mutexOnceControl, initMutex);
+    if (self == [OFEmbeddedIRIHandler class])
+        OFOnce(&mutexOnceControl, initMutex);
 }
 #endif
 
 - (OF_KINDOF(OFStream *))openItemAtIRI: (OFIRI *)IRI mode: (OFString *)mode
 {
-	OFString *path;
+    if (![IRI.scheme isEqual: @"embedded"] || IRI.host.length > 0 ||
+      IRI.port != nil || IRI.user != nil || IRI.password != nil ||
+      IRI.query != nil || IRI.fragment != nil)
+        @throw [OFInvalidArgumentException exception];
 
-	if (![IRI.scheme isEqual: @"embedded"] || IRI.host.length > 0 ||
-	    IRI.port != nil || IRI.user != nil || IRI.password != nil ||
-	    IRI.query != nil || IRI.fragment != nil)
-		@throw [OFInvalidArgumentException exception];
+    if (![mode isEqual: @"r"])
+        @throw [OFOpenItemFailedException exceptionWithIRI: IRI
+                                                      mode: mode
+                                                     errNo: EROFS];
 
-	if (![mode isEqual: @"r"])
-		@throw [OFOpenItemFailedException exceptionWithIRI: IRI
-							      mode: mode
-							     errNo: EROFS];
-
-	if ((path = IRI.path) == nil) {
-		@throw [OFInvalidArgumentException exception];
-	}
+    OFString *path = IRI.path;
+    if (path == nil) {
+        @throw [OFInvalidArgumentException exception];
+    }
 
 #ifdef OF_HAVE_THREADS
-	OFEnsure(OFPlainMutexLock(&mutex) == 0);
-	@try {
+    OFEnsure(OFPlainMutexLock(&mutex) == 0);
+    @try {
 #endif
-		OFData *data;
+        processQueueLocked();
 
-		processQueueLocked();
-
-		if ((data = [embeddedFiles objectForKey: path]) != nil)
-			return [OFMemoryStream
-			    streamWithMemoryAddress: (void *)data.items
-					       size: data.count
-					   writable: false];
+        OFData *data;
+        if ((data = [embeddedFiles objectForKey: path]) != nil)
+            return [OFMemoryStream streamWithMemoryAddress: (void *)data.items
+                                                      size: data.count
+                                                  writable: false];
 #ifdef OF_HAVE_THREADS
-	} @finally {
-		OFEnsure(OFPlainMutexUnlock(&mutex) == 0);
-	}
+    } @finally {
+        OFEnsure(OFPlainMutexUnlock(&mutex) == 0);
+    }
 #endif
 
-	@throw [OFOpenItemFailedException exceptionWithIRI: IRI
-						      mode: mode
-						     errNo: ENOENT];
+    @throw [OFOpenItemFailedException exceptionWithIRI: IRI
+                                                  mode: mode
+                                                 errNo: ENOENT];
 }
 
 - (OFFileAttributes)attributesOfItemAtIRI: (OFIRI *)IRI
 {
-	OFString *path;
+    if (![IRI.scheme isEqual: @"embedded"] || IRI.host.length > 0 ||
+      IRI.port != nil || IRI.user != nil || IRI.password != nil ||
+      IRI.query != nil || IRI.fragment != nil)
+        @throw [OFInvalidArgumentException exception];
 
-	if (![IRI.scheme isEqual: @"embedded"] || IRI.host.length > 0 ||
-	    IRI.port != nil || IRI.user != nil || IRI.password != nil ||
-	    IRI.query != nil || IRI.fragment != nil)
-		@throw [OFInvalidArgumentException exception];
-
-	if ((path = IRI.path) == nil) {
-		@throw [OFInvalidArgumentException exception];
-	}
+    OFString *path = IRI.path;
+    if (path == nil) {
+        @throw [OFInvalidArgumentException exception];
+    }
 
 #ifdef OF_HAVE_THREADS
-	OFEnsure(OFPlainMutexLock(&mutex) == 0);
-	@try {
+    OFEnsure(OFPlainMutexLock(&mutex) == 0);
+    @try {
 #endif
-		OFData *data;
+        processQueueLocked();
 
-		processQueueLocked();
+        OFData *data;
+        if ((data = [embeddedFiles objectForKey: path]) != nil) {
+            OFNumber *fileSize = [OFNumber
+              numberWithUnsignedLongLong: data.count];
 
-		if ((data = [embeddedFiles objectForKey: path]) != nil) {
-			OFNumber *fileSize = [OFNumber
-			    numberWithUnsignedLongLong: data.count];
-
-			return [OFDictionary dictionaryWithKeysAndObjects:
-			    OFFileSize, fileSize,
-			    OFFileType, OFFileTypeRegular,
-			    nil];
-		}
+            return [OFDictionary dictionaryWithKeysAndObjects:
+              OFFileSize, fileSize,
+              OFFileType, OFFileTypeRegular,
+              nil];
+        }
 #ifdef OF_HAVE_THREADS
-	} @finally {
-		OFEnsure(OFPlainMutexUnlock(&mutex) == 0);
-	}
+    } @finally {
+        OFEnsure(OFPlainMutexUnlock(&mutex) == 0);
+    }
 #endif
 
-	@throw [OFGetItemAttributesFailedException exceptionWithIRI: IRI
-							      errNo: ENOENT];
+    @throw [OFGetItemAttributesFailedException exceptionWithIRI: IRI
+                                                          errNo: ENOENT];
 }
 @end

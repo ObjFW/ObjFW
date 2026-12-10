@@ -27,18 +27,18 @@
 
 - (void)dealloc
 {
-	objc_release(_metadata);
+    objc_release(_metadata);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat:
-	    @"<%@:\n"
-	    @"\tStatus code = %hhu\n"
-	    @"\tMetadata = %@\n"
-	    @">",
-	    self.class, _statusCode, _metadata];
+    return [OFString stringWithFormat:
+      @"<%@:\n"
+      @"\tStatus code = %hhu\n"
+      @"\tMetadata = %@\n"
+      @">",
+      self.class, _statusCode, _metadata];
 }
 @end

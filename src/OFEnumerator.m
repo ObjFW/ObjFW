@@ -27,59 +27,59 @@
 @implementation OFEnumerator
 - (instancetype)init
 {
-	if ([self isMemberOfClass: [OFEnumerator class]]) {
-		@try {
-			[self doesNotRecognizeSelector: _cmd];
-			abort();
-		} @catch (id e) {
-			objc_release(self);
-			@throw e;
-		}
-	}
+    if ([self isMemberOfClass: [OFEnumerator class]]) {
+        @try {
+            [self doesNotRecognizeSelector: _cmd];
+            abort();
+        } @catch (id e) {
+            objc_release(self);
+            @throw e;
+        }
+    }
 
-	return [super init];
+    return [super init];
 }
 
 - (id)nextObject
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (OFArray *)allObjects
 {
-	OFMutableArray *ret = [OFMutableArray array];
-	void *pool = objc_autoreleasePoolPush();
-	id object;
+    OFMutableArray *ret = [OFMutableArray array];
+    void *pool = objc_autoreleasePoolPush();
 
-	while ((object = [self nextObject]) != nil)
-		[ret addObject: object];
+    id object;
+    while ((object = [self nextObject]) != nil)
+        [ret addObject: object];
 
-	[ret makeImmutable];
+    [ret makeImmutable];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return ret;
+    return ret;
 }
 
 - (int)countByEnumeratingWithState: (OFFastEnumerationState *)state
-			   objects: (id *)objects
-			     count: (int)count
+                           objects: (id *)objects
+                             count: (int)count
 {
-	static unsigned long dummyMutations;
-	int i;
+    static unsigned long dummyMutations;
 
-	state->itemsPtr = objects;
-	state->mutationsPtr = &dummyMutations;
+    state->itemsPtr = objects;
+    state->mutationsPtr = &dummyMutations;
 
-	for (i = 0; i < count; i++) {
-		id object = [self nextObject];
+    int i;
+    for (i = 0; i < count; i++) {
+        id object = [self nextObject];
 
-		if (object == nil)
-			return i;
+        if (object == nil)
+            return i;
 
-		objects[i] = object;
-	}
+        objects[i] = object;
+    }
 
-	return i;
+    return i;
 }
 @end

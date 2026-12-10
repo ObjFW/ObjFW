@@ -28,17 +28,17 @@ OF_ASSUME_NONNULL_BEGIN
 @interface OFDNSResolverSettings: OFObject <OFCopying>
 {
 @public
-	OFMutableDictionary OF_GENERIC(OFString *,
-	    OFMutableArray OF_GENERIC(OFString *) *) *_staticHosts;
-	OFMutableArray OF_GENERIC(OFString *) *_nameServers;
-	OFString *_localDomain;
-	OFMutableArray OF_GENERIC(OFString *) *_searchDomains;
-	OFTimeInterval _timeout;
-	unsigned int _maxAttempts, _minNumberOfDotsInAbsoluteName;
-	bool _forcesTCP;
-	OFTimeInterval _configReloadInterval;
+  OFMutableDictionary OF_GENERIC(OFString *,
+    OFMutableArray OF_GENERIC(OFString *) *) *_staticHosts;
+  OFMutableArray OF_GENERIC(OFString *) *_nameServers;
+  OFString *_localDomain;
+  OFMutableArray OF_GENERIC(OFString *) *_searchDomains;
+  OFTimeInterval _timeout;
+  unsigned int _maxAttempts, _minNumberOfDotsInAbsoluteName;
+  bool _forcesTCP;
+  OFTimeInterval _configReloadInterval;
 @protected
-	OFDate *_lastConfigReload;
+  OFDate *_lastConfigReload;
 }
 
 - (void)reload;

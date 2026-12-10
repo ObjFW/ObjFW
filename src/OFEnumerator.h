@@ -36,7 +36,7 @@ OF_ASSUME_NONNULL_BEGIN
 @protocol OFEnumeration
 /**
  * @brief Returns an OFEnumerator to enumerate through all objects of the
- *	  collection.
+ *        collection.
  *
  * @return An OFEnumerator to enumerate through all objects of the collection
  */
@@ -55,14 +55,14 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief State information for fast enumerations.
  */
 typedef struct {
-	/** Arbitrary state information for the enumeration */
-	unsigned long state;
-	/** Pointer to a C array of objects to return */
-	id __unsafe_unretained _Nullable *_Nullable itemsPtr;
-	/** Arbitrary state information to detect mutations */
-	unsigned long *_Nullable mutationsPtr;
-	/** Additional arbitrary state information */
-	unsigned long extra[5];
+    /** Arbitrary state information for the enumeration */
+    unsigned long state;
+    /** Pointer to a C array of objects to return */
+    id __unsafe_unretained _Nullable *_Nullable itemsPtr;
+    /** Arbitrary state information to detect mutations */
+    unsigned long *_Nullable mutationsPtr;
+    /** Additional arbitrary state information */
+    unsigned long extra[5];
 } OFFastEnumerationState;
 #ifdef NSINTEGER_DEFINED
 # define OFFastEnumerationState NSFastEnumerationState
@@ -81,20 +81,20 @@ typedef OFFastEnumerationState NSFastEnumerationState;
 @protocol OFFastEnumeration
 /**
  * @brief A method which is called by the code produced by the compiler when
- *	  doing a fast enumeration.
+ *        doing a fast enumeration.
  *
  * @param state Context information for the enumeration
  * @param objects A pointer to an array where to put the objects
  * @param count The number of objects that can be stored at objects
  * @return The number of objects returned in objects or 0 when the enumeration
- *	   finished.
+ *         finished.
  * @throw OFEnumerationMutationException The object was mutated during
- *					 enumeration
+ *                                       enumeration
  */
 - (int)countByEnumeratingWithState: (OFFastEnumerationState *)state
-			   objects: (id __unsafe_unretained _Nonnull *_Nonnull)
-					objects
-			     count: (int)count;
+                           objects: (id __unsafe_unretained _Nonnull *_Nonnull)
+                                      objects
+                             count: (int)count;
 @end
 
 /**
@@ -111,7 +111,7 @@ typedef OFFastEnumerationState NSFastEnumerationState;
  *
  * @return The next object or `nil` if there is none left
  * @throw OFEnumerationMutationException The object was mutated during
- *					 enumeration
+ *                                       enumeration
  */
 - (nullable ObjectType)nextObject;
 

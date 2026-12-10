@@ -78,7 +78,6 @@
 {
     return [OFString stringWithFormat: @"<%@ [%@ %@]: %@>",
       self.class, OFASN1TagClassDescription(_tagClass),
-      OFASN1TagNumberDescription(_tagClass, _tagNumber),
-      self.stringValue];
+      OFASN1TagNumberDescription(_tagClass, _tagNumber), self.stringValue];
 }
 @end

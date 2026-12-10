@@ -123,18 +123,18 @@ const OFFileAttributeKey OFFileType = @"OFFileType";
 const OFFileAttributeKey OFFilePOSIXPermissions = @"OFFilePOSIXPermissions";
 const OFFileAttributeKey OFFileOwnerAccountID = @"OFFileOwnerAccountID";
 const OFFileAttributeKey OFFileGroupOwnerAccountID =
-    @"OFFileGroupOwnerAccountID";
+  @"OFFileGroupOwnerAccountID";
 const OFFileAttributeKey OFFileOwnerAccountName = @"OFFileOwnerAccountName";
 const OFFileAttributeKey OFFileGroupOwnerAccountName =
-    @"OFFileGroupOwnerAccountName";
+  @"OFFileGroupOwnerAccountName";
 const OFFileAttributeKey OFFileLastAccessDate = @"OFFileLastAccessDate";
 const OFFileAttributeKey OFFileModificationDate = @"OFFileModificationDate";
 const OFFileAttributeKey OFFileStatusChangeDate = @"OFFileStatusChangeDate";
 const OFFileAttributeKey OFFileCreationDate = @"OFFileCreationDate";
 const OFFileAttributeKey OFFileSymbolicLinkDestination =
-    @"OFFileSymbolicLinkDestination";
+  @"OFFileSymbolicLinkDestination";
 const OFFileAttributeKey OFFileExtendedAttributesNames =
-    @"OFFileExtendedAttributesNames";
+  @"OFFileExtendedAttributesNames";
 const OFFileAttributeKey OFFileAmigaProtection = @"OFFileAmigaProtection";
 const OFFileAttributeKey OFFileAmigaComment = @"OFFileAmigaComment";
 const OFFileAttributeKey OFFileMSDOSAttributes = @"OFFileMSDOSAttributes";
@@ -144,7 +144,7 @@ const OFFileAttributeType OFFileTypeDirectory = @"OFFileTypeDirectory";
 const OFFileAttributeType OFFileTypeSymbolicLink = @"OFFileTypeSymbolicLink";
 const OFFileAttributeType OFFileTypeFIFO = @"OFFileTypeFIFO";
 const OFFileAttributeType OFFileTypeCharacterSpecial =
-    @"OFFileTypeCharacterSpecial";
+  @"OFFileTypeCharacterSpecial";
 const OFFileAttributeType OFFileTypeBlockSpecial = @"OFFileTypeBlockSpecial";
 const OFFileAttributeType OFFileTypeSocket = @"OFFileTypeSocket";
 const OFFileAttributeType OFFileTypeUnknown = @"OFFileTypeUnknown";
@@ -153,145 +153,145 @@ const OFFileAttributeType OFFileTypeUnknown = @"OFFileTypeUnknown";
 const OFFileAttributeKey *
 OFFileSizeRef(void)
 {
-	return &OFFileSize;
+    return &OFFileSize;
 }
 
 const OFFileAttributeKey *
 OFFileTypeRef(void)
 {
-	return &OFFileType;
+    return &OFFileType;
 }
 
 const OFFileAttributeKey *
 OFFilePOSIXPermissionsRef(void)
 {
-	return &OFFilePOSIXPermissions;
+    return &OFFilePOSIXPermissions;
 }
 
 const OFFileAttributeKey *
 OFFileOwnerAccountIDRef(void)
 {
-	return &OFFileOwnerAccountID;
+    return &OFFileOwnerAccountID;
 }
 
 const OFFileAttributeKey *
 OFFileGroupOwnerAccountIDRef(void)
 {
-	return &OFFileGroupOwnerAccountID;
+    return &OFFileGroupOwnerAccountID;
 }
 
 const OFFileAttributeKey *
 OFFileOwnerAccountNameRef(void)
 {
-	return &OFFileOwnerAccountName;
+    return &OFFileOwnerAccountName;
 }
 
 const OFFileAttributeKey *
 OFFileGroupOwnerAccountNameRef(void)
 {
-	return &OFFileGroupOwnerAccountName;
+    return &OFFileGroupOwnerAccountName;
 }
 
 const OFFileAttributeKey *
 OFFileLastAccessDateRef(void)
 {
-	return &OFFileLastAccessDate;
+    return &OFFileLastAccessDate;
 }
 
 const OFFileAttributeKey *
 OFFileModificationDateRef(void)
 {
-	return &OFFileModificationDate;
+    return &OFFileModificationDate;
 }
 
 const OFFileAttributeKey *
 OFFileStatusChangeDateRef(void)
 {
-	return &OFFileStatusChangeDate;
+    return &OFFileStatusChangeDate;
 }
 
 const OFFileAttributeKey *
 OFFileCreationDateRef(void)
 {
-	return &OFFileCreationDate;
+    return &OFFileCreationDate;
 }
 
 const OFFileAttributeKey *
 OFFileSymbolicLinkDestinationRef(void)
 {
-	return &OFFileSymbolicLinkDestination;
+    return &OFFileSymbolicLinkDestination;
 }
 
 const OFFileAttributeKey *
 OFFileExtendedAttributesNamesRef(void)
 {
-	return &OFFileExtendedAttributesNames;
+    return &OFFileExtendedAttributesNames;
 }
 
 const OFFileAttributeKey *
 OFFileAmigaProtectionRef(void)
 {
-	return &OFFileAmigaProtection;
+    return &OFFileAmigaProtection;
 }
 
 const OFFileAttributeKey *
 OFFileAmigaCommentRef(void)
 {
-	return &OFFileAmigaComment;
+    return &OFFileAmigaComment;
 }
 
 const OFFileAttributeKey *
 OFFileMSDOSAttributesRef(void)
 {
-	return &OFFileMSDOSAttributes;
+    return &OFFileMSDOSAttributes;
 }
 
 const OFFileAttributeType *
 OFFileTypeRegularRef(void)
 {
-	return &OFFileTypeRegular;
+    return &OFFileTypeRegular;
 }
 
 const OFFileAttributeType *
 OFFileTypeDirectoryRef(void)
 {
-	return &OFFileTypeDirectory;
+    return &OFFileTypeDirectory;
 }
 
 const OFFileAttributeType *
 OFFileTypeSymbolicLinkRef(void)
 {
-	return &OFFileTypeSymbolicLink;
+    return &OFFileTypeSymbolicLink;
 }
 
 const OFFileAttributeType *
 OFFileTypeFIFORef(void)
 {
-	return &OFFileTypeFIFO;
+    return &OFFileTypeFIFO;
 }
 
 const OFFileAttributeType *
 OFFileTypeCharacterSpecialRef(void)
 {
-	return &OFFileTypeCharacterSpecial;
+    return &OFFileTypeCharacterSpecial;
 }
 
 const OFFileAttributeType *
 OFFileTypeBlockSpecialRef(void)
 {
-	return &OFFileTypeBlockSpecial;
+    return &OFFileTypeBlockSpecial;
 }
 
 const OFFileAttributeType *
 OFFileTypeSocketRef(void)
 {
-	return &OFFileTypeSocket;
+    return &OFFileTypeSocket;
 }
 
 const OFFileAttributeType *
 OFFileTypeUnknownRef(void)
 {
-	return &OFFileTypeUnknown;
+    return &OFFileTypeUnknown;
 }
 #endif
 
@@ -303,1132 +303,1059 @@ static BPTR originalDirLock = 0;
 
 OF_DESTRUCTOR()
 {
-	if (dirChanged)
-		UnLock(CurrentDir(originalDirLock));
+    if (dirChanged)
+        UnLock(CurrentDir(originalDirLock));
 }
 #endif
 
 static id
 attributeForKeyOrException(OFFileAttributes attributes, OFFileAttributeKey key)
 {
-	id object = [attributes objectForKey: key];
+    id object = [attributes objectForKey: key];
 
-	if (object == nil)
-		@throw [OFUndefinedKeyException exceptionWithObject: attributes
-								key: key];
+    if (object == nil)
+        @throw [OFUndefinedKeyException exceptionWithObject: attributes
+                                                        key: key];
 
-	return object;
+    return object;
 }
 
 @implementation OFFileManager
 + (void)initialize
 {
-	if (self != [OFFileManager class])
-		return;
+    if (self != [OFFileManager class])
+        return;
 
 #ifdef OF_HAVE_FILES
-	/*
-	 * Make sure OFFile is initialized.
-	 * On some systems, this is needed to initialize the file system driver.
-	 */
-	[OFFile class];
+    /*
+     * Make sure OFFile is initialized.
+     * On some systems, this is needed to initialize the file system driver.
+     */
+    [OFFile class];
 #endif
 
-	defaultManager = [[OFDefaultFileManager alloc] init];
+    defaultManager = [[OFDefaultFileManager alloc] init];
 }
 
 + (OFFileManager *)defaultManager
 {
-	return defaultManager;
+    return defaultManager;
 }
 
 #ifdef OF_HAVE_FILES
 - (OFString *)currentDirectoryPath
 {
 # if defined(OF_WINDOWS)
-	OFString *ret;
+    OFString *ret;
 
-	@synchronized ([OFFileManager class]) {
-		if ([OFSystemInfo isWindowsNT]) {
-			DWORD length, bufferLength;
-			wchar_t *buffer = NULL;
+    @synchronized ([OFFileManager class]) {
+        if ([OFSystemInfo isWindowsNT]) {
+            DWORD length, bufferLength;
+            wchar_t *buffer = NULL;
 
-			do {
-				OFFreeMemory(buffer);
+            do {
+                OFFreeMemory(buffer);
 
-				bufferLength = GetCurrentDirectoryW(0, NULL);
-				if (bufferLength > MAXDWORD - 1)
-					@throw [OFOutOfRangeException
-					    exception];
+                bufferLength = GetCurrentDirectoryW(0, NULL);
+                if (bufferLength > MAXDWORD - 1)
+                    @throw [OFOutOfRangeException exception];
 
-				buffer = OFAllocMemory(
-				    bufferLength + 1, sizeof(wchar_t));
-				length = GetCurrentDirectoryW(
-				    bufferLength + 1, buffer);
-			} while (length > bufferLength);
+                buffer = OFAllocMemory(bufferLength + 1, sizeof(wchar_t));
+                length = GetCurrentDirectoryW(bufferLength + 1, buffer);
+            } while (length > bufferLength);
 
-			if (length == 0) {
-				int errNo = _OFFileErrorToErrNo();
+            if (length == 0) {
+                int errNo = _OFFileErrorToErrNo();
 
-				OFFreeMemory(buffer);
+                OFFreeMemory(buffer);
 
-				@throw [OFGetCurrentDirectoryFailedException
-				    exceptionWithErrNo: errNo];
-			}
+                @throw [OFGetCurrentDirectoryFailedException
+                  exceptionWithErrNo: errNo];
+            }
 
-			@try {
-				ret = [OFString stringWithUTF16String: buffer
-							       length: length];
-			} @finally {
-				OFFreeMemory(buffer);
-			}
-		} else {
-			DWORD length, bufferLength;
-			char *buffer = NULL;
+            @try {
+                ret = [OFString stringWithUTF16String: buffer length: length];
+            } @finally {
+                OFFreeMemory(buffer);
+            }
+        } else {
+            DWORD length, bufferLength;
+            char *buffer = NULL;
 
-			do {
-				OFFreeMemory(buffer);
+            do {
+                OFFreeMemory(buffer);
 
-				bufferLength = GetCurrentDirectoryA(0, NULL);
-				if (bufferLength > MAXDWORD - 1)
-					@throw [OFOutOfRangeException
-					    exception];
+                bufferLength = GetCurrentDirectoryA(0, NULL);
+                if (bufferLength > MAXDWORD - 1)
+                    @throw [OFOutOfRangeException exception];
 
-				buffer = OFAllocMemory(bufferLength + 1, 1);
-				length = GetCurrentDirectoryA(
-				    bufferLength + 1, buffer);
-			} while (length > bufferLength);
+                buffer = OFAllocMemory(bufferLength + 1, 1);
+                length = GetCurrentDirectoryA(bufferLength + 1, buffer);
+            } while (length > bufferLength);
 
-			if (length == 0) {
-				int errNo = _OFFileErrorToErrNo();
+            if (length == 0) {
+                int errNo = _OFFileErrorToErrNo();
 
-				OFFreeMemory(buffer);
+                OFFreeMemory(buffer);
 
-				@throw [OFGetCurrentDirectoryFailedException
-				    exceptionWithErrNo: errNo];
-			}
+                @throw [OFGetCurrentDirectoryFailedException
+                  exceptionWithErrNo: errNo];
+            }
 
-			@try {
-				ret = [OFString
-				    stringWithCString: buffer
-					     encoding: [OFLocale encoding]
-					       length: length];
-			} @finally {
-				OFFreeMemory(buffer);
-			}
-		}
-	}
+            @try {
+                ret = [OFString stringWithCString: buffer
+                                         encoding: [OFLocale encoding]
+                                           length: length];
+            } @finally {
+                OFFreeMemory(buffer);
+            }
+        }
+    }
 
-	return ret;
+    return ret;
 # elif defined(OF_AMIGAOS)
-	char buffer[512];
+    char buffer[512];
 
-	if (!NameFromLock(((struct Process *)FindTask(NULL))->pr_CurrentDir,
-	    buffer, 512)) {
-		if (IoErr() == ERROR_LINE_TOO_LONG)
-			@throw [OFOutOfRangeException exception];
+    if (!NameFromLock(((struct Process *)FindTask(NULL))->pr_CurrentDir, buffer,
+      512)) {
+        if (IoErr() == ERROR_LINE_TOO_LONG)
+            @throw [OFOutOfRangeException exception];
 
-		return nil;
-	}
+        return nil;
+    }
 
-	return [OFString stringWithCString: buffer
-				  encoding: [OFLocale encoding]];
+    return [OFString stringWithCString: buffer encoding: [OFLocale encoding]];
 # elif defined(OF_GLIBC)
-	char *buffer;
-	OFString *path;
+    char *buffer = getcwd(NULL, 0);
+    if (buffer == NULL)
+        @throw [OFGetCurrentDirectoryFailedException exceptionWithErrNo: errno];
 
-	if ((buffer = getcwd(NULL, 0)) == NULL)
-		@throw [OFGetCurrentDirectoryFailedException
-		    exceptionWithErrNo: errno];
+    OFString *path;
+    @try {
+        path = [OFString stringWithCString: buffer
+                                  encoding: [OFLocale encoding]];
+    } @finally {
+        free(buffer);
+    }
 
-	@try {
-		path = [OFString stringWithCString: buffer
-					  encoding: [OFLocale encoding]];
-	} @finally {
-		free(buffer);
-	}
-
-	return path;
+    return path;
 # else
-	char buffer[PATH_MAX];
+    char buffer[PATH_MAX];
 
-	if ((getcwd(buffer, PATH_MAX)) == NULL)
-		@throw [OFGetCurrentDirectoryFailedException
-		    exceptionWithErrNo: errno];
+    if ((getcwd(buffer, PATH_MAX)) == NULL)
+        @throw [OFGetCurrentDirectoryFailedException exceptionWithErrNo: errno];
 
 #  ifdef OF_DJGPP
-	/*
-	 * For some reason, getcwd() returns forward slashes on DJGPP, even
-	 * though the native format is to use backwards slashes.
-	 */
-	for (char *tmp = buffer; *tmp != '\0'; tmp++)
-		if (*tmp == '/')
-			*tmp = '\\';
+    /*
+     * For some reason, getcwd() returns forward slashes on DJGPP, even though
+     * the native format is to use backwards slashes.
+     */
+    for (char *tmp = buffer; *tmp != '\0'; tmp++)
+        if (*tmp == '/')
+            *tmp = '\\';
 #  endif
 
-	return [OFString stringWithCString: buffer
-				  encoding: [OFLocale encoding]];
+    return [OFString stringWithCString: buffer encoding: [OFLocale encoding]];
 # endif
 }
 
 - (OFIRI *)currentDirectoryIRI
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFIRI *ret = [OFIRI fileIRIWithPath: self.currentDirectoryPath
-				isDirectory: true];
+    void *pool = objc_autoreleasePoolPush();
 
-	ret = objc_retain(ret);
+    OFIRI *ret = [OFIRI fileIRIWithPath: self.currentDirectoryPath
+                            isDirectory: true];
+    ret = objc_retain(ret);
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return objc_autoreleaseReturnValue(ret);
+    return objc_autoreleaseReturnValue(ret);
 }
 #endif
 
 - (OFFileAttributes)attributesOfItemAtIRI: (OFIRI *)IRI
 {
-	OFIRIHandler *IRIHandler;
+    if (IRI == nil)
+        @throw [OFInvalidArgumentException exception];
 
-	if (IRI == nil)
-		@throw [OFInvalidArgumentException exception];
+    OFIRIHandler *IRIHandler;
+    if ((IRIHandler = [OFIRIHandler handlerForIRI: IRI]) == nil)
+        @throw [OFUnsupportedProtocolException exceptionWithIRI: IRI];
 
-	if ((IRIHandler = [OFIRIHandler handlerForIRI: IRI]) == nil)
-		@throw [OFUnsupportedProtocolException exceptionWithIRI: IRI];
-
-	return [IRIHandler attributesOfItemAtIRI: IRI];
+    return [IRIHandler attributesOfItemAtIRI: IRI];
 }
 
 #ifdef OF_HAVE_FILES
 - (OFFileAttributes)attributesOfItemAtPath: (OFString *)path
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFFileAttributes ret;
+    void *pool = objc_autoreleasePoolPush();
 
-	ret = [self attributesOfItemAtIRI: [OFIRI fileIRIWithPath: path
-						      isDirectory: false]];
-	ret = objc_retain(ret);
+    OFFileAttributes ret =
+      objc_retain([self attributesOfItemAtIRI: [OFIRI fileIRIWithPath: path
+                                                          isDirectory: false]]);
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return objc_autoreleaseReturnValue(ret);
+    return objc_autoreleaseReturnValue(ret);
 }
 #endif
 
 - (void)setAttributes: (OFFileAttributes)attributes ofItemAtIRI: (OFIRI *)IRI
 {
-	OFIRIHandler *IRIHandler;
+    if (IRI == nil)
+        @throw [OFInvalidArgumentException exception];
 
-	if (IRI == nil)
-		@throw [OFInvalidArgumentException exception];
+    OFIRIHandler *IRIHandler;
+    if ((IRIHandler = [OFIRIHandler handlerForIRI: IRI]) == nil)
+        @throw [OFUnsupportedProtocolException exceptionWithIRI: IRI];
 
-	if ((IRIHandler = [OFIRIHandler handlerForIRI: IRI]) == nil)
-		@throw [OFUnsupportedProtocolException exceptionWithIRI: IRI];
-
-	[IRIHandler setAttributes: attributes ofItemAtIRI: IRI];
+    [IRIHandler setAttributes: attributes ofItemAtIRI: IRI];
 }
 
 #ifdef OF_HAVE_FILES
 - (void)setAttributes: (OFFileAttributes)attributes
-	 ofItemAtPath: (OFString *)path
+         ofItemAtPath: (OFString *)path
 {
-	void *pool = objc_autoreleasePoolPush();
-	[self setAttributes: attributes
-		ofItemAtIRI: [OFIRI fileIRIWithPath: path isDirectory: false]];
-	objc_autoreleasePoolPop(pool);
+    void *pool = objc_autoreleasePoolPush();
+
+    [self setAttributes: attributes
+            ofItemAtIRI: [OFIRI fileIRIWithPath: path isDirectory: false]];
+
+    objc_autoreleasePoolPop(pool);
 }
 #endif
 
 - (bool)fileExistsAtIRI: (OFIRI *)IRI
 {
-	OFIRIHandler *IRIHandler;
+    if (IRI == nil)
+        @throw [OFInvalidArgumentException exception];
 
-	if (IRI == nil)
-		@throw [OFInvalidArgumentException exception];
+    OFIRIHandler *IRIHandler;
+    if ((IRIHandler = [OFIRIHandler handlerForIRI: IRI]) == nil)
+        @throw [OFUnsupportedProtocolException exceptionWithIRI: IRI];
 
-	if ((IRIHandler = [OFIRIHandler handlerForIRI: IRI]) == nil)
-		@throw [OFUnsupportedProtocolException exceptionWithIRI: IRI];
-
-	return [IRIHandler fileExistsAtIRI: IRI];
+    return [IRIHandler fileExistsAtIRI: IRI];
 }
 
 #ifdef OF_HAVE_FILES
 - (bool)fileExistsAtPath: (OFString *)path
 {
-	void *pool = objc_autoreleasePoolPush();
-	bool ret;
+    void *pool = objc_autoreleasePoolPush();
 
-	ret = [self fileExistsAtIRI: [OFIRI fileIRIWithPath: path
-						isDirectory: false]];
+    bool ret = [self fileExistsAtIRI: [OFIRI fileIRIWithPath: path
+                         isDirectory: false]];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return ret;
+    return ret;
 }
 #endif
 
 - (bool)directoryExistsAtIRI: (OFIRI *)IRI
 {
-	OFIRIHandler *IRIHandler;
+    if (IRI == nil)
+        @throw [OFInvalidArgumentException exception];
 
-	if (IRI == nil)
-		@throw [OFInvalidArgumentException exception];
+    OFIRIHandler *IRIHandler;
+    if ((IRIHandler = [OFIRIHandler handlerForIRI: IRI]) == nil)
+        @throw [OFUnsupportedProtocolException exceptionWithIRI: IRI];
 
-	if ((IRIHandler = [OFIRIHandler handlerForIRI: IRI]) == nil)
-		@throw [OFUnsupportedProtocolException exceptionWithIRI: IRI];
-
-	return [IRIHandler directoryExistsAtIRI: IRI];
+    return [IRIHandler directoryExistsAtIRI: IRI];
 }
 
 #ifdef OF_HAVE_FILES
 - (bool)directoryExistsAtPath: (OFString *)path
 {
-	void *pool = objc_autoreleasePoolPush();
-	bool ret;
+    void *pool = objc_autoreleasePoolPush();
 
-	ret = [self directoryExistsAtIRI: [OFIRI fileIRIWithPath: path
-						     isDirectory: true]];
+    bool ret = [self directoryExistsAtIRI: [OFIRI fileIRIWithPath: path
+                                                      isDirectory: true]];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return ret;
+    return ret;
 }
 #endif
 
 - (void)createDirectoryAtIRI: (OFIRI *)IRI
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFIRIHandler *IRIHandler;
+    void *pool = objc_autoreleasePoolPush();
 
-	if (IRI == nil)
-		@throw [OFInvalidArgumentException exception];
+    if (IRI == nil)
+        @throw [OFInvalidArgumentException exception];
 
-	if ((IRIHandler = [OFIRIHandler handlerForIRI: IRI]) == nil)
-		@throw [OFUnsupportedProtocolException exceptionWithIRI: IRI];
+    OFIRIHandler *IRIHandler;
+    if ((IRIHandler = [OFIRIHandler handlerForIRI: IRI]) == nil)
+        @throw [OFUnsupportedProtocolException exceptionWithIRI: IRI];
 
-	[IRIHandler createDirectoryAtIRI: IRI];
+    [IRIHandler createDirectoryAtIRI: IRI];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)createDirectoryAtIRI: (OFIRI *)IRI createParents: (bool)createParents
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFMutableIRI *mutableIRI;
-	OFArray OF_GENERIC(OFString *) *components;
-	OFMutableArray OF_GENERIC(OFIRI *) *componentIRIs;
-	size_t componentIRICount;
-	ssize_t i;
+    if (IRI == nil)
+        @throw [OFInvalidArgumentException exception];
 
-	if (IRI == nil)
-		@throw [OFInvalidArgumentException exception];
+    void *pool = objc_autoreleasePoolPush();
 
-	if (!createParents) {
-		[self createDirectoryAtIRI: IRI];
+    if (!createParents) {
+        [self createDirectoryAtIRI: IRI];
 
-		objc_autoreleasePoolPop(pool);
-		return;
-	}
+        objc_autoreleasePoolPop(pool);
+        return;
+    }
 
-	/*
-	 * Try blindly creating the directory first.
-	 *
-	 * The reason for this is that we might be sandboxed, so attempting to
-	 * create any of the parent directories will fail, while creating the
-	 * directory itself will work.
-	 */
+    /*
+     * Try blindly creating the directory first.
+     *
+     * The reason for this is that we might be sandboxed, so attempting to
+     * create any of the parent directories will fail, while creating the
+     * directory itself will work.
+     */
 
-	if ([self directoryExistsAtIRI: IRI]) {
-		objc_autoreleasePoolPop(pool);
-		return;
-	}
+    if ([self directoryExistsAtIRI: IRI]) {
+        objc_autoreleasePoolPop(pool);
+        return;
+    }
 
-	@try {
-		[self createDirectoryAtIRI: IRI];
+    @try {
+        [self createDirectoryAtIRI: IRI];
 
-		objc_autoreleasePoolPop(pool);
-		return;
-	} @catch (OFCreateDirectoryFailedException *e) {
-		/*
-		 * If we didn't fail because any of the parents is missing,
-		 * there is no point in trying to create the parents.
-		 */
-		if (e.errNo != ENOENT)
-			@throw e;
-	}
+        objc_autoreleasePoolPop(pool);
+        return;
+    } @catch (OFCreateDirectoryFailedException *e) {
+        /*
+         * If we didn't fail because any of the parents is missing, there is no
+         * point in trying to create the parents.
+         */
+        if (e.errNo != ENOENT)
+            @throw e;
+    }
 
-	/*
-	 * Because we might be sandboxed (and for remote IRIs don't even know
-	 * anything at all), we generate the IRI for every component. We then
-	 * iterate them in reverse order until we find the first existing
-	 * directory, and then create subdirectories from there.
-	 */
-	mutableIRI = objc_autorelease([IRI mutableCopy]);
-	mutableIRI.percentEncodedPath = @"/";
-	components = IRI.pathComponents;
-	componentIRIs = [OFMutableArray arrayWithCapacity: components.count];
+    /*
+     * Because we might be sandboxed (and for remote IRIs don't even know
+     * anything at all), we generate the IRI for every component. We then
+     * iterate them in reverse order until we find the first existing
+     * directory, and then create subdirectories from there.
+     */
+    OFMutableIRI *mutableIRI = objc_autorelease([IRI mutableCopy]);
+    mutableIRI.percentEncodedPath = @"/";
 
-	for (OFString *component in components) {
-		[mutableIRI appendPathComponent: component];
+    OFArray OF_GENERIC(OFString *) *components = IRI.pathComponents;
+    OFMutableArray OF_GENERIC(OFIRI *) *componentIRIs =
+      [OFMutableArray arrayWithCapacity: components.count];
 
-		if (![mutableIRI.percentEncodedPath isEqual: @"/"])
-			[componentIRIs addObject:
-			    objc_autorelease([mutableIRI copy])];
-	}
+    for (OFString *component in components) {
+        [mutableIRI appendPathComponent: component];
 
-	componentIRICount = componentIRIs.count;
-	for (i = componentIRICount - 1; i > 0; i--) {
-		if ([self directoryExistsAtIRI:
-		    [componentIRIs objectAtIndex: i]])
-			break;
-	}
+        if (![mutableIRI.percentEncodedPath isEqual: @"/"])
+            [componentIRIs addObject: objc_autorelease([mutableIRI copy])];
+    }
 
-	if (++i == (ssize_t)componentIRICount) {
-		/*
-		 * The IRI exists, even though before we made sure it did not.
-		 * That means it was created in the meantime by something else,
-		 * so we're done here.
-		 */
-		objc_autoreleasePoolPop(pool);
-		return;
-	}
+    size_t componentIRICount = componentIRIs.count;
+    ssize_t i;
+    for (i = componentIRICount - 1; i > 0; i--)
+        if ([self directoryExistsAtIRI: [componentIRIs objectAtIndex: i]])
+            break;
 
-	for (; i < (ssize_t)componentIRICount; i++)
-		[self createDirectoryAtIRI: [componentIRIs objectAtIndex: i]];
+    if (++i == (ssize_t)componentIRICount) {
+        /*
+         * The IRI exists, even though before we made sure it did not.
+         * That means it was created in the meantime by something else, so
+         * we're done here.
+         */
+        objc_autoreleasePoolPop(pool);
+        return;
+    }
 
-	objc_autoreleasePoolPop(pool);
+    for (; i < (ssize_t)componentIRICount; i++)
+        [self createDirectoryAtIRI: [componentIRIs objectAtIndex: i]];
+
+    objc_autoreleasePoolPop(pool);
 }
 
 #ifdef OF_HAVE_FILES
 - (void)createDirectoryAtPath: (OFString *)path
 {
-	void *pool = objc_autoreleasePoolPush();
+    void *pool = objc_autoreleasePoolPush();
 
-	[self createDirectoryAtIRI: [OFIRI fileIRIWithPath: path
-					       isDirectory: true]];
+    [self createDirectoryAtIRI: [OFIRI fileIRIWithPath: path
+                                           isDirectory: true]];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)createDirectoryAtPath: (OFString *)path
-		createParents: (bool)createParents
+                createParents: (bool)createParents
 {
-	void *pool = objc_autoreleasePoolPush();
+    void *pool = objc_autoreleasePoolPush();
 
-	[self createDirectoryAtIRI: [OFIRI fileIRIWithPath: path
-					       isDirectory: true]
-		     createParents: createParents];
+    [self createDirectoryAtIRI: [OFIRI fileIRIWithPath: path isDirectory: true]
+                 createParents: createParents];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 #endif
 
 - (OFArray OF_GENERIC(OFIRI *) *)contentsOfDirectoryAtIRI: (OFIRI *)IRI
 {
-	OFIRIHandler *IRIHandler;
+    if (IRI == nil)
+        @throw [OFInvalidArgumentException exception];
 
-	if (IRI == nil)
-		@throw [OFInvalidArgumentException exception];
+    OFIRIHandler *IRIHandler;
+    if ((IRIHandler = [OFIRIHandler handlerForIRI: IRI]) == nil)
+        @throw [OFUnsupportedProtocolException exceptionWithIRI: IRI];
 
-	if ((IRIHandler = [OFIRIHandler handlerForIRI: IRI]) == nil)
-		@throw [OFUnsupportedProtocolException exceptionWithIRI: IRI];
-
-	return [IRIHandler contentsOfDirectoryAtIRI: IRI];
+    return [IRIHandler contentsOfDirectoryAtIRI: IRI];
 }
 
 #ifdef OF_HAVE_FILES
 - (OFArray OF_GENERIC(OFString *) *)contentsOfDirectoryAtPath: (OFString *)path
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFArray OF_GENERIC(OFIRI *) *IRIs;
-	OFMutableArray OF_GENERIC(OFString *) *ret;
+    void *pool = objc_autoreleasePoolPush();
 
-	IRIs = [self contentsOfDirectoryAtIRI: [OFIRI fileIRIWithPath: path
-							  isDirectory: true]];
-	ret = [OFMutableArray arrayWithCapacity: IRIs.count];
+    OFArray OF_GENERIC(OFIRI *) *IRIs = [self contentsOfDirectoryAtIRI:
+      [OFIRI fileIRIWithPath: path isDirectory: true]];
+    OFMutableArray OF_GENERIC(OFString *) *ret =
+      [OFMutableArray arrayWithCapacity: IRIs.count];
 
-	for (OFIRI *IRI in IRIs)
-		[ret addObject: IRI.lastPathComponent];
+    for (OFIRI *IRI in IRIs)
+        [ret addObject: IRI.lastPathComponent];
 
-	[ret makeImmutable];
-	ret = objc_retain(ret);
+    [ret makeImmutable];
+    ret = objc_retain(ret);
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return objc_autoreleaseReturnValue(ret);
+    return objc_autoreleaseReturnValue(ret);
 }
 
 - (OFArray OF_GENERIC(OFString *) *)subpathsOfDirectoryAtPath: (OFString *)path
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFMutableArray OF_GENERIC(OFString *) *ret =
-	    [OFMutableArray arrayWithObject: path];
+    void *pool = objc_autoreleasePoolPush();
+    OFMutableArray OF_GENERIC(OFString *) *ret =
+      [OFMutableArray arrayWithObject: path];
 
-	for (OFString *subpath in [self contentsOfDirectoryAtPath: path]) {
-		void *pool2 = objc_autoreleasePoolPush();
-		OFString *fullSubpath =
-		    [path stringByAppendingPathComponent: subpath];
-		OFFileAttributes attributes =
-		    [self attributesOfItemAtPath: fullSubpath];
+    for (OFString *subpath in [self contentsOfDirectoryAtPath: path]) {
+        void *pool2 = objc_autoreleasePoolPush();
+        OFString *fullSubpath = [path stringByAppendingPathComponent: subpath];
+        OFFileAttributes attributes =
+          [self attributesOfItemAtPath: fullSubpath];
 
-		if ([attributes.fileType isEqual: OFFileTypeDirectory])
-			[ret addObjectsFromArray:
-			    [self subpathsOfDirectoryAtPath: fullSubpath]];
-		else
-			[ret addObject: fullSubpath];
+        if ([attributes.fileType isEqual: OFFileTypeDirectory])
+            [ret addObjectsFromArray:
+              [self subpathsOfDirectoryAtPath: fullSubpath]];
+        else
+            [ret addObject: fullSubpath];
 
-		objc_autoreleasePoolPop(pool2);
-	}
+        objc_autoreleasePoolPop(pool2);
+    }
 
-	[ret makeImmutable];
-	ret = objc_retain(ret);
+    [ret makeImmutable];
+    ret = objc_retain(ret);
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return objc_autoreleaseReturnValue(ret);
+    return objc_autoreleaseReturnValue(ret);
 }
 
 - (void)changeCurrentDirectoryPath: (OFString *)path
 {
-	if (path == nil)
-		@throw [OFInvalidArgumentException exception];
+    if (path == nil)
+        @throw [OFInvalidArgumentException exception];
 
 # if defined(OF_WINDOWS)
-	@synchronized ([OFFileManager class]) {
-		bool success;
-		if ([OFSystemInfo isWindowsNT])
-			success = SetCurrentDirectoryW(path.UTF16String);
-		else
-			success = SetCurrentDirectoryA(
-			    [path cStringWithEncoding: [OFLocale encoding]]);
+    @synchronized ([OFFileManager class]) {
+        bool success;
+        if ([OFSystemInfo isWindowsNT])
+            success = SetCurrentDirectoryW(path.UTF16String);
+        else
+            success = SetCurrentDirectoryA(
+              [path cStringWithEncoding: [OFLocale encoding]]);
 
-		if (!success)
-			@throw [OFChangeCurrentDirectoryFailedException
-			    exceptionWithPath: path
-					errNo: _OFFileErrorToErrNo()];
+        if (!success)
+            @throw [OFChangeCurrentDirectoryFailedException
+              exceptionWithPath: path
+                          errNo: _OFFileErrorToErrNo()];
 
-		OFString *fullPath = self.currentDirectoryPath;
-		if ([fullPath characterAtIndex: 1] == ':') {
-			OFString *key = [OFString stringWithFormat: @"=%C:",
-			    [fullPath characterAtIndex: 0]];
+        OFString *fullPath = self.currentDirectoryPath;
+        if ([fullPath characterAtIndex: 1] == ':') {
+            OFString *key = [OFString stringWithFormat: @"=%C:",
+              [fullPath characterAtIndex: 0]];
 
-			if ([OFSystemInfo isWindowsNT])
-				SetEnvironmentVariableW(key.UTF16String,
-				    fullPath.UTF16String);
-			else {
-				OFStringEncoding encoding = [OFLocale encoding];
-				SetEnvironmentVariableA(
-				    [key cStringWithEncoding: encoding],
-				    [fullPath cStringWithEncoding: encoding]);
-			}
-		}
-	}
+            if ([OFSystemInfo isWindowsNT])
+                SetEnvironmentVariableW(key.UTF16String, fullPath.UTF16String);
+            else {
+                OFStringEncoding encoding = [OFLocale encoding];
+                SetEnvironmentVariableA([key cStringWithEncoding: encoding],
+                  [fullPath cStringWithEncoding: encoding]);
+            }
+        }
+    }
 # elif defined(OF_AMIGAOS)
-	BPTR lock, oldLock;
+    BPTR lock, oldLock;
 
-	if ((lock = Lock([path cStringWithEncoding: [OFLocale encoding]],
-	    SHARED_LOCK)) == 0)
-		@throw [OFChangeCurrentDirectoryFailedException
-		    exceptionWithPath: path
-				errNo: _OFFileIoErrToErrNo()];
+    if ((lock = Lock([path cStringWithEncoding: [OFLocale encoding]],
+      SHARED_LOCK)) == 0)
+        @throw [OFChangeCurrentDirectoryFailedException
+          exceptionWithPath: path
+                      errNo: _OFFileIoErrToErrNo()];
 
-	oldLock = CurrentDir(lock);
+    oldLock = CurrentDir(lock);
 
-	if (!dirChanged)
-		originalDirLock = oldLock;
-	else
-		UnLock(oldLock);
+    if (!dirChanged)
+        originalDirLock = oldLock;
+    else
+        UnLock(oldLock);
 
-	dirChanged = true;
+    dirChanged = true;
 # else
-	if (chdir([path cStringWithEncoding: [OFLocale encoding]]) != 0)
-		@throw [OFChangeCurrentDirectoryFailedException
-		    exceptionWithPath: path
-				errNo: errno];
+    if (chdir([path cStringWithEncoding: [OFLocale encoding]]) != 0)
+        @throw [OFChangeCurrentDirectoryFailedException
+          exceptionWithPath: path
+                      errNo: errno];
 # endif
 }
 
 - (void)changeCurrentDirectoryIRI: (OFIRI *)IRI
 {
-	void *pool = objc_autoreleasePoolPush();
+    void *pool = objc_autoreleasePoolPush();
 
-	[self changeCurrentDirectoryPath: IRI.fileSystemRepresentation];
+    [self changeCurrentDirectoryPath: IRI.fileSystemRepresentation];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)copyItemAtPath: (OFString *)source toPath: (OFString *)destination
 {
-	void *pool = objc_autoreleasePoolPush();
+    void *pool = objc_autoreleasePoolPush();
 
-	[self copyItemAtIRI: [OFIRI fileIRIWithPath: source
-					isDirectory: false]
-		      toIRI: [OFIRI fileIRIWithPath: destination
-					isDirectory: false]];
+    [self copyItemAtIRI: [OFIRI fileIRIWithPath: source isDirectory: false]
+                  toIRI: [OFIRI fileIRIWithPath: destination
+                                    isDirectory: false]];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 #endif
 
 - (void)copyItemAtIRI: (OFIRI *)source toIRI: (OFIRI *)destination
 {
-	void *pool;
-	OFIRIHandler *IRIHandler;
-	OFFileAttributes attributes;
-	OFFileAttributeType type;
+    if (source == nil || destination == nil)
+        @throw [OFInvalidArgumentException exception];
 
-	if (source == nil || destination == nil)
-		@throw [OFInvalidArgumentException exception];
+    void *pool = objc_autoreleasePoolPush();
 
-	pool = objc_autoreleasePoolPush();
+    OFIRIHandler *IRIHandler;
+    if ((IRIHandler = [OFIRIHandler handlerForIRI: source]) == nil)
+        @throw [OFUnsupportedProtocolException exceptionWithIRI: source];
 
-	if ((IRIHandler = [OFIRIHandler handlerForIRI: source]) == nil)
-		@throw [OFUnsupportedProtocolException
-		    exceptionWithIRI: source];
+    if ([IRIHandler copyItemAtIRI: source toIRI: destination]) {
+        objc_autoreleasePoolPop(pool);
+        return;
+    }
 
-	if ([IRIHandler copyItemAtIRI: source toIRI: destination]) {
-		objc_autoreleasePoolPop(pool);
-		return;
-	}
+    if ([self fileExistsAtIRI: destination])
+        @throw [OFCopyItemFailedException exceptionWithSourceIRI: source
+                                                  destinationIRI: destination
+                                                           errNo: EEXIST];
 
-	if ([self fileExistsAtIRI: destination])
-		@throw [OFCopyItemFailedException
-		    exceptionWithSourceIRI: source
-			    destinationIRI: destination
-				     errNo: EEXIST];
+    OFFileAttributes attributes;
+    @try {
+        attributes = [self attributesOfItemAtIRI: source];
+    } @catch (OFGetItemAttributesFailedException *e) {
+        @throw [OFCopyItemFailedException exceptionWithSourceIRI: source
+                                                  destinationIRI: destination
+                                                           errNo: e.errNo];
+    }
 
-	@try {
-		attributes = [self attributesOfItemAtIRI: source];
-	} @catch (OFGetItemAttributesFailedException *e) {
-		@throw [OFCopyItemFailedException
-		    exceptionWithSourceIRI: source
-			    destinationIRI: destination
-				     errNo: e.errNo];
-	}
+    OFFileAttributeType type = attributes.fileType;
+    if ([type isEqual: OFFileTypeDirectory]) {
+        OFArray OF_GENERIC(OFIRI *) *contents;
 
-	type = attributes.fileType;
+        @try {
+            [self createDirectoryAtIRI: destination];
 
-	if ([type isEqual: OFFileTypeDirectory]) {
-		OFArray OF_GENERIC(OFIRI *) *contents;
+            @try {
+                OFFileAttributeKey key = OFFilePOSIXPermissions;
+                OFNumber *permissions = [attributes objectForKey: key];
+                OFFileAttributes destinationAttributes;
 
-		@try {
-			[self createDirectoryAtIRI: destination];
+                if (permissions != nil) {
+                    destinationAttributes = [OFDictionary
+                      dictionaryWithObject: permissions
+                                    forKey: key];
+                    [self setAttributes: destinationAttributes
+                            ofItemAtIRI: destination];
+                }
+            } @catch (OFNotImplementedException *e) {
+            }
 
-			@try {
-				OFFileAttributeKey key = OFFilePOSIXPermissions;
-				OFNumber *permissions =
-				    [attributes objectForKey: key];
-				OFFileAttributes destinationAttributes;
+            contents = [self contentsOfDirectoryAtIRI: source];
+        } @catch (id e) {
+            /*
+             * Only convert exceptions to OFCopyItemFailedException that have
+             * an errNo property. This covers all I/O related exceptions from
+             * the operations used to copy an item, all others should be left
+             * as is.
+             */
+            if ([e respondsToSelector: @selector(errNo)])
+                @throw [OFCopyItemFailedException
+                  exceptionWithSourceIRI: source
+                          destinationIRI: destination
+                                   errNo: [e errNo]];
 
-				if (permissions != nil) {
-					destinationAttributes = [OFDictionary
-					    dictionaryWithObject: permissions
-							  forKey: key];
-					[self
-					    setAttributes: destinationAttributes
-					      ofItemAtIRI: destination];
-				}
-			} @catch (OFNotImplementedException *e) {
-			}
+            @throw e;
+        }
 
-			contents = [self contentsOfDirectoryAtIRI: source];
-		} @catch (id e) {
-			/*
-			 * Only convert exceptions to OFCopyItemFailedException
-			 * that have an errNo property. This covers all I/O
-			 * related exceptions from the operations used to copy
-			 * an item, all others should be left as is.
-			 */
-			if ([e respondsToSelector: @selector(errNo)])
-				@throw [OFCopyItemFailedException
-				    exceptionWithSourceIRI: source
-					    destinationIRI: destination
-						     errNo: [e errNo]];
+        for (OFIRI *item in contents) {
+            void *pool2 = objc_autoreleasePoolPush();
+            OFIRI *destinationIRI = [destination IRIByAppendingPathComponent:
+              item.lastPathComponent];
 
-			@throw e;
-		}
+            [self copyItemAtIRI: item toIRI: destinationIRI];
 
-		for (OFIRI *item in contents) {
-			void *pool2 = objc_autoreleasePoolPush();
-			OFIRI *destinationIRI = [destination
-			    IRIByAppendingPathComponent:
-			    item.lastPathComponent];
+            objc_autoreleasePoolPop(pool2);
+        }
+    } else if ([type isEqual: OFFileTypeRegular]) {
+        const size_t bufferSize = 16384;
 
-			[self copyItemAtIRI: item toIRI: destinationIRI];
+        OFStream *sourceStream = nil;
+        OFStream *destinationStream = nil;
+        char *buffer = OFAllocMemory(1, bufferSize);
+        @try {
+            sourceStream = [OFIRIHandler openItemAtIRI: source mode: @"r"];
+            destinationStream = [OFIRIHandler openItemAtIRI: destination
+                                                       mode: @"w"];
 
-			objc_autoreleasePoolPop(pool2);
-		}
-	} else if ([type isEqual: OFFileTypeRegular]) {
-		const size_t bufferSize = 16384;
-		OFStream *sourceStream = nil;
-		OFStream *destinationStream = nil;
-		char *buffer;
+            while (!sourceStream.atEndOfStream) {
+                size_t length;
 
-		buffer = OFAllocMemory(1, bufferSize);
-		@try {
-			sourceStream = [OFIRIHandler openItemAtIRI: source
-							      mode: @"r"];
-			destinationStream = [OFIRIHandler
-			    openItemAtIRI: destination
-				     mode: @"w"];
+                length = [sourceStream readIntoBuffer: buffer
+                                               length: bufferSize];
+                [destinationStream writeBuffer: buffer length: length];
+            }
 
-			while (!sourceStream.atEndOfStream) {
-				size_t length;
+            @try {
+                OFFileAttributeKey key = OFFilePOSIXPermissions;
+                OFNumber *permissions = [attributes objectForKey: key];
+                OFFileAttributes destinationAttributes;
 
-				length = [sourceStream
-				    readIntoBuffer: buffer
-					    length: bufferSize];
-				[destinationStream writeBuffer: buffer
-							length: length];
-			}
+                if (permissions != nil) {
+                    destinationAttributes = [OFDictionary
+                      dictionaryWithObject: permissions
+                                    forKey: key];
+                    [self setAttributes: destinationAttributes
+                            ofItemAtIRI: destination];
+                }
+            } @catch (OFNotImplementedException *e) {
+            }
+        } @catch (id e) {
+            /*
+             * Only convert exceptions to OFCopyItemFailedException that have
+             * an errNo property. This covers all I/O related exceptions from
+             * the operations used to copy an item, all others should be left
+             * as is.
+             */
+            if ([e respondsToSelector: @selector(errNo)])
+                @throw [OFCopyItemFailedException
+                  exceptionWithSourceIRI: source
+                          destinationIRI: destination
+                                   errNo: [e errNo]];
 
-			@try {
-				OFFileAttributeKey key = OFFilePOSIXPermissions;
-				OFNumber *permissions = [attributes
-				    objectForKey: key];
-				OFFileAttributes destinationAttributes;
+            @throw e;
+        } @finally {
+            [sourceStream close];
+            [destinationStream close];
+            OFFreeMemory(buffer);
+        }
+    } else if ([type isEqual: OFFileTypeSymbolicLink]) {
+        @try {
+            OFString *linkDestination =
+              attributes.fileSymbolicLinkDestination;
 
-				if (permissions != nil) {
-					destinationAttributes = [OFDictionary
-					    dictionaryWithObject: permissions
-							  forKey: key];
-					[self
-					    setAttributes: destinationAttributes
-					      ofItemAtIRI: destination];
-				}
-			} @catch (OFNotImplementedException *e) {
-			}
-		} @catch (id e) {
-			/*
-			 * Only convert exceptions to OFCopyItemFailedException
-			 * that have an errNo property. This covers all I/O
-			 * related exceptions from the operations used to copy
-			 * an item, all others should be left as is.
-			 */
-			if ([e respondsToSelector: @selector(errNo)])
-				@throw [OFCopyItemFailedException
-				    exceptionWithSourceIRI: source
-					    destinationIRI: destination
-						     errNo: [e errNo]];
+            [self createSymbolicLinkAtIRI: destination
+                      withDestinationPath: linkDestination];
+        } @catch (id e) {
+            /*
+             * Only convert exceptions to OFCopyItemFailedException that have
+             * an errNo property. This covers all I/O related exceptions from
+             * the operations used to copy an item, all others should be left
+             * as is.
+             */
+            if ([e respondsToSelector: @selector(errNo)])
+                @throw [OFCopyItemFailedException
+                  exceptionWithSourceIRI: source
+                          destinationIRI: destination
+                                   errNo: [e errNo]];
 
-			@throw e;
-		} @finally {
-			[sourceStream close];
-			[destinationStream close];
-			OFFreeMemory(buffer);
-		}
-	} else if ([type isEqual: OFFileTypeSymbolicLink]) {
-		@try {
-			OFString *linkDestination =
-			    attributes.fileSymbolicLinkDestination;
+            @throw e;
+        }
+    } else
+        @throw [OFCopyItemFailedException exceptionWithSourceIRI: source
+                                                  destinationIRI: destination
+                                                           errNo: EINVAL];
 
-			[self createSymbolicLinkAtIRI: destination
-				  withDestinationPath: linkDestination];
-		} @catch (id e) {
-			/*
-			 * Only convert exceptions to OFCopyItemFailedException
-			 * that have an errNo property. This covers all I/O
-			 * related exceptions from the operations used to copy
-			 * an item, all others should be left as is.
-			 */
-			if ([e respondsToSelector: @selector(errNo)])
-				@throw [OFCopyItemFailedException
-				    exceptionWithSourceIRI: source
-					    destinationIRI: destination
-						     errNo: [e errNo]];
-
-			@throw e;
-		}
-	} else
-		@throw [OFCopyItemFailedException
-		    exceptionWithSourceIRI: source
-			    destinationIRI: destination
-				     errNo: EINVAL];
-
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 #ifdef OF_HAVE_FILES
 - (void)moveItemAtPath: (OFString *)source toPath: (OFString *)destination
 {
-	void *pool = objc_autoreleasePoolPush();
-	[self moveItemAtIRI: [OFIRI fileIRIWithPath: source
-					isDirectory: false]
-		      toIRI: [OFIRI fileIRIWithPath: destination
-					isDirectory: false]];
-	objc_autoreleasePoolPop(pool);
+    void *pool = objc_autoreleasePoolPush();
+
+    [self moveItemAtIRI: [OFIRI fileIRIWithPath: source isDirectory: false]
+                  toIRI: [OFIRI fileIRIWithPath: destination
+                                    isDirectory: false]];
+
+    objc_autoreleasePoolPop(pool);
 }
 #endif
 
 - (void)moveItemAtIRI: (OFIRI *)source toIRI: (OFIRI *)destination
 {
-	void *pool;
-	OFIRIHandler *IRIHandler;
+    if (source == nil || destination == nil)
+        @throw [OFInvalidArgumentException exception];
 
-	if (source == nil || destination == nil)
-		@throw [OFInvalidArgumentException exception];
+    void *pool = objc_autoreleasePoolPush();
 
-	pool = objc_autoreleasePoolPush();
+    OFIRIHandler *IRIHandler;
+    if ((IRIHandler = [OFIRIHandler handlerForIRI: source]) == nil)
+        @throw [OFUnsupportedProtocolException exceptionWithIRI: source];
 
-	if ((IRIHandler = [OFIRIHandler handlerForIRI: source]) == nil)
-		@throw [OFUnsupportedProtocolException
-		    exceptionWithIRI: source];
+    @try {
+        if ([IRIHandler moveItemAtIRI: source toIRI: destination]) {
+            objc_autoreleasePoolPop(pool);
+            return;
+        }
+    } @catch (OFMoveItemFailedException *e) {
+        if (e.errNo != EXDEV)
+            @throw e;
+    }
 
-	@try {
-		if ([IRIHandler moveItemAtIRI: source toIRI: destination]) {
-			objc_autoreleasePoolPop(pool);
-			return;
-		}
-	} @catch (OFMoveItemFailedException *e) {
-		if (e.errNo != EXDEV)
-			@throw e;
-	}
+    if ([self fileExistsAtIRI: destination])
+        @throw [OFMoveItemFailedException exceptionWithSourceIRI: source
+                                                  destinationIRI: destination
+                                                           errNo: EEXIST];
 
-	if ([self fileExistsAtIRI: destination])
-		@throw [OFMoveItemFailedException
-		    exceptionWithSourceIRI: source
-			    destinationIRI: destination
-				     errNo: EEXIST];
+    @try {
+        [self copyItemAtIRI: source toIRI: destination];
+    } @catch (OFCopyItemFailedException *e) {
+        @try {
+            [self removeItemAtIRI: destination];
+        } @catch (OFRemoveItemFailedException *innerException) {
+            if (innerException.errNo != ENOENT)
+                @throw [OFMoveItemFailedException
+                  exceptionWithSourceIRI: source
+                          destinationIRI: destination
+                                   errNo: e.errNo];
+        }
 
-	@try {
-		[self copyItemAtIRI: source toIRI: destination];
-	} @catch (OFCopyItemFailedException *e) {
-		@try {
-			[self removeItemAtIRI: destination];
-		} @catch (OFRemoveItemFailedException *innerException) {
-			if (innerException.errNo != ENOENT)
-				@throw [OFMoveItemFailedException
-				    exceptionWithSourceIRI: source
-					    destinationIRI: destination
-						     errNo: e.errNo];
-		}
+        @throw [OFMoveItemFailedException exceptionWithSourceIRI: source
+                                                  destinationIRI: destination
+                                                           errNo: e.errNo];
+    }
 
-		@throw [OFMoveItemFailedException
-		    exceptionWithSourceIRI: source
-			    destinationIRI: destination
-				     errNo: e.errNo];
-	}
+    @try {
+        [self removeItemAtIRI: source];
+    } @catch (OFRemoveItemFailedException *e) {
+        @throw [OFMoveItemFailedException exceptionWithSourceIRI: source
+                                                  destinationIRI: destination
+                                                           errNo: e.errNo];
+    }
 
-	@try {
-		[self removeItemAtIRI: source];
-	} @catch (OFRemoveItemFailedException *e) {
-		@throw [OFMoveItemFailedException
-		    exceptionWithSourceIRI: source
-			    destinationIRI: destination
-				     errNo: e.errNo];
-	}
-
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 #ifdef OF_HAVE_FILES
 - (void)replaceItemAtPath: (OFString *)destination
-	   withItemAtPath: (OFString *)source
+           withItemAtPath: (OFString *)source
 {
-	void *pool = objc_autoreleasePoolPush();
-	[self replaceItemAtIRI: [OFIRI fileIRIWithPath: destination
-					   isDirectory: false]
-		 withItemAtIRI: [OFIRI fileIRIWithPath: source
-					   isDirectory: false]];
-	objc_autoreleasePoolPop(pool);
+    void *pool = objc_autoreleasePoolPush();
+
+    [self replaceItemAtIRI: [OFIRI fileIRIWithPath: destination
+                                       isDirectory: false]
+             withItemAtIRI: [OFIRI fileIRIWithPath: source isDirectory: false]];
+
+    objc_autoreleasePoolPop(pool);
 }
 #endif
 
 - (void)replaceItemAtIRI: (OFIRI *)destination withItemAtIRI: (OFIRI *)source
 {
-	void *pool;
-	OFIRIHandler *IRIHandler;
+    if (source == nil || destination == nil)
+        @throw [OFInvalidArgumentException exception];
 
-	if (source == nil || destination == nil)
-		@throw [OFInvalidArgumentException exception];
+    void *pool = objc_autoreleasePoolPush();
 
-	pool = objc_autoreleasePoolPush();
+    OFIRIHandler *IRIHandler;
+    if ((IRIHandler = [OFIRIHandler handlerForIRI: source]) == nil)
+        @throw [OFUnsupportedProtocolException exceptionWithIRI: source];
 
-	if ((IRIHandler = [OFIRIHandler handlerForIRI: source]) == nil)
-		@throw [OFUnsupportedProtocolException
-		    exceptionWithIRI: source];
+    @try {
+        if ([IRIHandler replaceItemAtIRI: destination withItemAtIRI: source]) {
+            objc_autoreleasePoolPop(pool);
+            return;
+        }
+    } @catch (OFReplaceItemFailedException *e) {
+        if (e.errNo != EXDEV)
+            @throw e;
+    }
 
-	@try {
-		if ([IRIHandler replaceItemAtIRI: destination
-				   withItemAtIRI: source]) {
-			objc_autoreleasePoolPop(pool);
-			return;
-		}
-	} @catch (OFReplaceItemFailedException *e) {
-		if (e.errNo != EXDEV)
-			@throw e;
-	}
+    @try {
+        [self removeItemAtIRI: destination];
+    } @catch (OFRemoveItemFailedException *e) {
+        @throw [OFReplaceItemFailedException exceptionWithSourceIRI: source
+                                                     destinationIRI: destination
+                                                              errNo: e.errNo];
+    }
 
-	@try {
-		[self removeItemAtIRI: destination];
-	} @catch (OFRemoveItemFailedException *e) {
-		@throw [OFReplaceItemFailedException
-		    exceptionWithSourceIRI: source
-			    destinationIRI: destination
-				     errNo: e.errNo];
-	}
+    @try {
+        [self moveItemAtIRI: source toIRI: destination];
+    } @catch (OFMoveItemFailedException *e) {
+        @throw [OFReplaceItemFailedException exceptionWithSourceIRI: source
+                                                     destinationIRI: destination
+                                                              errNo: e.errNo];
+    }
 
-	@try {
-		[self moveItemAtIRI: source toIRI: destination];
-	} @catch (OFMoveItemFailedException *e) {
-		@throw [OFReplaceItemFailedException
-		    exceptionWithSourceIRI: source
-			    destinationIRI: destination
-				     errNo: e.errNo];
-	}
-
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)removeItemAtIRI: (OFIRI *)IRI
 {
-	OFIRIHandler *IRIHandler;
+    if (IRI == nil)
+        @throw [OFInvalidArgumentException exception];
 
-	if (IRI == nil)
-		@throw [OFInvalidArgumentException exception];
+    OFIRIHandler *IRIHandler = [OFIRIHandler handlerForIRI: IRI];
+    if (IRIHandler == nil)
+        @throw [OFUnsupportedProtocolException exceptionWithIRI: IRI];
 
-	if ((IRIHandler = [OFIRIHandler handlerForIRI: IRI]) == nil)
-		@throw [OFUnsupportedProtocolException exceptionWithIRI: IRI];
-
-	[IRIHandler removeItemAtIRI: IRI];
+    [IRIHandler removeItemAtIRI: IRI];
 }
 
 #ifdef OF_HAVE_FILES
 - (void)removeItemAtPath: (OFString *)path
 {
-	void *pool = objc_autoreleasePoolPush();
-	[self removeItemAtIRI: [OFIRI fileIRIWithPath: path
-					  isDirectory: false]];
-	objc_autoreleasePoolPop(pool);
+    void *pool = objc_autoreleasePoolPush();
+
+    [self removeItemAtIRI: [OFIRI fileIRIWithPath: path isDirectory: false]];
+
+    objc_autoreleasePoolPop(pool);
 }
 #endif
 
 - (void)linkItemAtIRI: (OFIRI *)source toIRI: (OFIRI *)destination
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFIRIHandler *IRIHandler;
+    if (source == nil || destination == nil)
+        @throw [OFInvalidArgumentException exception];
 
-	if (source == nil || destination == nil)
-		@throw [OFInvalidArgumentException exception];
+    void *pool = objc_autoreleasePoolPush();
 
-	if (![destination.scheme isEqual: source.scheme])
-		@throw [OFInvalidArgumentException exception];
+    if (![destination.scheme isEqual: source.scheme])
+        @throw [OFInvalidArgumentException exception];
 
-	IRIHandler = [OFIRIHandler handlerForIRI: source];
+    OFIRIHandler *IRIHandler = [OFIRIHandler handlerForIRI: source];
+    if (IRIHandler == nil)
+        @throw [OFUnsupportedProtocolException exceptionWithIRI: source];
 
-	if (IRIHandler == nil)
-		@throw [OFUnsupportedProtocolException
-		    exceptionWithIRI: source];
+    [IRIHandler linkItemAtIRI: source toIRI: destination];
 
-	[IRIHandler linkItemAtIRI: source toIRI: destination];
-
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 #ifdef OF_FILE_MANAGER_SUPPORTS_LINKS
 - (void)linkItemAtPath: (OFString *)source toPath: (OFString *)destination
 {
-	void *pool = objc_autoreleasePoolPush();
-	[self linkItemAtIRI: [OFIRI fileIRIWithPath: source
-					isDirectory: false]
-		      toIRI: [OFIRI fileIRIWithPath: destination
-					isDirectory: false]];
-	objc_autoreleasePoolPop(pool);
+    void *pool = objc_autoreleasePoolPush();
+
+    [self linkItemAtIRI: [OFIRI fileIRIWithPath: source isDirectory: false]
+                  toIRI: [OFIRI fileIRIWithPath: destination
+                                    isDirectory: false]];
+
+    objc_autoreleasePoolPop(pool);
 }
 #endif
 
 - (void)createSymbolicLinkAtIRI: (OFIRI *)IRI
-	    withDestinationPath: (OFString *)target
+            withDestinationPath: (OFString *)target
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFIRIHandler *IRIHandler;
+    if (IRI == nil || target == nil)
+        @throw [OFInvalidArgumentException exception];
 
-	if (IRI == nil || target == nil)
-		@throw [OFInvalidArgumentException exception];
+    void *pool = objc_autoreleasePoolPush();
 
-	IRIHandler = [OFIRIHandler handlerForIRI: IRI];
+    OFIRIHandler *IRIHandler = [OFIRIHandler handlerForIRI: IRI];
+    if (IRIHandler == nil)
+        @throw [OFUnsupportedProtocolException exceptionWithIRI: IRI];
 
-	if (IRIHandler == nil)
-		@throw [OFUnsupportedProtocolException exceptionWithIRI: IRI];
+    [IRIHandler createSymbolicLinkAtIRI: IRI withDestinationPath: target];
 
-	[IRIHandler createSymbolicLinkAtIRI: IRI withDestinationPath: target];
-
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 #ifdef OF_FILE_MANAGER_SUPPORTS_SYMLINKS
 - (void)createSymbolicLinkAtPath: (OFString *)path
-	     withDestinationPath: (OFString *)target
+             withDestinationPath: (OFString *)target
 {
-	void *pool = objc_autoreleasePoolPush();
-	[self createSymbolicLinkAtIRI: [OFIRI fileIRIWithPath: path
-						  isDirectory: false]
-		  withDestinationPath: target];
-	objc_autoreleasePoolPop(pool);
+    void *pool = objc_autoreleasePoolPush();
+
+    [self createSymbolicLinkAtIRI: [OFIRI fileIRIWithPath: path
+                                              isDirectory: false]
+              withDestinationPath: target];
+
+    objc_autoreleasePoolPop(pool);
 }
 #endif
 
 - (OFData *)extendedAttributeDataForName: (OFString *)name
-			     ofItemAtIRI: (OFIRI *)IRI
+                             ofItemAtIRI: (OFIRI *)IRI
 {
-	OFData *data;
+    OFData *data;
+    [self getExtendedAttributeData: &data
+                           andType: NULL
+                           forName: name
+                       ofItemAtIRI: IRI];
 
-	[self getExtendedAttributeData: &data
-			       andType: NULL
-			       forName: name
-			   ofItemAtIRI: IRI];
-
-	return data;
+    return data;
 }
 
 - (void)getExtendedAttributeData: (OFData **)data
-			 andType: (id *)type
-			 forName: (OFString *)name
-		     ofItemAtIRI: (OFIRI *)IRI
+                         andType: (id *)type
+                         forName: (OFString *)name
+                     ofItemAtIRI: (OFIRI *)IRI
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFIRIHandler *IRIHandler;
+    if (IRI == nil)
+        @throw [OFInvalidArgumentException exception];
 
-	if (IRI == nil)
-		@throw [OFInvalidArgumentException exception];
+    OFIRIHandler *IRIHandler = [OFIRIHandler handlerForIRI: IRI];
+    if (IRIHandler == nil)
+        @throw [OFUnsupportedProtocolException exceptionWithIRI: IRI];
 
-	if ((IRIHandler = [OFIRIHandler handlerForIRI: IRI]) == nil)
-		@throw [OFUnsupportedProtocolException exceptionWithIRI: IRI];
-
-	[IRIHandler getExtendedAttributeData: data
-				     andType: type
-				     forName: name
-				 ofItemAtIRI: IRI];
-
-	objc_retain(*data);
-	if (type != NULL)
-		objc_retain(*type);
-
-	objc_autoreleasePoolPop(pool);
-
-	objc_autorelease(*data);
-	if (type != NULL)
-		objc_autorelease(*type);
+    [IRIHandler getExtendedAttributeData: data
+                                 andType: type
+                                 forName: name
+                             ofItemAtIRI: IRI];
 }
 
 #ifdef OF_FILE_MANAGER_SUPPORTS_EXTENDED_ATTRIBUTES
 - (OFData *)extendedAttributeDataForName: (OFString *)name
-			    ofItemAtPath: (OFString *)path
+                            ofItemAtPath: (OFString *)path
 {
-	OFData *data;
+    OFData *data;
+    [self getExtendedAttributeData: &data
+                           andType: NULL
+                           forName: name
+                      ofItemAtPath: path];
 
-	[self getExtendedAttributeData: &data
-			       andType: NULL
-			       forName: name
-			  ofItemAtPath: path];
-
-	return data;
+    return data;
 }
 
 - (void)getExtendedAttributeData: (OFData **)data
-			 andType: (id *)type
-			 forName: (OFString *)name
-		    ofItemAtPath: (OFString *)path
+                         andType: (id *)type
+                         forName: (OFString *)name
+                    ofItemAtPath: (OFString *)path
 {
-	void *pool = objc_autoreleasePoolPush();
+    void *pool = objc_autoreleasePoolPush();
 
-	[self getExtendedAttributeData: data
-			       andType: type
-			       forName: name
-			   ofItemAtIRI: [OFIRI fileIRIWithPath: path
-						   isDirectory: false]];
+    [self getExtendedAttributeData: data
+                           andType: type
+                           forName: name
+                       ofItemAtIRI: [OFIRI fileIRIWithPath: path
+                                               isDirectory: false]];
 
-	objc_retain(*data);
-	if (type != NULL)
-		objc_retain(*type);
+    objc_retain(*data);
+    if (type != NULL)
+        objc_retain(*type);
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	objc_autorelease(*data);
-	if (type != NULL)
-		objc_autorelease(*type);
+    objc_autorelease(*data);
+    if (type != NULL)
+        objc_autorelease(*type);
 }
 #endif
 
 - (void)setExtendedAttributeData: (OFData *)data
-			 forName: (OFString *)name
-		     ofItemAtIRI: (OFIRI *)IRI
+                         forName: (OFString *)name
+                     ofItemAtIRI: (OFIRI *)IRI
 {
-	[self setExtendedAttributeData: data
-			       andType: nil
-			       forName: name
-			   ofItemAtIRI: IRI];
+    [self setExtendedAttributeData: data
+                           andType: nil
+                           forName: name
+                       ofItemAtIRI: IRI];
 }
 
 - (void)setExtendedAttributeData: (OFData *)data
-			 andType: (id)type
-			 forName: (OFString *)name
-		     ofItemAtIRI: (OFIRI *)IRI
+                         andType: (id)type
+                         forName: (OFString *)name
+                     ofItemAtIRI: (OFIRI *)IRI
 {
-	OFIRIHandler *IRIHandler;
+    if (IRI == nil)
+        @throw [OFInvalidArgumentException exception];
 
-	if (IRI == nil)
-		@throw [OFInvalidArgumentException exception];
+    OFIRIHandler *IRIHandler = [OFIRIHandler handlerForIRI: IRI];
+    if (IRIHandler == nil)
+        @throw [OFUnsupportedProtocolException exceptionWithIRI: IRI];
 
-	if ((IRIHandler = [OFIRIHandler handlerForIRI: IRI]) == nil)
-		@throw [OFUnsupportedProtocolException exceptionWithIRI: IRI];
-
-	[IRIHandler setExtendedAttributeData: data
-				     andType: type
-				     forName: name
-				 ofItemAtIRI: IRI];
+    [IRIHandler setExtendedAttributeData: data
+                                 andType: type
+                                 forName: name
+                             ofItemAtIRI: IRI];
 }
 
 #ifdef OF_FILE_MANAGER_SUPPORTS_EXTENDED_ATTRIBUTES
 - (void)setExtendedAttributeData: (OFData *)data
-			 forName: (OFString *)name
-		    ofItemAtPath: (OFString *)path
+                         forName: (OFString *)name
+                    ofItemAtPath: (OFString *)path
 {
-	[self setExtendedAttributeData: data
-			       andType: nil
-			       forName: name
-			  ofItemAtPath: path];
+    [self setExtendedAttributeData: data
+                           andType: nil
+                           forName: name
+                      ofItemAtPath: path];
 }
 
 - (void)setExtendedAttributeData: (OFData *)data
-			 andType: (id)type
-			 forName: (OFString *)name
-		    ofItemAtPath: (OFString *)path
+                         andType: (id)type
+                         forName: (OFString *)name
+                    ofItemAtPath: (OFString *)path
 {
-	void *pool = objc_autoreleasePoolPush();
+    void *pool = objc_autoreleasePoolPush();
 
-	[self setExtendedAttributeData: data
-			       andType: type
-			       forName: name
-			   ofItemAtIRI: [OFIRI fileIRIWithPath: path
-						   isDirectory: false]];
+    [self setExtendedAttributeData: data
+                           andType: type
+                           forName: name
+                       ofItemAtIRI: [OFIRI fileIRIWithPath: path
+                                               isDirectory: false]];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 #endif
 
 - (void)removeExtendedAttributeForName: (OFString *)name
-			   ofItemAtIRI: (OFIRI *)IRI
+                           ofItemAtIRI: (OFIRI *)IRI
 {
-	OFIRIHandler *IRIHandler;
+    if (IRI == nil)
+        @throw [OFInvalidArgumentException exception];
 
-	if (IRI == nil)
-		@throw [OFInvalidArgumentException exception];
+    OFIRIHandler *IRIHandler = [OFIRIHandler handlerForIRI: IRI];
+    if (IRIHandler == nil)
+        @throw [OFUnsupportedProtocolException exceptionWithIRI: IRI];
 
-	if ((IRIHandler = [OFIRIHandler handlerForIRI: IRI]) == nil)
-		@throw [OFUnsupportedProtocolException exceptionWithIRI: IRI];
-
-	[IRIHandler removeExtendedAttributeForName: name ofItemAtIRI: IRI];
+    [IRIHandler removeExtendedAttributeForName: name ofItemAtIRI: IRI];
 }
 
 #ifdef OF_FILE_MANAGER_SUPPORTS_EXTENDED_ATTRIBUTES
 - (void)removeExtendedAttributeForName: (OFString *)name
-			  ofItemAtPath: (OFString *)path
+                          ofItemAtPath: (OFString *)path
 {
-	void *pool = objc_autoreleasePoolPush();
-	[self removeExtendedAttributeForName: name
-				 ofItemAtIRI: [OFIRI fileIRIWithPath: path
-							 isDirectory: false]];
-	objc_autoreleasePoolPop(pool);
+    void *pool = objc_autoreleasePoolPush();
+
+    [self removeExtendedAttributeForName: name
+                             ofItemAtIRI: [OFIRI fileIRIWithPath: path
+                                                     isDirectory: false]];
+
+    objc_autoreleasePoolPop(pool);
 }
 #endif
 @end
@@ -1440,87 +1367,84 @@ OF_SINGLETON_METHODS
 @implementation OFDictionary (FileAttributes)
 - (unsigned long long)fileSize
 {
-	return [attributeForKeyOrException(self, OFFileSize)
-	    unsignedLongLongValue];
+    return [attributeForKeyOrException(self, OFFileSize) unsignedLongLongValue];
 }
 
 - (OFFileAttributeType)fileType
 {
-	return attributeForKeyOrException(self, OFFileType);
+    return attributeForKeyOrException(self, OFFileType);
 }
 
 - (unsigned long)filePOSIXPermissions
 {
-	return [attributeForKeyOrException(self,
-	    OFFilePOSIXPermissions) unsignedLongValue];
+    return [attributeForKeyOrException(self, OFFilePOSIXPermissions)
+      unsignedLongValue];
 }
 
 - (unsigned long)fileOwnerAccountID
 {
-	return [attributeForKeyOrException(self,
-	    OFFileOwnerAccountID) unsignedLongValue];
+    return [attributeForKeyOrException(self, OFFileOwnerAccountID)
+      unsignedLongValue];
 }
 
 - (unsigned long)fileGroupOwnerAccountID
 {
-	return [attributeForKeyOrException(self,
-	    OFFileGroupOwnerAccountID) unsignedLongValue];
+    return [attributeForKeyOrException(self, OFFileGroupOwnerAccountID)
+      unsignedLongValue];
 }
 
 - (OFString *)fileOwnerAccountName
 {
-	return attributeForKeyOrException(self, OFFileOwnerAccountName);
+    return attributeForKeyOrException(self, OFFileOwnerAccountName);
 }
 
 - (OFString *)fileGroupOwnerAccountName
 {
-	return attributeForKeyOrException(self, OFFileGroupOwnerAccountName);
+    return attributeForKeyOrException(self, OFFileGroupOwnerAccountName);
 }
 
 - (OFDate *)fileLastAccessDate
 {
-	return attributeForKeyOrException(self, OFFileLastAccessDate);
+    return attributeForKeyOrException(self, OFFileLastAccessDate);
 }
 
 - (OFDate *)fileModificationDate
 {
-	return attributeForKeyOrException(self, OFFileModificationDate);
+    return attributeForKeyOrException(self, OFFileModificationDate);
 }
 
 - (OFDate *)fileStatusChangeDate
 {
-	return attributeForKeyOrException(self, OFFileStatusChangeDate);
+    return attributeForKeyOrException(self, OFFileStatusChangeDate);
 }
 
 - (OFDate *)fileCreationDate
 {
-	return attributeForKeyOrException(self, OFFileCreationDate);
+    return attributeForKeyOrException(self, OFFileCreationDate);
 }
 
 - (OFString *)fileSymbolicLinkDestination
 {
-	return attributeForKeyOrException(self, OFFileSymbolicLinkDestination);
+    return attributeForKeyOrException(self, OFFileSymbolicLinkDestination);
 }
 
 - (OFArray OF_GENERIC(OFString *) *)fileExtendedAttributesNames
 {
-	return attributeForKeyOrException(self, OFFileExtendedAttributesNames);
+    return attributeForKeyOrException(self, OFFileExtendedAttributesNames);
 }
 
 - (OFFileAmigaProtectionMask)fileAmigaProtection
 {
-	return [attributeForKeyOrException(self,
-	    OFFileAmigaProtection) intValue];
+    return [attributeForKeyOrException(self, OFFileAmigaProtection) intValue];
 }
 
 - (OFString *)fileAmigaComment
 {
-	return attributeForKeyOrException(self, OFFileAmigaComment);
+    return attributeForKeyOrException(self, OFFileAmigaComment);
 }
 
 - (OFFileMSDOSAttributesMask)fileMSDOSAttributes
 {
-	return [attributeForKeyOrException(self,
-	    OFFileMSDOSAttributes) intValue];
+    return [attributeForKeyOrException(self, OFFileMSDOSAttributes) intValue];
 }
 @end

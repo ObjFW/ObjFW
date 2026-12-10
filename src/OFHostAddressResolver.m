@@ -38,351 +38,337 @@
 @interface OFHostAddressResolverDelegate: OFObject <OFDNSResolverHostDelegate>
 {
 @public
-	bool _done;
-	OFData *_addresses;
-	id _exception;
+    bool _done;
+    OFData *_addresses;
+    id _exception;
 }
 @end
 
 static const OFRunLoopMode resolveRunLoopMode =
-    @"OFHostAddressResolverResolveRunLoopMode";
+  @"OFHostAddressResolverResolveRunLoopMode";
 
 static bool
 isFQDN(OFString *host, unsigned int minNumberOfDotsInAbsoluteName)
 {
-	const char *UTF8String;
-	size_t length;
-	unsigned int dots;
+    if ([host hasSuffix: @"."])
+        return true;
 
-	if ([host hasSuffix: @"."])
-		return true;
+    const char *UTF8String = host.UTF8String;
+    size_t length = host.UTF8StringLength;
+    unsigned int dots = 0;
 
-	UTF8String = host.UTF8String;
-	length = host.UTF8StringLength;
-	dots = 0;
+    for (size_t i = 0; i < length; i++)
+        if (UTF8String[i] == '.')
+            dots++;
 
-	for (size_t i = 0; i < length; i++)
-		if (UTF8String[i] == '.')
-			dots++;
-
-	return (dots >= minNumberOfDotsInAbsoluteName);
+    return (dots >= minNumberOfDotsInAbsoluteName);
 }
 
 static bool
 addressForRecord(OF_KINDOF(OFDNSResourceRecord *) record,
-    const OFSocketAddress **address, OFSocketAddressFamily addressFamily)
+  const OFSocketAddress **address, OFSocketAddressFamily addressFamily)
 {
-	switch ([record recordType]) {
+    switch ([record recordType]) {
 #ifdef OF_HAVE_IPV6
-	case OFDNSRecordTypeAAAA:
-		if (addressFamily != OFSocketAddressFamilyIPv6 &&
-		    addressFamily != OFSocketAddressFamilyAny)
-			return false;
-		break;
+    case OFDNSRecordTypeAAAA:
+        if (addressFamily != OFSocketAddressFamilyIPv6 &&
+          addressFamily != OFSocketAddressFamilyAny)
+            return false;
+        break;
 #endif
-	case OFDNSRecordTypeA:
-		if (addressFamily != OFSocketAddressFamilyIPv4 &&
-		    addressFamily != OFSocketAddressFamilyAny)
-			return false;
-		break;
-	default:
-		return false;
-	}
+    case OFDNSRecordTypeA:
+        if (addressFamily != OFSocketAddressFamilyIPv4 &&
+          addressFamily != OFSocketAddressFamilyAny)
+            return false;
+        break;
+    default:
+        return false;
+    }
 
-	*address = [record address];
-	return true;
+    *address = [record address];
+    return true;
 }
 
 static void
 callDelegateInMode(OFRunLoopMode runLoopMode,
-    id <OFDNSResolverHostDelegate> delegate, OFDNSResolver *resolver,
-    OFString *host, OFData *addresses, id exception)
+  id <OFDNSResolverHostDelegate> delegate, OFDNSResolver *resolver,
+  OFString *host, OFData *addresses, id exception)
 {
-	SEL selector = @selector(resolver:didResolveHost:addresses:exception:);
-
-	if ([delegate respondsToSelector: selector]) {
-		OFTimer *timer = [OFTimer
-		    timerWithTimeInterval: 0
-				   target: delegate
-				 selector: selector
-				   object: resolver
-				   object: host
-				   object: addresses
-				   object: exception
-				  repeats: false];
-		[[OFRunLoop currentRunLoop] addTimer: timer
-					     forMode: runLoopMode];
-	}
+    SEL selector = @selector(resolver:didResolveHost:addresses:exception:);
+    if ([delegate respondsToSelector: selector]) {
+        OFTimer *timer = [OFTimer timerWithTimeInterval: 0
+                                                 target: delegate
+                                               selector: selector
+                                                 object: resolver
+                                                 object: host
+                                                 object: addresses
+                                                 object: exception
+                                                repeats: false];
+        [[OFRunLoop currentRunLoop] addTimer: timer forMode: runLoopMode];
+    }
 }
 
 @implementation OFHostAddressResolver
 - (instancetype)initWithHost: (OFString *)host
-	       addressFamily: (OFSocketAddressFamily)addressFamily
-		    resolver: (OFDNSResolver *)resolver
-		    settings: (OFDNSResolverSettings *)settings
-		 runLoopMode: (OFRunLoopMode)runLoopMode
-		    delegate: (id <OFDNSResolverHostDelegate>)delegate
+               addressFamily: (OFSocketAddressFamily)addressFamily
+                    resolver: (OFDNSResolver *)resolver
+                    settings: (OFDNSResolverSettings *)settings
+                 runLoopMode: (OFRunLoopMode)runLoopMode
+                    delegate: (id <OFDNSResolverHostDelegate>)delegate
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_host = [host copy];
-		_addressFamily = addressFamily;
-		_resolver = objc_retain(resolver);
-		_settings = [settings copy];
-		_runLoopMode = [runLoopMode copy];
-		_delegate = objc_retain(delegate);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _host = [host copy];
+        _addressFamily = addressFamily;
+        _resolver = objc_retain(resolver);
+        _settings = [settings copy];
+        _runLoopMode = [runLoopMode copy];
+        _delegate = objc_retain(delegate);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_host);
-	objc_release(_resolver);
-	objc_release(_settings);
-	objc_release(_runLoopMode);
-	objc_release(_delegate);
-	objc_release(_addresses);
+    objc_release(_host);
+    objc_release(_resolver);
+    objc_release(_settings);
+    objc_release(_runLoopMode);
+    objc_release(_delegate);
+    objc_release(_addresses);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (void)sendQueries
 {
-	OFString *domainName;
+    OFString *domainName;
+    if (!_isFQDN) {
+        OFString *searchDomain = @"";
 
-	if (!_isFQDN) {
-		OFString *searchDomain = @"";
+        if (_searchDomainIndex < _settings->_searchDomains.count)
+            searchDomain = [_settings->_searchDomains
+              objectAtIndex: _searchDomainIndex];
 
-		if (_searchDomainIndex < _settings->_searchDomains.count)
-			searchDomain = [_settings->_searchDomains
-			    objectAtIndex: _searchDomainIndex];
-
-		domainName = [OFString stringWithFormat: @"%@.%@",
-							 _host, searchDomain];
-	} else
-		domainName = _host;
+        domainName = [OFString stringWithFormat: @"%@.%@", _host, searchDomain];
+    } else
+        domainName = _host;
 
 #ifdef OF_HAVE_IPV6
-	if (_addressFamily == OFSocketAddressFamilyIPv6 ||
-	    _addressFamily == OFSocketAddressFamilyAny) {
-		OFDNSQuery *query = [OFDNSQuery
-		    queryWithDomainName: domainName
-			       DNSClass: OFDNSClassIN
-			     recordType: OFDNSRecordTypeAAAA];
-		_numExpectedResponses++;
-		[_resolver asyncPerformQuery: query
-				 runLoopMode: _runLoopMode
-				    delegate: self];
-	}
+    if (_addressFamily == OFSocketAddressFamilyIPv6 ||
+      _addressFamily == OFSocketAddressFamilyAny) {
+        OFDNSQuery *query = [OFDNSQuery
+          queryWithDomainName: domainName
+                     DNSClass: OFDNSClassIN
+                   recordType: OFDNSRecordTypeAAAA];
+        _numExpectedResponses++;
+        [_resolver asyncPerformQuery: query
+                         runLoopMode: _runLoopMode
+                            delegate: self];
+    }
 #endif
 
-	if (_addressFamily == OFSocketAddressFamilyIPv4 ||
-	    _addressFamily == OFSocketAddressFamilyAny) {
-		OFDNSQuery *query = [OFDNSQuery
-		    queryWithDomainName: domainName
-			       DNSClass: OFDNSClassIN
-			     recordType: OFDNSRecordTypeA];
-		_numExpectedResponses++;
-		[_resolver asyncPerformQuery: query
-				 runLoopMode: _runLoopMode
-				    delegate: self];
-	}
+    if (_addressFamily == OFSocketAddressFamilyIPv4 ||
+      _addressFamily == OFSocketAddressFamilyAny) {
+        OFDNSQuery *query = [OFDNSQuery queryWithDomainName: domainName
+                                                   DNSClass: OFDNSClassIN
+                                                 recordType: OFDNSRecordTypeA];
+        _numExpectedResponses++;
+        [_resolver asyncPerformQuery: query
+                         runLoopMode: _runLoopMode
+                            delegate: self];
+    }
 }
 
 -  (void)resolver: (OFDNSResolver *)resolver
   didPerformQuery: (OFDNSQuery *)query
-	 response: (OFDNSResponse *)response
-	exception: (id)exception
+         response: (OFDNSResponse *)response
+        exception: (id)exception
 {
-	_numExpectedResponses--;
+    _numExpectedResponses--;
 
-	/*
-	 * We intentionally allow one more search domain than we have, as
-	 * -[sendQueries] tries the empty search domain when we are out of
-	 * search domains.
-	 */
-	if ([exception isKindOfClass: [OFDNSQueryFailedException class]] &&
-	    [exception errorCode] == OFDNSResolverErrorCodeServerNameError &&
-	    !_isFQDN && _numExpectedResponses == 0 && _addresses.count == 0 &&
-	    _searchDomainIndex + 1 <= _settings->_searchDomains.count) {
-		_searchDomainIndex++;
-		[self sendQueries];
-		return;
-	}
+    /*
+     * We intentionally allow one more search domain than we have, as
+     * -[sendQueries] tries the empty search domain when we are out of search
+     * domains.
+     */
+    if ([exception isKindOfClass: [OFDNSQueryFailedException class]] &&
+      [exception errorCode] == OFDNSResolverErrorCodeServerNameError &&
+      !_isFQDN && _numExpectedResponses == 0 && _addresses.count == 0 &&
+      _searchDomainIndex + 1 <= _settings->_searchDomains.count) {
+        _searchDomainIndex++;
+        [self sendQueries];
+        return;
+    }
 
-	for (OF_KINDOF(OFDNSResourceRecord *) record in
-	    [response.answerRecords objectForKey: query.domainName]) {
-		const OFSocketAddress *address = NULL;
-		OFDNSQuery *CNAMEQuery;
+    for (OF_KINDOF(OFDNSResourceRecord *) record in
+      [response.answerRecords objectForKey: query.domainName]) {
+        if ([record DNSClass] != OFDNSClassIN)
+            continue;
 
-		if ([record DNSClass] != OFDNSClassIN)
-			continue;
+        const OFSocketAddress *address = NULL;
+        if (addressForRecord(record, &address, _addressFamily)) {
+            [_addresses addItem: address];
+            continue;
+        }
 
-		if (addressForRecord(record, &address, _addressFamily)) {
-			[_addresses addItem: address];
-			continue;
-		}
+        if ([record recordType] != OFDNSRecordTypeCNAME)
+            continue;
 
-		if ([record recordType] != OFDNSRecordTypeCNAME)
-			continue;
+        /* FIXME: Check if it's already in answers */
+        OFDNSQuery *CNAMEQuery = [OFDNSQuery
+          queryWithDomainName: [record alias]
+                     DNSClass: OFDNSClassIN
+                   recordType: query.recordType];
+        _numExpectedResponses++;
+        [_resolver asyncPerformQuery: CNAMEQuery
+                         runLoopMode: _runLoopMode
+                            delegate: self];
+    }
 
-		/* FIXME: Check if it's already in answers */
-		CNAMEQuery = [OFDNSQuery queryWithDomainName: [record alias]
-						    DNSClass: OFDNSClassIN
-						  recordType: query.recordType];
-		_numExpectedResponses++;
-		[_resolver asyncPerformQuery: CNAMEQuery
-				 runLoopMode: _runLoopMode
-				    delegate: self];
-	}
+    if (_numExpectedResponses > 0)
+        return;
 
-	if (_numExpectedResponses > 0)
-		return;
+    [_addresses makeImmutable];
 
-	[_addresses makeImmutable];
+    if (_addresses.count == 0) {
+        objc_release(_addresses);
+        _addresses = nil;
 
-	if (_addresses.count == 0) {
-		objc_release(_addresses);
-		_addresses = nil;
+        if ([exception isKindOfClass: [OFDNSQueryFailedException class]])
+            exception = [OFResolveHostFailedException
+              exceptionWithHost: _host
+                  addressFamily: _addressFamily
+                      errorCode: [exception errorCode]];
 
-		if ([exception isKindOfClass:
-		    [OFDNSQueryFailedException class]])
-			exception = [OFResolveHostFailedException
-			    exceptionWithHost: _host
-				addressFamily: _addressFamily
-				    errorCode: [exception errorCode]];
+        if (exception == nil)
+            exception = [OFResolveHostFailedException
+              exceptionWithHost: _host
+                  addressFamily: _addressFamily
+                      errorCode: OFDNSResolverErrorCodeNoResult];
+    } else
+        exception = nil;
 
-		if (exception == nil)
-			exception = [OFResolveHostFailedException
-			    exceptionWithHost: _host
-				addressFamily: _addressFamily
-				    errorCode: OFDNSResolverErrorCodeNoResult];
-	} else
-		exception = nil;
-
-	if ([_delegate respondsToSelector:
-	    @selector(resolver:didResolveHost:addresses:exception:)])
-		[_delegate resolver: _resolver
-		     didResolveHost: _host
-			  addresses: _addresses
-			  exception: exception];
+    if ([_delegate respondsToSelector:
+      @selector(resolver:didResolveHost:addresses:exception:)])
+        [_delegate resolver: _resolver
+             didResolveHost: _host
+                  addresses: _addresses
+                  exception: exception];
 }
 
 - (void)asyncResolve
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFArray OF_GENERIC(OFString *) *aliases;
+    void *pool = objc_autoreleasePoolPush();
 
-	@try {
-		OFSocketAddress address = OFSocketAddressParseIP(_host, 0);
-		OFData *addresses = nil;
-		id exception = nil;
+    @try {
+        OFSocketAddress address = OFSocketAddressParseIP(_host, 0);
 
-		if (_addressFamily == address.family ||
-		    _addressFamily == OFSocketAddressFamilyAny)
-			addresses = [OFData dataWithItems: &address
-						    count: 1
-						 itemSize: sizeof(address)];
-		else
-			exception = [OFInvalidArgumentException exception];
+        OFData *addresses = nil;
+        id exception = nil;
+        if (_addressFamily == address.family ||
+          _addressFamily == OFSocketAddressFamilyAny)
+            addresses = [OFData dataWithItems: &address
+                                        count: 1
+                                     itemSize: sizeof(address)];
+        else
+            exception = [OFInvalidArgumentException exception];
 
-		callDelegateInMode(_runLoopMode, _delegate, _resolver, _host,
-		    addresses, exception);
+        callDelegateInMode(_runLoopMode, _delegate, _resolver, _host, addresses,
+          exception);
 
-		objc_autoreleasePoolPop(pool);
-		return;
-	} @catch (OFInvalidFormatException *e) {
-	}
+        objc_autoreleasePoolPop(pool);
+        return;
+    } @catch (OFInvalidFormatException *e) {
+    }
 
-	if ((aliases = [_settings->_staticHosts objectForKey:
-	    _host.lowercaseString]) != nil) {
-		OFMutableData *addresses = [OFMutableData
-		    dataWithItemSize: sizeof(OFSocketAddress)];
-		id exception = nil;
+    OFArray OF_GENERIC(OFString *) *aliases =
+      [_settings->_staticHosts objectForKey: _host.lowercaseString];
+    if (aliases != nil) {
+        OFMutableData *addresses = [OFMutableData
+          dataWithItemSize: sizeof(OFSocketAddress)];
+        for (OFString *alias in aliases) {
+            OFSocketAddress address;
+            @try {
+                address = OFSocketAddressParseIP(alias, 0);
+            } @catch (OFInvalidFormatException *e) {
+                continue;
+            }
 
-		for (OFString *alias in aliases) {
-			OFSocketAddress address;
+            if (_addressFamily != address.family &&
+              _addressFamily != OFSocketAddressFamilyAny)
+                continue;
 
-			@try {
-				address = OFSocketAddressParseIP(alias, 0);
-			} @catch (OFInvalidFormatException *e) {
-				continue;
-			}
+            [addresses addItem: &address];
+        }
 
-			if (_addressFamily != address.family &&
-			    _addressFamily != OFSocketAddressFamilyAny)
-				continue;
+        [addresses makeImmutable];
 
-			[addresses addItem: &address];
-		}
+        id exception = nil;
+        if (addresses.count == 0) {
+            addresses = nil;
+            exception = [OFResolveHostFailedException
+              exceptionWithHost: _host
+                  addressFamily: _addressFamily
+                      errorCode: OFDNSResolverErrorCodeNoResult];
+        }
 
-		[addresses makeImmutable];
+        callDelegateInMode(_runLoopMode, _delegate, _resolver, _host, addresses,
+          exception);
 
-		if (addresses.count == 0) {
-			addresses = nil;
-			exception = [OFResolveHostFailedException
-			    exceptionWithHost: _host
-				addressFamily: _addressFamily
-				    errorCode: OFDNSResolverErrorCodeNoResult];
-		}
+        objc_autoreleasePoolPop(pool);
+        return;
+    }
 
-		callDelegateInMode(_runLoopMode, _delegate, _resolver, _host,
-		    addresses, exception);
+    _isFQDN = isFQDN(_host, _settings->_minNumberOfDotsInAbsoluteName);
+    _addresses = [[OFMutableData alloc]
+      initWithItemSize: sizeof(OFSocketAddress)];
 
-		objc_autoreleasePoolPop(pool);
-		return;
-	}
+    [self sendQueries];
 
-	_isFQDN = isFQDN(_host, _settings->_minNumberOfDotsInAbsoluteName);
-	_addresses = [[OFMutableData alloc]
-	    initWithItemSize: sizeof(OFSocketAddress)];
-
-	[self sendQueries];
-
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (OFData *)resolve
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFRunLoop *runLoop = [OFRunLoop currentRunLoop];
-	OFHostAddressResolverDelegate *delegate;
-	OFData *ret;
+    void *pool = objc_autoreleasePoolPush();
+    OFRunLoop *runLoop = [OFRunLoop currentRunLoop];
+    OFData *ret;
 
-	delegate = [[OFHostAddressResolverDelegate alloc] init];
-	_delegate = delegate;
-	_runLoopMode = [resolveRunLoopMode copy];
+    OFHostAddressResolverDelegate *delegate =
+      [[OFHostAddressResolverDelegate alloc] init];
+    _delegate = delegate;
+    _runLoopMode = [resolveRunLoopMode copy];
 
-	[self asyncResolve];
+    [self asyncResolve];
 
-	while (!delegate->_done)
-		[runLoop runMode: resolveRunLoopMode beforeDate: nil];
+    while (!delegate->_done)
+        [runLoop runMode: resolveRunLoopMode beforeDate: nil];
 
-	/* Cleanup */
-	[runLoop runMode: resolveRunLoopMode beforeDate: [OFDate date]];
+    /* Cleanup */
+    [runLoop runMode: resolveRunLoopMode beforeDate: [OFDate date]];
 
-	if (delegate->_exception != nil)
-		@throw delegate->_exception;
+    if (delegate->_exception != nil)
+        @throw delegate->_exception;
 
-	ret = [delegate->_addresses copy];
-	objc_autoreleasePoolPop(pool);
-	return objc_autoreleaseReturnValue(ret);
+    ret = [delegate->_addresses copy];
+    objc_autoreleasePoolPop(pool);
+    return objc_autoreleaseReturnValue(ret);
 }
 @end
 
 @implementation OFHostAddressResolverDelegate
 - (void)dealloc
 {
-	objc_release(_addresses);
-	objc_release(_exception);
+    objc_release(_addresses);
+    objc_release(_exception);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (void)resolver: (OFDNSResolver *)resolver
@@ -390,8 +376,8 @@ callDelegateInMode(OFRunLoopMode runLoopMode,
        addresses: (OFData *)addresses
        exception: (id)exception
 {
-	_addresses = [addresses copy];
-	_exception = objc_retain(exception);
-	_done = true;
+    _addresses = [addresses copy];
+    _exception = objc_retain(exception);
+    _done = true;
 }
 @end

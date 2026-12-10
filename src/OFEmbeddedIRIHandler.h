@@ -34,13 +34,13 @@ extern "C" {
  * for a file to be embedded using the `objfw-embed` tool.
  *
  * @param path The path to the file under the `embedded:` scheme. This is not
- *	       retained, so you must either pass a constant string or pass a
- *	       string that is already retained!
+ *             retained, so you must either pass a constant string or pass a
+ *             string that is already retained!
  * @param bytes The raw bytes for the file
  * @param size The size of the file
  */
 extern void OFRegisterEmbeddedFile(OFString *path, const uint8_t *bytes,
-    size_t size);
+  size_t size);
 #ifdef __cplusplus
 }
 #endif

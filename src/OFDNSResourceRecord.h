@@ -32,44 +32,44 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief The DNS class.
  */
 typedef enum {
-	/** IN */
-	OFDNSClassIN  =   1,
-	/** Any class. Only for queries. */
-	OFDNSClassAny = 255,
+    /** IN */
+    OFDNSClassIN  =   1,
+    /** Any class. Only for queries. */
+    OFDNSClassAny = 255,
 } OFDNSClass;
 
 /**
  * @brief The type of a DNS resource record.
  */
 typedef enum {
-	/** A */
-	OFDNSRecordTypeA     =   1,
-	/** NS */
-	OFDNSRecordTypeNS    =   2,
-	/** CNAME */
-	OFDNSRecordTypeCNAME =   5,
-	/** SOA */
-	OFDNSRecordTypeSOA   =   6,
-	/** PTR */
-	OFDNSRecordTypePTR   =  12,
-	/** HINFO */
-	OFDNSRecordTypeHINFO =  13,
-	/** MX */
-	OFDNSRecordTypeMX    =  15,
-	/** TXT */
-	OFDNSRecordTypeTXT   =  16,
-	/** RP */
-	OFDNSRecordTypeRP    =  17,
-	/** AAAA */
-	OFDNSRecordTypeAAAA  =  28,
-	/** LOC */
-	OFDNSRecordTypeLOC   =  29,
-	/** SRV */
-	OFDNSRecordTypeSRV   =  33,
-	/** All types. Only for queries. */
-	OFDNSRecordTypeAll   = 255,
-	/** URI */
-	OFDNSRecordTypeURI   = 256,
+    /** A */
+    OFDNSRecordTypeA     =   1,
+    /** NS */
+    OFDNSRecordTypeNS    =   2,
+    /** CNAME */
+    OFDNSRecordTypeCNAME =   5,
+    /** SOA */
+    OFDNSRecordTypeSOA   =   6,
+    /** PTR */
+    OFDNSRecordTypePTR   =  12,
+    /** HINFO */
+    OFDNSRecordTypeHINFO =  13,
+    /** MX */
+    OFDNSRecordTypeMX    =  15,
+    /** TXT */
+    OFDNSRecordTypeTXT   =  16,
+    /** RP */
+    OFDNSRecordTypeRP    =  17,
+    /** AAAA */
+    OFDNSRecordTypeAAAA  =  28,
+    /** LOC */
+    OFDNSRecordTypeLOC   =  29,
+    /** SRV */
+    OFDNSRecordTypeSRV   =  33,
+    /** All types. Only for queries. */
+    OFDNSRecordTypeAll   = 255,
+    /** URI */
+    OFDNSRecordTypeURI   = 256,
 } OFDNSRecordType;
 
 /**
@@ -79,11 +79,11 @@ typedef enum {
  */
 @interface OFDNSResourceRecord: OFObject <OFCopying>
 {
-	OFString *_name;
-	OFDNSClass _DNSClass;
-	OFDNSRecordType _recordType;
-	uint32_t _TTL;
-	OF_RESERVE_IVARS(OFDNSResourceRecord, 4)
+    OFString *_name;
+    OFDNSClass _DNSClass;
+    OFDNSRecordType _recordType;
+    uint32_t _TTL;
+    OF_RESERVE_IVARS(OFDNSResourceRecord, 4)
 }
 
 /**
@@ -103,13 +103,13 @@ typedef enum {
 
 /**
  * @brief The number of seconds after which the resource record should be
- *	  discarded from the cache.
+ *        discarded from the cache.
  */
 @property (readonly, nonatomic) uint32_t TTL;
 
 /**
  * @brief Initializes an already allocated OFDNSResourceRecord with the
- *	  specified name, class, type, data and time to live.
+ *        specified name, class, type, data and time to live.
  *
  * @param name The name for the resource record
  * @param DNSClass The class code for the resource record
@@ -118,9 +118,9 @@ typedef enum {
  * @return An initialized OFDNSResourceRecord
  */
 - (instancetype)initWithName: (OFString *)name
-		    DNSClass: (OFDNSClass)DNSClass
-		  recordType: (OFDNSRecordType)recordType
-			 TTL: (uint32_t)TTL OF_DESIGNATED_INITIALIZER;
+                    DNSClass: (OFDNSClass)DNSClass
+                  recordType: (OFDNSRecordType)recordType
+                         TTL: (uint32_t)TTL OF_DESIGNATED_INITIALIZER;
 @end
 
 #ifdef __cplusplus

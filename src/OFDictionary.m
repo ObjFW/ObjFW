@@ -46,15 +46,15 @@
 OF_DIRECT_MEMBERS
 @interface OFDictionaryObjectEnumerator: OFEnumerator
 {
-	OFDictionary *_dictionary;
-	OFEnumerator *_keyEnumerator;
+    OFDictionary *_dictionary;
+    OFEnumerator *_keyEnumerator;
 }
 
 - (instancetype)initWithDictionary: (OFDictionary *)dictionary;
 @end
 
 static struct {
-	Class isa;
+    Class isa;
 } placeholder;
 
 static OFConcreteDictionarySingleton *emptyDictionary;
@@ -62,7 +62,7 @@ static OFConcreteDictionarySingleton *emptyDictionary;
 static void
 emptyDictionaryInit(void)
 {
-	emptyDictionary = [[OFConcreteDictionarySingleton alloc] init];
+    emptyDictionary = [[OFConcreteDictionarySingleton alloc] init];
 }
 
 @implementation OFPlaceholderDictionary
@@ -74,56 +74,54 @@ emptyDictionaryInit(void)
 #endif
 - (instancetype)init
 {
-	static OFOnceControl onceControl = OFOnceControlInitValue;
-	OFOnce(&onceControl, emptyDictionaryInit);
-	return (id)emptyDictionary;
+    static OFOnceControl onceControl = OFOnceControlInitValue;
+    OFOnce(&onceControl, emptyDictionaryInit);
+    return (id)emptyDictionary;
 }
 
 - (instancetype)initWithDictionary: (OFDictionary *)dictionary
 {
-	return (id)[[OFConcreteDictionary alloc]
-	    initWithDictionary: dictionary];
+    return (id)[[OFConcreteDictionary alloc] initWithDictionary: dictionary];
 }
 
 - (instancetype)initWithObject: (id)object forKey: (id)key
 {
-	return (id)[[OFConcreteDictionary alloc] initWithObject: object
-							 forKey: key];
+    return (id)[[OFConcreteDictionary alloc] initWithObject: object
+                                                     forKey: key];
 }
 
 - (instancetype)initWithObjects: (OFArray *)objects forKeys: (OFArray *)keys
 {
-	return (id)[[OFConcreteDictionary alloc] initWithObjects: objects
-							 forKeys: keys];
+    return (id)[[OFConcreteDictionary alloc] initWithObjects: objects
+                                                     forKeys: keys];
 }
 
 - (instancetype)initWithObjects: (id const *)objects
-			forKeys: (id const *)keys
-			  count: (size_t)count
+                        forKeys: (id const *)keys
+                          count: (size_t)count
 {
-	return (id)[[OFConcreteDictionary alloc] initWithObjects: objects
-							 forKeys: keys
-							   count: count];
+    return (id)[[OFConcreteDictionary alloc] initWithObjects: objects
+                                                     forKeys: keys
+                                                       count: count];
 }
 
 - (instancetype)initWithKeysAndObjects: (id <OFCopying>)firstKey, ...
 {
-	id ret;
-	va_list arguments;
+    va_list arguments;
 
-	va_start(arguments, firstKey);
-	ret = [[OFConcreteDictionary alloc] initWithKey: firstKey
-					      arguments: arguments];
-	va_end(arguments);
+    va_start(arguments, firstKey);
+    id ret = [[OFConcreteDictionary alloc] initWithKey: firstKey
+                                             arguments: arguments];
+    va_end(arguments);
 
-	return ret;
+    return ret;
 }
 
 - (instancetype)initWithKey: (id <OFCopying>)firstKey
-		  arguments: (va_list)arguments
+                  arguments: (va_list)arguments
 {
-	return (id)[[OFConcreteDictionary alloc] initWithKey: firstKey
-						   arguments: arguments];
+    return (id)[[OFConcreteDictionary alloc] initWithKey: firstKey
+                                               arguments: arguments];
 }
 #ifdef __clang__
 # pragma clang diagnostic pop
@@ -139,152 +137,148 @@ OF_SINGLETON_METHODS
 @implementation OFDictionary
 + (void)initialize
 {
-	if (self == [OFDictionary class])
-		object_setClass((id)&placeholder,
-		    [OFPlaceholderDictionary class]);
+    if (self == [OFDictionary class])
+        object_setClass((id)&placeholder, [OFPlaceholderDictionary class]);
 }
 
 + (instancetype)alloc
 {
-	if (self == [OFDictionary class])
-		return (id)&placeholder;
+    if (self == [OFDictionary class])
+        return (id)&placeholder;
 
-	return [super alloc];
+    return [super alloc];
 }
 
 + (instancetype)dictionary
 {
-	return objc_autoreleaseReturnValue([[self alloc] init]);
+    return objc_autoreleaseReturnValue([[self alloc] init]);
 }
 
 + (instancetype)dictionaryWithDictionary: (OFDictionary *)dictionary
 {
-	return objc_autoreleaseReturnValue(
-	    [(OFDictionary *)[self alloc] initWithDictionary: dictionary]);
+    return objc_autoreleaseReturnValue(
+      [(OFDictionary *)[self alloc] initWithDictionary: dictionary]);
 }
 
 + (instancetype)dictionaryWithObject: (id)object forKey: (id)key
 {
-	return objc_autoreleaseReturnValue([[self alloc] initWithObject: object
-								 forKey: key]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithObject: object
+                                                             forKey: key]);
 }
 
 + (instancetype)dictionaryWithObjects: (OFArray *)objects
-			      forKeys: (OFArray *)keys
+                              forKeys: (OFArray *)keys
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithObjects: objects
-				  forKeys: keys]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithObjects: objects
+                                                             forKeys: keys]);
 }
 
 + (instancetype)dictionaryWithObjects: (id const *)objects
-			      forKeys: (id const *)keys
-				count: (size_t)count
+                              forKeys: (id const *)keys
+                                count: (size_t)count
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithObjects: objects
-				  forKeys: keys
-				    count: count]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithObjects: objects
+                                                             forKeys: keys
+                                                               count: count]);
 }
 
 + (instancetype)dictionaryWithKeysAndObjects: (id)firstKey, ...
 {
-	id ret;
-	va_list arguments;
+    va_list arguments;
 
-	va_start(arguments, firstKey);
-	ret = [[self alloc] initWithKey: firstKey arguments: arguments];
-	va_end(arguments);
+    va_start(arguments, firstKey);
+    id ret = [[self alloc] initWithKey: firstKey arguments: arguments];
+    va_end(arguments);
 
-	return objc_autoreleaseReturnValue(ret);
+    return objc_autoreleaseReturnValue(ret);
 }
 
 - (instancetype)init
 {
-	if ([self isMemberOfClass: [OFDictionary class]] ||
-	    [self isMemberOfClass: [OFMutableDictionary class]]) {
-		@try {
-			[self doesNotRecognizeSelector: _cmd];
-		} @catch (id e) {
-			objc_release(self);
-			@throw e;
-		}
+    if ([self isMemberOfClass: [OFDictionary class]] ||
+      [self isMemberOfClass: [OFMutableDictionary class]]) {
+        @try {
+            [self doesNotRecognizeSelector: _cmd];
+        } @catch (id e) {
+            objc_release(self);
+            @throw e;
+        }
 
-		abort();
-	}
+        abort();
+    }
 
-	return [super init];
+    return [super init];
 }
 
 - (instancetype)initWithDictionary: (OFDictionary *)dictionary
 {
-	void *pool = objc_autoreleasePoolPush();
-	id const *objects, *keys;
-	size_t count;
+    void *pool = objc_autoreleasePoolPush();
+    id const *objects, *keys;
+    size_t count;
 
-	@try {
-		OFArray *objects_ = [dictionary.objectEnumerator allObjects];
-		OFArray *keys_ = [dictionary.keyEnumerator allObjects];
+    @try {
+        OFArray *objects_ = [dictionary.objectEnumerator allObjects];
+        OFArray *keys_ = [dictionary.keyEnumerator allObjects];
 
-		if (dictionary == nil)
-			@throw [OFInvalidArgumentException exception];
+        if (dictionary == nil)
+            @throw [OFInvalidArgumentException exception];
 
-		count = dictionary.count;
+        count = dictionary.count;
 
-		if (count != keys_.count || count != objects_.count)
-			@throw [OFInvalidArgumentException exception];
+        if (count != keys_.count || count != objects_.count)
+            @throw [OFInvalidArgumentException exception];
 
-		objects = objects_.objects;
-		keys = keys_.objects;
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        objects = objects_.objects;
+        keys = keys_.objects;
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	self = [self initWithObjects: objects forKeys: keys count: count];
+    self = [self initWithObjects: objects forKeys: keys count: count];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return self;
+    return self;
 }
 
 - (instancetype)initWithObject: (id)object forKey: (id)key
 {
-	if (key == nil || object == nil) {
-		objc_release(self);
-		@throw [OFInvalidArgumentException exception];
-	}
+    if (key == nil || object == nil) {
+        objc_release(self);
+        @throw [OFInvalidArgumentException exception];
+    }
 
-	return [self initWithObjects: &object forKeys: &key count: 1];
+    return [self initWithObjects: &object forKeys: &key count: 1];
 }
 
 - (instancetype)initWithObjects: (OFArray *)objects_ forKeys: (OFArray *)keys_
 {
-	void *pool = objc_autoreleasePoolPush();
-	id const *objects, *keys;
-	size_t count;
+    void *pool = objc_autoreleasePoolPush();
+    id const *objects, *keys;
+    size_t count;
 
-	@try {
-		if (objects_ == nil || keys_ == nil)
-			@throw [OFInvalidArgumentException exception];
+    @try {
+        if (objects_ == nil || keys_ == nil)
+            @throw [OFInvalidArgumentException exception];
 
-		count = objects_.count;
+        count = objects_.count;
 
-		if (count != keys_.count)
-			@throw [OFInvalidArgumentException exception];
+        if (count != keys_.count)
+            @throw [OFInvalidArgumentException exception];
 
-		objects = objects_.objects;
-		keys = keys_.objects;
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        objects = objects_.objects;
+        keys = keys_.objects;
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	self = [self initWithObjects: objects forKeys: keys count: count];
+    self = [self initWithObjects: objects forKeys: keys count: count];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return self;
+    return self;
 }
 
 #ifdef __clang__
@@ -294,10 +288,10 @@ OF_SINGLETON_METHODS
 # pragma clang diagnostic ignored "-Wobjc-designated-initializers"
 #endif
 - (instancetype)initWithObjects: (id const *)objects
-			forKeys: (id const *)keys
-			  count: (size_t)count
+                        forKeys: (id const *)keys
+                          count: (size_t)count
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 #ifdef __clang__
 # pragma clang diagnostic pop
@@ -305,569 +299,544 @@ OF_SINGLETON_METHODS
 
 - (instancetype)initWithKeysAndObjects: (id)firstKey, ...
 {
-	id ret;
-	va_list arguments;
+    va_list arguments;
 
-	va_start(arguments, firstKey);
-	ret = [self initWithKey: firstKey arguments: arguments];
-	va_end(arguments);
+    va_start(arguments, firstKey);
+    id ret = [self initWithKey: firstKey arguments: arguments];
+    va_end(arguments);
 
-	return ret;
+    return ret;
 }
 
 - (instancetype)initWithKey: (id)firstKey arguments: (va_list)arguments
 {
-	size_t count = 1;
-	id *objects = NULL, *keys = NULL;
+    size_t count = 1;
+    id *objects = NULL, *keys = NULL;
 
-	@try {
-		size_t i = 0;
-		va_list argumentsCopy;
-		id key, object;
+    @try {
+        va_list argumentsCopy;
 
-		va_copy(argumentsCopy, arguments);
-		while (va_arg(argumentsCopy, id) != nil)
-			count++;
-		va_end(argumentsCopy);
+        va_copy(argumentsCopy, arguments);
+        while (va_arg(argumentsCopy, id) != nil)
+            count++;
+        va_end(argumentsCopy);
 
-		if (count % 2 != 0)
-			@throw [OFInvalidArgumentException exception];
+        if (count % 2 != 0)
+            @throw [OFInvalidArgumentException exception];
 
-		count /= 2;
+        count /= 2;
 
-		objects = OFAllocMemory(count, sizeof(id));
-		keys = OFAllocMemory(count, sizeof(id));
+        objects = OFAllocMemory(count, sizeof(id));
+        keys = OFAllocMemory(count, sizeof(id));
 
-		keys[i] = firstKey;
-		objects[i] = va_arg(arguments, id);
+        size_t i = 0;
+        keys[i] = firstKey;
+        objects[i] = va_arg(arguments, id);
 
-		if (objects[i] == nil)
-			@throw [OFInvalidArgumentException exception];
+        if (objects[i] == nil)
+            @throw [OFInvalidArgumentException exception];
 
-		i++;
+        i++;
 
-		while ((key = va_arg(arguments, id)) != nil &&
-		    (object = va_arg(arguments, id)) != nil) {
-			OFEnsure(i < count);
+        id key, object;
+        while ((key = va_arg(arguments, id)) != nil &&
+          (object = va_arg(arguments, id)) != nil) {
+            OFEnsure(i < count);
 
-			objects[i] = object;
-			keys[i] = key;
+            objects[i] = object;
+            keys[i] = key;
 
-			i++;
-		}
-	} @catch (id e) {
-		OFFreeMemory(objects);
-		OFFreeMemory(keys);
+            i++;
+        }
+    } @catch (id e) {
+        OFFreeMemory(objects);
+        OFFreeMemory(keys);
 
-		objc_release(self);
-		@throw e;
-	}
+        objc_release(self);
+        @throw e;
+    }
 
-	@try {
-		self = [self initWithObjects: objects
-				     forKeys: keys
-				       count: count];
-	} @finally {
-		OFFreeMemory(objects);
-		OFFreeMemory(keys);
-	}
+    @try {
+        self = [self initWithObjects: objects forKeys: keys count: count];
+    } @finally {
+        OFFreeMemory(objects);
+        OFFreeMemory(keys);
+    }
 
-	return self;
+    return self;
 }
 
 - (id)objectForKey: (id)key
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (id)objectForKeyedSubscript: (id)key
 {
-	return [self objectForKey: key];
+    return [self objectForKey: key];
 }
 
 - (id)valueForKey: (OFString *)key
 {
-	if ([key isEqual: @"@count"])
-		return [super valueForKey: @"count"];
+    if ([key isEqual: @"@count"])
+        return [super valueForKey: @"count"];
 
-	return [self objectForKey: key];
+    return [self objectForKey: key];
 }
 
 - (void)setValue: (id)value forKey: (OFString *)key
 {
-	if (![self isKindOfClass: [OFMutableDictionary class]])
-		@throw [OFUndefinedKeyException exceptionWithObject: self
-								key: key
-							      value: value];
+    if (![self isKindOfClass: [OFMutableDictionary class]])
+        @throw [OFUndefinedKeyException exceptionWithObject: self
+                                                        key: key
+                                                      value: value];
 
-	[(OFMutableDictionary *)self setObject: value forKey: key];
+    [(OFMutableDictionary *)self setObject: value forKey: key];
 }
 
 - (size_t)count
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (id)copy
 {
-	return objc_retain(self);
+    return objc_retain(self);
 }
 
 - (id)mutableCopy
 {
-	return [[OFMutableDictionary alloc] initWithDictionary: self];
+    return [[OFMutableDictionary alloc] initWithDictionary: self];
 }
 
 - (bool)isEqual: (id)object
 {
-	OFDictionary *otherDictionary;
-	void *pool;
-	OFEnumerator *keyEnumerator, *objectEnumerator;
-	id key;
+    if (object == self)
+        return true;
 
-	if (object == self)
-		return true;
+    if (![object isKindOfClass: [OFDictionary class]])
+        return false;
 
-	if (![object isKindOfClass: [OFDictionary class]])
-		return false;
+    OFDictionary *otherDictionary = object;
 
-	otherDictionary = object;
+    if (otherDictionary.count != self.count)
+        return false;
 
-	if (otherDictionary.count != self.count)
-		return false;
+    void *pool = objc_autoreleasePoolPush();
 
-	pool = objc_autoreleasePoolPush();
+    OFEnumerator *keyEnumerator = [self keyEnumerator];
+    OFEnumerator *objectEnumerator = [self objectEnumerator];
+    id key;
+    while ((key = [keyEnumerator nextObject]) != nil &&
+      (object = [objectEnumerator nextObject]) != nil) {
+        id otherObject = [otherDictionary objectForKey: key];
 
-	keyEnumerator = [self keyEnumerator];
-	objectEnumerator = [self objectEnumerator];
-	while ((key = [keyEnumerator nextObject]) != nil &&
-	    (object = [objectEnumerator nextObject]) != nil) {
-		id otherObject = [otherDictionary objectForKey: key];
+        if (otherObject == nil || ![otherObject isEqual: object]) {
+            objc_autoreleasePoolPop(pool);
+            return false;
+        }
+    }
 
-		if (otherObject == nil || ![otherObject isEqual: object]) {
-			objc_autoreleasePoolPop(pool);
-			return false;
-		}
-	}
+    objc_autoreleasePoolPop(pool);
 
-	objc_autoreleasePoolPop(pool);
-
-	return true;
+    return true;
 }
 
 - (bool)containsObject: (id)object
 {
-	void *pool;
-	OFEnumerator *enumerator;
-	id currentObject;
+    if (object == nil)
+        return false;
 
-	if (object == nil)
-		return false;
+    void *pool = objc_autoreleasePoolPush();
 
-	pool = objc_autoreleasePoolPush();
+    OFEnumerator *enumerator = [self objectEnumerator];
+    id currentObject;
+    while ((currentObject = [enumerator nextObject]) != nil) {
+        if ([currentObject isEqual: object]) {
+            objc_autoreleasePoolPop(pool);
+            return true;
+        }
+    }
 
-	enumerator = [self objectEnumerator];
-	while ((currentObject = [enumerator nextObject]) != nil) {
-		if ([currentObject isEqual: object]) {
-			objc_autoreleasePoolPop(pool);
-			return true;
-		}
-	}
+    objc_autoreleasePoolPop(pool);
 
-	objc_autoreleasePoolPop(pool);
-
-	return false;
+    return false;
 }
 
 - (bool)containsObjectIdenticalTo: (id)object
 {
-	void *pool;
-	OFEnumerator *enumerator;
-	id currentObject;
+    if (object == nil)
+        return false;
 
-	if (object == nil)
-		return false;
+    void *pool = objc_autoreleasePoolPush();
 
-	pool = objc_autoreleasePoolPush();
+    OFEnumerator *enumerator = [self objectEnumerator];
+    id currentObject;
+    while ((currentObject = [enumerator nextObject]) != nil) {
+        if (currentObject == object) {
+            objc_autoreleasePoolPop(pool);
+            return true;
+        }
+    }
 
-	enumerator = [self objectEnumerator];
-	while ((currentObject = [enumerator nextObject]) != nil) {
-		if (currentObject == object) {
-			objc_autoreleasePoolPop(pool);
-			return true;
-		}
-	}
+    objc_autoreleasePoolPop(pool);
 
-	objc_autoreleasePoolPop(pool);
-
-	return false;
+    return false;
 }
 
 - (OFArray *)allKeys
 {
-	OFMutableArray *ret = [OFMutableArray arrayWithCapacity: self.count];
+    OFMutableArray *ret = [OFMutableArray arrayWithCapacity: self.count];
 
-	for (id key in self)
-		[ret addObject: key];
+    for (id key in self)
+        [ret addObject: key];
 
-	[ret makeImmutable];
+    [ret makeImmutable];
 
-	return ret;
+    return ret;
 }
 
 - (OFArray *)allObjects
 {
-	OFMutableArray *ret = [OFMutableArray arrayWithCapacity: self.count];
-	void *pool = objc_autoreleasePoolPush();
-	OFEnumerator *enumerator = [self objectEnumerator];
-	id object;
+    OFMutableArray *ret = [OFMutableArray arrayWithCapacity: self.count];
+    void *pool = objc_autoreleasePoolPush();
 
-	while ((object = [enumerator nextObject]) != nil)
-		[ret addObject: object];
+    OFEnumerator *enumerator = [self objectEnumerator];
+    id object;
+    while ((object = [enumerator nextObject]) != nil)
+        [ret addObject: object];
 
-	[ret makeImmutable];
+    [ret makeImmutable];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return ret;
+    return ret;
 }
 
 - (OFEnumerator *)keyEnumerator
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (OFEnumerator *)objectEnumerator
 {
-	return objc_autoreleaseReturnValue(
-	    [[OFDictionaryObjectEnumerator alloc] initWithDictionary: self]);
+    return objc_autoreleaseReturnValue(
+      [[OFDictionaryObjectEnumerator alloc] initWithDictionary: self]);
 }
 
 - (int)countByEnumeratingWithState: (OFFastEnumerationState *)state
-			   objects: (id *)objects
-			     count: (int)count
+                           objects: (id *)objects
+                             count: (int)count
 {
-	static unsigned long dummyMutations;
-	OFEnumerator *enumerator;
-	int i;
+    static unsigned long dummyMutations;
 
-	OFCopyMemory(&enumerator, state->extra, sizeof(enumerator));
+    OFEnumerator *enumerator;
+    OFCopyMemory(&enumerator, state->extra, sizeof(enumerator));
 
-	if (enumerator == nil) {
-		enumerator = [self keyEnumerator];
-		OFCopyMemory(state->extra, &enumerator, sizeof(enumerator));
-	}
+    if (enumerator == nil) {
+        enumerator = [self keyEnumerator];
+        OFCopyMemory(state->extra, &enumerator, sizeof(enumerator));
+    }
 
-	state->itemsPtr = objects;
-	state->mutationsPtr = &dummyMutations;
+    state->itemsPtr = objects;
+    state->mutationsPtr = &dummyMutations;
 
-	for (i = 0; i < count; i++) {
-		id object = [enumerator nextObject];
+    int i;
+    for (i = 0; i < count; i++) {
+        id object = [enumerator nextObject];
 
-		if (object == nil)
-			return i;
+        if (object == nil)
+            return i;
 
-		objects[i] = object;
-	}
+        objects[i] = object;
+    }
 
-	return i;
+    return i;
 }
 
 #ifdef OF_HAVE_BLOCKS
 - (void)enumerateKeysAndObjectsUsingBlock: (OFDictionaryEnumerationBlock)block
 {
-	bool stop = false;
+    bool stop = false;
 
-	for (id key in self) {
-		block(key, [self objectForKey: key], &stop);
+    for (id key in self) {
+        block(key, [self objectForKey: key], &stop);
 
-		if (stop)
-			break;
-	}
+        if (stop)
+            break;
+    }
 }
 
 - (OFDictionary *)mappedDictionaryUsingBlock: (OFDictionaryMapBlock)block
 {
-	OFMutableDictionary *new = [OFMutableDictionary dictionary];
+    OFMutableDictionary *new = [OFMutableDictionary dictionary];
 
-	[self enumerateKeysAndObjectsUsingBlock: ^ (id key, id object,
-	    bool *stop) {
-		[new setObject: block(key, object) forKey: key];
-	}];
+    [self enumerateKeysAndObjectsUsingBlock: ^ (id key, id object, bool *stop) {
+        [new setObject: block(key, object) forKey: key];
+    }];
 
-	[new makeImmutable];
+    [new makeImmutable];
 
-	return new;
+    return new;
 }
 
 - (OFDictionary *)filteredDictionaryUsingBlock: (OFDictionaryFilterBlock)block
 {
-	OFMutableDictionary *new = [OFMutableDictionary dictionary];
+    OFMutableDictionary *new = [OFMutableDictionary dictionary];
 
-	[self enumerateKeysAndObjectsUsingBlock: ^ (id key, id object,
-	    bool *stop) {
-		if (block(key, object))
-			[new setObject: object forKey: key];
-	}];
+    [self enumerateKeysAndObjectsUsingBlock: ^ (id key, id object, bool *stop) {
+        if (block(key, object))
+            [new setObject: object forKey: key];
+    }];
 
-	[new makeImmutable];
+    [new makeImmutable];
 
-	return new;
+    return new;
 }
 #endif
 
 - (unsigned long)hash
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFEnumerator *keyEnumerator = [self keyEnumerator];
-	OFEnumerator *objectEnumerator = [self objectEnumerator];
-	id key, object;
-	unsigned long hash = 0;
+    void *pool = objc_autoreleasePoolPush();
 
-	while ((key = [keyEnumerator nextObject]) != nil &&
-	    (object = [objectEnumerator nextObject]) != nil) {
-		hash ^= [key hash];
-		hash ^= [object hash];
-	}
+    OFEnumerator *keyEnumerator = [self keyEnumerator];
+    OFEnumerator *objectEnumerator = [self objectEnumerator];
+    id key, object;
+    unsigned long hash = 0;
+    while ((key = [keyEnumerator nextObject]) != nil &&
+      (object = [objectEnumerator nextObject]) != nil) {
+        hash ^= [key hash];
+        hash ^= [object hash];
+    }
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return hash;
+    return hash;
 }
 
 - (OFString *)description
 {
-	OFMutableString *ret;
-	void *pool;
-	OFEnumerator *keyEnumerator, *objectEnumerator;
-	OFObject *key, *object;
-	size_t i, count = self.count;
+    size_t count = self.count;
+    if (count == 0)
+        return @"{}";
 
-	if (count == 0)
-		return @"{}";
+    OFMutableString *ret = [OFMutableString stringWithString: @"{\n"];
 
-	ret = [OFMutableString stringWithString: @"{\n"];
-	pool = objc_autoreleasePoolPush();
-	keyEnumerator = [self keyEnumerator];
-	objectEnumerator = [self objectEnumerator];
+    void *pool = objc_autoreleasePoolPush();
 
-	i = 0;
-	while ((key = [keyEnumerator nextObject]) != nil &&
-	    (object = [objectEnumerator nextObject]) != nil) {
-		void *pool2 = objc_autoreleasePoolPush();
+    OFEnumerator *keyEnumerator = [self keyEnumerator];
+    OFEnumerator *objectEnumerator = [self objectEnumerator];
+    OFObject *key, *object;
+    size_t i = 0;
+    while ((key = [keyEnumerator nextObject]) != nil &&
+      (object = [objectEnumerator nextObject]) != nil) {
+        void *pool2 = objc_autoreleasePoolPush();
 
-		[ret appendString: key.description];
-		[ret appendString: @" = "];
-		[ret appendString: object.description];
+        [ret appendString: key.description];
+        [ret appendString: @" = "];
+        [ret appendString: object.description];
 
-		if (++i < count)
-			[ret appendString: @";\n"];
+        if (++i < count)
+            [ret appendString: @";\n"];
 
-		objc_autoreleasePoolPop(pool2);
-	}
-	[ret replaceOccurrencesOfString: @"\n" withString: @"\n\t"];
-	[ret appendString: @";\n}"];
+        objc_autoreleasePoolPop(pool2);
+    }
+    [ret replaceOccurrencesOfString: @"\n" withString: @"\n\t"];
+    [ret appendString: @";\n}"];
 
-	[ret makeImmutable];
+    [ret makeImmutable];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return ret;
+    return ret;
 }
 
 - (OFString *)JSONRepresentation
 {
-	return [self of_JSONRepresentationWithOptions: 0 depth: 0];
+    return [self of_JSONRepresentationWithOptions: 0 depth: 0];
 }
 
 - (OFString *)JSONRepresentationWithOptions:
-    (OFJSONRepresentationOptions)options
+  (OFJSONRepresentationOptions)options
 {
-	return [self of_JSONRepresentationWithOptions: options depth: 0];
+    return [self of_JSONRepresentationWithOptions: options depth: 0];
 }
 
 - (OFString *)
-    of_JSONRepresentationWithOptions: (OFJSONRepresentationOptions)options
-			       depth: (size_t)depth
+  of_JSONRepresentationWithOptions: (OFJSONRepresentationOptions)options
+                             depth: (size_t)depth
 {
-	OFMutableString *JSON = [OFMutableString stringWithString: @"{"];
-	void *pool = objc_autoreleasePoolPush();
-	OFArray *keys = self.allKeys;
-	size_t i, count = self.count;
+    OFMutableString *JSON = [OFMutableString stringWithString: @"{"];
+    void *pool = objc_autoreleasePoolPush();
+    OFArray *keys = self.allKeys;
+    size_t count = self.count;
 
-	if (options & OFJSONRepresentationOptionSorted)
-		keys = keys.sortedArray;
+    if (options & OFJSONRepresentationOptionSorted)
+        keys = keys.sortedArray;
 
-	if (options & OFJSONRepresentationOptionPretty) {
-		OFMutableString *indentation = [OFMutableString string];
+    if (options & OFJSONRepresentationOptionPretty) {
+        OFMutableString *indentation = [OFMutableString string];
 
-		for (i = 0; i < depth; i++)
-			[indentation appendString: @"\t"];
+        for (size_t i = 0; i < depth; i++)
+            [indentation appendString: @"\t"];
 
-		[JSON appendString: @"\n"];
+        [JSON appendString: @"\n"];
 
-		i = 0;
-		for (id key in keys) {
-			void *pool2 = objc_autoreleasePoolPush();
-			id object = [self objectForKey: key];
-			int identifierOptions =
-			    options | OFJSONRepresentationOptionIsIdentifier;
+        size_t i = 0;
+        for (id key in keys) {
+            void *pool2 = objc_autoreleasePoolPush();
+            id object = [self objectForKey: key];
+            int identifierOptions =
+              options | OFJSONRepresentationOptionIsIdentifier;
 
-			if (![key isKindOfClass: [OFString class]])
-				@throw [OFInvalidArgumentException exception];
+            if (![key isKindOfClass: [OFString class]])
+                @throw [OFInvalidArgumentException exception];
 
-			[JSON appendString: indentation];
-			[JSON appendString: @"\t"];
-			[JSON appendString: [key
-			    of_JSONRepresentationWithOptions: identifierOptions
-						       depth: depth + 1]];
-			[JSON appendString: @": "];
-			[JSON appendString: [object
-			    of_JSONRepresentationWithOptions: options
-						       depth: depth + 1]];
+            [JSON appendString: indentation];
+            [JSON appendString: @"\t"];
+            [JSON appendString:
+              [key of_JSONRepresentationWithOptions: identifierOptions
+                                              depth: depth + 1]];
+            [JSON appendString: @": "];
+            [JSON appendString:
+              [object of_JSONRepresentationWithOptions: options
+                                                 depth: depth + 1]];
 
-			if (++i < count)
-				[JSON appendString: @",\n"];
-			else
-				[JSON appendString: @"\n"];
+            if (++i < count)
+                [JSON appendString: @",\n"];
+            else
+                [JSON appendString: @"\n"];
 
-			objc_autoreleasePoolPop(pool2);
-		}
+            objc_autoreleasePoolPop(pool2);
+        }
 
-		[JSON appendString: indentation];
-	} else {
-		i = 0;
-		for (id key in keys) {
-			void *pool2 = objc_autoreleasePoolPush();
-			id object = [self objectForKey: key];
-			int identifierOptions =
-			    options | OFJSONRepresentationOptionIsIdentifier;
+        [JSON appendString: indentation];
+    } else {
+        size_t i = 0;
+        for (id key in keys) {
+            void *pool2 = objc_autoreleasePoolPush();
+            id object = [self objectForKey: key];
+            int identifierOptions =
+              options | OFJSONRepresentationOptionIsIdentifier;
 
-			if (![key isKindOfClass: [OFString class]])
-				@throw [OFInvalidArgumentException exception];
+            if (![key isKindOfClass: [OFString class]])
+                @throw [OFInvalidArgumentException exception];
 
-			[JSON appendString: [key
-			    of_JSONRepresentationWithOptions: identifierOptions
-						       depth: depth + 1]];
-			[JSON appendString: @":"];
-			[JSON appendString: [object
-			    of_JSONRepresentationWithOptions: options
-						       depth: depth + 1]];
+            [JSON appendString:
+              [key of_JSONRepresentationWithOptions: identifierOptions
+                                              depth: depth + 1]];
+            [JSON appendString: @":"];
+            [JSON appendString:
+              [object of_JSONRepresentationWithOptions: options
+                                                 depth: depth + 1]];
 
-			if (++i < count)
-				[JSON appendString: @","];
+            if (++i < count)
+                [JSON appendString: @","];
 
-			objc_autoreleasePoolPop(pool2);
-		}
-	}
+            objc_autoreleasePoolPop(pool2);
+        }
+    }
 
-	[JSON appendString: @"}"];
-	[JSON makeImmutable];
+    [JSON appendString: @"}"];
+    [JSON makeImmutable];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return JSON;
+    return JSON;
 }
 
 - (OFData *)messagePackRepresentation
 {
-	OFMutableData *data;
-	size_t i, count;
-	void *pool;
-	OFEnumerator *keyEnumerator, *objectEnumerator;
-	id <OFMessagePackRepresentation> key, object;
+    OFMutableData *data = [OFMutableData data];
+    size_t count = self.count;
 
-	data = [OFMutableData data];
-	count = self.count;
+    if (count <= 15) {
+        uint8_t tmp = 0x80 | ((uint8_t)count & 0xF);
+        [data addItem: &tmp];
+    } else if (count <= UINT16_MAX) {
+        uint8_t type = 0xDE;
+        uint16_t tmp = OFToBigEndian16((uint16_t)count);
 
-	if (count <= 15) {
-		uint8_t tmp = 0x80 | ((uint8_t)count & 0xF);
-		[data addItem: &tmp];
-	} else if (count <= UINT16_MAX) {
-		uint8_t type = 0xDE;
-		uint16_t tmp = OFToBigEndian16((uint16_t)count);
+        [data addItem: &type];
+        [data addItems: &tmp count: sizeof(tmp)];
+    } else if (count <= UINT32_MAX) {
+        uint8_t type = 0xDF;
+        uint32_t tmp = OFToBigEndian32((uint32_t)count);
 
-		[data addItem: &type];
-		[data addItems: &tmp count: sizeof(tmp)];
-	} else if (count <= UINT32_MAX) {
-		uint8_t type = 0xDF;
-		uint32_t tmp = OFToBigEndian32((uint32_t)count);
+        [data addItem: &type];
+        [data addItems: &tmp count: sizeof(tmp)];
+    } else
+        @throw [OFOutOfRangeException exception];
 
-		[data addItem: &type];
-		[data addItems: &tmp count: sizeof(tmp)];
-	} else
-		@throw [OFOutOfRangeException exception];
+    void *pool = objc_autoreleasePoolPush();
 
-	pool = objc_autoreleasePoolPush();
+    OFEnumerator *keyEnumerator = [self keyEnumerator];
+    OFEnumerator *objectEnumerator = [self objectEnumerator];
+    id <OFMessagePackRepresentation> key, object;
+    size_t i = 0;
+    while ((key = [keyEnumerator nextObject]) != nil &&
+      (object = [objectEnumerator nextObject]) != nil) {
+        void *pool2 = objc_autoreleasePoolPush();
 
-	i = 0;
-	keyEnumerator = [self keyEnumerator];
-	objectEnumerator = [self objectEnumerator];
-	while ((key = [keyEnumerator nextObject]) != nil &&
-	    (object = [objectEnumerator nextObject]) != nil) {
-		void *pool2 = objc_autoreleasePoolPush();
-		OFData *child;
+        i++;
 
-		i++;
+        OFData *child = key.messagePackRepresentation;
+        [data addItems: child.items count: child.count];
 
-		child = key.messagePackRepresentation;
-		[data addItems: child.items count: child.count];
+        child = object.messagePackRepresentation;
+        [data addItems: child.items count: child.count];
 
-		child = object.messagePackRepresentation;
-		[data addItems: child.items count: child.count];
+        objc_autoreleasePoolPop(pool2);
+    }
 
-		objc_autoreleasePoolPop(pool2);
-	}
+    OFAssert(i == count);
 
-	OFAssert(i == count);
+    [data makeImmutable];
 
-	[data makeImmutable];
+    objc_autoreleasePoolPop(pool);
 
-	objc_autoreleasePoolPop(pool);
-
-	return data;
+    return data;
 }
 @end
 
 @implementation OFDictionaryObjectEnumerator
 - (instancetype)initWithDictionary: (OFDictionary *)dictionary
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		void *pool = objc_autoreleasePoolPush();
+    @try {
+        void *pool = objc_autoreleasePoolPush();
 
-		_dictionary = objc_retain(dictionary);
-		_keyEnumerator = objc_retain([_dictionary keyEnumerator]);
+        _dictionary = objc_retain(dictionary);
+        _keyEnumerator = objc_retain([_dictionary keyEnumerator]);
 
-		objc_autoreleasePoolPop(pool);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        objc_autoreleasePoolPop(pool);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_dictionary);
-	objc_release(_keyEnumerator);
+    objc_release(_dictionary);
+    objc_release(_keyEnumerator);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (id)nextObject
 {
-	id key = [_keyEnumerator nextObject];
-	id object;
+    id key = [_keyEnumerator nextObject];
+    if (key == nil)
+        return nil;
 
-	if (key == nil)
-		return nil;
+    id object;
+    if ((object = [_dictionary objectForKey: key]) == nil)
+        @throw [OFInvalidArgumentException exception];
 
-	if ((object = [_dictionary objectForKey: key]) == nil)
-		@throw [OFInvalidArgumentException exception];
-
-	return object;
+    return object;
 }
 @end

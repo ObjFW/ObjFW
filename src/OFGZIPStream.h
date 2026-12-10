@@ -28,65 +28,65 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief The operating system on which compressed the data.
  */
 typedef enum {
-	OFGZIPStreamOperatingSystemFAT	       =   0,
-	OFGZIPStreamOperatingSystemAmiga       =   1,
-	OFGZIPStreamOperatingSystemVMS	       =   2,
-	OFGZIPStreamOperatingSystemUNIX	       =   3,
-	OFGZIPStreamOperatingSystemVM_CMS      =   4,
-	OFGZIPStreamOperatingSystemAtariTOS    =   5,
-	OFGZIPStreamOperatingSystemHPFS	       =   6,
-	OFGZIPStreamOperatingSystemMacintosh   =   7,
-	OFGZIPStreamOperatingSystemZSystem     =   8,
-	OFGZIPStreamOperatingSystemCPM	       =   9,
-	OFGZIPStreamOperatingSystemTOPS20      =  10,
-	OFGZIPStreamOperatingSystemNTFS	       =  11,
-	OFGZIPStreamOperatingSystemQDO	       =  12,
-	OFGZIPStreamOperatingSystemAcornRISCOS =  13,
-	OFGZIPStreamOperatingSystemUnknown     = 255
+    OFGZIPStreamOperatingSystemFAT         =   0,
+    OFGZIPStreamOperatingSystemAmiga       =   1,
+    OFGZIPStreamOperatingSystemVMS         =   2,
+    OFGZIPStreamOperatingSystemUNIX        =   3,
+    OFGZIPStreamOperatingSystemVM_CMS      =   4,
+    OFGZIPStreamOperatingSystemAtariTOS    =   5,
+    OFGZIPStreamOperatingSystemHPFS        =   6,
+    OFGZIPStreamOperatingSystemMacintosh   =   7,
+    OFGZIPStreamOperatingSystemZSystem     =   8,
+    OFGZIPStreamOperatingSystemCPM         =   9,
+    OFGZIPStreamOperatingSystemTOPS20      =  10,
+    OFGZIPStreamOperatingSystemNTFS        =  11,
+    OFGZIPStreamOperatingSystemQDO         =  12,
+    OFGZIPStreamOperatingSystemAcornRISCOS =  13,
+    OFGZIPStreamOperatingSystemUnknown     = 255
 } OFGZIPStreamOperatingSystem;
 
 /**
  * @class OFGZIPStream OFGZIPStream.h ObjFW/ObjFW.h
  *
  * @brief A class that handles GZIP compression and decompression transparently
- *	  for an underlying stream.
+ *        for an underlying stream.
  */
 OF_SUBCLASSING_RESTRICTED
 @interface OFGZIPStream: OFStream
 {
-	OFStream *_stream;
-	OFDeflateStream *_Nullable _deflateStream;
-	enum {
-		OFGZIPStreamStateID1,
-		OFGZIPStreamStateID2,
-		OFGZIPStreamStateCompressionMethod,
-		OFGZIPStreamStateFlags,
-		OFGZIPStreamStateModificationDate,
-		OFGZIPStreamStateExtraFlags,
-		OFGZIPStreamStateOperatingSystem,
-		OFGZIPStreamStateExtraLength,
-		OFGZIPStreamStateExtra,
-		OFGZIPStreamStateName,
-		OFGZIPStreamStateComment,
-		OFGZIPStreamStateHeaderCRC16,
-		OFGZIPStreamStateData,
-		OFGZIPStreamStateCRC32,
-		OFGZIPStreamStateUncompressedSize
-	} _state;
-	enum {
-		OFGZIPStreamFlagText	    = 0x01,
-		OFGZIPStreamFlagHeaderCRC16 = 0x02,
-		OFGZIPStreamFlagExtra	    = 0x04,
-		OFGZIPStreamFlagName	    = 0x08,
-		OFGZIPStreamFlagComment	    = 0x10
-	} _flags;
-	uint8_t _extraFlags;
-	OFGZIPStreamOperatingSystem _operatingSystemMadeOn;
-	size_t _bytesRead;
-	uint8_t _buffer[4];
-	OFDate *_Nullable _modificationDate;
-	uint16_t _extraLength;
-	uint32_t _CRC32, _uncompressedSize;
+    OFStream *_stream;
+    OFDeflateStream *_Nullable _deflateStream;
+    enum {
+        OFGZIPStreamStateID1,
+        OFGZIPStreamStateID2,
+        OFGZIPStreamStateCompressionMethod,
+        OFGZIPStreamStateFlags,
+        OFGZIPStreamStateModificationDate,
+        OFGZIPStreamStateExtraFlags,
+        OFGZIPStreamStateOperatingSystem,
+        OFGZIPStreamStateExtraLength,
+        OFGZIPStreamStateExtra,
+        OFGZIPStreamStateName,
+        OFGZIPStreamStateComment,
+        OFGZIPStreamStateHeaderCRC16,
+        OFGZIPStreamStateData,
+        OFGZIPStreamStateCRC32,
+        OFGZIPStreamStateUncompressedSize
+    } _state;
+    enum {
+        OFGZIPStreamFlagText        = 0x01,
+        OFGZIPStreamFlagHeaderCRC16 = 0x02,
+        OFGZIPStreamFlagExtra       = 0x04,
+        OFGZIPStreamFlagName        = 0x08,
+        OFGZIPStreamFlagComment     = 0x10
+    } _flags;
+    uint8_t _extraFlags;
+    OFGZIPStreamOperatingSystem _operatingSystemMadeOn;
+    size_t _bytesRead;
+    uint8_t _buffer[4];
+    OFDate *_Nullable _modificationDate;
+    uint16_t _extraLength;
+    uint32_t _CRC32, _uncompressedSize;
 }
 
 /**
@@ -96,7 +96,7 @@ OF_SUBCLASSING_RESTRICTED
  * true.
  */
 @property (readonly, nonatomic)
-    OFGZIPStreamOperatingSystem operatingSystemMadeOn;
+  OFGZIPStreamOperatingSystem operatingSystemMadeOn;
 
 /**
  * @brief The modification date of the original file.
@@ -111,7 +111,7 @@ OF_SUBCLASSING_RESTRICTED
  *
  * @param stream The underlying stream for the OFGZIPStream
  * @param mode The mode for the OFGZIPStream. Valid modes are "r" for reading
- *	       and "w" for writing.
+ *             and "w" for writing.
  * @return A new, autoreleased OFGZIPStream
  */
 + (instancetype)streamWithStream: (OFStream *)stream mode: (OFString *)mode;
@@ -120,15 +120,15 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief Initializes an already allocated OFGZIPStream with the specified
- *	  underlying stream.
+ *        underlying stream.
  *
  * @param stream The underlying stream for the OFGZIPStream
  * @param mode The mode for the OFGZIPStream. Valid modes are "r" for reading
- *	       and "w" for writing.
+ *             and "w" for writing.
  * @return An initialized OFGZIPStream
  */
 - (instancetype)initWithStream: (OFStream *)stream
-			  mode: (OFString *)mode OF_DESIGNATED_INITIALIZER;
+                          mode: (OFString *)mode OF_DESIGNATED_INITIALIZER;
 @end
 
 OF_ASSUME_NONNULL_END

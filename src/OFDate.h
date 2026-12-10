@@ -42,7 +42,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief A class for storing, accessing and comparing dates.
  */
 @interface OFDate: OFObject <OFCopying, OFComparing,
-    OFMessagePackRepresentation>
+  OFMessagePackRepresentation>
 #ifdef OF_HAVE_CLASS_PROPERTIES
 @property (class, readonly, nonatomic) OFDate *distantFuture;
 @property (class, readonly, nonatomic) OFDate *distantPast;
@@ -147,7 +147,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Creates a new OFDate with the specified date and time since
- *	  1970-01-01T00:00:00Z.
+ *        1970-01-01T00:00:00Z.
  *
  * @param seconds The seconds since 1970-01-01T00:00:00Z
  * @return A new, autoreleased OFDate with the specified date and time
@@ -180,7 +180,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Creates a new OFDate with the specified string in the specified
- *	  format.
+ *        format.
  *
  * The time zone used is UTC. See @ref dateWithLocalDateString:format: if you
  * want local time.
@@ -188,8 +188,8 @@ OF_ASSUME_NONNULL_BEGIN
  * See the man page for `strftime` for information on the format.
  *
  * @warning The format is currently limited to the following format specifiers:
- *	    %%a, %%b, %%d, %%e, %%H, %%m, %%M, %%S, %%y, %%Y, %%z, %%, %%n and
- *	    %%t.
+ *          `%a`, `%b`, `%d`, `%e`, `%H`, `%m`, `%M`, `%S`, `%y`, `%Y`, `%z`,
+ *          `%%`, `%n` and `%t`.
  *
  * @param string The string describing the date
  * @param format The format of the string describing the date
@@ -197,17 +197,17 @@ OF_ASSUME_NONNULL_BEGIN
  * @throw OFInvalidFormatException The specified format is invalid
  */
 + (instancetype)dateWithDateString: (OFString *)string
-			    format: (OFString *)format;
+                            format: (OFString *)format;
 
 /**
  * @brief Creates a new OFDate with the specified string in the specified
- *	  format.
+ *        format.
  *
  * See the man page for `strftime` for information on the format.
  *
  * @warning The format is currently limited to the following format specifiers:
- *	    %%a, %%b, %%d, %%e, %%H, %%m, %%M, %%S, %%y, %%Y, %%z, %%, %%n and
- *	    %%t.
+ *          `%a`, `%b`, `%d`, `%e`, `%H`, `%m`, `%M`, `%S`, `%y`, `%Y`, `%z`,
+ *          `%%`, `%n` and `%t`.
  *
  * @param string The string describing the date
  * @param format The format of the string describing the date
@@ -215,7 +215,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @throw OFInvalidFormatException The specified format is invalid
  */
 + (instancetype)dateWithLocalDateString: (OFString *)string
-				 format: (OFString *)format;
+                                 format: (OFString *)format;
 
 /**
  * @brief Returns a date in the distant future.
@@ -237,17 +237,17 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated OFDate with the specified date and
- *	  time since 1970-01-01T00:00:00Z.
+ *        time since 1970-01-01T00:00:00Z.
  *
  * @param seconds The seconds since 1970-01-01T00:00:00Z
  * @return An initialized OFDate with the specified date and time
  */
 - (instancetype)initWithTimeIntervalSince1970: (OFTimeInterval)seconds
-    OF_DESIGNATED_INITIALIZER;
+  OF_DESIGNATED_INITIALIZER;
 
 /**
  * @brief Initializes an already allocated OFDate with the specified date and
- *	  time since now.
+ *        time since now.
  *
  * @param seconds The seconds since now
  * @return An initialized OFDate with the specified date and time
@@ -256,7 +256,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated OFDate from the specified
- *	  `struct tm`.
+ *        `struct tm`.
  *
  * @param structTm The `struct tm`
  * @return An initialized OFDate initialized from the specified `struct tm`
@@ -265,7 +265,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated OFDate from the specified
- *	  `struct tm` in local time.
+ *        `struct tm` in local time.
  *
  * @param structTm The `struct tm`, in local time
  * @return An initialized OFDate initialized from the specified `struct tm`
@@ -274,7 +274,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated OFDate with the specified string in
- *	  the specified format.
+ *        the specified format.
  *
  * The time zone used is UTC. If a time zone is specified anyway, an
  * OFInvalidFormatException is thrown. See @ref initWithLocalDateString:format:
@@ -283,7 +283,7 @@ OF_ASSUME_NONNULL_BEGIN
  * See the man page for `strftime` for information on the format.
  *
  * @warning The format is currently limited to the following format specifiers:
- *	    %%d, %%e, %%H, %%m, %%M, %%S, %%y, %%Y, %%, %%n and %%t.
+ *          `%d`, `%e`, `%H`, `%m`, `%M`, `%S`, `%y`, `%Y`, `%%`, `%n` and `%t`.
  *
  * @param string The string describing the date
  * @param format The format of the string describing the date
@@ -291,18 +291,18 @@ OF_ASSUME_NONNULL_BEGIN
  * @throw OFInvalidFormatException The specified format is invalid
  */
 - (instancetype)initWithDateString: (OFString *)string
-			    format: (OFString *)format;
+                            format: (OFString *)format;
 
 /**
  * @brief Initializes an already allocated OFDate with the specified string in
- *	  the specified format.
+ *        the specified format.
  *
  * If no time zone is specified, local time is assumed.
  *
  * See the man page for `strftime` for information on the format.
  *
  * @warning The format is currently limited to the following format specifiers:
- *	    %%d, %%e, %%H, %%m, %%M, %%S, %%y, %%Y, %%, %%n and %%t.
+ *          `%d`, `%e`, `%H`, `%m`, `%M`, `%S`, `%y`, `%Y`, `%%`, `%n` and `%t`.
  *
  * @param string The string describing the date
  * @param format The format of the string describing the date
@@ -310,7 +310,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @throw OFInvalidFormatException The specified format is invalid
  */
 - (instancetype)initWithLocalDateString: (OFString *)string
-				 format: (OFString *)format;
+                                 format: (OFString *)format;
 
 /**
  * @brief Compares the date to another date.
@@ -326,8 +326,8 @@ OF_ASSUME_NONNULL_BEGIN
  * See the man page for `strftime` for information on the format.
  *
  * @warning The format is currently limited to the following format specifiers:
- *	    %%a, %%b, %%d, %%e, %%H, %%m, %%M, %%S, %%y, %%Y, %%z, %%, %%n and
- *	    %%t.
+ *          `%a`, `%b`, `%d`, `%e`, `%H`, `%m`, `%M`, `%S`, `%y`, `%Y`, `%z`,
+ *          `%%`, `%n` and `%t`.
  *
  * @param format The format for the date string
  * @return A new, autoreleased OFString
@@ -341,8 +341,8 @@ OF_ASSUME_NONNULL_BEGIN
  * See the man page for `strftime` for information on the format.
  *
  * @warning The format is currently limited to the following format specifiers:
- *	    %%a, %%b, %%d, %%e, %%H, %%m, %%M, %%S, %%y, %%Y, %%z, %%, %%n and
- *	    %%t.
+ *          `%a`, `%b`, `%d`, `%e`, `%H`, `%m`, `%M`, `%S`, `%y`, `%Y`, `%z`,
+ *          `%%`, `%n` and `%t`.
  *
  * @param format The format for the date string
  * @return A new, autoreleased OFString

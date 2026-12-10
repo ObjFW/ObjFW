@@ -33,7 +33,7 @@ OF_ASSUME_NONNULL_BEGIN
  *             enumeration
  */
 typedef void (^OFCountedSetEnumerationBlock)(id object, size_t count,
-    bool *stop);
+  bool *stop);
 #endif
 
 /**

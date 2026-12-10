@@ -208,8 +208,7 @@
                 vec[0].z *= vec[0].w;
 
                 vec[0] = OFAddVectors4D(vec[0],
-                  OFMultiplyVector4D(
-                    vec[1], 1.0f - vec[0].w));
+                  OFMultiplyVector4D(vec[1], 1.0f - vec[0].w));
 
                 if (destOETF != NULL)
                     destOETF(vec, 1);

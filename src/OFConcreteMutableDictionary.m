@@ -58,8 +58,7 @@
 - (void)replaceObjectsUsingBlock: (OFDictionaryReplaceBlock)block
 {
     @try {
-        [_mapTable replaceObjectsUsingBlock:
-          ^ void *(void *key, void *object) {
+        [_mapTable replaceObjectsUsingBlock: ^ void *(void *key, void *object) {
             id new = block(key, object);
 
             if (new == self)

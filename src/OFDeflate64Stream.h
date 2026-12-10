@@ -25,20 +25,20 @@ OF_ASSUME_NONNULL_BEGIN
 /**
  * @class OFDeflate64Stream OFDeflate64Stream.h ObjFW/ObjFW.h
  *
- * @note This class only conforms to OFReadyForReadingObserving if the
- *	 underlying stream does so, too.
+ * @note This class only conforms to @ref OFReadyForReadingObserving if the
+ *       underlying stream does so, too.
  *
  * @brief A class that handles Deflate decompression transparently for an
- *	  underlying stream.
+ *        underlying stream.
  */
 @interface OFDeflate64Stream: OFStream <OFReadyForReadingObserving>
 {
-	OFStream *_stream;
-	unsigned char *_Nullable _slidingWindow;
-	uint16_t _slidingWindowIndex;
-	struct OFInflateContext *_Nullable _inflateCtx;
-	bool _atEndOfStream;
-	OF_RESERVE_IVARS(OFDeflate64Stream, 4)
+    OFStream *_stream;
+    unsigned char *_Nullable _slidingWindow;
+    uint16_t _slidingWindowIndex;
+    struct OFInflateContext *_Nullable _inflateCtx;
+    bool _atEndOfStream;
+    OF_RESERVE_IVARS(OFDeflate64Stream, 4)
 }
 
 /**
@@ -55,19 +55,19 @@ OF_ASSUME_NONNULL_BEGIN
  * @deprecated Use @ref streamWithStream:mode: instead!
  *
  * @param stream The underlying stream to which compressed data is written or
- *		 from which compressed data is read
+ *               from which compressed data is read
  * @return A new, autoreleased OFDeflate64Stream
  */
 + (instancetype)streamWithStream: (OFStream *)stream
-    OF_DEPRECATED(ObjFW, 1, 5, "Use +[streamWithStream:mode:] instead");
+  OF_DEPRECATED(ObjFW, 1, 5, "Use +[streamWithStream:mode:] instead");
 
 /**
  * @brief Creates a new OFDeflate64Stream with the specified underlying stream.
  *
  * @param stream The underlying stream to which compressed data is written or
- *		 from which compressed data is read
+ *               from which compressed data is read
  * @param mode The mode for the OFDeflate64Stream. Valid modes are "r" for
- *	       reading and "w" for writing.
+ *             reading and "w" for writing.
  * @return A new, autoreleased OFDeflate64Stream
  */
 + (instancetype)streamWithStream: (OFStream *)stream mode: (OFString *)mode;
@@ -76,29 +76,29 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated OFDeflate64Stream with the specified
- *	  underlying stream.
+ *        underlying stream.
  *
  * @deprecated Use @ref initWithStream:mode: instead!
  *
  * @param stream The underlying stream to which compressed data is written or
- *		 from which compressed data is read
+ *               from which compressed data is read
  * @return A initialized OFDeflate64Stream
  */
 - (instancetype)initWithStream: (OFStream *)stream
-    OF_DEPRECATED(ObjFW, 1, 5, "Use -[initWithStream:mode:] instead!");
+  OF_DEPRECATED(ObjFW, 1, 5, "Use -[initWithStream:mode:] instead!");
 
 /**
  * @brief Initializes an already allocated OFDeflate64Stream with the specified
- *	  underlying stream.
+ *        underlying stream.
  *
  * @param stream The underlying stream to which compressed data is written or
- *		 from which compressed data is read
+ *               from which compressed data is read
  * @param mode The mode for the OFDeflate64Stream. Valid modes are "r" for
- *	       reading and "w" for writing.
+ *             reading and "w" for writing.
  * @return A initialized OFDeflate64Stream
  */
 - (instancetype)initWithStream: (OFStream *)stream
-			  mode: (OFString *)mode OF_DESIGNATED_INITIALIZER;
+                          mode: (OFString *)mode OF_DESIGNATED_INITIALIZER;
 @end
 
 OF_ASSUME_NONNULL_END

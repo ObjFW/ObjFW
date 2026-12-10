@@ -32,24 +32,24 @@ OF_ASSUME_NONNULL_BEGIN
 
 @interface OFHostAddressResolver: OFObject <OFDNSResolverQueryDelegate>
 {
-	OFString *_host;
-	OFSocketAddressFamily _addressFamily;
-	OFDNSResolver *_resolver;
-	OFDNSResolverSettings *_settings;
-	OFRunLoopMode _Nullable _runLoopMode;
-	id <OFDNSResolverHostDelegate> _Nullable _delegate;
-	bool _isFQDN;
-	size_t _searchDomainIndex;
-	unsigned int _numExpectedResponses;
-	OFMutableData *_addresses;
+    OFString *_host;
+    OFSocketAddressFamily _addressFamily;
+    OFDNSResolver *_resolver;
+    OFDNSResolverSettings *_settings;
+    OFRunLoopMode _Nullable _runLoopMode;
+    id <OFDNSResolverHostDelegate> _Nullable _delegate;
+    bool _isFQDN;
+    size_t _searchDomainIndex;
+    unsigned int _numExpectedResponses;
+    OFMutableData *_addresses;
 }
 
 - (instancetype)initWithHost: (OFString *)host
-	       addressFamily: (OFSocketAddressFamily)addressFamily
-		    resolver: (OFDNSResolver *)resolver
-		    settings: (OFDNSResolverSettings *)settings
-		 runLoopMode: (nullable OFRunLoopMode)runLoopMode
-		    delegate: (nullable id <OFDNSResolverHostDelegate>)delegate;
+               addressFamily: (OFSocketAddressFamily)addressFamily
+                    resolver: (OFDNSResolver *)resolver
+                    settings: (OFDNSResolverSettings *)settings
+                 runLoopMode: (nullable OFRunLoopMode)runLoopMode
+                    delegate: (nullable id <OFDNSResolverHostDelegate>)delegate;
 - (void)asyncResolve;
 - (OFData *)resolve;
 @end

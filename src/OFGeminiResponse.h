@@ -33,8 +33,8 @@ OF_SUBCLASSING_RESTRICTED
 #endif
 @interface OFGeminiResponse: OFStream
 {
-	unsigned char _statusCode;
-	OFString *_Nullable _metadata;
+    unsigned char _statusCode;
+    OFString *_Nullable _metadata;
 }
 
 /**

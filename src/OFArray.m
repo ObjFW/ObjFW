@@ -83,7 +83,7 @@ emptyArrayInit(void)
 
     va_start(arguments, firstObject);
     id ret = [[OFConcreteArray alloc] initWithObject: firstObject
-                                        arguments: arguments];
+                                           arguments: arguments];
     va_end(arguments);
 
     return ret;
@@ -102,8 +102,7 @@ emptyArrayInit(void)
 
 - (instancetype)initWithObjects: (id const *)objects count: (size_t)count
 {
-    return (id)[[OFConcreteArray alloc] initWithObjects: objects
-                                                  count: count];
+    return (id)[[OFConcreteArray alloc] initWithObjects: objects count: count];
 }
 #ifdef __clang__
 # pragma clang diagnostic pop

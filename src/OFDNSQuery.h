@@ -32,9 +32,9 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OFDNSQuery: OFObject <OFCopying>
 {
-	OFString *_domainName;
-	OFDNSClass _DNSClass;
-	OFDNSRecordType _recordType;
+    OFString *_domainName;
+    OFDNSClass _DNSClass;
+    OFDNSRecordType _recordType;
 }
 
 /**
@@ -61,8 +61,8 @@ OF_SUBCLASSING_RESTRICTED
  * @return A new, autoreleased OFDNSQuery
  */
 + (instancetype)queryWithDomainName: (OFString *)domainName
-			   DNSClass: (OFDNSClass)DNSClass
-			 recordType: (OFDNSRecordType)recordType;
+                           DNSClass: (OFDNSClass)DNSClass
+                         recordType: (OFDNSRecordType)recordType;
 
 /**
  * @brief Initializes an already allocated OFDNSQuery.
@@ -73,9 +73,9 @@ OF_SUBCLASSING_RESTRICTED
  * @return An initialized OFDNSQuery
  */
 - (instancetype)initWithDomainName: (OFString *)domainName
-			  DNSClass: (OFDNSClass)DNSClass
-			recordType: (OFDNSRecordType)recordType
-    OF_DESIGNATED_INITIALIZER;
+                          DNSClass: (OFDNSClass)DNSClass
+                        recordType: (OFDNSRecordType)recordType
+  OF_DESIGNATED_INITIALIZER;
 
 - (instancetype)init OF_UNAVAILABLE;
 @end

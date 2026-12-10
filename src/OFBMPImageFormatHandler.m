@@ -74,8 +74,8 @@ byteSwapLine(void *line, size_t length, size_t byteSwapSize)
     headerSize = [stream readLittleEndianInt32];
     if (headerSize != 40 && headerSize != 56 && headerSize != 108 &&
       headerSize != 124) {
-        OFString *version = [OFString stringWithFormat:
-          @"\"header size %u\"", headerSize];
+        OFString *version =
+          [OFString stringWithFormat: @"\"header size %u\"", headerSize];
         @throw [OFUnsupportedVersionException exceptionWithVersion: version];
     }
 

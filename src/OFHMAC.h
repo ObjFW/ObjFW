@@ -30,11 +30,11 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OFHMAC: OFObject
 {
-	Class <OFCryptographicHash> _hashClass;
-	bool _allowsSwappableMemory;
-	id <OFCryptographicHash> _Nullable _outerHash, _innerHash;
-	id <OFCryptographicHash> _Nullable _outerHashCopy, _innerHashCopy;
-	bool _calculated;
+    Class <OFCryptographicHash> _hashClass;
+    bool _allowsSwappableMemory;
+    id <OFCryptographicHash> _Nullable _outerHash, _innerHash;
+    id <OFCryptographicHash> _Nullable _outerHashCopy, _innerHashCopy;
+    bool _calculated;
 }
 
 /**
@@ -56,7 +56,7 @@ OF_SUBCLASSING_RESTRICTED
  * @throw OFHashNotCalculatedException The HMAC hasn't been calculated yet
  */
 @property (readonly, nonatomic) const unsigned char *digest
-    OF_RETURNS_INNER_POINTER;
+  OF_RETURNS_INNER_POINTER;
 
 /**
  * @brief The size of the digest.
@@ -71,21 +71,21 @@ OF_SUBCLASSING_RESTRICTED
  * @return A new, autoreleased OFHMAC
  */
 + (instancetype)HMACWithHashClass: (Class <OFCryptographicHash>)hashClass
-	    allowsSwappableMemory: (bool)allowsSwappableMemory;
+            allowsSwappableMemory: (bool)allowsSwappableMemory;
 
 - (instancetype)init OF_UNAVAILABLE;
 
 /**
  * @brief Initialized an already allocated OFHMAC with the specified hashing
- *	  algorithm.
+ *        algorithm.
  *
  * @param hashClass The class of the hashing algorithm
  * @param allowsSwappableMemory Whether data may be stored in swappable memory
  * @return An initialized OFHMAC
  */
 - (instancetype)initWithHashClass: (Class <OFCryptographicHash>)hashClass
-	    allowsSwappableMemory: (bool)allowsSwappableMemory
-    OF_DESIGNATED_INITIALIZER;
+            allowsSwappableMemory: (bool)allowsSwappableMemory
+  OF_DESIGNATED_INITIALIZER;
 
 /**
  * @brief Sets the key for the HMAC.
@@ -93,8 +93,8 @@ OF_SUBCLASSING_RESTRICTED
  * @note This resets the HMAC!
  *
  * @warning This invalidates any pointer previously returned by @ref digest. If
- *	    you are still interested in the previous digest, you need to
- *	    @ref OFCopyMemory it yourself before calling @ref setKey:length:!
+ *          you are still interested in the previous digest, you need to
+ *          @ref OFCopyMemory it yourself before calling @ref setKey:length:!
  *
  * @param key The key for the HMAC
  * @param length The length of the key for the HMAC
@@ -121,12 +121,12 @@ OF_SUBCLASSING_RESTRICTED
  * @brief Resets the HMAC so that it can be calculated for a new message.
  *
  * @note This does not reset the key so that a new HMAC with the same key can
- *	 be calculated efficiently. If you want to reset both, use
- *	 @ref setKey:length:.
+ *       be calculated efficiently. If you want to reset both, use
+ *       @ref setKey:length:.
  *
  * @warning This invalidates any pointer previously returned by @ref digest. If
- *	    you are still interested in the previous digest, you need to
- *	    @ref OFCopyMemory it yourself before calling @ref reset!
+ *          you are still interested in the previous digest, you need to
+ *          @ref OFCopyMemory it yourself before calling @ref reset!
  */
 - (void)reset;
 
@@ -134,7 +134,7 @@ OF_SUBCLASSING_RESTRICTED
  * @brief This is like @ref reset, but also zeroes the hashed key and all state.
  *
  * @warning After calling this, you *must* set a new key before reusing the
- *	    HMAC!
+ *          HMAC!
  */
 - (void)zero;
 @end

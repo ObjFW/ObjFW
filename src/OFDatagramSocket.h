@@ -38,13 +38,13 @@ OF_ASSUME_NONNULL_BEGIN
  * @param length The length of the packet
  * @param sender The address of the sender of the packet
  * @param exception An exception which occurred while receiving or `nil` on
- *		    success
+ *                  success
  * @return A bool whether the same block should be used for the next receive
  */
 typedef bool (^OFDatagramSocketAsyncReceiveBlock)(size_t length,
-    const OFSocketAddress *_Nonnull sender, id _Nullable exception)
-    OF_DEPRECATED(ObjFW, 1, 2,
-	"Use OFDatagramSocketPacketReceivedHandler instead");
+  const OFSocketAddress *_Nonnull sender, id _Nullable exception)
+  OF_DEPRECATED(ObjFW, 1, 2,
+    "Use OFDatagramSocketPacketReceivedHandler instead");
 
 /**
  * @brief A handler which is called when a packet has been received.
@@ -54,12 +54,12 @@ typedef bool (^OFDatagramSocketAsyncReceiveBlock)(size_t length,
  * @param length The length of the packet
  * @param sender The address of the sender of the packet
  * @param exception An exception which occurred while receiving or `nil` on
- *		    success
+ *                  success
  * @return A bool whether the same handler should be used for the next receive
  */
 typedef bool (^OFDatagramSocketPacketReceivedHandler)(OFDatagramSocket *socket,
-    void *buffer, size_t length, const OFSocketAddress *_Nonnull sender,
-    id _Nullable exception);
+  void *buffer, size_t length, const OFSocketAddress *_Nonnull sender,
+  id _Nullable exception);
 
 /**
  * @brief A block which is called when a packet has been sent.
@@ -67,13 +67,12 @@ typedef bool (^OFDatagramSocketPacketReceivedHandler)(OFDatagramSocket *socket,
  * @deprecated Use @ref OFDatagramSocketDataSentHandler instead.
  *
  * @param exception An exception which occurred while reading or `nil` on
- *		    success
+ *                  success
  * @return The data to repeat the send with or nil if it should not repeat
  */
 typedef OFData *_Nullable (^OFDatagramSocketAsyncSendDataBlock)(
-    id _Nullable exception)
-    OF_DEPRECATED(ObjFW, 1, 2,
-	"Use OFDatagramSocketDataSentHandler instead");
+  id _Nullable exception)
+  OF_DEPRECATED(ObjFW, 1, 2, "Use OFDatagramSocketDataSentHandler instead");
 
 /**
  * @brief A handler which is called when a packet has been sent.
@@ -82,12 +81,12 @@ typedef OFData *_Nullable (^OFDatagramSocketAsyncSendDataBlock)(
  * @param data The data which was sent
  * @param receiver The receiver for the packet
  * @param exception An exception which occurred while reading or `nil` on
- *		    success
+ *                  success
  * @return The data to repeat the send with or nil if it should not repeat
  */
 typedef OFData *_Nullable (^OFDatagramSocketDataSentHandler)(
-    OFDatagramSocket *socket, OFData *data,
-    const OFSocketAddress *_Nonnull receiver, id _Nullable exception);
+  OFDatagramSocket *socket, OFData *data,
+  const OFSocketAddress *_Nonnull receiver, id _Nullable exception);
 #endif
 
 /**
@@ -105,14 +104,14 @@ typedef OFData *_Nullable (^OFDatagramSocketDataSentHandler)(
  * @param length The length of the packet
  * @param sender The address of the sender of the packet
  * @param exception An exception that occurred while receiving, or nil on
- *		    success
+ *                  success
  * @return A bool whether the same handler should be used for the next receive
  */
--	  (bool)socket: (OFDatagramSocket *)socket
+-         (bool)socket: (OFDatagramSocket *)socket
   didReceiveIntoBuffer: (void *)buffer
-		length: (size_t)length
-		sender: (const OFSocketAddress *_Nonnull)sender
-	     exception: (nullable id)exception;
+                length: (size_t)length
+                sender: (const OFSocketAddress *_Nonnull)sender
+             exception: (nullable id)exception;
 
 /**
  * @brief This method is called when a packet has been sent.
@@ -124,9 +123,9 @@ typedef OFData *_Nullable (^OFDatagramSocketDataSentHandler)(
  * @return The data to repeat the send with or nil if it should not repeat
  */
 - (nullable OFData *)socket: (OFDatagramSocket *)socket
-		didSendData: (OFData *)data
-		   receiver: (const OFSocketAddress *_Nonnull)receiver
-		  exception: (nullable id)exception;
+                didSendData: (OFData *)data
+                   receiver: (const OFSocketAddress *_Nonnull)receiver
+                  exception: (nullable id)exception;
 @end
 
 /**
@@ -135,26 +134,26 @@ typedef OFData *_Nullable (^OFDatagramSocketDataSentHandler)(
  * @brief A base class for datagram sockets.
  *
  * @warning Even though the OFCopying protocol is implemented, it does *not*
- *	    return an independent copy of the socket, but instead retains it.
- *	    This is so that the socket can be used as a key for a dictionary,
- *	    so context can be associated with a socket. Using a socket in more
- *	    than one thread at the same time is not thread-safe, even if copy
- *	    was called to create one "instance" for every thread!
+ *          return an independent copy of the socket, but instead retains it.
+ *          This is so that the socket can be used as a key for a dictionary,
+ *          so context can be associated with a socket. Using a socket in more
+ *          than one thread at the same time is not thread-safe, even if copy
+ *          was called to create one "instance" for every thread!
  */
 @interface OFDatagramSocket: OFObject <OFCopying, OFReadyForReadingObserving,
-    OFReadyForWritingObserving>
+  OFReadyForWritingObserving>
 {
-	OFSocketHandle _socket;
+    OFSocketHandle _socket;
 #ifdef OF_AMIGAOS
-	LONG _socketID;
-	int _family;	/* unused, reserved for ABI stability */
+    LONG _socketID;
+    int _family; /* unused, reserved for ABI stability */
 #endif
-	bool _canBlock;
+    bool _canBlock;
 #ifdef OF_WII
-	bool _canSendToBroadcastAddresses;
+    bool _canSendToBroadcastAddresses;
 #endif
-	id <OFDatagramSocketDelegate> _Nullable _delegate;
-	OF_RESERVE_IVARS(OFDatagramSocket, 4)
+    id <OFDatagramSocketDelegate> _Nullable _delegate;
+    OF_RESERVE_IVARS(OFDatagramSocket, 4)
 }
 
 /**
@@ -179,10 +178,10 @@ typedef OFData *_Nullable (^OFDatagramSocketDataSentHandler)(
  * @brief The delegate for asynchronous operations on the socket.
  *
  * @note The delegate is retained for as long as asynchronous operations are
- *	 still ongoing.
+ *       still ongoing.
  */
 @property OF_NULLABLE_PROPERTY (assign, nonatomic)
-    id <OFDatagramSocketDelegate> delegate;
+  id <OFDatagramSocketDelegate> delegate;
 
 /**
  * @brief Returns a new, autoreleased OFDatagramSocket.
@@ -199,18 +198,18 @@ typedef OFData *_Nullable (^OFDatagramSocketDataSentHandler)(
  * @param buffer The buffer to write the datagram to
  * @param length The length of the buffer
  * @param sender A pointer to an @ref OFSocketAddress, which will be set to the
- *		 address of the sender
+ *               address of the sender
  * @return The length of the received datagram
  * @throw OFReadFailedException Receiving failed
  * @throw OFNotOpenException The socket is not open
  */
 - (size_t)receiveIntoBuffer: (void *)buffer
-		     length: (size_t)length
-		     sender: (nullable OFSocketAddress *)sender;
+                     length: (size_t)length
+                     sender: (nullable OFSocketAddress *)sender;
 
 /**
  * @brief Asynchronously receives a datagram and stores it into the specified
- *	  buffer.
+ *        buffer.
  *
  * If the buffer is too small, the datagram is truncated.
  *
@@ -221,23 +220,23 @@ typedef OFData *_Nullable (^OFDatagramSocketDataSentHandler)(
 
 /**
  * @brief Asynchronously receives a datagram and stores it into the specified
- *	  buffer.
+ *        buffer.
  *
  * If the buffer is too small, the datagram is truncated.
  *
  * @param buffer The buffer to write the datagram to
  * @param length The length of the buffer
  * @param runLoopMode The run loop mode in which to perform the asynchronous
- *		      receive
+ *                    receive
  */
 - (void)asyncReceiveIntoBuffer: (void *)buffer
-			length: (size_t)length
-		   runLoopMode: (OFRunLoopMode)runLoopMode;
+                        length: (size_t)length
+                   runLoopMode: (OFRunLoopMode)runLoopMode;
 
 #ifdef OF_HAVE_BLOCKS
 /**
  * @brief Asynchronously receives a datagram and stores it into the specified
- *	  buffer.
+ *        buffer.
  *
  * @deprecated Use @ref asyncReceiveIntoBuffer:length:handler: instead.
  *
@@ -246,85 +245,85 @@ typedef OFData *_Nullable (^OFDatagramSocketDataSentHandler)(
  * @param buffer The buffer to write the datagram to
  * @param length The length of the buffer
  * @param block The block to call when the datagram has been received. If the
- *		block returns true, it will be called again with the same
- *		buffer and maximum length when more datagrams have been
- *		received. If you want the next method in the queue to handle
- *		the datagram received next, you need to return false from the
- *		method.
+ *              block returns true, it will be called again with the same
+ *              buffer and maximum length when more datagrams have been
+ *              received. If you want the next method in the queue to handle
+ *              the datagram received next, you need to return false from the
+ *              method.
  */
 - (void)asyncReceiveIntoBuffer: (void *)buffer
-			length: (size_t)length
-			 block: (OFDatagramSocketAsyncReceiveBlock)block
-    OF_DEPRECATED(ObjFW, 1, 2,
-	"Use -[asyncReceiveIntoBuffer:length:handler:] instead");
+                        length: (size_t)length
+                         block: (OFDatagramSocketAsyncReceiveBlock)block
+  OF_DEPRECATED(ObjFW, 1, 2,
+    "Use -[asyncReceiveIntoBuffer:length:handler:] instead");
 
 /**
  * @brief Asynchronously receives a datagram and stores it into the specified
- *	  buffer.
+ *        buffer.
  *
  * If the buffer is too small, the datagram is truncated.
  *
  * @param buffer The buffer to write the datagram to
  * @param length The length of the buffer
  * @param handler The handler to call when the datagram has been received. If
- *		  the handler returns true, it will be called again with the
- *		  same buffer and maximum length when more datagrams have been
- *		  received. If you want the next method in the queue to handle
- *		  the datagram received next, you need to return false from the
- *		  method.
+ *                the handler returns true, it will be called again with the
+ *                same buffer and maximum length when more datagrams have been
+ *                received. If you want the next method in the queue to handle
+ *                the datagram received next, you need to return false from the
+ *                method.
  */
 - (void)asyncReceiveIntoBuffer: (void *)buffer
-			length: (size_t)length
-		       handler: (OFDatagramSocketPacketReceivedHandler)handler;
+                        length: (size_t)length
+                       handler: (OFDatagramSocketPacketReceivedHandler)handler;
 
 /**
  * @brief Asynchronously receives a datagram and stores it into the specified
- *	  buffer.
+ *        buffer.
  *
  * @deprecated Use @ref asyncReceiveIntoBuffer:length:runLoopMode:handler:
- *	       instead.
+ *             instead.
  *
  * If the buffer is too small, the datagram is truncated.
  *
  * @param buffer The buffer to write the datagram to
  * @param length The length of the buffer
  * @param runLoopMode The run loop mode in which to perform the asynchronous
- *		      receive
+ *                    receive
  * @param block The block to call when the datagram has been received. If the
- *		block returns true, it will be called again with the same
- *		buffer and maximum length when more datagrams have been
- *		received. If you want the next method in the queue to handle
- *		the datagram received next, you need to return false from the
- *		method.
+ *              block returns true, it will be called again with the same
+ *              buffer and maximum length when more datagrams have been
+ *              received. If you want the next method in the queue to handle
+ *              the datagram received next, you need to return false from the
+ *              method.
  */
 - (void)asyncReceiveIntoBuffer: (void *)buffer
-			length: (size_t)length
-		   runLoopMode: (OFRunLoopMode)runLoopMode
-			 block: (OFDatagramSocketAsyncReceiveBlock)block
-    OF_DEPRECATED(ObjFW, 1, 2,
-	"Use -[asyncReceiveIntoBuffer:length:runLoopMode:handler:] instead");
+                        length: (size_t)length
+                   runLoopMode: (OFRunLoopMode)runLoopMode
+                         block: (OFDatagramSocketAsyncReceiveBlock)block
+  OF_DEPRECATED(ObjFW, 1, 2,
+    "Use -[asyncReceiveIntoBuffer:length:runLoopMode:handler:] instead");
 
 /**
  * @brief Asynchronously receives a datagram and stores it into the specified
- *	  buffer.
+ *        buffer.
  *
  * If the buffer is too small, the datagram is truncated.
  *
  * @param buffer The buffer to write the datagram to
  * @param length The length of the buffer
  * @param runLoopMode The run loop mode in which to perform the asynchronous
- *		      receive
+ *                    receive
  * @param handler The handler to call when the datagram has been received. If
- *		the handler returns true, it will be called again with the same
- *		buffer and maximum length when more datagrams have been
- *		received. If you want the next method in the queue to handle
- *		the datagram received next, you need to return false from the
- *		method.
+ *                the handler returns true, it will be called again with the
+ *                same buffer and maximum length when more datagrams have been
+ *                received. If you want the next method in the queue to handle
+ *                the datagram received next, you need to return false from the
+ *                method.
  */
 - (void)asyncReceiveIntoBuffer: (void *)buffer
-			length: (size_t)length
-		   runLoopMode: (OFRunLoopMode)runLoopMode
-		       handler: (OFDatagramSocketPacketReceivedHandler)handler;
+                        length: (size_t)length
+                   runLoopMode: (OFRunLoopMode)runLoopMode
+                       handler: (OFDatagramSocketPacketReceivedHandler)handler;
 #endif
 
 /**
@@ -333,36 +332,36 @@ typedef OFData *_Nullable (^OFDatagramSocketDataSentHandler)(
  * @param buffer The buffer to send as a datagram
  * @param length The length of the buffer
  * @param receiver A pointer to an @ref OFSocketAddress to which the datagram
- *		   should be sent
+ *                 should be sent
  * @throw OFWriteFailedException Sending failed
  * @throw OFNotOpenException The socket is not open
  */
 - (void)sendBuffer: (const void *)buffer
-	    length: (size_t)length
-	  receiver: (const OFSocketAddress *)receiver;
+            length: (size_t)length
+          receiver: (const OFSocketAddress *)receiver;
 
 /**
  * @brief Asynchronously sends the specified datagram to the specified address.
  *
  * @param data The data to send as a datagram
  * @param receiver A pointer to an @ref OFSocketAddress to which the datagram
- *		   should be sent. The receiver is copied.
+ *                 should be sent. The receiver is copied.
  */
 - (void)asyncSendData: (OFData *)data
-	     receiver: (const OFSocketAddress *)receiver;
+             receiver: (const OFSocketAddress *)receiver;
 
 /**
  * @brief Asynchronously sends the specified datagram to the specified address.
  *
  * @param data The data to send as a datagram
  * @param receiver A pointer to an @ref OFSocketAddress to which the datagram
- *		   should be sent. The receiver is copied.
+ *                 should be sent. The receiver is copied.
  * @param runLoopMode The run loop mode in which to perform the asynchronous
- *		      send
+ *                    send
  */
 - (void)asyncSendData: (OFData *)data
-	     receiver: (const OFSocketAddress *)receiver
-	  runLoopMode: (OFRunLoopMode)runLoopMode;
+             receiver: (const OFSocketAddress *)receiver
+          runLoopMode: (OFRunLoopMode)runLoopMode;
 
 #ifdef OF_HAVE_BLOCKS
 /**
@@ -372,30 +371,29 @@ typedef OFData *_Nullable (^OFDatagramSocketDataSentHandler)(
  *
  * @param data The data to send as a datagram
  * @param receiver A pointer to an @ref OFSocketAddress to which the datagram
- *		   should be sent. The receiver is copied.
+ *                 should be sent. The receiver is copied.
  * @param block The block to call when the packet has been sent. It should
- *		return the data for the next send with the same callback or nil
- *		if it should not repeat.
+ *              return the data for the next send with the same callback or nil
+ *              if it should not repeat.
  */
 - (void)asyncSendData: (OFData *)data
-	     receiver: (const OFSocketAddress *)receiver
-		block: (OFDatagramSocketAsyncSendDataBlock)block
-    OF_DEPRECATED(ObjFW, 1, 2,
-	"Use -[asyncSendData:receiver:handler:] instead");
+             receiver: (const OFSocketAddress *)receiver
+                block: (OFDatagramSocketAsyncSendDataBlock)block
+  OF_DEPRECATED(ObjFW, 1, 2, "Use -[asyncSendData:receiver:handler:] instead");
 
 /**
  * @brief Asynchronously sends the specified datagram to the specified address.
  *
  * @param data The data to send as a datagram
  * @param receiver A pointer to an @ref OFSocketAddress to which the datagram
- *		   should be sent. The receiver is copied.
+ *                 should be sent. The receiver is copied.
  * @param handler The handler to call when the packet has been sent. It should
- *		  return the data for the next send with the same callback or
- *		  `nil` if it should not repeat.
+ *                return the data for the next send with the same callback or
+ *                `nil` if it should not repeat.
  */
 - (void)asyncSendData: (OFData *)data
-	     receiver: (const OFSocketAddress *)receiver
-	      handler: (OFDatagramSocketDataSentHandler)handler;
+             receiver: (const OFSocketAddress *)receiver
+              handler: (OFDatagramSocketDataSentHandler)handler;
 
 /**
  * @brief Asynchronously sends the specified datagram to the specified address.
@@ -404,36 +402,36 @@ typedef OFData *_Nullable (^OFDatagramSocketDataSentHandler)(
  *
  * @param data The data to send as a datagram
  * @param receiver A pointer to an @ref OFSocketAddress to which the datagram
- *		   should be sent. The receiver is copied.
+ *                 should be sent. The receiver is copied.
  * @param runLoopMode The run loop mode in which to perform the asynchronous
- *		      send
+ *                    send
  * @param block The block to call when the packet has been sent. It should
- *		return the data for the next send with the same callback or nil
- *		if it should not repeat.
+ *              return the data for the next send with the same callback or nil
+ *              if it should not repeat.
  */
 - (void)asyncSendData: (OFData *)data
-	     receiver: (const OFSocketAddress *)receiver
-	  runLoopMode: (OFRunLoopMode)runLoopMode
-		block: (OFDatagramSocketAsyncSendDataBlock)block
-    OF_DEPRECATED(ObjFW, 1, 2,
-	"Use -[asyncSendData:receiver:runLoopMode:handler:] instead");
+             receiver: (const OFSocketAddress *)receiver
+          runLoopMode: (OFRunLoopMode)runLoopMode
+                block: (OFDatagramSocketAsyncSendDataBlock)block
+  OF_DEPRECATED(ObjFW, 1, 2,
+    "Use -[asyncSendData:receiver:runLoopMode:handler:] instead");
 
 /**
  * @brief Asynchronously sends the specified datagram to the specified address.
  *
  * @param data The data to send as a datagram
  * @param receiver A pointer to an @ref OFSocketAddress to which the datagram
- *		   should be sent. The receiver is copied.
+ *                 should be sent. The receiver is copied.
  * @param runLoopMode The run loop mode in which to perform the asynchronous
- *		      send
+ *                    send
  * @param handler The handler to call when the packet has been sent. It should
- *		  return the data for the next send with the same callback or
- *		  `nil` if it should not repeat.
+ *                return the data for the next send with the same callback or
+ *                `nil` if it should not repeat.
  */
 - (void)asyncSendData: (OFData *)data
-	     receiver: (const OFSocketAddress *)receiver
-	  runLoopMode: (OFRunLoopMode)runLoopMode
-	      handler: (OFDatagramSocketDataSentHandler)handler;
+             receiver: (const OFSocketAddress *)receiver
+          runLoopMode: (OFRunLoopMode)runLoopMode
+              handler: (OFDatagramSocketDataSentHandler)handler;
 #endif
 
 /**
@@ -462,13 +460,13 @@ typedef OFData *_Nullable (^OFDatagramSocketDataSentHandler)(
 
 /**
  * @brief Cancels all pending asynchronous requests on the socket in all run
- *	  loop modes.
+ *        loop modes.
  */
 - (void)cancelAsyncRequests;
 
 /**
  * @brief Closes the socket so that it can neither receive nor send any more
- *	  datagrams.
+ *        datagrams.
  *
  * @throw OFNotOpenException The socket is not open
  */

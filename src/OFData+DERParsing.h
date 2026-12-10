@@ -33,15 +33,15 @@ extern int _OFData_DERParsing_reference;
 @interface OFData (DERParsing)
 /**
  * @brief The data interpreted as ASN.1 in DER representation and parsed as an
- *	  ASN.1 value.
+ *        ASN.1 value.
  */
 @property (readonly, nonatomic) OF_KINDOF(OFASN1Value *) valueByParsingDER;
 
 /**
  * @brief Parses the ASN.1 DER representation and returns it as an ASN.1 value.
  *
- * @param depthLimit The maximum depth the parser should accept (defaults to 128
- *		     if not specified, 0 means no limit (insecure!))
+ * @param depthLimit The maximum depth the parser should accept (defaults to
+ *                   128 if not specified, 0 means no limit (insecure!))
  * @return The ASN.1 DER representation as an ASN.1 value
  */
 - (OF_KINDOF(OFASN1Value *))valueByParsingDERWithDepthLimit: (size_t)depthLimit;

@@ -41,20 +41,20 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @protocol OFGeminiServerDelegate <OFObject>
 /**
- * @brief This method is called when the Gemini server received a request from a
- *	  client.
+ * @brief This method is called when the Gemini server received a request from
+ *        a client.
  *
  * @param server The Gemini server which received the request
  * @param request The request the Gemini server received
  * @param requestBody A stream to read the body of the request from. Always
- *		      `nil` for @ref OFGeminiRequest and never `nil` for
- *		      @ref OFTitanRequest.
+ *                    `nil` for @ref OFGeminiRequest and never `nil` for
+ *                    @ref OFTitanRequest.
  * @param response The response the server will send to the client
  */
 -      (void)server: (OFGeminiServer *)server
   didReceiveRequest: (OF_KINDOF(OFGeminiRequest *))request
-	requestBody: (nullable OFStream *)requestBody
-	   response: (OFGeminiResponse *)response;
+        requestBody: (nullable OFStream *)requestBody
+           response: (OFGeminiResponse *)response;
 
 @optional
 /**
@@ -71,14 +71,14 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * @param server The Gemini server which encountered an exception
  * @param exception The exception which occurred
- * @param request The request for the response for which the exception occurred,
- *		  if any
+ * @param request The request for the response for which the exception
+ *                occurred, if any
  * @param response The response for which the exception occurred, if any
  */
--	   (void)server: (OFGeminiServer *)server
+-          (void)server: (OFGeminiServer *)server
   didEncounterException: (id)exception
-		request: (nullable OF_KINDOF(OFGeminiRequest *))request
-	       response: (nullable OFGeminiResponse *)response;
+                request: (nullable OF_KINDOF(OFGeminiRequest *))request
+               response: (nullable OFGeminiResponse *)response;
 @end
 
 /**
@@ -89,16 +89,16 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OFGeminiServer: OFObject
 {
-	OFString *_Nullable _host;
-	uint16_t _port;
-	OFObject <OFGeminiServerDelegate> *_Nullable _delegate;
-	OFTCPSocket *_Nullable _listeningSocket;
-	OFArray OF_GENERIC(OFX509Certificate *) *_Nullable _certificateChain;
-	OFPKCS8PrivateKey *_Nullable _privateKey;
-	OFTimeInterval _requestTimeout;
+    OFString *_Nullable _host;
+    uint16_t _port;
+    OFObject <OFGeminiServerDelegate> *_Nullable _delegate;
+    OFTCPSocket *_Nullable _listeningSocket;
+    OFArray OF_GENERIC(OFX509Certificate *) *_Nullable _certificateChain;
+    OFPKCS8PrivateKey *_Nullable _privateKey;
+    OFTimeInterval _requestTimeout;
 #ifdef OF_HAVE_THREADS
-	size_t _numberOfThreads, _nextThreadIndex;
-	OFArray *_threadPool;
+    size_t _numberOfThreads, _nextThreadIndex;
+    OFArray *_threadPool;
 #endif
 }
 
@@ -106,7 +106,7 @@ OF_SUBCLASSING_RESTRICTED
  * @brief The host on which the Gemini server will listen.
  *
  * @throw OFAlreadyOpenException The host could not be set because @ref start
- *				 had already been called
+ *                               had already been called
  */
 @property OF_NULLABLE_PROPERTY (copy, nonatomic) OFString *host;
 
@@ -114,7 +114,7 @@ OF_SUBCLASSING_RESTRICTED
  * @brief The port on which the Gemini server will listen.
  *
  * @throw OFAlreadyOpenException The port could not be set because @ref start
- *				 had already been called
+ *                               had already been called
  */
 @property (nonatomic) uint16_t port;
 
@@ -122,19 +122,19 @@ OF_SUBCLASSING_RESTRICTED
  * @brief The certificate chain to use.
  */
 @property OF_NULLABLE_PROPERTY (copy, nonatomic)
-    OFArray OF_GENERIC(OFX509Certificate *) *certificateChain;
+  OFArray OF_GENERIC(OFX509Certificate *) *certificateChain;
 
 /**
  * @brief The private key to use.
  */
 @property OF_NULLABLE_PROPERTY (retain, nonatomic)
-    OFPKCS8PrivateKey *privateKey;
+  OFPKCS8PrivateKey *privateKey;
 
 /**
  * @brief The delegate for the Gemini server.
  */
 @property OF_NULLABLE_PROPERTY (assign, nonatomic)
-    OFObject <OFGeminiServerDelegate> *delegate;
+  OFObject <OFGeminiServerDelegate> *delegate;
 
 /**
  * @brief The timeout (in seconds) for a request after which it gets canceled.
@@ -153,7 +153,7 @@ OF_SUBCLASSING_RESTRICTED
  * For maximum CPU utilization, set this to `[OFSystemInfo numberOfCPUs] + 1`.
  *
  * @throw OFAlreadyOpenException The number of threads could not be set because
- *				 @ref start had already been called
+ *                               @ref start had already been called
  */
 @property (nonatomic) size_t numberOfThreads;
 #endif
@@ -173,9 +173,10 @@ OF_SUBCLASSING_RESTRICTED
 - (void)start;
 
 /**
- * @brief Stops the Gemini server, meaning it will not accept any new incoming
- *	  connections, but still handle existing connections until they are
- *	  finished or timed out.
+ * @brief Stops the Gemini server.
+ *
+ * It will not accept any new incoming connections, but still handle existing
+ * connections until they are finished or timed out.
  */
 - (void)stop;
 @end

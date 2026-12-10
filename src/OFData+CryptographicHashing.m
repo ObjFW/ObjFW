@@ -36,67 +36,64 @@ int _OFData_CryptographicHashing_reference;
 static OFString *
 stringByHashing(Class <OFCryptographicHash> class, OFData *self)
 {
-	void *pool = objc_autoreleasePoolPush();
-	id <OFCryptographicHash> hash =
-	    [class hashWithAllowsSwappableMemory: true];
-	size_t digestSize = [class digestSize];
-	const unsigned char *digest;
-	char cString[digestSize * 2];
+    void *pool = objc_autoreleasePoolPush();
+    id <OFCryptographicHash> hash = [class hashWithAllowsSwappableMemory: true];
+    size_t digestSize = [class digestSize];
+    char cString[digestSize * 2];
 
-	[hash updateWithBuffer: self.items
-			length: self.count * self.itemSize];
-	[hash calculate];
-	digest = hash.digest;
+    [hash updateWithBuffer: self.items length: self.count * self.itemSize];
+    [hash calculate];
+    const unsigned char *digest = hash.digest;
 
-	for (size_t i = 0; i < digestSize; i++) {
-		uint8_t high, low;
+    for (size_t i = 0; i < digestSize; i++) {
+        uint8_t high, low;
 
-		high = digest[i] >> 4;
-		low  = digest[i] & 0x0F;
+        high = digest[i] >> 4;
+        low  = digest[i] & 0x0F;
 
-		cString[i * 2] = (high > 9 ? high - 10 + 'a' : high + '0');
-		cString[i * 2 + 1] = (low > 9 ? low - 10 + 'a' : low + '0');
-	}
+        cString[i * 2] = (high > 9 ? high - 10 + 'a' : high + '0');
+        cString[i * 2 + 1] = (low > 9 ? low - 10 + 'a' : low + '0');
+    }
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return [OFString stringWithCString: cString
-				  encoding: OFStringEncodingASCII
-				    length: digestSize * 2];
+    return [OFString stringWithCString: cString
+                              encoding: OFStringEncodingASCII
+                                length: digestSize * 2];
 }
 
 - (OFString *)stringByMD5Hashing
 {
-	return stringByHashing([OFMD5Hash class], self);
+    return stringByHashing([OFMD5Hash class], self);
 }
 
 - (OFString *)stringByRIPEMD160Hashing
 {
-	return stringByHashing([OFRIPEMD160Hash class], self);
+    return stringByHashing([OFRIPEMD160Hash class], self);
 }
 
 - (OFString *)stringBySHA1Hashing
 {
-	return stringByHashing([OFSHA1Hash class], self);
+    return stringByHashing([OFSHA1Hash class], self);
 }
 
 - (OFString *)stringBySHA224Hashing
 {
-	return stringByHashing([OFSHA224Hash class], self);
+    return stringByHashing([OFSHA224Hash class], self);
 }
 
 - (OFString *)stringBySHA256Hashing
 {
-	return stringByHashing([OFSHA256Hash class], self);
+    return stringByHashing([OFSHA256Hash class], self);
 }
 
 - (OFString *)stringBySHA384Hashing
 {
-	return stringByHashing([OFSHA384Hash class], self);
+    return stringByHashing([OFSHA384Hash class], self);
 }
 
 - (OFString *)stringBySHA512Hashing
 {
-	return stringByHashing([OFSHA512Hash class], self);
+    return stringByHashing([OFSHA512Hash class], self);
 }
 @end

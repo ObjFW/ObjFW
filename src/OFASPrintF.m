@@ -247,7 +247,7 @@ formatFieldWidthState(struct Context *ctx)
         if (ctx->format[ctx->i] == '.')
             ctx->afterWidth = true;
 
-        if (ctx->format[ctx->i] == '*')  {
+        if (ctx->format[ctx->i] == '*') {
             if (ctx->afterWidth)
                 ctx->dynamicPrecision = true;
             else

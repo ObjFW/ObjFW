@@ -34,12 +34,12 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFGeminiRequest: OFObject <OFCopying>
 {
-	OFIRI *_IRI;
-	OFSocketAddress _remoteAddress;
-	bool _hasRemoteAddress;
-	OFArray OF_GENERIC(OFX509Certificate *) *_Nullable _certificateChain;
-	OFPKCS8PrivateKey *_Nullable _privateKey;
-	OF_RESERVE_IVARS(OFGeminiRequest, 4)
+    OFIRI *_IRI;
+    OFSocketAddress _remoteAddress;
+    bool _hasRemoteAddress;
+    OFArray OF_GENERIC(OFX509Certificate *) *_Nullable _certificateChain;
+    OFPKCS8PrivateKey *_Nullable _privateKey;
+    OF_RESERVE_IVARS(OFGeminiRequest, 4)
 }
 
 /**
@@ -58,13 +58,13 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief The certificate chain for the request.
  */
 @property OF_NULLABLE_PROPERTY (copy, nonatomic)
-    OFArray OF_GENERIC(OFX509Certificate *) *certificateChain;
+  OFArray OF_GENERIC(OFX509Certificate *) *certificateChain;
 
 /**
  * @brief The private key for the request.
  */
 @property OF_NULLABLE_PROPERTY (retain, nonatomic)
-    OFPKCS8PrivateKey *privateKey;
+  OFPKCS8PrivateKey *privateKey;
 
 /**
  * @brief Creates a new OFGeminiRequest with the specified IRI.
@@ -76,7 +76,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated OFGeminiRequest with the specified
- *	  IRI.
+ *        IRI.
  *
  * @param IRI The IRI for the request
  * @return An initialized OFGeminiRequest

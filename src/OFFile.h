@@ -37,16 +37,16 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief A class which provides methods to read and write files.
  *
  * @note Regular files do not support asynchonous operations! These only work
- *	 on files that are pipes or devices.
+ *       on files that are pipes or devices.
  */
 OF_SUBCLASSING_RESTRICTED
 @interface OFFile: OFSeekableStream
 #ifdef OF_FILE_HANDLE_IS_FD
-    <OFReadyForReadingObserving, OFReadyForWritingObserving>
+  <OFReadyForReadingObserving, OFReadyForWritingObserving>
 #endif
 {
-	OFFileHandle _handle;
-	bool _initialized, _atEndOfStream;
+    OFFileHandle _handle;
+    bool _initialized, _atEndOfStream;
 }
 
 /**
@@ -55,17 +55,17 @@ OF_SUBCLASSING_RESTRICTED
  * @param path The path to the file to open as a string
  * @param mode The mode in which the file should be opened.
  *             @n
- *	       Possible modes are:
- *	       Mode           | Description
- *	       ---------------|---------------------------------------------
- *	       `r`            | Read-only
- *	       `r+`           | Read-write
- *	       `w`            | Write-only, create or truncate
- *	       `wx`           | Write-only, create or fail if already exists
- *	       `w+`           | Read-write, create or truncate
- *	       `w+x`          | Read-write, create or fail if already exists
- *	       `a`            | Write-only, create or append
- *	       `a+`           | Read-write, create or append
+ *             Possible modes are:
+ *             Mode           | Description
+ *             ---------------|---------------------------------------------
+ *             `r`            | Read-only
+ *             `r+`           | Read-write
+ *             `w`            | Write-only, create or truncate
+ *             `wx`           | Write-only, create or fail if already exists
+ *             `w+`           | Read-write, create or truncate
+ *             `w+x`          | Read-write, create or fail if already exists
+ *             `a`            | Write-only, create or append
+ *             `a+`           | Read-write, create or append
  * @return A new autoreleased OFFile
  * @throw OFOpenItemFailedException Opening the file failed
  */
@@ -74,9 +74,9 @@ OF_SUBCLASSING_RESTRICTED
 /**
  * @brief Creates a new OFFile with the specified native file handle.
  *
- * @param handle A native file handle. If OF_FILE_HANDLE_IS_FD is defined, this
- *		 is a file descriptor. The handle is closed when the OFFile
- *		 object is deallocated!
+ * @param handle A native file handle. If `OF_FILE_HANDLE_IS_FD` is defined,
+ *               this is a file descriptor. The handle is closed when the
+ *               OFFile object is deallocated!
  * @return A new autoreleased OFFile
  */
 + (instancetype)fileWithHandle: (OFFileHandle)handle;
@@ -86,18 +86,18 @@ OF_SUBCLASSING_RESTRICTED
  *
  * @param path The path to the file to open as a string
  * @param mode The mode in which the file should be opened.
- *	       @n
- *	       Possible modes are:
- *	       Mode           | Description
- *	       ---------------|-------------------------------------
- *	       `r`            | Read-only
- *	       `r+`           | Read-write
- *	       `w`            | Write-only, create or truncate
- *	       `wx`           | Write-only, create or fail if already exists
- *	       `w+`           | Read-write, create or truncate
- *	       `w+x`          | Read-write, create or fail if already exists
- *	       `a`            | Write-only, create or append
- *	       `a+`           | Read-write, create or append
+ *             @n
+ *             Possible modes are:
+ *             Mode           | Description
+ *             ---------------|-------------------------------------
+ *             `r`            | Read-only
+ *             `r+`           | Read-write
+ *             `w`            | Write-only, create or truncate
+ *             `wx`           | Write-only, create or fail if already exists
+ *             `w+`           | Read-write, create or truncate
+ *             `w+x`          | Read-write, create or fail if already exists
+ *             `a`            | Write-only, create or append
+ *             `a+`           | Read-write, create or append
  * @return An initialized OFFile
  * @throw OFOpenItemFailedException Opening the file failed
  */
@@ -106,9 +106,9 @@ OF_SUBCLASSING_RESTRICTED
 /**
  * @brief Initializes an already allocated OFFile.
  *
- * @param handle A native file handle. If OF_FILE_HANDLE_IS_FD is defined, this
- *		 is a file descriptor. The handle is closed when the OFFile
- *		 object is deallocated!
+ * @param handle A native file handle. If `OF_FILE_HANDLE_IS_FD` is defined,
+ *               this is a file descriptor. The handle is closed when the
+ *               OFFile object is deallocated!
  * @return An initialized OFFile
  */
 - (instancetype)initWithHandle: (OFFileHandle)handle OF_DESIGNATED_INITIALIZER;

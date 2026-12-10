@@ -198,7 +198,7 @@ static const OFMapTableFunctions objectFunctions = { NULL };
     if (![object isKindOfClass: [OFConcreteSet class]] &&
       ![object isKindOfClass: [OFConcreteMutableSet class]] &&
       ![object isKindOfClass: [OFConcreteCountedSet class]])
-       return [super isEqual: object];
+        return [super isEqual: object];
 
     return [((OFConcreteSet *)object)->_mapTable isEqual: _mapTable];
 }
@@ -245,8 +245,7 @@ static const OFMapTableFunctions objectFunctions = { NULL };
             block(key, stop);
         }];
     } @catch (OFEnumerationMutationException *e) {
-        @throw [OFEnumerationMutationException
-          exceptionWithObject: self];
+        @throw [OFEnumerationMutationException exceptionWithObject: self];
     }
 }
 #endif

@@ -33,146 +33,135 @@
 OF_DIRECT_MEMBERS
 @interface OFGeminiIRIHandlerAsyncOpener: OFObject <OFGeminiClientDelegate>
 {
-	OFIRIHandler *_IRIHandler;
-	OFIRI *_IRI;
-	id <OFIRIHandlerDelegate> _delegate;
-	OFGeminiClient *_client;
+    OFIRIHandler *_IRIHandler;
+    OFIRI *_IRI;
+    id <OFIRIHandlerDelegate> _delegate;
+    OFGeminiClient *_client;
 }
 
 - (instancetype)initWithIRIHandler: (OFIRIHandler *)IRIHandler
-			       IRI: (OFIRI *)IRI
-			  delegate: (id <OFIRIHandlerDelegate>)delegate;
+                               IRI: (OFIRI *)IRI
+                          delegate: (id <OFIRIHandlerDelegate>)delegate;
 - (void)startWithRunLoopMode: (OFRunLoopMode)runLoopMode;
 @end
 
 @implementation OFGeminiIRIHandlerAsyncOpener
 - (instancetype)initWithIRIHandler: (OFIRIHandler *)IRIHandler
-			       IRI: (OFIRI *)IRI
-			  delegate: (id <OFIRIHandlerDelegate>)delegate
+                               IRI: (OFIRI *)IRI
+                          delegate: (id <OFIRIHandlerDelegate>)delegate
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_IRIHandler = objc_retain(IRIHandler);
-		_IRI = [IRI copy];
-		_delegate = objc_retain(delegate);
+    @try {
+        _IRIHandler = objc_retain(IRIHandler);
+        _IRI = [IRI copy];
+        _delegate = objc_retain(delegate);
 
-		_client = [[OFGeminiClient alloc] init];
-		_client.delegate = self;
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        _client = [[OFGeminiClient alloc] init];
+        _client.delegate = self;
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_IRIHandler);
-	objc_release(_IRI);
-	objc_release(_delegate);
-	objc_release(_client);
+    objc_release(_IRIHandler);
+    objc_release(_IRI);
+    objc_release(_delegate);
+    objc_release(_client);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (void)startWithRunLoopMode: (OFRunLoopMode)runLoopMode
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFGeminiRequest *request = [OFGeminiRequest requestWithIRI: _IRI];
+    void *pool = objc_autoreleasePoolPush();
+    OFGeminiRequest *request = [OFGeminiRequest requestWithIRI: _IRI];
 
-	objc_retain(self);
-	@try {
-		[_client asyncPerformRequest: request
-				   redirects: 10
-				 runLoopMode: runLoopMode];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    objc_retain(self);
+    @try {
+        [_client asyncPerformRequest: request
+                           redirects: 10
+                         runLoopMode: runLoopMode];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 -      (void)client: (OFGeminiClient *)client
   didPerformRequest: (OFGeminiRequest *)request
-	   response: (OFGeminiResponse *)response
-	  exception: (id)exception
+           response: (OFGeminiResponse *)response
+          exception: (id)exception
 {
-	@try {
-		[_delegate IRIHandler: _IRIHandler
-		     didOpenItemAtIRI: _IRI
-			       stream: response
-			    exception: exception];
-	} @finally {
-		objc_release(self);
-	}
+    @try {
+        [_delegate IRIHandler: _IRIHandler
+             didOpenItemAtIRI: _IRI
+                       stream: response
+                    exception: exception];
+    } @finally {
+        objc_release(self);
+    }
 }
 @end
 
 @implementation OFGeminiIRIHandler
 - (OF_KINDOF(OFStream *))openItemAtIRI: (OFIRI *)IRI mode: (OFString *)mode
 {
-	void *pool;
-	OFGeminiClient *client;
-	OFGeminiRequest *request;
-	OFGeminiResponse *response;
+    if (![mode isEqual: @"r"])
+        @throw [OFOpenItemFailedException exceptionWithIRI: IRI
+                                                      mode: mode
+                                                     errNo: EROFS];
 
-	if (![mode isEqual: @"r"])
-		@throw [OFOpenItemFailedException exceptionWithIRI: IRI
-							      mode: mode
-							     errNo: EROFS];
+    void *pool = objc_autoreleasePoolPush();
+    OFGeminiClient *client = [OFGeminiClient client];
+    OFGeminiRequest *request = [OFGeminiRequest requestWithIRI: IRI];
+    OFGeminiResponse *response = objc_retain([client performRequest: request]);
 
-	pool = objc_autoreleasePoolPush();
-	client = [OFGeminiClient client];
-	request = [OFGeminiRequest requestWithIRI: IRI];
-	response = [client performRequest: request];
+    objc_autoreleasePoolPop(pool);
 
-	objc_retain(response);
-
-	objc_autoreleasePoolPop(pool);
-
-	return objc_autoreleaseReturnValue(response);
+    return objc_autoreleaseReturnValue(response);
 }
 
 - (void)asyncOpenItemAtIRI: (OFIRI *)IRI
-		      mode: (OFString *)mode
-		  delegate: (id <OFIRIHandlerDelegate>)delegate
-	       runLoopMode: (OFRunLoopMode)runLoopMode
+                      mode: (OFString *)mode
+                  delegate: (id <OFIRIHandlerDelegate>)delegate
+               runLoopMode: (OFRunLoopMode)runLoopMode
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFGeminiIRIHandlerAsyncOpener *opener;
+    void *pool = objc_autoreleasePoolPush();
 
-	if (![mode isEqual: @"r"]) {
-		id exception = [OFOpenItemFailedException
-		    exceptionWithIRI: IRI
-				mode: mode
-			       errNo: EROFS];
-		OFTimer *timer = [OFTimer
-		    timerWithTimeInterval: 0
-				   target: delegate
-				 selector: @selector(IRIHandler:
-					       didOpenItemAtIRI:stream:
-					       exception:)
-				   object: self
-				   object: IRI
-				   object: nil
-				   object: exception
-				  repeats: false];
-		[[OFRunLoop currentRunLoop] addTimer: timer
-					     forMode: runLoopMode];
-		objc_autoreleasePoolPop(pool);
-		return;
-	}
+    if (![mode isEqual: @"r"]) {
+        id exception = [OFOpenItemFailedException exceptionWithIRI: IRI
+                                                              mode: mode
+                                                             errNo: EROFS];
+        OFTimer *timer = [OFTimer
+          timerWithTimeInterval: 0
+                         target: delegate
+                       selector: @selector(IRIHandler:didOpenItemAtIRI:stream:
+                                   exception:)
+                         object: self
+                         object: IRI
+                         object: nil
+                         object: exception
+                        repeats: false];
+        [[OFRunLoop currentRunLoop] addTimer: timer forMode: runLoopMode];
+        objc_autoreleasePoolPop(pool);
+        return;
+    }
 
-	opener = objc_autorelease([[OFGeminiIRIHandlerAsyncOpener alloc]
-	    initWithIRIHandler: self
-			   IRI: IRI
-		      delegate: delegate]);
+    OFGeminiIRIHandlerAsyncOpener *opener = objc_autorelease(
+      [[OFGeminiIRIHandlerAsyncOpener alloc] initWithIRIHandler: self
+                                                            IRI: IRI
+                                                       delegate: delegate]);
 
-	[opener startWithRunLoopMode: runLoopMode];
+    [opener startWithRunLoopMode: runLoopMode];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 @end

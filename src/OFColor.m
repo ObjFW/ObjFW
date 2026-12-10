@@ -317,8 +317,7 @@ PREDEFINED_COLOR(aqua,    0.00f, 1.00f, 1.00f)
     float red, green, blue, alpha;
     [self getRed: &red green: &green blue: &blue alpha: &alpha];
 
-    return [OFString stringWithFormat:
-      @"<%@ red=%f green=%f blue=%f alpha=%f>",
+    return [OFString stringWithFormat: @"<%@ red=%f green=%f blue=%f alpha=%f>",
       self.class, red, green, blue, alpha];
 }
 @end

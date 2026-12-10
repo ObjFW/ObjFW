@@ -134,11 +134,11 @@
         case 4:
         case 6:
         case 9:
-       case 11:
+        case 11:
             if (_dayOfMonth > 30)
                 @throw [OFInvalidFormatException exception];
             break;
-       case 2:
+        case 2:
             /*
              * We cannot check the "not divisible by 100, except if divisible
              * by 400" rule since we do not have the full year. So we just
