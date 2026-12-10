@@ -26,41 +26,41 @@
 
 @implementation OFConcreteValue
 - (instancetype)initWithBytes: (const void *)bytes
-		     objCType: (const char *)objCType
+                     objCType: (const char *)objCType
 {
-	self = [super initWithBytes: bytes objCType: objCType];
+    self = [super initWithBytes: bytes objCType: objCType];
 
-	@try {
-		_size = OFSizeOfTypeEncoding(objCType);
-		_objCType = _OFStrDup(objCType);
-		_bytes = OFAllocMemory(1, _size);
-		OFCopyMemory(_bytes, bytes, _size);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _size = OFSizeOfTypeEncoding(objCType);
+        _objCType = _OFStrDup(objCType);
+        _bytes = OFAllocMemory(1, _size);
+        OFCopyMemory(_bytes, bytes, _size);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	OFFreeMemory(_bytes);
-	OFFreeMemory(_objCType);
+    OFFreeMemory(_bytes);
+    OFFreeMemory(_objCType);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (const char *)objCType
 {
-	return _objCType;
+    return _objCType;
 }
 
 - (void)getValue: (void *)value size: (size_t)size
 {
-	if (size != _size)
-		@throw [OFOutOfRangeException exception];
+    if (size != _size)
+        @throw [OFOutOfRangeException exception];
 
-	OFCopyMemory(value, _bytes, _size);
+    OFCopyMemory(value, _bytes, _size);
 }
 @end

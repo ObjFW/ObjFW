@@ -28,30 +28,30 @@
 @implementation OFConcreteMutableSet
 + (void)initialize
 {
-	if (self == [OFConcreteMutableSet class])
-		[self inheritMethodsFromClass: [OFConcreteSet class]];
+    if (self == [OFConcreteMutableSet class])
+        [self inheritMethodsFromClass: [OFConcreteSet class]];
 }
 
 - (void)addObject: (id)object
 {
-	if (object == self)
-		@throw [OFInvalidArgumentException exception];
+    if (object == self)
+        @throw [OFInvalidArgumentException exception];
 
-	[_mapTable setObject: (void *)1 forKey: object];
+    [_mapTable setObject: (void *)1 forKey: object];
 }
 
 - (void)removeObject: (id)object
 {
-	[_mapTable removeObjectForKey: object];
+    [_mapTable removeObjectForKey: object];
 }
 
 - (void)removeAllObjects
 {
-	[_mapTable removeAllObjects];
+    [_mapTable removeAllObjects];
 }
 
 - (void)makeImmutable
 {
-	object_setClass(self, [OFConcreteSet class]);
+    object_setClass(self, [OFConcreteSet class]);
 }
 @end

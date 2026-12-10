@@ -27,54 +27,54 @@
 
 @implementation OFConcreteColor
 - (instancetype)initWithRed: (float)red
-		      green: (float)green
-		       blue: (float)blue
-		      alpha: (float)alpha
-		 colorSpace: (OFColorSpace *)colorSpace
+                      green: (float)green
+                       blue: (float)blue
+                      alpha: (float)alpha
+                 colorSpace: (OFColorSpace *)colorSpace
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		if (isnan(red) || isinf(red) || isnan(green) || isinf(green) ||
-		    isnan(blue) || isinf(blue) || isnan(alpha) ||
-		    isinf(alpha) || colorSpace == nil)
-			@throw [OFInvalidArgumentException exception];
+    @try {
+        if (isnan(red) || isinf(red) || isnan(green) || isinf(green) ||
+          isnan(blue) || isinf(blue) || isnan(alpha) || isinf(alpha) ||
+          colorSpace == nil)
+            @throw [OFInvalidArgumentException exception];
 
-		_red = red;
-		_green = green;
-		_blue = blue;
-		_alpha = alpha;
-		_colorSpace = objc_retain(colorSpace);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        _red = red;
+        _green = green;
+        _blue = blue;
+        _alpha = alpha;
+        _colorSpace = objc_retain(colorSpace);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_colorSpace);
+    objc_release(_colorSpace);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (void)getRed: (float *)red
-	 green: (float *)green
-	  blue: (float *)blue
-	 alpha: (float *)alpha
+         green: (float *)green
+          blue: (float *)blue
+         alpha: (float *)alpha
 {
-	*red = _red;
-	*green = _green;
-	*blue = _blue;
+    *red = _red;
+    *green = _green;
+    *blue = _blue;
 
-	if (alpha != NULL)
-		*alpha = _alpha;
+    if (alpha != NULL)
+        *alpha = _alpha;
 }
 
 - (OFColorSpace *)colorSpace
 {
-	return _colorSpace;
+    return _colorSpace;
 }
 @end

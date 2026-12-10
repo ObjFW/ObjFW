@@ -36,338 +36,324 @@
 @implementation OFConcreteArray
 - (instancetype)init
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_array = [[OFMutableData alloc] initWithItemSize: sizeof(id)];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _array = [[OFMutableData alloc] initWithItemSize: sizeof(id)];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (instancetype)initWithObject: (id)object
 {
-	self = [self init];
+    self = [self init];
 
-	@try {
-		if (object == nil)
-			@throw [OFInvalidArgumentException exception];
+    @try {
+        if (object == nil)
+            @throw [OFInvalidArgumentException exception];
 
-		[_array addItem: &object];
-		objc_retain(object);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        [_array addItem: &object];
+        objc_retain(object);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (instancetype)initWithObject: (id)firstObject arguments: (va_list)arguments
 {
-	self = [self init];
+    self = [self init];
 
-	@try {
-		id object;
+    @try {
+        if (firstObject == nil)
+            @throw [OFInvalidArgumentException exception];
 
-		if (firstObject == nil)
-			@throw [OFInvalidArgumentException exception];
+        [_array addItem: &firstObject];
+        objc_retain(firstObject);
 
-		[_array addItem: &firstObject];
-		objc_retain(firstObject);
+        id object;
+        while ((object = va_arg(arguments, id)) != nil) {
+            if (object == nil)
+                @throw [OFInvalidArgumentException exception];
 
-		while ((object = va_arg(arguments, id)) != nil) {
-			if (object == nil)
-				@throw [OFInvalidArgumentException exception];
+            [_array addItem: &object];
+            objc_retain(object);
+        }
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-			[_array addItem: &object];
-			objc_retain(object);
-		}
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
-
-	return self;
+    return self;
 }
 
 - (instancetype)initWithArray: (OFArray *)array
 {
-	id const *objects;
-	size_t count;
+    id const *objects;
+    size_t count;
 
-	self = [super init];
+    self = [super init];
 
-	@try {
-		if (array == nil)
-			@throw [OFInvalidArgumentException exception];
+    @try {
+        if (array == nil)
+            @throw [OFInvalidArgumentException exception];
 
-		objects = array.objects;
-		count = array.count;
+        objects = array.objects;
+        count = array.count;
 
-		_array = [[OFMutableData alloc] initWithItemSize: sizeof(id)
-							capacity: count];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        _array = [[OFMutableData alloc] initWithItemSize: sizeof(id)
+                                                capacity: count];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	@try {
-		for (size_t i = 0; i < count; i++)
-			objc_retain(objects[i]);
+    @try {
+        for (size_t i = 0; i < count; i++)
+            objc_retain(objects[i]);
 
-		[_array addItems: objects count: count];
-	} @catch (id e) {
-		for (size_t i = 0; i < count; i++)
-			objc_release(objects[i]);
+        [_array addItems: objects count: count];
+    } @catch (id e) {
+        for (size_t i = 0; i < count; i++)
+            objc_release(objects[i]);
 
-		/* Prevent double-release of objects */
-		objc_release(_array);
-		_array = nil;
+        /* Prevent double-release of objects */
+        objc_release(_array);
+        _array = nil;
 
-		objc_release(self);
-		@throw e;
-	}
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (instancetype)initWithObjects: (id const *)objects count: (size_t)count
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		bool ok = true;
+    @try {
+        bool ok = true;
 
-		for (size_t i = 0; i < count; i++) {
-			if (objects[i] == nil)
-				ok = false;
+        for (size_t i = 0; i < count; i++) {
+            if (objects[i] == nil)
+                ok = false;
 
-			objc_retain(objects[i]);
-		}
+            objc_retain(objects[i]);
+        }
 
-		if (!ok)
-			@throw [OFInvalidArgumentException exception];
+        if (!ok)
+            @throw [OFInvalidArgumentException exception];
 
-		_array = [[OFMutableData alloc] initWithItemSize: sizeof(id)
-							capacity: count];
-		[_array addItems: objects count: count];
-	} @catch (id e) {
-		for (size_t i = 0; i < count; i++)
-			objc_release(objects[i]);
+        _array = [[OFMutableData alloc] initWithItemSize: sizeof(id)
+                                                capacity: count];
+        [_array addItems: objects count: count];
+    } @catch (id e) {
+        for (size_t i = 0; i < count; i++)
+            objc_release(objects[i]);
 
-		objc_release(self);
-		@throw e;
-	}
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (size_t)count
 {
-	return _array.count;
+    return _array.count;
 }
 
 - (id const *)objects
 {
-	return _array.items;
+    return _array.items;
 }
 
 - (id)objectAtIndex: (size_t)idx
 {
-	return *((id *)[_array itemAtIndex: idx]);
+    return *((id *)[_array itemAtIndex: idx]);
 }
 
 - (id)objectAtIndexedSubscript: (size_t)idx
 {
-	return *((id *)[_array itemAtIndex: idx]);
+    return *((id *)[_array itemAtIndex: idx]);
 }
 
 - (void)getObjects: (id *)buffer inRange: (OFRange)range
 {
-	id const *objects = _array.items;
-	size_t count = _array.count;
+    id const *objects = _array.items;
+    size_t count = _array.count;
 
-	if (OFEndOfRange(range) > count)
-		@throw [OFOutOfRangeException exception];
+    if (OFEndOfRange(range) > count)
+        @throw [OFOutOfRangeException exception];
 
-	for (size_t i = 0; i < range.length; i++)
-		buffer[i] = objects[range.location + i];
+    for (size_t i = 0; i < range.length; i++)
+        buffer[i] = objects[range.location + i];
 }
 
 - (size_t)indexOfObject: (id)object
 {
-	id const *objects;
-	size_t count;
+    if (object == nil)
+        return OFNotFound;
 
-	if (object == nil)
-		return OFNotFound;
+    id const *objects = _array.items;
+    size_t count = _array.count;
 
-	objects = _array.items;
-	count = _array.count;
+    for (size_t i = 0; i < count; i++)
+        if ([objects[i] isEqual: object])
+            return i;
 
-	for (size_t i = 0; i < count; i++)
-		if ([objects[i] isEqual: object])
-			return i;
-
-	return OFNotFound;
+    return OFNotFound;
 }
 
 - (size_t)indexOfObjectIdenticalTo: (id)object
 {
-	id const *objects;
-	size_t count;
+    if (object == nil)
+        return OFNotFound;
 
-	if (object == nil)
-		return OFNotFound;
+    id const *objects = _array.items;
+    size_t count = _array.count;
 
-	objects = _array.items;
-	count = _array.count;
+    for (size_t i = 0; i < count; i++)
+        if (objects[i] == object)
+            return i;
 
-	for (size_t i = 0; i < count; i++)
-		if (objects[i] == object)
-			return i;
-
-	return OFNotFound;
+    return OFNotFound;
 }
 
 - (OFArray *)objectsInRange: (OFRange)range
 {
-	if (OFEndOfRange(range) > _array.count)
-		@throw [OFOutOfRangeException exception];
+    if (OFEndOfRange(range) > _array.count)
+        @throw [OFOutOfRangeException exception];
 
-	if ([self isKindOfClass: [OFMutableArray class]])
-		return [OFArray
-		    arrayWithObjects: (id *)_array.items + range.location
-			       count: range.length];
+    if ([self isKindOfClass: [OFMutableArray class]])
+        return [OFArray arrayWithObjects: (id *)_array.items + range.location
+                                   count: range.length];
 
-	return objc_autoreleaseReturnValue(
-	    [[OFConcreteSubarray alloc] initWithArray: self
-						range: range]);
+    return objc_autoreleaseReturnValue(
+      [[OFConcreteSubarray alloc] initWithArray: self
+                                          range: range]);
 }
 
 - (OFArray *)objectsAtIndexes: (OFIndexSet *)indexes
 {
-	OFMutableArray *ret = [OFMutableArray arrayWithCapacity: indexes.count];
-	void *pool = objc_autoreleasePoolPush();
-	const OFRange *ranges = indexes.of_ranges.items;
-	size_t rangeCount = indexes.of_ranges.count;
-	id const *items = _array.items;
-	size_t count = _array.count;
+    OFMutableArray *ret = [OFMutableArray arrayWithCapacity: indexes.count];
+    void *pool = objc_autoreleasePoolPush();
+    const OFRange *ranges = indexes.of_ranges.items;
+    size_t rangeCount = indexes.of_ranges.count;
+    id const *items = _array.items;
+    size_t count = _array.count;
 
-	for (size_t i = 0; i < rangeCount; i++) {
-		if (OFEndOfRange(ranges[i]) > count)
-			@throw [OFOutOfRangeException exception];
+    for (size_t i = 0; i < rangeCount; i++) {
+        if (OFEndOfRange(ranges[i]) > count)
+            @throw [OFOutOfRangeException exception];
 
-		for (size_t j = ranges[i].location; j < OFEndOfRange(ranges[i]);
-		    j++)
-			[ret addObject: items[j]];
-	}
+        for (size_t j = ranges[i].location; j < OFEndOfRange(ranges[i]); j++)
+            [ret addObject: items[j]];
+    }
 
-	[ret makeImmutable];
+    [ret makeImmutable];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return ret;
+    return ret;
 }
 
 - (bool)isEqual: (id)object
 {
-	OFArray *otherArray;
-	id const *objects, *otherObjects;
-	size_t count;
+    if (object == self)
+        return true;
 
-	if (object == self)
-		return true;
+    if (![object isKindOfClass: [OFConcreteArray class]] &&
+        ![object isKindOfClass: [OFConcreteMutableArray class]])
+         return [super isEqual: object];
 
-	if (![object isKindOfClass: [OFConcreteArray class]] &&
-	    ![object isKindOfClass: [OFConcreteMutableArray class]])
-		return [super isEqual: object];
+    OFArray *otherArray = object;
 
-	otherArray = object;
+    size_t count = _array.count;
+    if (count != otherArray.count)
+        return false;
 
-	count = _array.count;
+    id const *objects = _array.items;
+    id const *otherObjects = otherArray.objects;
 
-	if (count != otherArray.count)
-		return false;
+    for (size_t i = 0; i < count; i++)
+        if (![objects[i] isEqual: otherObjects[i]])
+            return false;
 
-	objects = _array.items;
-	otherObjects = otherArray.objects;
-
-	for (size_t i = 0; i < count; i++)
-		if (![objects[i] isEqual: otherObjects[i]])
-			return false;
-
-	return true;
+    return true;
 }
 
 - (unsigned long)hash
 {
-	id const *objects = _array.items;
-	size_t count = _array.count;
-	unsigned long hash;
+    id const *objects = _array.items;
+    size_t count = _array.count;
+    unsigned long hash;
 
-	OFHashInit(&hash);
+    OFHashInit(&hash);
 
-	for (size_t i = 0; i < count; i++)
-		OFHashAddHash(&hash, [objects[i] hash]);
+    for (size_t i = 0; i < count; i++)
+        OFHashAddHash(&hash, [objects[i] hash]);
 
-	OFHashFinalize(&hash);
+    OFHashFinalize(&hash);
 
-	return hash;
+    return hash;
 }
 
 - (int)countByEnumeratingWithState: (OFFastEnumerationState *)state
-			   objects: (id *)objects
-			     count: (int)count_
+                           objects: (id *)objects
+                             count: (int)count_
 {
-	static unsigned long dummyMutations;
-	size_t count = _array.count;
+    static unsigned long dummyMutations;
+    size_t count = _array.count;
 
-	if (count > INT_MAX)
-		/*
-		 * Use the implementation from OFArray, which is slower, but can
-		 * enumerate in chunks.
-		 */
-		return [super countByEnumeratingWithState: state
-						  objects: objects
-						    count: count_];
+    if (count > INT_MAX)
+        /*
+         * Use the implementation from OFArray, which is slower, but can
+         * enumerate in chunks.
+         */
+        return [super countByEnumeratingWithState: state
+                                          objects: objects
+                                            count: count_];
 
-	if (state->state >= count)
-		return 0;
+    if (state->state >= count)
+        return 0;
 
-	state->state = (unsigned long)count;
-	state->itemsPtr = (id *)_array.items;
-	state->mutationsPtr = &dummyMutations;
+    state->state = (unsigned long)count;
+    state->itemsPtr = (id *)_array.items;
+    state->mutationsPtr = &dummyMutations;
 
-	return (int)count;
+    return (int)count;
 }
 
 #ifdef OF_HAVE_BLOCKS
 - (void)enumerateObjectsUsingBlock: (OFArrayEnumerationBlock)block
 {
-	id const *objects = _array.items;
-	size_t count = _array.count;
-	bool stop = false;
+    id const *objects = _array.items;
+    size_t count = _array.count;
+    bool stop = false;
 
-	for (size_t i = 0; i < count && !stop; i++)
-		block(objects[i], i, &stop);
+    for (size_t i = 0; i < count && !stop; i++)
+        block(objects[i], i, &stop);
 }
 #endif
 
 - (void)dealloc
 {
-	id const *objects = _array.items;
-	size_t count = _array.count;
+    id const *objects = _array.items;
+    size_t count = _array.count;
 
-	for (size_t i = 0; i < count; i++)
-		objc_release(objects[i]);
+    for (size_t i = 0; i < count; i++)
+        objc_release(objects[i]);
 
-	objc_release(_array);
+    objc_release(_array);
 
-	[super dealloc];
+    [super dealloc];
 }
 @end

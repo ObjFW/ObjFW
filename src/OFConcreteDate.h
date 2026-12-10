@@ -23,7 +23,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 @interface OFConcreteDate: OFDate
 {
-	OFTimeInterval _seconds;
+    OFTimeInterval _seconds;
 }
 @end
 

@@ -27,7 +27,7 @@
 #import "OFString.h"
 
 static struct {
-	Class isa;
+    Class isa;
 } placeholder;
 
 @interface OFPlaceholderCountedSet: OFCountedSet
@@ -42,42 +42,41 @@ static struct {
 #endif
 - (instancetype)init
 {
-	return (id)[[OFConcreteCountedSet alloc] init];
+    return (id)[[OFConcreteCountedSet alloc] init];
 }
 
 - (instancetype)initWithSet: (OFSet *)set
 {
-	return (id)[[OFConcreteCountedSet alloc] initWithSet: set];
+    return (id)[[OFConcreteCountedSet alloc] initWithSet: set];
 }
 
 - (instancetype)initWithArray: (OFArray *)array
 {
-	return (id)[[OFConcreteCountedSet alloc] initWithArray: array];
+    return (id)[[OFConcreteCountedSet alloc] initWithArray: array];
 }
 
 - (instancetype)initWithObjects: (id)firstObject, ...
 {
-	id ret;
-	va_list arguments;
+    va_list arguments;
 
-	va_start(arguments, firstObject);
-	ret = [[OFConcreteCountedSet alloc] initWithObject: firstObject
-						 arguments: arguments];
-	va_end(arguments);
+    va_start(arguments, firstObject);
+    id ret = [[OFConcreteCountedSet alloc] initWithObject: firstObject
+                                                arguments: arguments];
+    va_end(arguments);
 
-	return ret;
+    return ret;
 }
 
 - (instancetype)initWithObjects: (id const *)objects count: (size_t)count
 {
-	return (id)[[OFConcreteCountedSet alloc] initWithObjects: objects
-							   count: count];
+    return (id)[[OFConcreteCountedSet alloc] initWithObjects: objects
+                                                       count: count];
 }
 
 - (instancetype)initWithObject: (id)firstObject arguments: (va_list)arguments
 {
-	return (id)[[OFConcreteCountedSet alloc] initWithObject: firstObject
-						      arguments: arguments];
+    return (id)[[OFConcreteCountedSet alloc] initWithObject: firstObject
+                                                  arguments: arguments];
 }
 #ifdef __clang__
 # pragma clang diagnostic pop
@@ -89,129 +88,125 @@ OF_SINGLETON_METHODS
 @implementation OFCountedSet
 + (void)initialize
 {
-	if (self == [OFCountedSet class])
-		object_setClass((id)&placeholder,
-		    [OFPlaceholderCountedSet class]);
+    if (self == [OFCountedSet class])
+        object_setClass((id)&placeholder, [OFPlaceholderCountedSet class]);
 }
 
 + (instancetype)alloc
 {
-	if (self == [OFCountedSet class])
-		return (id)&placeholder;
+    if (self == [OFCountedSet class])
+        return (id)&placeholder;
 
-	return [super alloc];
+    return [super alloc];
 }
 
 - (size_t)countForObject: (id)object
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (OFString *)description
 {
-	OFMutableString *ret;
-	void *pool;
-	size_t i, count = self.count;
+    size_t count = self.count;
+    if (count == 0)
+        return @"{()}";
 
-	if (count == 0)
-		return @"{()}";
+    OFMutableString *ret = [OFMutableString stringWithString: @"{(\n"];
 
-	ret = [OFMutableString stringWithString: @"{(\n"];
+    void *pool = objc_autoreleasePoolPush();
 
-	pool = objc_autoreleasePoolPush();
+    size_t i = 0;
+    for (id object in self) {
+        void *pool2 = objc_autoreleasePoolPush();
 
-	i = 0;
-	for (id object in self) {
-		void *pool2 = objc_autoreleasePoolPush();
+        [ret appendString: [object description]];
+        [ret appendFormat: @": %zu", [self countForObject: object]];
 
-		[ret appendString: [object description]];
-		[ret appendFormat: @": %zu", [self countForObject: object]];
+        if (++i < count)
+            [ret appendString: @",\n"];
 
-		if (++i < count)
-			[ret appendString: @",\n"];
+        objc_autoreleasePoolPop(pool2);
+    }
+    [ret replaceOccurrencesOfString: @"\n" withString: @"\n\t"];
+    [ret appendString: @"\n)}"];
+    [ret makeImmutable];
 
-		objc_autoreleasePoolPop(pool2);
-	}
-	[ret replaceOccurrencesOfString: @"\n" withString: @"\n\t"];
-	[ret appendString: @"\n)}"];
-	[ret makeImmutable];
+    objc_autoreleasePoolPop(pool);
 
-	objc_autoreleasePoolPop(pool);
-
-	return ret;
+    return ret;
 }
 
 - (id)copy
 {
-	return [[OFCountedSet alloc] initWithSet: self];
+    return [[OFCountedSet alloc] initWithSet: self];
 }
 
 - (id)mutableCopy
 {
-	return [[OFCountedSet alloc] initWithSet: self];
+    return [[OFCountedSet alloc] initWithSet: self];
 }
 
 #ifdef OF_HAVE_BLOCKS
 - (void)enumerateObjectsAndCountUsingBlock: (OFCountedSetEnumerationBlock)block
 {
-	[self enumerateObjectsUsingBlock: ^ (id object, bool *stop) {
-		block(object, [self countForObject: object], stop);
-	}];
+    [self enumerateObjectsUsingBlock: ^ (id object, bool *stop) {
+        block(object, [self countForObject: object], stop);
+    }];
 }
 #endif
 
 - (void)minusSet: (OFSet *)set
 {
-	void *pool = objc_autoreleasePoolPush();
+    void *pool = objc_autoreleasePoolPush();
 
-	if ([set isKindOfClass: [OFCountedSet class]]) {
-		OFCountedSet *countedSet = (OFCountedSet *)set;
+    if ([set isKindOfClass: [OFCountedSet class]]) {
+        OFCountedSet *countedSet = (OFCountedSet *)set;
 
-		for (id object in countedSet) {
-			size_t count = [countedSet countForObject: object];
+        for (id object in countedSet) {
+            size_t count = [countedSet countForObject: object];
 
-			for (size_t i = 0; i < count; i++)
-				[self removeObject: object];
-		}
-	} else
-		for (id object in set)
-			[self removeObject: object];
+            for (size_t i = 0; i < count; i++)
+                [self removeObject: object];
+        }
+    } else
+        for (id object in set)
+            [self removeObject: object];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)unionSet: (OFSet *)set
 {
-	void *pool = objc_autoreleasePoolPush();
+    void *pool = objc_autoreleasePoolPush();
 
-	if ([set isKindOfClass: [OFCountedSet class]]) {
-		OFCountedSet *countedSet = (OFCountedSet *)set;
+    if ([set isKindOfClass: [OFCountedSet class]]) {
+        OFCountedSet *countedSet = (OFCountedSet *)set;
 
-		for (id object in countedSet) {
-			size_t count = [countedSet countForObject: object];
+        for (id object in countedSet) {
+            size_t count = [countedSet countForObject: object];
 
-			for (size_t i = 0; i < count; i++)
-				[self addObject: object];
-		}
-	} else
-		for (id object in set)
-			[self addObject: object];
+            for (size_t i = 0; i < count; i++)
+                [self addObject: object];
+        }
+    } else
+        for (id object in set)
+            [self addObject: object];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)removeAllObjects
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFSet *copy = objc_autorelease([self copy]);
+    void *pool = objc_autoreleasePoolPush();
+    OFSet *copy = objc_autorelease([self copy]);
 
-	for (id object in copy) {
-		size_t count = [self countForObject: object];
+    for (id object in copy) {
+        size_t count = [self countForObject: object];
 
-		for (size_t i = 0; i < count; i++)
-			[self removeObject: object];
-	}
+        for (size_t i = 0; i < count; i++)
+            [self removeObject: object];
+    }
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 @end

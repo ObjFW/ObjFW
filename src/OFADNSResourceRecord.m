@@ -23,85 +23,83 @@
 
 @implementation OFADNSResourceRecord
 - (instancetype)initWithName: (OFString *)name
-		    DNSClass: (OFDNSClass)DNSClass
-		  recordType: (OFDNSRecordType)recordType
-			 TTL: (uint32_t)TTL
+                    DNSClass: (OFDNSClass)DNSClass
+                  recordType: (OFDNSRecordType)recordType
+                         TTL: (uint32_t)TTL
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)initWithName: (OFString *)name
-		     address: (const OFSocketAddress *)address
-			 TTL: (uint32_t)TTL
+                     address: (const OFSocketAddress *)address
+                         TTL: (uint32_t)TTL
 {
-	self = [super initWithName: name
-			  DNSClass: OFDNSClassIN
-			recordType: OFDNSRecordTypeA
-			       TTL: TTL];
+    self = [super initWithName: name
+                      DNSClass: OFDNSClassIN
+                    recordType: OFDNSRecordTypeA
+                           TTL: TTL];
 
-	_address = *address;
+    _address = *address;
 
-	return self;
+    return self;
 }
 
 - (const OFSocketAddress *)address
 {
-	return &_address;
+    return &_address;
 }
 
 - (bool)isEqual: (id)object
 {
-	OFADNSResourceRecord *record;
+    if (object == self)
+        return true;
 
-	if (object == self)
-		return true;
+    if (![object isKindOfClass: [OFADNSResourceRecord class]])
+        return false;
 
-	if (![object isKindOfClass: [OFADNSResourceRecord class]])
-		return false;
+    OFADNSResourceRecord *record = object;
 
-	record = object;
+    if (record->_name != _name && ![record->_name isEqual: _name])
+        return false;
 
-	if (record->_name != _name && ![record->_name isEqual: _name])
-		return false;
+    if (record->_DNSClass != _DNSClass)
+        return false;
 
-	if (record->_DNSClass != _DNSClass)
-		return false;
+    if (record->_recordType != _recordType)
+        return false;
 
-	if (record->_recordType != _recordType)
-		return false;
+    if (!OFSocketAddressEqual(&record->_address, &_address))
+        return false;
 
-	if (!OFSocketAddressEqual(&record->_address, &_address))
-		return false;
-
-	return true;
+    return true;
 }
 
 - (unsigned long)hash
 {
-	unsigned long hash;
+    unsigned long hash;
 
-	OFHashInit(&hash);
+    OFHashInit(&hash);
 
-	OFHashAddHash(&hash, _name.hash);
-	OFHashAddByte(&hash, _DNSClass >> 8);
-	OFHashAddByte(&hash, _DNSClass);
-	OFHashAddByte(&hash, _recordType >> 8);
-	OFHashAddByte(&hash, _recordType);
-	OFHashAddHash(&hash, OFSocketAddressHash(&_address));
+    OFHashAddHash(&hash, _name.hash);
+    OFHashAddByte(&hash, _DNSClass >> 8);
+    OFHashAddByte(&hash, _DNSClass);
+    OFHashAddByte(&hash, _recordType >> 8);
+    OFHashAddByte(&hash, _recordType);
+    OFHashAddHash(&hash, OFSocketAddressHash(&_address));
 
-	OFHashFinalize(&hash);
+    OFHashFinalize(&hash);
 
-	return hash;
+    return hash;
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat:
-	    @"<%@:\n"
-	    @"\tName = %@\n"
-	    @"\tAddress = %@\n"
-	    @"\tTTL = %" PRIu32 "\n"
-	    @">",
-	    self.className, _name, OFSocketAddressString(&_address), _TTL];
+    return [OFString stringWithFormat:
+      @"<%@:\n"
+      @"\tName = %@\n"
+      @"\tAddress = %@\n"
+      @"\tTTL = %" PRIu32 "\n"
+      @">",
+      self.className, _name, OFSocketAddressString(&_address), _TTL];
 }
 @end

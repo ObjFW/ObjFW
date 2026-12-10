@@ -34,229 +34,229 @@
 @implementation OFConcreteMutableData
 + (void)initialize
 {
-	if (self == [OFConcreteMutableData class])
-		[self inheritMethodsFromClass: [OFConcreteData class]];
+    if (self == [OFConcreteMutableData class])
+        [self inheritMethodsFromClass: [OFConcreteData class]];
 }
 
 - (instancetype)initWithItemSize: (size_t)itemSize capacity: (size_t)capacity
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		if (itemSize == 0)
-			@throw [OFInvalidArgumentException exception];
+    @try {
+        if (itemSize == 0)
+            @throw [OFInvalidArgumentException exception];
 
-		_items = OFAllocMemory(capacity, itemSize);
-		_itemSize = itemSize;
-		_capacity = capacity;
-		_freeWhenDone = true;
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        _items = OFAllocMemory(capacity, itemSize);
+        _itemSize = itemSize;
+        _capacity = capacity;
+        _freeWhenDone = true;
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (instancetype)initWithItemsNoCopy: (void *)items
-			      count: (size_t)count
-			   itemSize: (size_t)itemSize
-		       freeWhenDone: (bool)freeWhenDone
+                              count: (size_t)count
+                           itemSize: (size_t)itemSize
+                       freeWhenDone: (bool)freeWhenDone
 {
-	self = [self initWithItems: items count: count itemSize: itemSize];
+    self = [self initWithItems: items count: count itemSize: itemSize];
 
-	if (freeWhenDone)
-		OFFreeMemory(items);
+    if (freeWhenDone)
+        OFFreeMemory(items);
 
-	return self;
+    return self;
 }
 
 - (void *)mutableItems
 {
-	return _items;
+    return _items;
 }
 
 - (void)addItem: (const void *)item
 {
-	if (SIZE_MAX - _count < 1)
-		@throw [OFOutOfRangeException exception];
+    if (SIZE_MAX - _count < 1)
+        @throw [OFOutOfRangeException exception];
 
-	if (_count + 1 > _capacity) {
-		_items = OFResizeMemory(_items, _count + 1, _itemSize);
-		_capacity = _count + 1;
-	}
+    if (_count + 1 > _capacity) {
+        _items = OFResizeMemory(_items, _count + 1, _itemSize);
+        _capacity = _count + 1;
+    }
 
-	OFCopyMemory(_items + _count * _itemSize, item, _itemSize);
+    OFCopyMemory(_items + _count * _itemSize, item, _itemSize);
 
-	_count++;
+    _count++;
 }
 
 - (void)addItems: (const void *)items count: (size_t)count
 {
-	if (count > SIZE_MAX - _count)
-		@throw [OFOutOfRangeException exception];
+    if (count > SIZE_MAX - _count)
+        @throw [OFOutOfRangeException exception];
 
-	if (_count + count > _capacity) {
-		_items = OFResizeMemory(_items, _count + count, _itemSize);
-		_capacity = _count + count;
-	}
+    if (_count + count > _capacity) {
+        _items = OFResizeMemory(_items, _count + count, _itemSize);
+        _capacity = _count + count;
+    }
 
-	OFCopyMemory(_items + _count * _itemSize, items, count * _itemSize);
-	_count += count;
+    OFCopyMemory(_items + _count * _itemSize, items, count * _itemSize);
+    _count += count;
 }
 
 - (void)insertItems: (const void *)items
-	    atIndex: (size_t)idx
-	      count: (size_t)count
+            atIndex: (size_t)idx
+              count: (size_t)count
 {
-	if (count > SIZE_MAX - _count || idx > _count)
-		@throw [OFOutOfRangeException exception];
+    if (count > SIZE_MAX - _count || idx > _count)
+        @throw [OFOutOfRangeException exception];
 
-	if (_count + count > _capacity) {
-		_items = OFResizeMemory(_items, _count + count, _itemSize);
-		_capacity = _count + count;
-	}
+    if (_count + count > _capacity) {
+        _items = OFResizeMemory(_items, _count + count, _itemSize);
+        _capacity = _count + count;
+    }
 
-	OFMoveMemory(_items + (idx + count) * _itemSize,
-	    _items + idx * _itemSize, (_count - idx) * _itemSize);
-	OFCopyMemory(_items + idx * _itemSize, items, count * _itemSize);
+    OFMoveMemory(_items + (idx + count) * _itemSize,
+      _items + idx * _itemSize, (_count - idx) * _itemSize);
+    OFCopyMemory(_items + idx * _itemSize, items, count * _itemSize);
 
-	_count += count;
+    _count += count;
 }
 
 - (void)insertItems: (const void *)items atIndexes: (OFIndexSet *)indexes
 {
-	const OFRange *ranges = indexes.of_ranges.items;
-	size_t rangeCount = indexes.of_ranges.count, count = _count;
+    const OFRange *ranges = indexes.of_ranges.items;
+    size_t rangeCount = indexes.of_ranges.count, count = _count;
 
-	for (size_t i = 0; i < rangeCount; i++) {
-		if (ranges[i].length > SIZE_MAX - count)
-			@throw [OFOutOfRangeException exception];
+    for (size_t i = 0; i < rangeCount; i++) {
+        if (ranges[i].length > SIZE_MAX - count)
+            @throw [OFOutOfRangeException exception];
 
-		count += ranges[i].length;
-	}
+        count += ranges[i].length;
+    }
 
-	if (count > _capacity) {
-		_items = OFResizeMemory(_items, count, _itemSize);
-		_capacity = count;
-	}
+    if (count > _capacity) {
+        _items = OFResizeMemory(_items, count, _itemSize);
+        _capacity = count;
+    }
 
-	for (size_t i = 0; i < rangeCount; i++) {
-		OFRange range = ranges[i];
+    for (size_t i = 0; i < rangeCount; i++) {
+        OFRange range = ranges[i];
 
-		if (range.location > _count)
-			@throw [OFOutOfRangeException exception];
+        if (range.location > _count)
+            @throw [OFOutOfRangeException exception];
 
-		OFMoveMemory(_items + OFEndOfRange(range) * _itemSize,
-		    _items + range.location * _itemSize,
-		    (_count - range.location) * _itemSize);
-		OFCopyMemory(_items + range.location * _itemSize, items,
-		    range.length * _itemSize);
+        OFMoveMemory(_items + OFEndOfRange(range) * _itemSize,
+          _items + range.location * _itemSize,
+          (_count - range.location) * _itemSize);
+        OFCopyMemory(_items + range.location * _itemSize, items,
+          range.length * _itemSize);
 
-		items = (char *)items + range.length * _itemSize;
-		_count += range.length;
-	}
+        items = (char *)items + range.length * _itemSize;
+        _count += range.length;
+    }
 }
 
 - (void)increaseCountBy: (size_t)count
 {
-	if (count > SIZE_MAX - _count)
-		@throw [OFOutOfRangeException exception];
+    if (count > SIZE_MAX - _count)
+        @throw [OFOutOfRangeException exception];
 
-	if (_count + count > _capacity) {
-		_items = OFResizeMemory(_items, _count + count, _itemSize);
-		_capacity = _count + count;
-	}
+    if (_count + count > _capacity) {
+        _items = OFResizeMemory(_items, _count + count, _itemSize);
+        _capacity = _count + count;
+    }
 
-	OFFillMemory(_items + _count * _itemSize, '\0', count * _itemSize);
-	_count += count;
+    OFFillMemory(_items + _count * _itemSize, '\0', count * _itemSize);
+    _count += count;
 }
 
 - (void)removeItemsInRange: (OFRange)range
 {
-	if (OFEndOfRange(range) > _count)
-		@throw [OFOutOfRangeException exception];
+    if (OFEndOfRange(range) > _count)
+        @throw [OFOutOfRangeException exception];
 
-	OFMoveMemory(_items + range.location * _itemSize,
-	    _items + OFEndOfRange(range) * _itemSize,
-	    (_count - range.location - range.length) * _itemSize);
+    OFMoveMemory(_items + range.location * _itemSize,
+      _items + OFEndOfRange(range) * _itemSize,
+      (_count - range.location - range.length) * _itemSize);
 
-	_count -= range.length;
-	@try {
-		_items = OFResizeMemory(_items, _count, _itemSize);
-		_capacity = _count;
-	} @catch (OFOutOfMemoryException *e) {
-		/* We don't really care, as we only made it smaller */
-	}
+    _count -= range.length;
+    @try {
+        _items = OFResizeMemory(_items, _count, _itemSize);
+        _capacity = _count;
+    } @catch (OFOutOfMemoryException *e) {
+        /* We don't really care, as we only made it smaller */
+    }
 }
 
 - (void)removeItemsAtIndexes: (OFIndexSet *)indexes
 {
-	void *pool = objc_autoreleasePoolPush();
-	const OFRange *ranges = indexes.of_ranges.items;
-	size_t count = indexes.of_ranges.count;
+    void *pool = objc_autoreleasePoolPush();
+    const OFRange *ranges = indexes.of_ranges.items;
+    size_t count = indexes.of_ranges.count;
 
-	if (count == 0) {
-		objc_autoreleasePoolPop(pool);
-		return;
-	}
+    if (count == 0) {
+        objc_autoreleasePoolPop(pool);
+        return;
+    }
 
-	for (size_t i = count; i > 0; i--) {
-		OFRange range = ranges[i - 1];
+    for (size_t i = count; i > 0; i--) {
+        OFRange range = ranges[i - 1];
 
-		if (OFEndOfRange(range) > _count)
-			@throw [OFOutOfRangeException exception];
+        if (OFEndOfRange(range) > _count)
+            @throw [OFOutOfRangeException exception];
 
-		OFMoveMemory(_items + range.location * _itemSize,
-		    _items + OFEndOfRange(range) * _itemSize,
-		    (_count - range.location - range.length) * _itemSize);
+        OFMoveMemory(_items + range.location * _itemSize,
+          _items + OFEndOfRange(range) * _itemSize,
+          (_count - range.location - range.length) * _itemSize);
 
-		_count -= range.length;
-	}
+        _count -= range.length;
+    }
 
-	@try {
-		_items = OFResizeMemory(_items, _count, _itemSize);
-		_capacity = _count;
-	} @catch (OFOutOfMemoryException *e) {
-		/* We don't really care, as we only made it smaller */
-	}
+    @try {
+        _items = OFResizeMemory(_items, _count, _itemSize);
+        _capacity = _count;
+    } @catch (OFOutOfMemoryException *e) {
+        /* We don't really care, as we only made it smaller */
+    }
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)removeLastItem
 {
-	if (_count == 0)
-		return;
+    if (_count == 0)
+        return;
 
-	_count--;
-	@try {
-		_items = OFResizeMemory(_items, _count, _itemSize);
-		_capacity = _count;
-	} @catch (OFOutOfMemoryException *e) {
-		/* We don't care, as we only made it smaller */
-	}
+    _count--;
+    @try {
+        _items = OFResizeMemory(_items, _count, _itemSize);
+        _capacity = _count;
+    } @catch (OFOutOfMemoryException *e) {
+        /* We don't care, as we only made it smaller */
+    }
 }
 
 - (void)removeAllItems
 {
-	OFFreeMemory(_items);
-	_items = NULL;
-	_count = 0;
-	_capacity = 0;
+    OFFreeMemory(_items);
+    _items = NULL;
+    _count = 0;
+    _capacity = 0;
 }
 
 - (void)makeImmutable
 {
-	if (_capacity != _count) {
-		@try {
-			_items = OFResizeMemory(_items, _count, _itemSize);
-			_capacity = _count;
-		} @catch (OFOutOfMemoryException *e) {
-			/* We don't care, as we only made it smaller */
-		}
-	}
+    if (_capacity != _count) {
+        @try {
+            _items = OFResizeMemory(_items, _count, _itemSize);
+            _capacity = _count;
+        } @catch (OFOutOfMemoryException *e) {
+            /* We don't care, as we only made it smaller */
+        }
+    }
 
-	object_setClass(self, [OFConcreteData class]);
+    object_setClass(self, [OFConcreteData class]);
 }
 @end

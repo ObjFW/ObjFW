@@ -28,7 +28,7 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFASN1BitString: OFPrimitiveASN1Value
 {
-	OF_RESERVE_IVARS(OFASN1BitString, 4)
+    OF_RESERVE_IVARS(OFASN1BitString, 4)
 }
 
 /**
@@ -43,7 +43,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Creates an ASN.1 BitString with the specified BitString value and
- *	  length.
+ *        length.
  *
  * @param bits The value of the BitString
  * @param bitCount The number of bits in the BitString
@@ -53,7 +53,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Creates an ASN.1 BitString with the specified BitString value and
- *	  length.
+ *        length.
  *
  * @param bits The value of the BitString
  * @param bitCount The number of bits in the BitString
@@ -62,13 +62,13 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased OFASN1BitString
  */
 + (instancetype)bitStringWithBits: (OFData *)bits
-			 bitCount: (size_t)bitCount
-			 tagClass: (OFASN1TagClass)tagClass
-			tagNumber: (OFASN1TagNumber)tagNumber;
+                         bitCount: (size_t)bitCount
+                         tagClass: (OFASN1TagClass)tagClass
+                        tagNumber: (OFASN1TagNumber)tagNumber;
 
 /**
  * @brief Initializes an already allocated ASN.1 BitString with the specified
- *	  BitString value and length.
+ *        BitString value and length.
  *
  * @param bits The value of the BitString
  * @param bitCount The number of bits in the BitString
@@ -78,7 +78,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated ASN.1 BitString with the specified
- *	  BitString value and length.
+ *        BitString value and length.
  *
  * @param bits The value of the BitString
  * @param bitCount The number of bits in the BitString
@@ -87,9 +87,9 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized OFASN1BitString
  */
 - (instancetype)initWithBits: (OFData *)bits
-		    bitCount: (size_t)bitCount
-		    tagClass: (OFASN1TagClass)tagClass
-		   tagNumber: (OFASN1TagNumber)tagNumber;
+                    bitCount: (size_t)bitCount
+                    tagClass: (OFASN1TagClass)tagClass
+                   tagNumber: (OFASN1TagNumber)tagNumber;
 @end
 
 OF_ASSUME_NONNULL_END

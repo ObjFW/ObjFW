@@ -25,32 +25,32 @@ OF_ASSUME_NONNULL_BEGIN
 
 @protocol OFAsyncIPSocketConnecting
 - (bool)of_createSocketForAddress: (const OFSocketAddress *)address
-			    errNo: (int *)errNo;
+                            errNo: (int *)errNo;
 - (bool)of_connectSocketToAddress: (const OFSocketAddress *)address
-			    errNo: (int *)errNo;
+                            errNo: (int *)errNo;
 - (void)of_closeSocket;
 @end
 
 @interface OFAsyncIPSocketConnector: OFObject <OFRunLoopConnectDelegate,
-    OFDNSResolverHostDelegate>
+  OFDNSResolverHostDelegate>
 {
-	id _socket;
-	OFString *_host;
-	uint16_t _port;
-	OFSocketAddressFamily _addressFamily;
-	id _Nullable _delegate;
-	id _Nullable _handler;
-	id _Nullable _exception;
-	OFData *_Nullable _socketAddresses;
-	size_t _socketAddressesIndex;
+    id _socket;
+    OFString *_host;
+    uint16_t _port;
+    OFSocketAddressFamily _addressFamily;
+    id _Nullable _delegate;
+    id _Nullable _handler;
+    id _Nullable _exception;
+    OFData *_Nullable _socketAddresses;
+    size_t _socketAddressesIndex;
 }
 
 - (instancetype)initWithSocket: (id)sock
-			  host: (OFString *)host
-			  port: (uint16_t)port
-		 addressFamily: (OFSocketAddressFamily)addressFamily
-		      delegate: (nullable id)delegate
-		       handler: (nullable id)handler;
+                          host: (OFString *)host
+                          port: (uint16_t)port
+                 addressFamily: (OFSocketAddressFamily)addressFamily
+                      delegate: (nullable id)delegate
+                       handler: (nullable id)handler;
 - (void)didConnect;
 - (void)tryNextAddressWithRunLoopMode: (OFRunLoopMode)runLoopMode;
 - (void)startWithRunLoopMode: (OFRunLoopMode)runLoopMode;

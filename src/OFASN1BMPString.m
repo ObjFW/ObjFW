@@ -29,78 +29,78 @@
 @implementation OFASN1BMPString
 - (instancetype)initWithString: (OFString *)string
 {
-	return [self initWithString: string
-			   tagClass: OFASN1TagClassUniversal
-			  tagNumber: OFASN1TagNumberBMPString];
+    return [self initWithString: string
+                       tagClass: OFASN1TagClassUniversal
+                      tagNumber: OFASN1TagNumberBMPString];
 }
 
 - (instancetype)initWithString: (OFString *)string
-		      tagClass: (OFASN1TagClass)tagClass
-		     tagNumber: (OFASN1TagNumber)tagNumber
+                      tagClass: (OFASN1TagClass)tagClass
+                     tagNumber: (OFASN1TagNumber)tagNumber
 {
-	void *pool = objc_autoreleasePoolPush();
+    void *pool = objc_autoreleasePoolPush();
 
-	OFData *DEREncodedContents;
-	@try {
-		const OFChar16 *UTF16String =
-		    [string UTF16StringWithByteOrder: OFByteOrderBigEndian];
-		DEREncodedContents = [OFData
-		    dataWithItems: UTF16String
-			    count: string.UTF16StringLength * 2];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    OFData *DEREncodedContents;
+    @try {
+        const OFChar16 *UTF16String =
+          [string UTF16StringWithByteOrder: OFByteOrderBigEndian];
+        DEREncodedContents =
+          [OFData dataWithItems: UTF16String
+                          count: string.UTF16StringLength * 2];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	self = [self initWithDEREncodedContents: DEREncodedContents
-				       tagClass: tagClass
-				      tagNumber: tagNumber];
+    self = [self initWithDEREncodedContents: DEREncodedContents
+                                   tagClass: tagClass
+                                  tagNumber: tagNumber];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return self;
+    return self;
 }
 
 - (instancetype)initWithDEREncodedContents: (OFData *)DEREncodedContents
-				  tagClass: (OFASN1TagClass)tagClass
-				 tagNumber: (OFASN1TagNumber)tagNumber
+                                  tagClass: (OFASN1TagClass)tagClass
+                                 tagNumber: (OFASN1TagNumber)tagNumber
 {
-	self = [super initWithDEREncodedContents: DEREncodedContents
-					tagClass: tagClass
-				       tagNumber: tagNumber];
+    self = [super initWithDEREncodedContents: DEREncodedContents
+                                    tagClass: tagClass
+                                   tagNumber: tagNumber];
 
-	@try {
-		if (DEREncodedContents.count % 2 != 0)
-			@throw [OFInvalidEncodingException exception];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        if (DEREncodedContents.count % 2 != 0)
+            @throw [OFInvalidEncodingException exception];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (OFString *)stringValue
 {
-	const void *items = _DEREncodedContents.items;
-	size_t count = _DEREncodedContents.count;
+    const void *items = _DEREncodedContents.items;
+    size_t count = _DEREncodedContents.count;
 
-	if ((uintptr_t)items % 2 == 0)
-		return [OFString stringWithUTF16String: items
-						length: count / 2
-					     byteOrder: OFByteOrderBigEndian];
+    if ((uintptr_t)items % 2 == 0)
+        return [OFString stringWithUTF16String: items
+                                        length: count / 2
+                                     byteOrder: OFByteOrderBigEndian];
 
-	OFChar16 *copy = OFAllocMemory(_DEREncodedContents.count / 2, 2);
-	OFString *ret;
-	@try {
-		OFCopyMemory(copy, items, count);
-		ret = [OFString stringWithUTF16String: copy
-					       length: count / 2
-					    byteOrder: OFByteOrderBigEndian];
-	} @finally {
-		OFFreeMemory(copy);
-	}
+    OFChar16 *copy = OFAllocMemory(_DEREncodedContents.count / 2, 2);
+    OFString *ret;
+    @try {
+        OFCopyMemory(copy, items, count);
+        ret = [OFString stringWithUTF16String: copy
+                                       length: count / 2
+                                    byteOrder: OFByteOrderBigEndian];
+    } @finally {
+        OFFreeMemory(copy);
+    }
 
-	return ret;
+    return ret;
 }
 @end

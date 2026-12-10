@@ -36,15 +36,15 @@
 # import <objc/runtime.h>
 
 struct {
-	struct class *isa, *superclass;
-	const char *name;
-	long version, info, instanceSize;
-	struct ivar_list *ivars;
-	struct method_list **methodList;
-	struct cache *cache;
-	struct protocol_list *protocols;
-	const char *iVarLayout;
-	struct class_ext *ext;
+    struct class *isa, *superclass;
+    const char *name;
+    long version, info, instanceSize;
+    struct ivar_list *ivars;
+    struct method_list **methodList;
+    struct cache *cache;
+    struct protocol_list *protocols;
+    const char *iVarLayout;
+    struct class_ext *ext;
 } _OFConstantStringClassReference;
 #endif
 
@@ -54,7 +54,7 @@ struct {
 @implementation OFConstantUTF8String
 + (instancetype)alloc
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 OF_SINGLETON_METHODS
@@ -64,61 +64,59 @@ OF_SINGLETON_METHODS
 + (void)load
 {
 #if defined(OF_APPLE_RUNTIME) && !defined(__OBJC2__)
-	/*
-	 * objc_setFutureClass suddenly stopped working as OFConstantString
-	 * became more complex. So the only solution is to make
-	 * _OFConstantStringClassReference the actual class, but there is no
-	 * objc_initializeClassPair in 10.5. However, objc_allocateClassPair
-	 * does not register the new class with the subclass in the ObjC1
-	 * runtime like the ObjC2 runtime does, so this workaround should be
-	 * fine.
-	 */
-	Class class;
+    /*
+     * objc_setFutureClass suddenly stopped working as OFConstantString became
+     * more complex. So the only solution is to make
+     * _OFConstantStringClassReference the actual class, but there is no
+     * objc_initializeClassPair in 10.5. However, objc_allocateClassPair does
+     * not register the new class with the subclass in the ObjC1 runtime like
+     * the ObjC2 runtime does, so this workaround should be fine.
+     */
+    Class class;
 
-	if ((class = objc_allocateClassPair(self, "OFConstantString_hack",
-	    0)) == NULL)
-		@throw [OFInitializationFailedException
-		    exceptionWithClass: self];
-	OFCopyMemory(&_OFConstantStringClassReference, class,
-	    sizeof(_OFConstantStringClassReference));
-	free(class);
-	objc_registerClassPair((Class)&_OFConstantStringClassReference);
+    if ((class = objc_allocateClassPair(self, "OFConstantString_hack", 0)) ==
+      NULL)
+        @throw [OFInitializationFailedException exceptionWithClass: self];
+    OFCopyMemory(&_OFConstantStringClassReference, class,
+      sizeof(_OFConstantStringClassReference));
+    free(class);
+    objc_registerClassPair((Class)&_OFConstantStringClassReference);
 #endif
 }
 
 - (void)finishInitialization
 {
-	@synchronized (self) {
-		struct _OFUTF8StringIvars *ivars;
-		bool containsNull;
+    @synchronized (self) {
+        struct _OFUTF8StringIvars *ivars;
+        bool containsNull;
 
-		if ([self isMemberOfClass: [OFConstantUTF8String class]])
-			return;
+        if ([self isMemberOfClass: [OFConstantUTF8String class]])
+            return;
 
-		ivars = OFAllocZeroedMemory(1, sizeof(*ivars));
-		ivars->cString = _cString;
-		ivars->cStringLength = _cStringLength;
+        ivars = OFAllocZeroedMemory(1, sizeof(*ivars));
+        ivars->cString = _cString;
+        ivars->cStringLength = _cStringLength;
 
-		switch (_OFUTF8StringCheck(ivars->cString, ivars->cStringLength,
-		    &ivars->length, &containsNull)) {
-		case 1:
-			ivars->isUTF8 = true;
-			break;
-		case -1:
-			OFFreeMemory(ivars);
-			@throw [OFInvalidEncodingException exception];
-		}
+        switch (_OFUTF8StringCheck(ivars->cString, ivars->cStringLength,
+          &ivars->length, &containsNull)) {
+        case 1:
+            ivars->isUTF8 = true;
+            break;
+        case -1:
+            OFFreeMemory(ivars);
+            @throw [OFInvalidEncodingException exception];
+        }
 
-		ivars->containsNull = containsNull;
+        ivars->containsNull = containsNull;
 
-		_cString = (char *)ivars;
-		object_setClass(self, [OFConstantUTF8String class]);
-	}
+        _cString = (char *)ivars;
+        object_setClass(self, [OFConstantUTF8String class]);
+    }
 }
 
 + (instancetype)alloc
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 OF_SINGLETON_METHODS
@@ -131,523 +129,521 @@ OF_SINGLETON_METHODS
 /* From protocol OFCopying */
 - (id)copy
 {
-	[self finishInitialization];
-	return [self copy];
+    [self finishInitialization];
+    return [self copy];
 }
 
 /* From protocol OFMutableCopying */
 - (id)mutableCopy
 {
-	[self finishInitialization];
-	return [self mutableCopy];
+    [self finishInitialization];
+    return [self mutableCopy];
 }
 
 /* From protocol OFComparing,  but overridden in OFString */
 - (OFComparisonResult)compare: (OFString *)string
 {
-	[self finishInitialization];
-	return [self compare: string];
+    [self finishInitialization];
+    return [self compare: string];
 }
 
 /* From OFObject, but reimplemented in OFString */
 - (bool)isEqual: (id)object
 {
-	[self finishInitialization];
-	return [self isEqual: object];
+    [self finishInitialization];
+    return [self isEqual: object];
 }
 
 - (unsigned long)hash
 {
-	[self finishInitialization];
-	return self.hash;
+    [self finishInitialization];
+    return self.hash;
 }
 
 - (OFString *)description
 {
-	[self finishInitialization];
-	return self.description;
+    [self finishInitialization];
+    return self.description;
 }
 
 /* From OFString */
 - (const char *)UTF8String
 {
-	[self finishInitialization];
-	return self.UTF8String;
+    [self finishInitialization];
+    return self.UTF8String;
 }
 
 - (size_t)getCString: (char *)cString_
-	   maxLength: (size_t)maxLength
-	    encoding: (OFStringEncoding)encoding
+           maxLength: (size_t)maxLength
+            encoding: (OFStringEncoding)encoding
 {
-	[self finishInitialization];
-	return [self getCString: cString_
-		      maxLength: maxLength
-		       encoding: encoding];
+    [self finishInitialization];
+    return [self getCString: cString_ maxLength: maxLength encoding: encoding];
 }
 
 - (const char *)cStringWithEncoding: (OFStringEncoding)encoding
 {
-	[self finishInitialization];
-	return [self cStringWithEncoding: encoding];
+    [self finishInitialization];
+    return [self cStringWithEncoding: encoding];
 }
 
 - (size_t)length
 {
-	[self finishInitialization];
-	return self.length;
+    [self finishInitialization];
+    return self.length;
 }
 
 - (size_t)UTF8StringLength
 {
-	[self finishInitialization];
-	return self.UTF8StringLength;
+    [self finishInitialization];
+    return self.UTF8StringLength;
 }
 
 - (size_t)cStringLengthWithEncoding: (OFStringEncoding)encoding
 {
-	[self finishInitialization];
-	return [self cStringLengthWithEncoding: encoding];
+    [self finishInitialization];
+    return [self cStringLengthWithEncoding: encoding];
 }
 
 - (OFComparisonResult)caseInsensitiveCompare: (OFString *)string
 {
-	[self finishInitialization];
-	return [self caseInsensitiveCompare: string];
+    [self finishInitialization];
+    return [self caseInsensitiveCompare: string];
 }
 
 - (OFUnichar)characterAtIndex: (size_t)idx
 {
-	[self finishInitialization];
-	return [self characterAtIndex: idx];
+    [self finishInitialization];
+    return [self characterAtIndex: idx];
 }
 
 - (void)getCharacters: (OFUnichar *)buffer inRange: (OFRange)range
 {
-	[self finishInitialization];
-	[self getCharacters: buffer inRange: range];
+    [self finishInitialization];
+    [self getCharacters: buffer inRange: range];
 }
 
 - (OFRange)rangeOfString: (OFString *)string
 {
-	[self finishInitialization];
-	return [self rangeOfString: string];
+    [self finishInitialization];
+    return [self rangeOfString: string];
 }
 
 - (OFRange)rangeOfString: (OFString *)string
-		 options: (OFStringSearchOptions)options
+                 options: (OFStringSearchOptions)options
 {
-	[self finishInitialization];
-	return [self rangeOfString: string options: options];
+    [self finishInitialization];
+    return [self rangeOfString: string options: options];
 }
 
 - (OFRange)rangeOfString: (OFString *)string
-		 options: (OFStringSearchOptions)options
-		   range: (OFRange)range
+                 options: (OFStringSearchOptions)options
+                   range: (OFRange)range
 {
-	[self finishInitialization];
-	return [self rangeOfString: string options: options range: range];
+    [self finishInitialization];
+    return [self rangeOfString: string options: options range: range];
 }
 
 - (OFRange)rangeOfCharacterFromSet: (OFCharacterSet *)characterSet
 {
-	[self finishInitialization];
-	return [self rangeOfCharacterFromSet: characterSet];
+    [self finishInitialization];
+    return [self rangeOfCharacterFromSet: characterSet];
 }
 
 - (OFRange)rangeOfCharacterFromSet: (OFCharacterSet *)characterSet
-			   options: (OFStringSearchOptions)options
+                           options: (OFStringSearchOptions)options
 {
-	[self finishInitialization];
-	return [self rangeOfCharacterFromSet: characterSet options: options];
+    [self finishInitialization];
+    return [self rangeOfCharacterFromSet: characterSet options: options];
 }
 
 - (OFRange)rangeOfCharacterFromSet: (OFCharacterSet *)characterSet
-			   options: (OFStringSearchOptions)options
-			     range: (OFRange)range
+                           options: (OFStringSearchOptions)options
+                             range: (OFRange)range
 {
-	[self finishInitialization];
-	return [self rangeOfCharacterFromSet: characterSet
-				     options: options
-				       range: range];
+    [self finishInitialization];
+    return [self rangeOfCharacterFromSet: characterSet
+                                 options: options
+                                   range: range];
 }
 
 - (bool)containsString: (OFString *)string
 {
-	[self finishInitialization];
-	return [self containsString: string];
+    [self finishInitialization];
+    return [self containsString: string];
 }
 
 - (OFString *)substringFromIndex: (size_t)idx
 {
-	[self finishInitialization];
-	return [self substringFromIndex: idx];
+    [self finishInitialization];
+    return [self substringFromIndex: idx];
 }
 
 - (OFString *)substringToIndex: (size_t)idx
 {
-	[self finishInitialization];
-	return [self substringToIndex: idx];
+    [self finishInitialization];
+    return [self substringToIndex: idx];
 }
 
 - (OFString *)substringWithRange: (OFRange)range
 {
-	[self finishInitialization];
-	return [self substringWithRange: range];
+    [self finishInitialization];
+    return [self substringWithRange: range];
 }
 
 - (OFString *)stringByAppendingString: (OFString *)string
 {
-	[self finishInitialization];
-	return [self stringByAppendingString: string];
+    [self finishInitialization];
+    return [self stringByAppendingString: string];
 }
 
 - (OFString *)stringByAppendingFormat: (OFConstantString *)format
-			    arguments: (va_list)arguments
+                            arguments: (va_list)arguments
 {
-	[self finishInitialization];
-	return [self stringByAppendingFormat: format arguments: arguments];
+    [self finishInitialization];
+    return [self stringByAppendingFormat: format arguments: arguments];
 }
 
 - (OFString *)stringByAppendingPathComponent: (OFString *)component
 {
-	[self finishInitialization];
-	return [self stringByAppendingPathComponent: component];
+    [self finishInitialization];
+    return [self stringByAppendingPathComponent: component];
 }
 
 - (OFString *)stringByAppendingPathExtension: (OFString *)extension
 {
-	[self finishInitialization];
-	return [self stringByAppendingPathExtension: extension];
+    [self finishInitialization];
+    return [self stringByAppendingPathExtension: extension];
 }
 
 - (OFString *)stringByReplacingOccurrencesOfString: (OFString *)string
-					withString: (OFString *)replacement
+                                        withString: (OFString *)replacement
 {
-	[self finishInitialization];
-	return [self stringByReplacingOccurrencesOfString: string
-					       withString: replacement];
+    [self finishInitialization];
+    return [self stringByReplacingOccurrencesOfString: string
+                                           withString: replacement];
 }
 
 - (OFString *)stringByReplacingOccurrencesOfString: (OFString *)string
-					withString: (OFString *)replacement
-					   options: (int)options
-					     range: (OFRange)range
+                                        withString: (OFString *)replacement
+                                           options: (int)options
+                                             range: (OFRange)range
 {
-	[self finishInitialization];
-	return [self stringByReplacingOccurrencesOfString: string
-					       withString: replacement
-						  options: options
-						    range: range];
+    [self finishInitialization];
+    return [self stringByReplacingOccurrencesOfString: string
+                                           withString: replacement
+                                              options: options
+                                                range: range];
 }
 
 - (OFString *)uppercaseString
 {
-	[self finishInitialization];
-	return self.uppercaseString;
+    [self finishInitialization];
+    return self.uppercaseString;
 }
 
 - (OFString *)lowercaseString
 {
-	[self finishInitialization];
-	return self.lowercaseString;
+    [self finishInitialization];
+    return self.lowercaseString;
 }
 
 - (OFString *)capitalizedString
 {
-	[self finishInitialization];
-	return self.capitalizedString;
+    [self finishInitialization];
+    return self.capitalizedString;
 }
 
 - (OFString *)stringByDeletingLeadingWhitespaces
 {
-	[self finishInitialization];
-	return self.stringByDeletingLeadingWhitespaces;
+    [self finishInitialization];
+    return self.stringByDeletingLeadingWhitespaces;
 }
 
 - (OFString *)stringByDeletingTrailingWhitespaces
 {
-	[self finishInitialization];
-	return self.stringByDeletingTrailingWhitespaces;
+    [self finishInitialization];
+    return self.stringByDeletingTrailingWhitespaces;
 }
 
 - (OFString *)stringByDeletingEnclosingWhitespaces
 {
-	[self finishInitialization];
-	return self.stringByDeletingEnclosingWhitespaces;
+    [self finishInitialization];
+    return self.stringByDeletingEnclosingWhitespaces;
 }
 
 - (bool)hasPrefix: (OFString *)prefix
 {
-	[self finishInitialization];
-	return [self hasPrefix: prefix];
+    [self finishInitialization];
+    return [self hasPrefix: prefix];
 }
 
 - (bool)hasSuffix: (OFString *)suffix
 {
-	[self finishInitialization];
-	return [self hasSuffix: suffix];
+    [self finishInitialization];
+    return [self hasSuffix: suffix];
 }
 
 - (OFArray *)componentsSeparatedByString: (OFString *)delimiter
 {
-	[self finishInitialization];
-	return [self componentsSeparatedByString: delimiter];
+    [self finishInitialization];
+    return [self componentsSeparatedByString: delimiter];
 }
 
 - (OFArray *)componentsSeparatedByString: (OFString *)delimiter
-				 options: (OFStringSeparationOptions)options
+                                 options: (OFStringSeparationOptions)options
 {
-	[self finishInitialization];
-	return [self componentsSeparatedByString: delimiter options: options];
+    [self finishInitialization];
+    return [self componentsSeparatedByString: delimiter options: options];
 }
 
 - (OFArray *)
-    componentsSeparatedByCharactersInSet: (OFCharacterSet *)characterSet
+  componentsSeparatedByCharactersInSet: (OFCharacterSet *)characterSet
 {
-	[self finishInitialization];
-	return [self componentsSeparatedByCharactersInSet: characterSet];
+    [self finishInitialization];
+    return [self componentsSeparatedByCharactersInSet: characterSet];
 }
 
 - (OFArray *)
-    componentsSeparatedByCharactersInSet: (OFCharacterSet *)characterSet
-				 options: (OFStringSeparationOptions)options
+  componentsSeparatedByCharactersInSet: (OFCharacterSet *)characterSet
+                               options: (OFStringSeparationOptions)options
 {
-	[self finishInitialization];
-	return [self componentsSeparatedByCharactersInSet: characterSet
-						  options: options];
+    [self finishInitialization];
+    return [self componentsSeparatedByCharactersInSet: characterSet
+                                              options: options];
 }
 
 - (OFArray *)pathComponents
 {
-	[self finishInitialization];
-	return self.pathComponents;
+    [self finishInitialization];
+    return self.pathComponents;
 }
 
 - (OFString *)lastPathComponent
 {
-	[self finishInitialization];
-	return self.lastPathComponent;
+    [self finishInitialization];
+    return self.lastPathComponent;
 }
 
 - (OFString *)stringByDeletingLastPathComponent
 {
-	[self finishInitialization];
-	return self.stringByDeletingLastPathComponent;
+    [self finishInitialization];
+    return self.stringByDeletingLastPathComponent;
 }
 
 - (signed char)charValue
 {
-	[self finishInitialization];
-	return self.charValue;
+    [self finishInitialization];
+    return self.charValue;
 }
 
 - (signed char)charValueWithBase: (unsigned char)base
 {
-	[self finishInitialization];
-	return [self charValueWithBase: base];
+    [self finishInitialization];
+    return [self charValueWithBase: base];
 }
 
 - (short)shortValue
 {
-	[self finishInitialization];
-	return self.shortValue;
+    [self finishInitialization];
+    return self.shortValue;
 }
 
 - (short)shortValueWithBase: (unsigned char)base
 {
-	[self finishInitialization];
-	return [self shortValueWithBase: base];
+    [self finishInitialization];
+    return [self shortValueWithBase: base];
 }
 
 - (int)intValue
 {
-	[self finishInitialization];
-	return self.intValue;
+    [self finishInitialization];
+    return self.intValue;
 }
 
 - (int)intValueWithBase: (unsigned char)base
 {
-	[self finishInitialization];
-	return [self intValueWithBase: base];
+    [self finishInitialization];
+    return [self intValueWithBase: base];
 }
 
 - (long)longValue
 {
-	[self finishInitialization];
-	return self.longValue;
+    [self finishInitialization];
+    return self.longValue;
 }
 
 - (long)longValueWithBase: (unsigned char)base
 {
-	[self finishInitialization];
-	return [self longValueWithBase: base];
+    [self finishInitialization];
+    return [self longValueWithBase: base];
 }
 
 - (long long)longLongValue
 {
-	[self finishInitialization];
-	return self.longLongValue;
+    [self finishInitialization];
+    return self.longLongValue;
 }
 
 - (long long)longLongValueWithBase: (unsigned char)base
 {
-	[self finishInitialization];
-	return [self longLongValueWithBase: base];
+    [self finishInitialization];
+    return [self longLongValueWithBase: base];
 }
 
 - (unsigned char)unsignedCharValue
 {
-	[self finishInitialization];
-	return self.unsignedCharValue;
+    [self finishInitialization];
+    return self.unsignedCharValue;
 }
 
 - (unsigned char)unsignedCharValueWithBase: (unsigned char)base
 {
-	[self finishInitialization];
-	return [self unsignedCharValueWithBase: base];
+    [self finishInitialization];
+    return [self unsignedCharValueWithBase: base];
 }
 
 - (unsigned short)unsignedShortValue
 {
-	[self finishInitialization];
-	return self.unsignedShortValue;
+    [self finishInitialization];
+    return self.unsignedShortValue;
 }
 
 - (unsigned short)unsignedShortValueWithBase: (unsigned char)base
 {
-	[self finishInitialization];
-	return [self unsignedShortValueWithBase: base];
+    [self finishInitialization];
+    return [self unsignedShortValueWithBase: base];
 }
 
 - (unsigned int)unsignedIntValue
 {
-	[self finishInitialization];
-	return self.unsignedIntValue;
+    [self finishInitialization];
+    return self.unsignedIntValue;
 }
 
 - (unsigned int)unsignedIntValueWithBase: (unsigned char)base
 {
-	[self finishInitialization];
-	return [self unsignedIntValueWithBase: base];
+    [self finishInitialization];
+    return [self unsignedIntValueWithBase: base];
 }
 
 - (unsigned long)unsignedLongValue
 {
-	[self finishInitialization];
-	return self.unsignedLongValue;
+    [self finishInitialization];
+    return self.unsignedLongValue;
 }
 
 - (unsigned long)unsignedLongValueWithBase: (unsigned char)base
 {
-	[self finishInitialization];
-	return [self unsignedLongValueWithBase: base];
+    [self finishInitialization];
+    return [self unsignedLongValueWithBase: base];
 }
 
 - (unsigned long long)unsignedLongLongValue
 {
-	[self finishInitialization];
-	return self.unsignedLongLongValue;
+    [self finishInitialization];
+    return self.unsignedLongLongValue;
 }
 
 - (unsigned long long)unsignedLongLongValueWithBase: (unsigned char)base
 {
-	[self finishInitialization];
-	return [self unsignedLongLongValueWithBase: base];
+    [self finishInitialization];
+    return [self unsignedLongLongValueWithBase: base];
 }
 
 - (float)floatValue
 {
-	[self finishInitialization];
-	return self.floatValue;
+    [self finishInitialization];
+    return self.floatValue;
 }
 
 - (double)doubleValue
 {
-	[self finishInitialization];
-	return self.doubleValue;
+    [self finishInitialization];
+    return self.doubleValue;
 }
 
 - (const OFUnichar *)characters
 {
-	[self finishInitialization];
-	return self.characters;
+    [self finishInitialization];
+    return self.characters;
 }
 
 - (const OFChar16 *)UTF16String
 {
-	[self finishInitialization];
-	return self.UTF16String;
+    [self finishInitialization];
+    return self.UTF16String;
 }
 
 - (const OFChar16 *)UTF16StringWithByteOrder: (OFByteOrder)byteOrder
 {
-	[self finishInitialization];
-	return [self UTF16StringWithByteOrder: byteOrder];
+    [self finishInitialization];
+    return [self UTF16StringWithByteOrder: byteOrder];
 }
 
 - (size_t)UTF16StringLength
 {
-	[self finishInitialization];
-	return self.UTF16StringLength;
+    [self finishInitialization];
+    return self.UTF16StringLength;
 }
 
 - (const OFChar32 *)UTF32String
 {
-	[self finishInitialization];
-	return self.UTF32String;
+    [self finishInitialization];
+    return self.UTF32String;
 }
 
 - (const OFChar32 *)UTF32StringWithByteOrder: (OFByteOrder)byteOrder
 {
-	[self finishInitialization];
-	return [self UTF32StringWithByteOrder: byteOrder];
+    [self finishInitialization];
+    return [self UTF32StringWithByteOrder: byteOrder];
 }
 
 - (OFData *)dataWithEncoding: (OFStringEncoding)encoding
 {
-	[self finishInitialization];
-	return [self dataWithEncoding: encoding];
+    [self finishInitialization];
+    return [self dataWithEncoding: encoding];
 }
 
 #ifdef OF_WINDOWS
 - (OFString *)stringByExpandingWindowsEnvironmentStrings
 {
-	[self finishInitialization];
-	return self.stringByExpandingWindowsEnvironmentStrings;
+    [self finishInitialization];
+    return self.stringByExpandingWindowsEnvironmentStrings;
 }
 #endif
 
 #ifdef OF_HAVE_FILES
 - (void)writeToFile: (OFString *)path
 {
-	[self finishInitialization];
-	[self writeToFile: path];
+    [self finishInitialization];
+    [self writeToFile: path];
 }
 
 - (void)writeToFile: (OFString *)path encoding: (OFStringEncoding)encoding
 {
-	[self finishInitialization];
-	[self writeToFile: path encoding: encoding];
+    [self finishInitialization];
+    [self writeToFile: path encoding: encoding];
 }
 #endif
 
 - (void)writeToIRI: (OFIRI *)IRI
 {
-	[self finishInitialization];
-	[self writeToIRI: IRI];
+    [self finishInitialization];
+    [self writeToIRI: IRI];
 }
 
 - (void)writeToIRI: (OFIRI *)IRI encoding: (OFStringEncoding)encoding
 {
-	[self finishInitialization];
-	[self writeToIRI: IRI encoding: encoding];
+    [self finishInitialization];
+    [self writeToIRI: IRI encoding: encoding];
 }
 
 #ifdef OF_HAVE_BLOCKS
 - (void)enumerateLinesUsingBlock: (OFStringLineEnumerationBlock)block
 {
-	[self finishInitialization];
-	[self enumerateLinesUsingBlock: block];
+    [self finishInitialization];
+    [self enumerateLinesUsingBlock: block];
 }
 #endif
 @end

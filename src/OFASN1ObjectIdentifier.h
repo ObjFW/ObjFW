@@ -29,7 +29,7 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFASN1ObjectIdentifier: OFPrimitiveASN1Value
 {
-	OF_RESERVE_IVARS(OFASN1ObjectIdentifier, 4)
+    OF_RESERVE_IVARS(OFASN1ObjectIdentifier, 4)
 }
 
 /**
@@ -44,20 +44,20 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Registers the specified name for identifiers with the specified
- *	  OBJECT IDENTIFIER string value.
+ *        OBJECT IDENTIFIER string value.
  *
  * @param name The name to register for identifiers with the specified OBJECT
- *	       IDENTIFIER string value
+ *             IDENTIFIER string value
  * @param stringValue The string value for which to register the name
  */
 + (void)registerName: (OFString *)name forStringValue: (OFString *)stringValue;
 
 /**
  * @brief Returns the name for identifiers with the specified OBJECT IDENTIFIER
- *	  string value.
+ *        string value.
  *
  * @return The name for identifiers with the specified OBJECT IDENTIFIER string
- *	   value.
+ *         value.
  */
 + (nullable OFString *)nameForStringValue: (OFString *)stringValue;
 
@@ -78,8 +78,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased OFASN1ObjectIdentifier
  */
 + (instancetype)identifierWithArcs: (OFArray OF_GENERIC(OFNumber *) *)arcs
-			  tagClass: (OFASN1TagClass)tagClass
-			 tagNumber: (OFASN1TagNumber)tagNumber;
+                          tagClass: (OFASN1TagClass)tagClass
+                         tagNumber: (OFASN1TagNumber)tagNumber;
 
 /**
  * @brief Creates an ASN.1 OBJECT IDENTIFIER with the specified string.
@@ -98,12 +98,12 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased OFASN1ObjectIdentifier
  */
 + (instancetype)identifierWithString: (OFString *)string
-			    tagClass: (OFASN1TagClass)tagClass
-			   tagNumber: (OFASN1TagNumber)tagNumber;
+                            tagClass: (OFASN1TagClass)tagClass
+                           tagNumber: (OFASN1TagNumber)tagNumber;
 
 /**
  * @brief Initializes an already allocated ASN.1 OBJECT IDENTIFIER with the
- *	  specified arcs.
+ *        specified arcs.
  *
  * @param arcs The arcs of the ASN.1 OBJECT IDENTIFIER
  * @return An initialized OFASN1ObjectIdentifier
@@ -112,7 +112,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated ASN.1 OBJECT IDENTIFIER with the
- *	  specified arcs.
+ *        specified arcs.
  *
  * @param arcs The arcs of the ASN.1 OBJECT IDENTIFIER
  * @param tagClass The tag class of the value's type
@@ -120,12 +120,12 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized OFASN1ObjectIdentifier
  */
 - (instancetype)initWithArcs: (OFArray OF_GENERIC(OFNumber *) *)arcs
-		    tagClass: (OFASN1TagClass)tagClass
-		   tagNumber: (OFASN1TagNumber)tagNumber;
+                    tagClass: (OFASN1TagClass)tagClass
+                   tagNumber: (OFASN1TagNumber)tagNumber;
 
 /**
  * @brief Initializes an already allocated ASN.1 OBJECT IDENTIFIER with the
- *	  specified string.
+ *        specified string.
  *
  * @param string The string value of the ASN.1 OBJECT IDENTIFIER
  * @return An initialized OFASN1ObjectIdentifier
@@ -134,7 +134,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated ASN.1 OBJECT IDENTIFIER with the
- *	  specified string.
+ *        specified string.
  *
  * @param string The string value of the ASN.1 OBJECT IDENTIFIER
  * @param tagClass The tag class of the value's type
@@ -142,8 +142,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized OFASN1ObjectIdentifier
  */
 - (instancetype)initWithString: (OFString *)string
-		      tagClass: (OFASN1TagClass)tagClass
-		     tagNumber: (OFASN1TagNumber)tagNumber;
+                      tagClass: (OFASN1TagClass)tagClass
+                     tagNumber: (OFASN1TagNumber)tagNumber;
 @end
 
 OF_ASSUME_NONNULL_END

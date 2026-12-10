@@ -25,7 +25,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 @interface OFConcreteMutableDictionary: OFMutableDictionary
 {
-	OFMapTable *_mapTable;
+    OFMapTable *_mapTable;
 }
 @end
 

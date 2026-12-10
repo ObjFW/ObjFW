@@ -28,14 +28,14 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFASN1Set: OFConstructedASN1Value
 {
-	OF_RESERVE_IVARS(OFASN1Set, 4)
+    OF_RESERVE_IVARS(OFASN1Set, 4)
 }
 
 /**
  * @brief The components of the Set.
  */
-@property (readonly, nonatomic) OFCountedSet OF_GENERIC(OF_KINDOF(
-    OFASN1Value *)) *componentSet;
+@property (readonly, nonatomic)
+  OFCountedSet OF_GENERIC(OF_KINDOF(OFASN1Value *)) *componentSet;
 
 /**
  * @brief Creates a Set with the specified components.
@@ -43,8 +43,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @param componentSet The components of the Set
  * @return A new, autoreleased OFASN1Set
  */
-+ (instancetype)valueWithComponentSet:
-    (OFCountedSet OF_GENERIC(OF_KINDOF(OFASN1Value *)) *)componentSet;
++ (instancetype)valueWithComponentSet: (OFCountedSet OF_GENERIC(OF_KINDOF(
+                                         OFASN1Value *)) *)componentSet;
 
 /**
  * @brief Creates a Set with the specified components.
@@ -55,9 +55,9 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased OFASN1Set
  */
 + (instancetype)valueWithComponentSet: (OFCountedSet OF_GENERIC(OF_KINDOF(
-					   OFASN1Value *)) *)componentSet
-			     tagClass: (OFASN1TagClass)tagClass
-			    tagNumber: (OFASN1TagNumber)tagNumber;
+                                         OFASN1Value *)) *)componentSet
+                             tagClass: (OFASN1TagClass)tagClass
+                            tagNumber: (OFASN1TagNumber)tagNumber;
 
 /**
  * @brief Initializes an already allocated Set with the specified components.
@@ -65,8 +65,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @param componentSet The components of the Set
  * @return An initialized OFASN1Set
  */
-- (instancetype)initWithComponentSet:
-    (OFCountedSet OF_GENERIC(OF_KINDOF(OFASN1Value *)) *)componentSet;
+- (instancetype)initWithComponentSet: (OFCountedSet OF_GENERIC(OF_KINDOF(
+                                        OFASN1Value *)) *)componentSet;
 
 /**
  * @brief Initializes an already allocated Set with the specified components.
@@ -77,9 +77,9 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized OFASN1Set
  */
 - (instancetype)initWithComponentSet: (OFCountedSet OF_GENERIC(OF_KINDOF(
-					  OFASN1Value *)) *)componentSet
-			    tagClass: (OFASN1TagClass)tagClass
-			   tagNumber: (OFASN1TagNumber)tagNumber;
+                                        OFASN1Value *)) *)componentSet
+                            tagClass: (OFASN1TagClass)tagClass
+                           tagNumber: (OFASN1TagNumber)tagNumber;
 @end
 
 OF_ASSUME_NONNULL_END

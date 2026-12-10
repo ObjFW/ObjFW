@@ -31,7 +31,7 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFCharacterSet: OFObject
 {
-	OF_RESERVE_IVARS(OFCharacterSet, 4)
+    OF_RESERVE_IVARS(OFCharacterSet, 4)
 }
 
 #ifdef OF_HAVE_CLASS_PROPERTIES
@@ -42,13 +42,13 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief The inverted set, containing only the characters that do not exist in
- *	  the receiver.
+ *        the receiver.
  */
 @property (readonly, nonatomic) OFCharacterSet *invertedSet;
 
 /**
  * @brief Creates a new character set containing the characters of the
- *	  specified string.
+ *        specified string.
  *
  * @param characters The characters for the character set
  * @return A new OFCharacterSet
@@ -57,7 +57,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Creates a new character set containing the characters in the specified
- *	  range.
+ *        range.
  *
  * @param range The range of characters for the character set
  * @return A new OFCharacterSet
@@ -66,25 +66,25 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief A character set containing all Unicode characters in the category
- *	  `Zs` plus CHARACTER TABULATION (U+0009).
+ *        `Zs` plus CHARACTER TABULATION (U+0009).
  */
 + (OFCharacterSet *)whitespaceCharacterSet;
 
 /**
  * @brief A character set containing U+000A to U+000D, U+0085, U+2028 and
- *	  U+2029.
+ *        U+2029.
  */
 + (OFCharacterSet *)newlineCharacterSet;
 
 /**
  * @brief A character set containing all Unicode characters in the category
- *	  `Cc`.
+ *        `Cc`.
  */
 + (OFCharacterSet *)controlCharacterSet;
 
 /**
  * @brief Initializes an already allocated character set with the characters of
- *	  the specified string.
+ *        the specified string.
  *
  * @param characters The characters for the character set
  * @return An initialized OFCharacterSet
@@ -93,7 +93,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated character set with the characters in
- *	  the specified range.
+ *        the specified range.
  *
  * @param range The range of characters for the character set
  * @return An initialized OFCharacterSet
@@ -102,10 +102,10 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Returns whether the specified character is a member of the character
- *	  set.
+ *        set.
  *
  * @param character The character that is checked for being a member of the
- *		    character set
+ *                  character set
  * @return Whether the specified character is a member of the character set.
  */
 - (bool)characterIsMember: (OFUnichar)character;

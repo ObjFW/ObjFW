@@ -26,7 +26,7 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFASN1VisibleString: OFASN1TextString
 {
-	OF_RESERVE_IVARS(OFASN1VisibleString, 4)
+    OF_RESERVE_IVARS(OFASN1VisibleString, 4)
 }
 @end
 

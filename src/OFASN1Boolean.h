@@ -26,7 +26,7 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFASN1Boolean: OFPrimitiveASN1Value
 {
-	OF_RESERVE_IVARS(OFASN1Boolean, 4)
+    OF_RESERVE_IVARS(OFASN1Boolean, 4)
 }
 
 /**
@@ -51,12 +51,12 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased OFASN1Boolean
  */
 + (instancetype)booleanWithBool: (bool)bool_
-		       tagClass: (OFASN1TagClass)tagClass
-		      tagNumber: (OFASN1TagNumber)tagNumber;
+                       tagClass: (OFASN1TagClass)tagClass
+                      tagNumber: (OFASN1TagNumber)tagNumber;
 
 /**
  * @brief Initializes an already allocated ASN.1 Boolean with the specified
- *	  Boolean value.
+ *        Boolean value.
  *
  * @param bool_ The value of the Boolean
  * @return An initialized OFASN1Boolean
@@ -65,7 +65,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated ASN.1 Boolean with the specified
- *	  Boolean value.
+ *        Boolean value.
  *
  * @param bool_ The value of the Boolean
  * @param tagClass The tag class of the value's type
@@ -73,8 +73,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized OFASN1Boolean
  */
 - (instancetype)initWithBool: (bool)bool_
-		    tagClass: (OFASN1TagClass)tagClass
-		   tagNumber: (OFASN1TagNumber)tagNumber;
+                    tagClass: (OFASN1TagClass)tagClass
+                   tagNumber: (OFASN1TagNumber)tagNumber;
 @end
 
 OF_ASSUME_NONNULL_END

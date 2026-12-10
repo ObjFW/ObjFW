@@ -25,11 +25,11 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief A base class for ASN.1 text strings types (string types that are not
- *	  binary).
+ *        binary).
  */
 @interface OFASN1TextString: OFPrimitiveASN1Value
 {
-	OF_RESERVE_IVARS(OFASN1TextString, 4)
+    OF_RESERVE_IVARS(OFASN1TextString, 4)
 }
 
 /**
@@ -56,12 +56,12 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased ASN.1 text string
  */
 + (instancetype)stringWithString: (OFString *)string
-			tagClass: (OFASN1TagClass)tagClass
-		       tagNumber: (OFASN1TagNumber)tagNumber;
+                        tagClass: (OFASN1TagClass)tagClass
+                       tagNumber: (OFASN1TagNumber)tagNumber;
 
 /**
  * @brief Initializes an already allocated ASN.1 text string with the specified
- *	  string value.
+ *        string value.
  *
  * @param string The string value of the ASN.1 text string
  * @return An initialized ASN.1 text string
@@ -70,7 +70,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated ASN.1 text string with the specified
- *	  string value.
+ *        string value.
  *
  * @param string The string value of the ASN.1 text string
  * @param tagClass The tag class of the value's type
@@ -78,8 +78,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized ASN.1 text string
  */
 - (instancetype)initWithString: (OFString *)string
-		      tagClass: (OFASN1TagClass)tagClass
-		     tagNumber: (OFASN1TagNumber)tagNumber;
+                      tagClass: (OFASN1TagClass)tagClass
+                     tagNumber: (OFASN1TagNumber)tagNumber;
 @end
 
 OF_ASSUME_NONNULL_END

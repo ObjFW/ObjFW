@@ -29,14 +29,14 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFASN1PrintableString: OFASN1TextString
 {
-	OF_RESERVE_IVARS(OFASN1PrintableString, 4)
+    OF_RESERVE_IVARS(OFASN1PrintableString, 4)
 }
 @end
 
 @interface OFCharacterSet (ASN1PrintableStringCharacterSet)
 #ifdef OF_HAVE_CLASS_PROPERTIES
 @property (class, readonly, nonatomic)
-    OFCharacterSet *ASN1PrintableStringCharacterSet;
+  OFCharacterSet *ASN1PrintableStringCharacterSet;
 #endif
 
 /**

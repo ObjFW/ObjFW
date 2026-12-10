@@ -36,7 +36,7 @@ extern "C" {
 #endif
 extern OFString *_OFBase64Encode(const void *, size_t) OF_VISIBILITY_HIDDEN;
 extern bool _OFBase64Decode(OFMutableData *, const char *, size_t)
-    OF_VISIBILITY_HIDDEN;
+  OF_VISIBILITY_HIDDEN;
 #ifdef __cplusplus
 }
 #endif

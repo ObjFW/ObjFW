@@ -26,7 +26,7 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFASN1Null: OFPrimitiveASN1Value
 {
-	OF_RESERVE_IVARS(OFASN1Null, 4)
+    OF_RESERVE_IVARS(OFASN1Null, 4)
 }
 
 /**
@@ -44,7 +44,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased OFASN1Null
  */
 + (instancetype)nullWithTagClass: (OFASN1TagClass)tagClass
-		       tagNumber: (OFASN1TagNumber)tagNumber;
+                       tagNumber: (OFASN1TagNumber)tagNumber;
 
 /**
  * @brief Initializes an already allocated ASN.1 Null.
@@ -61,7 +61,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized OFASN1Null
  */
 - (instancetype)initWithTagClass: (OFASN1TagClass)tagClass
-		       tagNumber: (OFASN1TagNumber)tagNumber;
+                       tagNumber: (OFASN1TagNumber)tagNumber;
 @end
 
 OF_ASSUME_NONNULL_END

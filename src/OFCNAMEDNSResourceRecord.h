@@ -29,7 +29,7 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OFCNAMEDNSResourceRecord: OFDNSResourceRecord
 {
-	OFString *_alias;
+    OFString *_alias;
 }
 
 /**
@@ -38,13 +38,13 @@ OF_SUBCLASSING_RESTRICTED
 @property (readonly, nonatomic) OFString *alias;
 
 - (instancetype)initWithName: (OFString *)name
-		    DNSClass: (OFDNSClass)DNSClass
-		  recordType: (OFDNSRecordType)recordType
-			 TTL: (uint32_t)TTL OF_UNAVAILABLE;
+                    DNSClass: (OFDNSClass)DNSClass
+                  recordType: (OFDNSRecordType)recordType
+                         TTL: (uint32_t)TTL OF_UNAVAILABLE;
 
 /**
  * @brief Initializes an already allocated OFCNAMEDNSResourceRecord with the
- *	  specified name, class, alias and time to live.
+ *        specified name, class, alias and time to live.
  *
  * @param name The name for the resource record
  * @param DNSClass The class code for the resource record
@@ -53,9 +53,9 @@ OF_SUBCLASSING_RESTRICTED
  * @return An initialized OFCNAMEDNSResourceRecord
  */
 - (instancetype)initWithName: (OFString *)name
-		    DNSClass: (OFDNSClass)DNSClass
-		       alias: (OFString *)alias
-			 TTL: (uint32_t)TTL OF_DESIGNATED_INITIALIZER;
+                    DNSClass: (OFDNSClass)DNSClass
+                       alias: (OFString *)alias
+                         TTL: (uint32_t)TTL OF_DESIGNATED_INITIALIZER;
 @end
 
 OF_ASSUME_NONNULL_END

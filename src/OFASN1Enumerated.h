@@ -26,7 +26,7 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFASN1Enumerated: OFPrimitiveASN1Value
 {
-	OF_RESERVE_IVARS(OFASN1Enumerated, 4)
+    OF_RESERVE_IVARS(OFASN1Enumerated, 4)
 }
 
 /**
@@ -53,12 +53,12 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased OFASN1Enumerated
  */
 + (instancetype)enumeratedWithLongLong: (long long)value
-			      tagClass: (OFASN1TagClass)tagClass
-			     tagNumber: (OFASN1TagNumber)tagNumber;
+                              tagClass: (OFASN1TagClass)tagClass
+                             tagNumber: (OFASN1TagNumber)tagNumber;
 
 /**
  * @brief Initializes an already allocated ASN.1 Enumerated with the specified
- *	  `long long`.
+ *        `long long`.
  *
  * @param value The `long long` value of the Enumerated
  * @return An initialized OFASN1Enumerated
@@ -67,7 +67,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated ASN.1 Enumerated with the specified
- *	  `long long` value.
+ *        `long long` value.
  *
  * @param value The `long long` value of the Enumerated
  * @param tagClass The tag class of the value's type
@@ -75,8 +75,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized OFASN1Enumerated
  */
 - (instancetype)initWithLongLong: (long long)value
-			tagClass: (OFASN1TagClass)tagClass
-		       tagNumber: (OFASN1TagNumber)tagNumber;
+                        tagClass: (OFASN1TagClass)tagClass
+                       tagNumber: (OFASN1TagNumber)tagNumber;
 @end
 
 OF_ASSUME_NONNULL_END

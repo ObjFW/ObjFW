@@ -28,10 +28,10 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFASN1GeneralizedTime: OFPrimitiveASN1Value
 {
-	unsigned short _year;
-	unsigned char _month, _dayOfMonth, _hour, _minute, _second;
-	unsigned long long _nanosecond;
-	OF_RESERVE_IVARS(OFASN1GeneralizedTime, 4)
+    unsigned short _year;
+    unsigned char _month, _dayOfMonth, _hour, _minute, _second;
+    unsigned long long _nanosecond;
+    OF_RESERVE_IVARS(OFASN1GeneralizedTime, 4)
 }
 
 /**
@@ -96,8 +96,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased OFASN1GeneralizedTime
  */
 + (instancetype)timeWithString: (OFString *)string
-		      tagClass: (OFASN1TagClass)tagClass
-		     tagNumber: (OFASN1TagNumber)tagNumber;
+                      tagClass: (OFASN1TagClass)tagClass
+                     tagNumber: (OFASN1TagNumber)tagNumber;
 
 /**
  * @brief Creates an ASN.1 GeneralizedTime with the specified date value.
@@ -116,12 +116,12 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased OFASN1GeneralizedTime
  */
 + (instancetype)timeWithDate: (OFDate *)date
-		    tagClass: (OFASN1TagClass)tagClass
-		   tagNumber: (OFASN1TagNumber)tagNumber;
+                    tagClass: (OFASN1TagClass)tagClass
+                   tagNumber: (OFASN1TagNumber)tagNumber;
 
 /**
  * @brief Initializes an already allocated ASN.1 GeneralizedTime with the
- *	  specified string value.
+ *        specified string value.
  *
  * @param string The string value of the GeneralizedTime
  * @return An initialized OFASN1GeneralizedTime
@@ -130,7 +130,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated ASN.1 GeneralizedTime with the
- *	  specified string value.
+ *        specified string value.
  *
  * @param string The string value of the GeneralizedTime
  * @param tagClass The tag class of the value's type
@@ -138,12 +138,12 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized OFASN1GeneralizedTime
  */
 - (instancetype)initWithString: (OFString *)string
-		      tagClass: (OFASN1TagClass)tagClass
-		     tagNumber: (OFASN1TagNumber)tagNumber;
+                      tagClass: (OFASN1TagClass)tagClass
+                     tagNumber: (OFASN1TagNumber)tagNumber;
 
 /**
  * @brief Initializes an already allocated ASN.1 GeneralizedTime with the
- *	  specified date value.
+ *        specified date value.
  *
  * @param date The date value of the GeneralizedTime
  * @return An initialized OFASN1GeneralizedTime
@@ -152,7 +152,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated ASN.1 GeneralizedTime with the
- *	  specified date value.
+ *        specified date value.
  *
  * @param date The date value of the GeneralizedTime
  * @param tagClass The tag class of the value's type
@@ -160,8 +160,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized OFASN1GeneralizedTime
  */
 - (instancetype)initWithDate: (OFDate *)date
-		    tagClass: (OFASN1TagClass)tagClass
-		   tagNumber: (OFASN1TagNumber)tagNumber;
+                    tagClass: (OFASN1TagClass)tagClass
+                   tagNumber: (OFASN1TagNumber)tagNumber;
 @end
 
 OF_ASSUME_NONNULL_END

@@ -28,86 +28,85 @@
 @implementation OFASN1Boolean
 + (instancetype)booleanWithBool: (bool)bool_
 {
-	return objc_autoreleaseReturnValue([[self alloc] initWithBool: bool_]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithBool: bool_]);
 }
 
 + (instancetype)booleanWithBool: (bool)bool_
-		       tagClass: (OFASN1TagClass)tagClass
-		      tagNumber: (OFASN1TagNumber)tagNumber
+                       tagClass: (OFASN1TagClass)tagClass
+                      tagNumber: (OFASN1TagNumber)tagNumber
 {
-	return objc_autoreleaseReturnValue([[self alloc]
-	    initWithBool: bool_
-		tagClass: tagClass
-	       tagNumber: tagNumber]);
+    return objc_autoreleaseReturnValue([[self alloc]
+      initWithBool: bool_
+          tagClass: tagClass
+         tagNumber: tagNumber]);
 }
 
 - (instancetype)initWithBool: (bool)bool_
 {
-	return [self initWithBool: bool_
-			 tagClass: OFASN1TagClassUniversal
-			tagNumber: OFASN1TagNumberBoolean];
+    return [self initWithBool: bool_
+                     tagClass: OFASN1TagClassUniversal
+                    tagNumber: OFASN1TagNumberBoolean];
 }
 
 - (instancetype)initWithBool: (bool)bool_
-		    tagClass: (OFASN1TagClass)tagClass
-		   tagNumber: (OFASN1TagNumber)tagNumber
+                    tagClass: (OFASN1TagClass)tagClass
+                   tagNumber: (OFASN1TagNumber)tagNumber
 {
-	void *pool = objc_autoreleasePoolPush();
+    void *pool = objc_autoreleasePoolPush();
 
-	OFData *DEREncodedContents;
-	@try {
-		DEREncodedContents = [OFData
-		    dataWithItems: (bool_ ? "\xFF" : "")
-			    count: 1];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    OFData *DEREncodedContents;
+    @try {
+        DEREncodedContents = [OFData dataWithItems: (bool_ ? "\xFF" : "")
+                                             count: 1];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	self = [self initWithDEREncodedContents: DEREncodedContents
-				       tagClass: tagClass
-				      tagNumber: tagNumber];
+    self = [self initWithDEREncodedContents: DEREncodedContents
+                                   tagClass: tagClass
+                                  tagNumber: tagNumber];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return self;
+    return self;
 }
 
 - (instancetype)initWithDEREncodedContents: (OFData *)DEREncodedContents
-				  tagClass: (OFASN1TagClass)tagClass
-				 tagNumber: (OFASN1TagNumber)tagNumber
+                                  tagClass: (OFASN1TagClass)tagClass
+                                 tagNumber: (OFASN1TagNumber)tagNumber
 {
-	self = [super initWithDEREncodedContents: DEREncodedContents
-					tagClass: tagClass
-				       tagNumber: tagNumber];
+    self = [super initWithDEREncodedContents: DEREncodedContents
+                                    tagClass: tagClass
+                                   tagNumber: tagNumber];
 
-	@try {
-		if (DEREncodedContents.count != 1)
-			@throw [OFInvalidFormatException exception];
+    @try {
+        if (DEREncodedContents.count != 1)
+            @throw [OFInvalidFormatException exception];
 
-		unsigned char value =
-		    *(unsigned char *)[DEREncodedContents itemAtIndex: 0];
-		if (value != 0 && value != 0xFF)
-			@throw [OFInvalidFormatException exception];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        unsigned char value =
+          *(unsigned char *)[DEREncodedContents itemAtIndex: 0];
+        if (value != 0 && value != 0xFF)
+            @throw [OFInvalidFormatException exception];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (bool)boolValue
 {
-	return *(unsigned char *)[_DEREncodedContents itemAtIndex: 0];
+    return *(unsigned char *)[_DEREncodedContents itemAtIndex: 0];
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat:
-	    @"<%@ [%@ %@]: %@>",
-	    self.class, OFASN1TagClassDescription(_tagClass),
-	    OFASN1TagNumberDescription(_tagClass, _tagNumber),
-	    (self.boolValue ? @"true" : @"false")];
+    return [OFString stringWithFormat:
+      @"<%@ [%@ %@]: %@>",
+      self.class, OFASN1TagClassDescription(_tagClass),
+      OFASN1TagNumberDescription(_tagClass, _tagNumber),
+      (self.boolValue ? @"true" : @"false")];
 }
 @end

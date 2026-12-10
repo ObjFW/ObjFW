@@ -30,61 +30,60 @@
 @implementation OFASN1UTF8String
 - (instancetype)initWithString: (OFString *)string
 {
-	return [self initWithString: string
-			   tagClass: OFASN1TagClassUniversal
-			  tagNumber: OFASN1TagNumberUTF8String];
+    return [self initWithString: string
+                       tagClass: OFASN1TagClassUniversal
+                      tagNumber: OFASN1TagNumberUTF8String];
 }
 
 - (instancetype)initWithString: (OFString *)string
-		      tagClass: (OFASN1TagClass)tagClass
-		     tagNumber: (OFASN1TagNumber)tagNumber
+                      tagClass: (OFASN1TagClass)tagClass
+                     tagNumber: (OFASN1TagNumber)tagNumber
 {
-	void *pool = objc_autoreleasePoolPush();
+    void *pool = objc_autoreleasePoolPush();
 
-	OFData *DEREncodedContents;
-	@try {
-		const char *UTF8String =
-		    [string insecureCStringWithEncoding: OFStringEncodingUTF8];
-		DEREncodedContents = [OFData
-		    dataWithItems: UTF8String
-			    count: string.UTF8StringLength];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    OFData *DEREncodedContents;
+    @try {
+        const char *UTF8String =
+          [string insecureCStringWithEncoding: OFStringEncodingUTF8];
+        DEREncodedContents = [OFData dataWithItems: UTF8String
+                                             count: string.UTF8StringLength];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	self = [self initWithDEREncodedContents: DEREncodedContents
-				       tagClass: tagClass
-				      tagNumber: tagNumber];
+    self = [self initWithDEREncodedContents: DEREncodedContents
+                                   tagClass: tagClass
+                                  tagNumber: tagNumber];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return self;
+    return self;
 }
 
 - (instancetype)initWithDEREncodedContents: (OFData *)DEREncodedContents
-				  tagClass: (OFASN1TagClass)tagClass
-				 tagNumber: (OFASN1TagNumber)tagNumber
+                                  tagClass: (OFASN1TagClass)tagClass
+                                 tagNumber: (OFASN1TagNumber)tagNumber
 {
-	self = [super initWithDEREncodedContents: DEREncodedContents
-					tagClass: tagClass
-				       tagNumber: tagNumber];
+    self = [super initWithDEREncodedContents: DEREncodedContents
+                                    tagClass: tagClass
+                                   tagNumber: tagNumber];
 
-	@try {
-		if (_OFUTF8StringCheck(DEREncodedContents.items,
-		    DEREncodedContents.count, NULL, NULL) < 0)
-			@throw [OFInvalidEncodingException exception];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        if (_OFUTF8StringCheck(DEREncodedContents.items,
+          DEREncodedContents.count, NULL, NULL) < 0)
+            @throw [OFInvalidEncodingException exception];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (OFString *)stringValue
 {
-	return [OFString stringWithUTF8String: _DEREncodedContents.items
-				       length: _DEREncodedContents.count];
+    return [OFString stringWithUTF8String: _DEREncodedContents.items
+                                   length: _DEREncodedContents.count];
 }
 @end

@@ -29,7 +29,7 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFASN1RelativeOID: OFPrimitiveASN1Value
 {
-	OF_RESERVE_IVARS(OFASN1RelativeOID, 4)
+    OF_RESERVE_IVARS(OFASN1RelativeOID, 4)
 }
 
 /**
@@ -59,8 +59,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased OFASN1RelativeOID
  */
 + (instancetype)identifierWithArcs: (OFArray OF_GENERIC(OFNumber *) *)arcs
-			  tagClass: (OFASN1TagClass)tagClass
-			 tagNumber: (OFASN1TagNumber)tagNumber;
+                          tagClass: (OFASN1TagClass)tagClass
+                         tagNumber: (OFASN1TagNumber)tagNumber;
 
 /**
  * @brief Creates an ASN.1 RELATIVE-OID with the specified string.
@@ -79,12 +79,12 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased OFASN1RelativeOID
  */
 + (instancetype)identifierWithString: (OFString *)string
-			    tagClass: (OFASN1TagClass)tagClass
-			   tagNumber: (OFASN1TagNumber)tagNumber;
+                            tagClass: (OFASN1TagClass)tagClass
+                           tagNumber: (OFASN1TagNumber)tagNumber;
 
 /**
  * @brief Initializes an already allocated ASN.1 RELATIVE-OID with the
- *	  specified arcs.
+ *        specified arcs.
  *
  * @param arcs The arcs of the ASN.1 RELATIVE-OID
  * @return An initialized OFASN1RelativeOID
@@ -93,7 +93,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated ASN.1 RELATIVE-OID with the
- *	  specified arcs.
+ *        specified arcs.
  *
  * @param arcs The arcs of the ASN.1 RELATIVE-OID
  * @param tagClass The tag class of the value's type
@@ -101,12 +101,12 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized OFASN1RelativeOID
  */
 - (instancetype)initWithArcs: (OFArray OF_GENERIC(OFNumber *) *)arcs
-		    tagClass: (OFASN1TagClass)tagClass
-		   tagNumber: (OFASN1TagNumber)tagNumber;
+                    tagClass: (OFASN1TagClass)tagClass
+                   tagNumber: (OFASN1TagNumber)tagNumber;
 
 /**
  * @brief Initializes an already allocated ASN.1 RELATIVE-OID with the
- *	  specified string.
+ *        specified string.
  *
  * @param string The string value of the ASN.1 RELATIVE-OID
  * @return An initialized OFASN1RelativeOID
@@ -115,7 +115,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated ASN.1 RELATIVE-OID with the
- *	  specified string.
+ *        specified string.
  *
  * @param string The string value of the ASN.1 RELATIVE-OID
  * @param tagClass The tag class of the value's type
@@ -123,8 +123,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized OFASN1RelativeOID
  */
 - (instancetype)initWithString: (OFString *)string
-		      tagClass: (OFASN1TagClass)tagClass
-		     tagNumber: (OFASN1TagNumber)tagNumber;
+                      tagClass: (OFASN1TagClass)tagClass
+                     tagNumber: (OFASN1TagNumber)tagNumber;
 @end
 
 OF_ASSUME_NONNULL_END

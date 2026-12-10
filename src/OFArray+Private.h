@@ -24,15 +24,15 @@ OF_ASSUME_NONNULL_BEGIN
 OF_DIRECT_MEMBERS
 @interface OFArrayEnumerator: OFEnumerator
 {
-	OFArray	*_array;
-	size_t _count;
-	unsigned long _mutations;
-	unsigned long *_Nullable _mutationsPtr;
-	size_t _position;
+    OFArray	*_array;
+    size_t _count;
+    unsigned long _mutations;
+    unsigned long *_Nullable _mutationsPtr;
+    size_t _position;
 }
 
 - (instancetype)initWithArray: (OFArray *)data
-		 mutationsPtr: (nullable unsigned long *)mutationsPtr;
+                 mutationsPtr: (nullable unsigned long *)mutationsPtr;
 @end
 
 OF_ASSUME_NONNULL_END

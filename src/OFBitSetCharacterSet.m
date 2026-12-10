@@ -27,63 +27,62 @@
 @implementation OFBitSetCharacterSet
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)initWithCharactersInString: (OFString *)string
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		void *pool = objc_autoreleasePoolPush();
-		const OFUnichar *characters = string.characters;
-		size_t length = string.length;
+    @try {
+        void *pool = objc_autoreleasePoolPush();
+        const OFUnichar *characters = string.characters;
+        size_t length = string.length;
 
-		for (size_t i = 0; i < length; i++) {
-			OFUnichar c = characters[i];
+        for (size_t i = 0; i < length; i++) {
+            OFUnichar c = characters[i];
 
-			if (c / OF_ULONG_BIT >= _size) {
-				size_t newSize;
+            if (c / OF_ULONG_BIT >= _size) {
+                size_t newSize;
 
-				if (UINT32_MAX - c < 1)
-					@throw [OFOutOfRangeException
-					    exception];
+                if (UINT32_MAX - c < 1)
+                    @throw [OFOutOfRangeException exception];
 
-				newSize = OFRoundUpToPowerOf2(OF_ULONG_BIT,
-				    c + 1) / OF_ULONG_BIT;
+                newSize = OFRoundUpToPowerOf2(OF_ULONG_BIT, c + 1) /
+                  OF_ULONG_BIT;
 
-				_bitSet = OFResizeMemory(_bitSet, newSize,
-				    sizeof(unsigned long));
-				OFFillMemory(_bitSet + _size, '\0',
-				    (newSize - _size) * sizeof(unsigned long));
+                _bitSet = OFResizeMemory(_bitSet, newSize,
+                  sizeof(unsigned long));
+                OFFillMemory(_bitSet + _size, '\0',
+                  (newSize - _size) * sizeof(unsigned long));
 
-				_size = newSize;
-			}
+                _size = newSize;
+            }
 
-			OFBitSetSet(_bitSet, c);
-		}
+            OFBitSetSet(_bitSet, c);
+        }
 
-		objc_autoreleasePoolPop(pool);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        objc_autoreleasePoolPop(pool);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	OFFreeMemory(_bitSet);
+    OFFreeMemory(_bitSet);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (bool)characterIsMember: (OFUnichar)character
 {
-	if (character / OF_ULONG_BIT >= _size)
-		return false;
+    if (character / OF_ULONG_BIT >= _size)
+        return false;
 
-	return OFBitSetIsSet(_bitSet, character);
+    return OFBitSetIsSet(_bitSet, character);
 }
 @end

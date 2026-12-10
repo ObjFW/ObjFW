@@ -36,8 +36,8 @@
 
 @interface OFArchiveIRIHandlerPathAllowedCharacterSet: OFCharacterSet
 {
-	OFCharacterSet *_characterSet;
-	bool (*_characterIsMember)(id, SEL, OFUnichar);
+    OFCharacterSet *_characterSet;
+    bool (*_characterIsMember)(id, SEL, OFUnichar);
 }
 @end
 
@@ -46,174 +46,168 @@ static OFCharacterSet *pathAllowedCharacters;
 static void
 initPathAllowedCharacters(void)
 {
-	pathAllowedCharacters =
-	    [[OFArchiveIRIHandlerPathAllowedCharacterSet alloc] init];
+    pathAllowedCharacters =
+      [[OFArchiveIRIHandlerPathAllowedCharacterSet alloc] init];
 }
 
 @implementation OFArchiveIRIHandler
 - (OF_KINDOF(OFStream *))openItemAtIRI: (OFIRI *)IRI mode: (OFString *)mode
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFString *scheme = IRI.scheme;
-	OFString *percentEncodedPath, *path;
-	size_t pos;
-	OFIRI *archiveIRI;
-	OFStream *stream;
+    void *pool = objc_autoreleasePoolPush();
+    OFString *scheme = IRI.scheme;
+    OFString *percentEncodedPath, *path;
+    size_t pos;
+    OFIRI *archiveIRI;
+    OFStream *stream;
 
-	if (IRI.host != nil || IRI.port != nil || IRI.user != nil ||
-	    IRI.password != nil || IRI.query != nil || IRI.fragment != nil)
-		@throw [OFInvalidArgumentException exception];
+    if (IRI.host != nil || IRI.port != nil || IRI.user != nil ||
+      IRI.password != nil || IRI.query != nil || IRI.fragment != nil)
+        @throw [OFInvalidArgumentException exception];
 
-	if (![mode isEqual: @"r"])
-		/*
-		 * Writing has some implications that are not decided yet: Will
-		 * it always append to an archive? What happens if the file
-		 * already exists?
-		 */
-		@throw [OFOpenItemFailedException exceptionWithIRI: IRI
-							      mode: mode
-							     errNo: EROFS];
+    if (![mode isEqual: @"r"])
+        /*
+         * Writing has some implications that are not decided yet: Will it
+         * always append to an archive? What happens if the file already
+         * exists?
+         */
+        @throw [OFOpenItemFailedException exceptionWithIRI: IRI
+                                                      mode: mode
+                                                     errNo: EROFS];
 
-	/*
-	 * GZIP only compresses one file and thus has no path inside an
-	 * archive.
-	 */
-	if ([scheme isEqual: @"gzip"]) {
-		stream = [OFIRIHandler openItemAtIRI: [OFIRI IRIWithString:
-							  IRI.path]
-						mode: mode];
-		stream = [OFGZIPStream streamWithStream: stream mode: mode];
-		goto end;
-	}
+    /* GZIP only compresses one file and thus has no path inside an archive. */
+    if ([scheme isEqual: @"gzip"]) {
+        stream = [OFIRIHandler openItemAtIRI: [OFIRI IRIWithString: IRI.path]
+                                        mode: mode];
+        stream = [OFGZIPStream streamWithStream: stream mode: mode];
+        goto end;
+    }
 
-	percentEncodedPath = IRI.percentEncodedPath;
-	pos = [percentEncodedPath
-	    rangeOfString: @"!"
-		  options: OFStringSearchBackwards].location;
+    percentEncodedPath = IRI.percentEncodedPath;
+    pos = [percentEncodedPath rangeOfString: @"!"
+                                    options: OFStringSearchBackwards].location;
 
-	if (pos == OFNotFound)
-		@throw [OFInvalidArgumentException exception];
+    if (pos == OFNotFound)
+        @throw [OFInvalidArgumentException exception];
 
-	archiveIRI = [OFIRI IRIWithString:
-	    [percentEncodedPath substringToIndex: pos]
-	    .stringByRemovingPercentEncoding];
-	path = [percentEncodedPath substringFromIndex: pos + 1]
-	    .stringByRemovingPercentEncoding;
+    archiveIRI = [OFIRI IRIWithString:
+      [percentEncodedPath substringToIndex: pos]
+      .stringByRemovingPercentEncoding];
+    path = [percentEncodedPath substringFromIndex: pos + 1]
+      .stringByRemovingPercentEncoding;
 
-	if ([scheme isEqual: @"lha"]) {
-		OFLHAArchive *archive = [OFLHAArchive archiveWithIRI: archiveIRI
-								mode: mode];
-		OFLHAArchiveEntry *entry;
+    if ([scheme isEqual: @"lha"]) {
+        OFLHAArchive *archive = [OFLHAArchive archiveWithIRI: archiveIRI
+                                                        mode: mode];
+        OFLHAArchiveEntry *entry;
 
-		while ((entry = [archive nextEntry]) != nil) {
-			if ([entry.fileName isEqual: path]) {
-				stream = [archive streamForReadingCurrentEntry];
-				goto end;
-			}
-		}
+        while ((entry = [archive nextEntry]) != nil) {
+            if ([entry.fileName isEqual: path]) {
+                stream = [archive streamForReadingCurrentEntry];
+                goto end;
+            }
+        }
 
-		@throw [OFOpenItemFailedException exceptionWithIRI: IRI
-							      mode: mode
-							     errNo: ENOENT];
-	} else if ([scheme isEqual: @"tar"]) {
-		OFTarArchive *archive = [OFTarArchive archiveWithIRI: archiveIRI
-								mode: mode];
-		OFTarArchiveEntry *entry;
+        @throw [OFOpenItemFailedException exceptionWithIRI: IRI
+                                                      mode: mode
+                                                     errNo: ENOENT];
+    } else if ([scheme isEqual: @"tar"]) {
+        OFTarArchive *archive = [OFTarArchive archiveWithIRI: archiveIRI
+                                                        mode: mode];
+        OFTarArchiveEntry *entry;
 
-		while ((entry = [archive nextEntry]) != nil) {
-			if ([entry.fileName isEqual: path]) {
-				stream = [archive streamForReadingCurrentEntry];
-				goto end;
-			}
-		}
+        while ((entry = [archive nextEntry]) != nil) {
+            if ([entry.fileName isEqual: path]) {
+                stream = [archive streamForReadingCurrentEntry];
+                goto end;
+            }
+        }
 
-		@throw [OFOpenItemFailedException exceptionWithIRI: IRI
-							      mode: mode
-							     errNo: ENOENT];
-	} else if ([scheme isEqual: @"zip"]) {
-		OFZIPArchive *archive = [OFZIPArchive archiveWithIRI: archiveIRI
-								mode: mode];
+        @throw [OFOpenItemFailedException exceptionWithIRI: IRI
+                                                      mode: mode
+                                                     errNo: ENOENT];
+    } else if ([scheme isEqual: @"zip"]) {
+        OFZIPArchive *archive = [OFZIPArchive archiveWithIRI: archiveIRI
+                                                        mode: mode];
 
-		stream = [archive streamForReadingFile: path];
-	} else if ([scheme isEqual: @"zoo"]) {
-		OFZooArchive *archive = [OFZooArchive archiveWithIRI: archiveIRI
-								mode: mode];
-		OFZooArchiveEntry *entry;
+        stream = [archive streamForReadingFile: path];
+    } else if ([scheme isEqual: @"zoo"]) {
+        OFZooArchive *archive = [OFZooArchive archiveWithIRI: archiveIRI
+                                                        mode: mode];
+        OFZooArchiveEntry *entry;
 
-		while ((entry = [archive nextEntry]) != nil) {
-			if ([entry.fileName isEqual: path]) {
-				stream = [archive streamForReadingCurrentEntry];
-				goto end;
-			}
-		}
+        while ((entry = [archive nextEntry]) != nil) {
+            if ([entry.fileName isEqual: path]) {
+                stream = [archive streamForReadingCurrentEntry];
+                goto end;
+            }
+        }
 
-		@throw [OFOpenItemFailedException exceptionWithIRI: IRI
-							      mode: mode
-							     errNo: ENOENT];
-	} else
-		@throw [OFInvalidArgumentException exception];
+        @throw [OFOpenItemFailedException exceptionWithIRI: IRI
+                                                      mode: mode
+                                                     errNo: ENOENT];
+    } else
+        @throw [OFInvalidArgumentException exception];
 
 end:
-	stream = objc_retain(stream);
+    stream = objc_retain(stream);
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return objc_autoreleaseReturnValue(stream);
+    return objc_autoreleaseReturnValue(stream);
 }
 @end
 
 @implementation OFArchiveIRIHandlerPathAllowedCharacterSet
 - (instancetype)init
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_characterSet = objc_retain(
-		    [OFCharacterSet IRIPathAllowedCharacterSet]);
-		_characterIsMember = (bool (*)(id, SEL, OFUnichar))
-		    [_characterSet methodForSelector:
-		    @selector(characterIsMember:)];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _characterSet = objc_retain(
+          [OFCharacterSet IRIPathAllowedCharacterSet]);
+        _characterIsMember = (bool (*)(id, SEL, OFUnichar))
+          [_characterSet methodForSelector: @selector(characterIsMember:)];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_characterSet);
+    objc_release(_characterSet);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (bool)characterIsMember: (OFUnichar)character
 {
-	return (character != '!' && _characterIsMember(_characterSet,
-	    @selector(characterIsMember:), character));
+    return (character != '!' && _characterIsMember(_characterSet,
+      @selector(characterIsMember:), character));
 }
 @end
 
 OFIRI *
 _OFArchiveIRIHandlerIRIForFileInArchive(OFString *scheme,
-    OFString *pathInArchive, OFIRI *archiveIRI)
+  OFString *pathInArchive, OFIRI *archiveIRI)
 {
-	static OFOnceControl onceControl = OFOnceControlInitValue;
-	OFMutableIRI *ret = [OFMutableIRI IRIWithScheme: scheme];
-	void *pool = objc_autoreleasePoolPush();
+    static OFOnceControl onceControl = OFOnceControlInitValue;
+    OFMutableIRI *ret = [OFMutableIRI IRIWithScheme: scheme];
+    void *pool = objc_autoreleasePoolPush();
 
-	OFOnce(&onceControl, initPathAllowedCharacters);
+    OFOnce(&onceControl, initPathAllowedCharacters);
 
-	pathInArchive = [pathInArchive
-	    stringByAddingPercentEncodingWithAllowedCharacters:
-	    pathAllowedCharacters];
+    pathInArchive = [pathInArchive
+      stringByAddingPercentEncodingWithAllowedCharacters:
+      pathAllowedCharacters];
 
-	ret.percentEncodedPath = [OFString
-	    stringWithFormat: @"%@!%@", archiveIRI.string, pathInArchive];
-	[ret makeImmutable];
+    ret.percentEncodedPath = [OFString stringWithFormat:
+      @"%@!%@", archiveIRI.string, pathInArchive];
+    [ret makeImmutable];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return ret;
+    return ret;
 }

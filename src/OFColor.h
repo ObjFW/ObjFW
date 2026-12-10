@@ -33,7 +33,7 @@ OF_ASSUME_NONNULL_BEGIN
 @property (class, readonly, nonatomic) OFColor *silver;
 @property (class, readonly, nonatomic) OFColor *gray;
 @property (class, readonly, nonatomic) OFColor *grey
-    OF_DEPRECATED(ObjFW, 1, 1, "Use +[gray] instead");
+  OF_DEPRECATED(ObjFW, 1, 1, "Use +[gray] instead");
 @property (class, readonly, nonatomic) OFColor *white;
 @property (class, readonly, nonatomic) OFColor *maroon;
 @property (class, readonly, nonatomic) OFColor *red;
@@ -59,7 +59,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Creates a new color in the sRGB color space with the specified red,
- *	  green, blue and alpha value.
+ *        green, blue and alpha value.
  *
  * @param red The red value of the color
  * @param green The green value of the color
@@ -68,13 +68,13 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new color with the specified red, green, blue and alpha value
  */
 + (instancetype)colorWithRed: (float)red
-		       green: (float)green
-			blue: (float)blue
-		       alpha: (float)alpha;
+                       green: (float)green
+                        blue: (float)blue
+                       alpha: (float)alpha;
 
 /**
  * @brief Creates a new color in the specified color space with the specified
- *	  red, green, blue and alpha value.
+ *        red, green, blue and alpha value.
  *
  * @param red The red value of the color
  * @param green The green value of the color
@@ -84,10 +84,10 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new color with the specified red, green, blue and alpha value
  */
 + (instancetype)colorWithRed: (float)red
-		       green: (float)green
-			blue: (float)blue
-		       alpha: (float)alpha
-		  colorSpace: (OFColorSpace *)colorSpace;
+                       green: (float)green
+                        blue: (float)blue
+                       alpha: (float)alpha
+                  colorSpace: (OFColorSpace *)colorSpace;
 
 /**
  * @brief Returns the HTML color `black`.
@@ -246,23 +246,23 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated color in the sRGB color space with
- *	  the specified red, green, blue and alpha value.
+ *        the specified red, green, blue and alpha value.
  *
  * @param red The red value of the color
  * @param green The green value of the color
  * @param blue The blue value of the color
  * @param alpha The alpha value of the color, between 0.0 and 1.0
  * @return A color initialized with the specified red, green, blue and alpha
- *	   value
+ *         value
  */
 - (instancetype)initWithRed: (float)red
-		      green: (float)green
-		       blue: (float)blue
-		      alpha: (float)alpha;
+                      green: (float)green
+                       blue: (float)blue
+                      alpha: (float)alpha;
 
 /**
  * @brief Initializes an already allocated color in the specified color space
- *	  with the specified red, green, blue and alpha value.
+ *        with the specified red, green, blue and alpha value.
  *
  * @param red The red value of the color
  * @param green The green value of the color
@@ -270,13 +270,13 @@ OF_ASSUME_NONNULL_BEGIN
  * @param alpha The alpha value of the color, between 0.0 and 1.0
  * @param colorSpace The color space the color is in
  * @return A color initialized with the specified red, green, blue and alpha
- *	   value
+ *         value
  */
 - (instancetype)initWithRed: (float)red
-		      green: (float)green
-		       blue: (float)blue
-		      alpha: (float)alpha
-		 colorSpace: (OFColorSpace *)colorSpace;
+                      green: (float)green
+                       blue: (float)blue
+                      alpha: (float)alpha
+                 colorSpace: (OFColorSpace *)colorSpace;
 
 /**
  * @brief Returns the red, green, blue and alpha value of the color.
@@ -287,9 +287,9 @@ OF_ASSUME_NONNULL_BEGIN
  * @param alpha An optional pointer to store the alpha of the color
  */
 - (void)getRed: (float *)red
-	 green: (float *)green
-	  blue: (float *)blue
-	 alpha: (nullable float *)alpha;
+         green: (float *)green
+          blue: (float *)blue
+         alpha: (nullable float *)alpha;
 
 /**
  * @brief Returns the color converted to the specified color space.

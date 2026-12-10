@@ -42,7 +42,7 @@ extern "C" {
 #endif
 /**
  * @brief A notification that will be sent when the application did finish
- *	  launching.
+ *        launching.
  */
 extern const OFNotificationName OFApplicationDidFinishLaunchingNotification;
 
@@ -79,39 +79,39 @@ extern const OFNotificationName OFApplicationWillTerminateNotification;
  * @endcode
  */
 #ifndef OF_WINDOWS
-# define OF_APPLICATION_DELEGATE(class_)		\
-	int						\
-	main(int argc, char *argv[])			\
-	{						\
-		return OFApplicationMain(&argc, &argv,	\
-		    (class_ *)[[class_ alloc] init]);	\
-	}
+# define OF_APPLICATION_DELEGATE(class_)       \
+    int                                        \
+    main(int argc, char *argv[])               \
+    {                                          \
+        return OFApplicationMain(&argc, &argv, \
+          (class_ *)[[class_ alloc] init]);    \
+    }
 #else
-# define OF_APPLICATION_DELEGATE(class_)				\
-	int								\
-	main(int argc, char *argv[])					\
-	{								\
-		return OFApplicationMain(&argc, &argv,			\
-		    (class_ *)[[class_ alloc] init]);			\
-	}								\
-									\
-	WINAPI int							\
-	WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,		\
-	    LPSTR lpCmdLine, int nShowCmd)				\
-	{								\
-		int argc = 0, si = 0;					\
-		char **argv = NULL, **envp = NULL;			\
-									\
-		__getmainargs(&argc, &argv, &envp, _CRT_glob, &si);	\
-									\
-		return OFApplicationMain(&argc, &argv,			\
-		    (class_ *)[[class_ alloc] init]);			\
-	}
+# define OF_APPLICATION_DELEGATE(class_)                    \
+    int                                                     \
+    main(int argc, char *argv[])                            \
+    {                                                       \
+        return OFApplicationMain(&argc, &argv,              \
+          (class_ *)[[class_ alloc] init]);                 \
+    }                                                       \
+                                                            \
+    WINAPI int                                              \
+    WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,   \
+      LPSTR lpCmdLine, int nShowCmd)                        \
+    {                                                       \
+        int argc = 0, si = 0;                               \
+        char **argv = NULL, **envp = NULL;                  \
+                                                            \
+        __getmainargs(&argc, &argv, &envp, _CRT_glob, &si); \
+                                                            \
+        return OFApplicationMain(&argc, &argv,              \
+          (class_ *)[[class_ alloc] init]);                 \
+    }
 # ifdef __cplusplus
 extern "C" {
 # endif
 extern void __getmainargs(int *_Nonnull, char *_Nonnull *_Nullable *_Nullable,
-    char *_Nonnull *_Nullable *_Nullable, int, int *_Nonnull);
+  char *_Nonnull *_Nullable *_Nullable, int, int *_Nonnull);
 extern int _CRT_glob;
 # ifdef __cplusplus
 }
@@ -132,10 +132,10 @@ extern int _CRT_glob;
 @protocol OFApplicationDelegate <OFObject>
 /**
  * @brief A method which is called when the application was initialized and is
- *	  running now.
+ *        running now.
  *
  * @param notification A notification with name
- *		       OFApplicationDidFinishLaunchingNotification
+ *                     OFApplicationDidFinishLaunchingNotification
  */
 - (void)applicationDidFinishLaunching: (OFNotification *)notification;
 
@@ -144,7 +144,7 @@ extern int _CRT_glob;
  * @brief A method which is called when the application will terminate.
  *
  * @param notification A notification with name
- *		       OFApplicationWillTerminateNotification
+ *                     OFApplicationWillTerminateNotification
  */
 - (void)applicationWillTerminate: (OFNotification *)notification;
 
@@ -153,9 +153,9 @@ extern int _CRT_glob;
  * @brief A method which is called when the application received a SIGINT.
  *
  * @warning You are not allowed to send any messages inside this method, as
- *	    message dispatching is not signal-safe! You are only allowed to do
- *	    signal-safe operations like setting a variable or calling a
- *	    signal-safe function!
+ *          message dispatching is not signal-safe! You are only allowed to do
+ *          signal-safe operations like setting a variable or calling a
+ *          signal-safe function!
  *
  * @note This method is not available on AmigaOS.
  */
@@ -168,9 +168,9 @@ extern int _CRT_glob;
  * This signal is not available on Windows.
  *
  * @warning You are not allowed to send any messages inside this method, as
- *	    message dispatching is not signal-safe! You are only allowed to do
- *	    signal-safe operations like setting a variable or calling a
- *	    signal-safe function!
+ *          message dispatching is not signal-safe! You are only allowed to do
+ *          signal-safe operations like setting a variable or calling a
+ *          signal-safe function!
  *
  * @note This method is not available on AmigaOS.
  */
@@ -184,9 +184,9 @@ extern int _CRT_glob;
  * This signal is not available on Windows.
  *
  * @warning You are not allowed to send any messages inside this method, as
- *	    message dispatching is not signal-safe! You are only allowed to do
- *	    signal-safe operations like setting a variable or calling a
- *	    signal-safe function!
+ *          message dispatching is not signal-safe! You are only allowed to do
+ *          signal-safe operations like setting a variable or calling a
+ *          signal-safe function!
  *
  * @note This method is not available on AmigaOS.
  */
@@ -200,9 +200,9 @@ extern int _CRT_glob;
  * This signal is not available on Windows.
  *
  * @warning You are not allowed to send any messages inside this method, as
- *	    message dispatching is not signal-safe! You are only allowed to do
- *	    signal-safe operations like setting a variable or calling a
- *	    signal-safe function!
+ *          message dispatching is not signal-safe! You are only allowed to do
+ *          signal-safe operations like setting a variable or calling a
+ *          signal-safe function!
  *
  * @note This method is not available on AmigaOS.
  */
@@ -227,33 +227,33 @@ extern int _CRT_glob;
 OF_SUBCLASSING_RESTRICTED
 @interface OFApplication: OFObject
 {
-	OFString *_programName;
-	OFArray OF_GENERIC(OFString *) *_arguments;
-	OFMutableDictionary OF_GENERIC(OFString *, OFString *) *_environment;
-	long _processID;
-	int *_argc;
-	char ***_argv;
-	id <OFApplicationDelegate> _Nullable _delegate;
-	void (*_Nullable _SIGINTHandler)(id, SEL);
+    OFString *_programName;
+    OFArray OF_GENERIC(OFString *) *_arguments;
+    OFMutableDictionary OF_GENERIC(OFString *, OFString *) *_environment;
+    long _processID;
+    int *_argc;
+    char ***_argv;
+    id <OFApplicationDelegate> _Nullable _delegate;
+    void (*_Nullable _SIGINTHandler)(id, SEL);
 #ifndef OF_WINDOWS
-	void (*_Nullable _SIGHUPHandler)(id, SEL);
-	void (*_Nullable _SIGUSR1Handler)(id, SEL);
-	void (*_Nullable _SIGUSR2Handler)(id, SEL);
+    void (*_Nullable _SIGHUPHandler)(id, SEL);
+    void (*_Nullable _SIGUSR1Handler)(id, SEL);
+    void (*_Nullable _SIGUSR2Handler)(id, SEL);
 #endif
 #ifdef OF_HAVE_SANDBOX
-	OFSandbox *_Nullable _activeSandbox;
-	OFSandbox *_Nullable _activeSandboxForChildProcesses;
+    OFSandbox *_Nullable _activeSandbox;
+    OFSandbox *_Nullable _activeSandboxForChildProcesses;
 #endif
 }
 
 #ifdef OF_HAVE_CLASS_PROPERTIES
 @property (class, readonly, nullable, nonatomic)
-    OFApplication *sharedApplication;
+  OFApplication *sharedApplication;
 @property (class, readonly, nullable, nonatomic) OFString *programName;
 @property (class, readonly, nullable, nonatomic)
-    OFArray OF_GENERIC(OFString *) *arguments;
+  OFArray OF_GENERIC(OFString *) *arguments;
 @property (class, readonly, nullable, nonatomic)
-    OFDictionary OF_GENERIC(OFString *, OFString *) *environment;
+  OFDictionary OF_GENERIC(OFString *, OFString *) *environment;
 @property (class, readonly, nonatomic) long processID;
 #endif
 
@@ -271,7 +271,7 @@ OF_SUBCLASSING_RESTRICTED
  * @brief The environment of the application.
  */
 @property (readonly, nonatomic)
-    OFDictionary OF_GENERIC(OFString *, OFString *) *environment;
+  OFDictionary OF_GENERIC(OFString *, OFString *) *environment;
 
 /**
  * @brief The process ID of the application.
@@ -282,12 +282,12 @@ OF_SUBCLASSING_RESTRICTED
  * @brief The delegate of the application.
  */
 @property OF_NULLABLE_PROPERTY (assign, nonatomic)
-    id <OFApplicationDelegate> delegate;
+  id <OFApplicationDelegate> delegate;
 
 #ifdef OF_HAVE_SANDBOX
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic) OFSandbox *activeSandbox;
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic)
-    OFSandbox *activeSandboxForChildProcesses;
+  OFSandbox *activeSandboxForChildProcesses;
 #endif
 
 /**
@@ -375,7 +375,7 @@ OF_SUBCLASSING_RESTRICTED
 extern "C" {
 #endif
 extern int OFApplicationMain(int *_Nonnull, char *_Nullable *_Nonnull[_Nonnull],
-    id <OFApplicationDelegate>);
+  id <OFApplicationDelegate>);
 #ifdef __cplusplus
 }
 #endif

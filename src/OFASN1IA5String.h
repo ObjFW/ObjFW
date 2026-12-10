@@ -26,7 +26,7 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFASN1IA5String: OFASN1TextString
 {
-	OF_RESERVE_IVARS(OFASN1IA5String, 4)
+    OF_RESERVE_IVARS(OFASN1IA5String, 4)
 }
 @end
 

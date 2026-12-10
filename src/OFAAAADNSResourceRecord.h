@@ -29,7 +29,7 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OFAAAADNSResourceRecord: OFDNSResourceRecord
 {
-	OFSocketAddress _address;
+    OFSocketAddress _address;
 }
 
 /**
@@ -38,13 +38,13 @@ OF_SUBCLASSING_RESTRICTED
 @property (readonly, nonatomic) const OFSocketAddress *address;
 
 - (instancetype)initWithName: (OFString *)name
-		    DNSClass: (OFDNSClass)DNSClass
-		  recordType: (OFDNSRecordType)recordType
-			 TTL: (uint32_t)TTL OF_UNAVAILABLE;
+                    DNSClass: (OFDNSClass)DNSClass
+                  recordType: (OFDNSRecordType)recordType
+                         TTL: (uint32_t)TTL OF_UNAVAILABLE;
 
 /**
  * @brief Initializes an already allocated OFAAAADNSResourceRecord with the
- *	  specified name, class, address and time to live.
+ *        specified name, class, address and time to live.
  *
  * @param name The name for the resource record
  * @param address The address for the resource record
@@ -52,8 +52,8 @@ OF_SUBCLASSING_RESTRICTED
  * @return An initialized OFAAAADNSResourceRecord
  */
 - (instancetype)initWithName: (OFString *)name
-		     address: (const OFSocketAddress *)address
-			 TTL: (uint32_t)TTL OF_DESIGNATED_INITIALIZER;
+                     address: (const OFSocketAddress *)address
+                         TTL: (uint32_t)TTL OF_DESIGNATED_INITIALIZER;
 @end
 
 OF_ASSUME_NONNULL_END

@@ -26,7 +26,7 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFASN1Sequence: OFConstructedASN1Value
 {
-	OF_RESERVE_IVARS(OFASN1Sequence, 4)
+    OF_RESERVE_IVARS(OFASN1Sequence, 4)
 }
 
 /**
@@ -35,18 +35,18 @@ OF_ASSUME_NONNULL_BEGIN
  * @param components The components of the Sequence
  * @return A new, autoreleased OFASN1Sequence
  */
-+ (instancetype)valueWithComponents: (OFArray OF_GENERIC(OF_KINDOF(
-					 OFASN1Value *)) *)components;
++ (instancetype)valueWithComponents:
+  (OFArray OF_GENERIC(OF_KINDOF(OFASN1Value *)) *)components;
 
 /**
  * @brief Initializes an already allocated ASN.1 Sequence with the specified
- *	  components.
+ *        components.
  *
  * @param components The components of the Sequence
  * @return An initialized OFASN1Sequence
  */
-- (instancetype)initWithComponents: (OFArray OF_GENERIC(OF_KINDOF(
-					OFASN1Value *)) *)components;
+- (instancetype)initWithComponents:
+  (OFArray OF_GENERIC(OF_KINDOF(OFASN1Value *)) *)components;
 @end
 
 OF_ASSUME_NONNULL_END

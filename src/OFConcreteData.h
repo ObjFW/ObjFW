@@ -23,9 +23,9 @@ OF_ASSUME_NONNULL_BEGIN
 
 @interface OFConcreteData: OFData
 {
-	unsigned char *_Nullable _items;
-	size_t _capacity, _count, _itemSize;
-	bool _freeWhenDone;
+    unsigned char *_Nullable _items;
+    size_t _capacity, _count, _itemSize;
+    bool _freeWhenDone;
 }
 @end
 

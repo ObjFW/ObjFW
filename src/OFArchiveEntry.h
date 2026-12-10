@@ -34,28 +34,28 @@ OF_ASSUME_NONNULL_BEGIN
  * files therefore use values > 0xFF.
  */
 typedef enum {
-	/** Regular file. */
-	OFArchiveEntryFileTypeRegular                 = '0',
-	/** Hard link. */
-	OFArchiveEntryFileTypeLink                    = '1',
-	/** Symbolic link. */
-	OFArchiveEntryFileTypeSymbolicLink            = '2',
-	/** Character device. */
-	OFArchiveEntryFileTypeCharacterDevice         = '3',
-	/** Block device. */
-	OFArchiveEntryFileTypeBlockDevice             = '4',
-	/** Directory. */
-	OFArchiveEntryFileTypeDirectory               = '5',
-	/** FIFO. */
-	OFArchiveEntryFileTypeFIFO                    = '6',
-	/** Contiguous file */
-	OFArchiveEntryFileTypeContiguousFile          = '7',
-	/** PAX global extended header. */
-	OFArchiveEntryFileTypePAXGlobalExtendedHeader = 'g',
-	/** PAX extended header. */
-	OFArchiveEntryFileTypePAXExtendedHeader       = 'x',
-	/** Unknown. The implementation most likely cannot handle this entry. */
-	OFArchiveEntryFileTypeUnknown                 = 0x100,
+    /** Regular file. */
+    OFArchiveEntryFileTypeRegular                 = '0',
+    /** Hard link. */
+    OFArchiveEntryFileTypeLink                    = '1',
+    /** Symbolic link. */
+    OFArchiveEntryFileTypeSymbolicLink            = '2',
+    /** Character device. */
+    OFArchiveEntryFileTypeCharacterDevice         = '3',
+    /** Block device. */
+    OFArchiveEntryFileTypeBlockDevice             = '4',
+    /** Directory. */
+    OFArchiveEntryFileTypeDirectory               = '5',
+    /** FIFO. */
+    OFArchiveEntryFileTypeFIFO                    = '6',
+    /** Contiguous file */
+    OFArchiveEntryFileTypeContiguousFile          = '7',
+    /** PAX global extended header. */
+    OFArchiveEntryFileTypePAXGlobalExtendedHeader = 'g',
+    /** PAX extended header. */
+    OFArchiveEntryFileTypePAXExtendedHeader       = 'x',
+    /** Unknown. The implementation most likely cannot handle this entry. */
+    OFArchiveEntryFileTypeUnknown                 = 0x100,
 } OFArchiveEntryFileType;
 
 /**
@@ -95,43 +95,43 @@ typedef enum {
  * @brief The comment of the entry's file.
  */
 @property OF_NULLABLE_PROPERTY (readonly, copy, nonatomic)
-    OFString *fileComment;
+  OFString *fileComment;
 
 /**
  * @brief The POSIX permissions of the file.
  */
 @property OF_NULLABLE_PROPERTY (readonly, retain, nonatomic)
-    OFNumber *POSIXPermissions;
+  OFNumber *POSIXPermissions;
 
 /**
  * @brief The file owner's account ID.
  */
 @property OF_NULLABLE_PROPERTY (readonly, retain, nonatomic)
-    OFNumber *ownerAccountID;
+  OFNumber *ownerAccountID;
 
 /**
  * @brief The file owner's group account ID.
  */
 @property OF_NULLABLE_PROPERTY (readonly, retain, nonatomic)
-    OFNumber *groupOwnerAccountID;
+  OFNumber *groupOwnerAccountID;
 
 /**
  * @brief The file owner's account name.
  */
 @property OF_NULLABLE_PROPERTY (readonly, copy, nonatomic)
-    OFString *ownerAccountName;
+  OFString *ownerAccountName;
 
 /**
  * @brief The file owner's group account name.
  */
 @property OF_NULLABLE_PROPERTY (readonly, copy, nonatomic)
-    OFString *groupOwnerAccountName;
+  OFString *groupOwnerAccountName;
 
 /**
  * @brief The file name of the target (for a hard link or symbolic link).
  */
 @property OF_NULLABLE_PROPERTY (readonly, copy, nonatomic)
-    OFString *targetFileName;
+  OFString *targetFileName;
 
 /**
  * @brief The device major (if the file is a device).

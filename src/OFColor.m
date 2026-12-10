@@ -36,7 +36,7 @@
 @end
 
 static struct {
-	Class isa;
+    Class isa;
 } placeholder;
 
 #ifdef OF_OBJFW_RUNTIME
@@ -45,37 +45,37 @@ static const float allowedImprecision = 0.0000001f;
 
 @implementation OFPlaceholderColor
 - (instancetype)initWithRed: (float)red
-		      green: (float)green
-		       blue: (float)blue
-		      alpha: (float)alpha
-		 colorSpace: (OFColorSpace *)colorSpace
+                      green: (float)green
+                       blue: (float)blue
+                      alpha: (float)alpha
+                 colorSpace: (OFColorSpace *)colorSpace
 {
 #ifdef OF_OBJFW_RUNTIME
-	if (red >= 0.0f && red <= 1.0f && green >= 0.0f && green <= 1.0f &&
-	    blue >= 0.0f && blue <= 1.0f && alpha == 1.0f &&
-	    [colorSpace isEqual: [OFColorSpace sRGBColorSpace]]) {
-		uint8_t redInt8 = roundf(red * 255.0f);
-		uint8_t greenInt8 = roundf(green * 255.0f);
-		uint8_t blueInt8 = roundf(blue * 255.0f);
+    if (red >= 0.0f && red <= 1.0f && green >= 0.0f && green <= 1.0f &&
+      blue >= 0.0f && blue <= 1.0f && alpha == 1.0f &&
+      [colorSpace isEqual: [OFColorSpace sRGBColorSpace]]) {
+        uint8_t redInt8 = roundf(red * 255.0f);
+        uint8_t greenInt8 = roundf(green * 255.0f);
+        uint8_t blueInt8 = roundf(blue * 255.0f);
 
-		if (fabsf(red * 255.0f - redInt8) < allowedImprecision &&
-		    fabsf(green * 255.0f - greenInt8) < allowedImprecision &&
-		    fabsf(blue * 255.0f - blueInt8) < allowedImprecision) {
-			id ret = [OFTaggedPointerColor colorWithRed: redInt8
-							      green: greenInt8
-							       blue: blueInt8];
+        if (fabsf(red * 255.0f - redInt8) < allowedImprecision &&
+          fabsf(green * 255.0f - greenInt8) < allowedImprecision &&
+          fabsf(blue * 255.0f - blueInt8) < allowedImprecision) {
+            id ret = [OFTaggedPointerColor colorWithRed: redInt8
+                                                  green: greenInt8
+                                                   blue: blueInt8];
 
-			if (ret != nil)
-				return ret;
-		}
-	}
+            if (ret != nil)
+                return ret;
+        }
+    }
 #endif
 
-	return (id)[[OFConcreteColor alloc] initWithRed: red
-						  green: green
-						   blue: blue
-						  alpha: alpha
-					     colorSpace: colorSpace];
+    return (id)[[OFConcreteColor alloc] initWithRed: red
+                                              green: green
+                                               blue: blue
+                                              alpha: alpha
+                                         colorSpace: colorSpace];
 }
 
 OF_SINGLETON_METHODS
@@ -88,38 +88,38 @@ OF_SINGLETON_METHODS
 @implementation OFColor
 + (void)initialize
 {
-	if (self == [OFColor class])
-		object_setClass((id)&placeholder, [OFPlaceholderColor class]);
+    if (self == [OFColor class])
+        object_setClass((id)&placeholder, [OFPlaceholderColor class]);
 }
 
 + (instancetype)alloc
 {
-	if (self == [OFColor class])
-		return (id)&placeholder;
+    if (self == [OFColor class])
+        return (id)&placeholder;
 
-	return [super alloc];
+    return [super alloc];
 }
 
-#define PREDEFINED_COLOR(name, redValue, greenValue, blueValue)		   \
-	static OFColor *name##Color = nil;				   \
-									   \
-	static void							   \
-	initPredefinedColor_##name(void)				   \
-	{								   \
-		name##Color = [[OFConcreteColorSingleton alloc]		   \
-		    initWithRed: redValue				   \
-			  green: greenValue				   \
-			   blue: blueValue				   \
-			  alpha: 1.0f];					   \
-	}								   \
-									   \
-	+ (OFColor *)name						   \
-	{								   \
-		static OFOnceControl onceControl = OFOnceControlInitValue; \
-		OFOnce(&onceControl, initPredefinedColor_##name);	   \
-									   \
-		return name##Color;					   \
-	}
+#define PREDEFINED_COLOR(name, redValue, greenValue, blueValue)    \
+    static OFColor *name##Color = nil;                             \
+                                                                   \
+    static void                                                    \
+    initPredefinedColor_##name(void)                               \
+    {                                                              \
+        name##Color = [[OFConcreteColorSingleton alloc]            \
+          initWithRed: redValue                                    \
+                green: greenValue                                  \
+                 blue: blueValue                                   \
+                alpha: 1.0f];                                      \
+    }                                                              \
+                                                                   \
+    + (OFColor *)name                                              \
+    {                                                              \
+        static OFOnceControl onceControl = OFOnceControlInitValue; \
+        OFOnce(&onceControl, initPredefinedColor_##name);          \
+                                                                   \
+        return name##Color;                                        \
+    }
 
 PREDEFINED_COLOR(black,   0.00f, 0.00f, 0.00f)
 PREDEFINED_COLOR(silver,  0.75f, 0.75f, 0.75f)
@@ -140,189 +140,185 @@ PREDEFINED_COLOR(aqua,    0.00f, 1.00f, 1.00f)
 
 + (OFColor *)grey
 {
-	return [self gray];
+    return [self gray];
 }
 
 + (instancetype)colorWithRed: (float)red
-		       green: (float)green
-			blue: (float)blue
-		       alpha: (float)alpha
+                       green: (float)green
+                        blue: (float)blue
+                       alpha: (float)alpha
 {
-	return objc_autoreleaseReturnValue([[self alloc] initWithRed: red
-							       green: green
-								blue: blue
-							       alpha: alpha]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithRed: red
+                                                           green: green
+                                                            blue: blue
+                                                           alpha: alpha]);
 }
 
 + (instancetype)colorWithRed: (float)red
-		       green: (float)green
-			blue: (float)blue
-		       alpha: (float)alpha
-		  colorSpace: (OFColorSpace *)colorSpace
+                       green: (float)green
+                        blue: (float)blue
+                       alpha: (float)alpha
+                  colorSpace: (OFColorSpace *)colorSpace
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithRed: red
-				green: green
-				 blue: blue
-				alpha: alpha
-			   colorSpace: colorSpace]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithRed: red
+                                                           green: green
+                                                            blue: blue
+                                                           alpha: alpha
+                                                      colorSpace: colorSpace]);
 }
 
 - (instancetype)initWithRed: (float)red
-		      green: (float)green
-		       blue: (float)blue
-		      alpha: (float)alpha
+                      green: (float)green
+                       blue: (float)blue
+                      alpha: (float)alpha
 {
-	return [self initWithRed: red
-			   green: green
-			    blue: blue
-			   alpha: alpha
-		      colorSpace: [OFColorSpace sRGBColorSpace]];
+    return [self initWithRed: red
+                       green: green
+                        blue: blue
+                       alpha: alpha
+                  colorSpace: [OFColorSpace sRGBColorSpace]];
 }
 
 - (instancetype)initWithRed: (float)red
-		      green: (float)green
-		       blue: (float)blue
-		      alpha: (float)alpha
-		 colorSpace: (OFColorSpace *)colorSpace
+                      green: (float)green
+                       blue: (float)blue
+                      alpha: (float)alpha
+                 colorSpace: (OFColorSpace *)colorSpace
 {
-	if ([self isMemberOfClass: [OFColor class]]) {
-		@try {
-			[self doesNotRecognizeSelector: _cmd];
-		} @catch (id e) {
-			objc_release(self);
-			@throw e;
-		}
+    if ([self isMemberOfClass: [OFColor class]]) {
+        @try {
+            [self doesNotRecognizeSelector: _cmd];
+        } @catch (id e) {
+            objc_release(self);
+            @throw e;
+        }
 
-		abort();
-	}
+        abort();
+    }
 
-	return [super init];
+    return [super init];
 }
 
 - (bool)isEqual: (id)object
 {
-	OFColor *other;
-	float red, green, blue, alpha;
-	float otherRed, otherGreen, otherBlue, otherAlpha;
+    if (object == self)
+        return true;
 
-	if (object == self)
-		return true;
+    if (![object isKindOfClass: [OFColor class]])
+        return false;
 
-	if (![object isKindOfClass: [OFColor class]])
-		return false;
+    OFColor *other = object;
 
-	other = object;
+    if (![other.colorSpace isEqual: self.colorSpace])
+        return false;
 
-	if (![other.colorSpace isEqual: self.colorSpace])
-		return false;
+    float red, green, blue, alpha;
+    [self getRed: &red green: &green blue: &blue alpha: &alpha];
 
-	[self getRed: &red green: &green blue: &blue alpha: &alpha];
-	[other getRed: &otherRed
-		green: &otherGreen
-		 blue: &otherBlue
-		alpha: &otherAlpha];
+    float otherRed, otherGreen, otherBlue, otherAlpha;
+    [other getRed: &otherRed
+            green: &otherGreen
+             blue: &otherBlue
+            alpha: &otherAlpha];
 
-	if (otherRed != red)
-		return false;
-	if (otherGreen != green)
-		return false;
-	if (otherBlue != blue)
-		return false;
-	if (otherAlpha != alpha)
-		return false;
+    if (otherRed != red)
+        return false;
+    if (otherGreen != green)
+        return false;
+    if (otherBlue != blue)
+        return false;
+    if (otherAlpha != alpha)
+        return false;
 
-	return true;
+    return true;
 }
 
 - (unsigned long)hash
 {
-	float red, green, blue, alpha;
-	unsigned long hash;
-	float tmp;
+    unsigned long hash;
 
-	[self getRed: &red green: &green blue: &blue alpha: &alpha];
+    float red, green, blue, alpha;
+    [self getRed: &red green: &green blue: &blue alpha: &alpha];
 
-	/* Turn -0 into 0 */
-	if (red == 0.0f)
-		red = 0.0f;
-	if (green == 0.0f)
-		green = 0.0f;
-	if (blue == 0.0f)
-		blue = 0.0f;
-	if (alpha == 0.0f)
-		alpha = 0.0f;
+    /* Turn -0 into 0 */
+    if (red == 0.0f)
+        red = 0.0f;
+    if (green == 0.0f)
+        green = 0.0f;
+    if (blue == 0.0f)
+        blue = 0.0f;
+    if (alpha == 0.0f)
+        alpha = 0.0f;
 
-	OFHashInit(&hash);
+    OFHashInit(&hash);
 
-	tmp = OFToLittleEndianFloat(red);
-	for (uint_fast8_t i = 0; i < sizeof(float); i++)
-		OFHashAddByte(&hash, ((char *)&tmp)[i]);
+    float tmp = OFToLittleEndianFloat(red);
+    for (uint_fast8_t i = 0; i < sizeof(float); i++)
+        OFHashAddByte(&hash, ((char *)&tmp)[i]);
 
-	tmp = OFToLittleEndianFloat(green);
-	for (uint_fast8_t i = 0; i < sizeof(float); i++)
-		OFHashAddByte(&hash, ((char *)&tmp)[i]);
+    tmp = OFToLittleEndianFloat(green);
+    for (uint_fast8_t i = 0; i < sizeof(float); i++)
+        OFHashAddByte(&hash, ((char *)&tmp)[i]);
 
-	tmp = OFToLittleEndianFloat(blue);
-	for (uint_fast8_t i = 0; i < sizeof(float); i++)
-		OFHashAddByte(&hash, ((char *)&tmp)[i]);
+    tmp = OFToLittleEndianFloat(blue);
+    for (uint_fast8_t i = 0; i < sizeof(float); i++)
+        OFHashAddByte(&hash, ((char *)&tmp)[i]);
 
-	tmp = OFToLittleEndianFloat(alpha);
-	for (uint_fast8_t i = 0; i < sizeof(float); i++)
-		OFHashAddByte(&hash, ((char *)&tmp)[i]);
+    tmp = OFToLittleEndianFloat(alpha);
+    for (uint_fast8_t i = 0; i < sizeof(float); i++)
+        OFHashAddByte(&hash, ((char *)&tmp)[i]);
 
-	OFHashFinalize(&hash);
+    OFHashFinalize(&hash);
 
-	return hash;
+    return hash;
 }
 
 - (void)getRed: (float *)red
-	 green: (float *)green
-	  blue: (float *)blue
-	 alpha: (float *)alpha
+         green: (float *)green
+          blue: (float *)blue
+         alpha: (float *)alpha
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (OFColorSpace *)colorSpace
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (OFColor *)colorUsingColorSpace: (OFColorSpace *)colorSpace
 {
-	OFColorSpace *oldCS = self.colorSpace;
-	OF_ALIGN(16) OFVector4D colorVec;
+    OFColorSpace *oldCS = self.colorSpace;
 
-	if ([colorSpace isEqual: oldCS])
-		return self;
+    if ([colorSpace isEqual: oldCS])
+        return self;
 
-	[self getRed: &colorVec.x
-	       green: &colorVec.y
-		blue: &colorVec.z
-	       alpha: &colorVec.w];
+    OF_ALIGN(16) OFVector4D colorVec;
+    [self getRed: &colorVec.x
+           green: &colorVec.y
+            blue: &colorVec.z
+           alpha: &colorVec.w];
 
-	oldCS.EOTF(&colorVec, 1);
-	[oldCS.RGBToXYZMatrix transformVectors: &colorVec count: 1];
+    oldCS.EOTF(&colorVec, 1);
+    [oldCS.RGBToXYZMatrix transformVectors: &colorVec count: 1];
 
-	[colorSpace.XYZToRGBMatrix transformVectors: &colorVec count: 1];
-	colorSpace.OETF(&colorVec, 1);
+    [colorSpace.XYZToRGBMatrix transformVectors: &colorVec count: 1];
+    colorSpace.OETF(&colorVec, 1);
 
-	return [OFColor colorWithRed: colorVec.x
-			       green: colorVec.y
-				blue: colorVec.z
-			       alpha: colorVec.w
-			  colorSpace: colorSpace];
+    return [OFColor colorWithRed: colorVec.x
+                           green: colorVec.y
+                            blue: colorVec.z
+                           alpha: colorVec.w
+                      colorSpace: colorSpace];
 }
 
 - (OFString *)description
 {
-	float red, green, blue, alpha;
+    float red, green, blue, alpha;
+    [self getRed: &red green: &green blue: &blue alpha: &alpha];
 
-	[self getRed: &red green: &green blue: &blue alpha: &alpha];
-
-	return [OFString stringWithFormat:
-	    @"<%@ red=%f green=%f blue=%f alpha=%f>",
-	    self.class, red, green, blue, alpha];
+    return [OFString stringWithFormat:
+      @"<%@ red=%f green=%f blue=%f alpha=%f>",
+      self.class, red, green, blue, alpha];
 }
 @end

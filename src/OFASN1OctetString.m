@@ -25,38 +25,37 @@
 @implementation OFASN1OctetString
 + (instancetype)octetStringWithOctets: (OFData *)octets
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithOctets: octets]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithOctets: octets]);
 }
 
 + (instancetype)octetStringWithOctets: (OFData *)octets
-			     tagClass: (OFASN1TagClass)tagClass
-			    tagNumber: (OFASN1TagNumber)tagNumber
+                             tagClass: (OFASN1TagClass)tagClass
+                            tagNumber: (OFASN1TagNumber)tagNumber
 {
-	return objc_autoreleaseReturnValue([[self alloc]
-	    initWithOctets: octets
-		  tagClass: tagClass
-		 tagNumber: tagNumber]);
+    return objc_autoreleaseReturnValue([[self alloc]
+      initWithOctets: octets
+            tagClass: tagClass
+           tagNumber: tagNumber]);
 }
 
 - (instancetype)initWithOctets: (OFData *)octets
 {
-	return [self initWithOctets: octets
-			   tagClass: OFASN1TagClassUniversal
-			  tagNumber: OFASN1TagNumberOctetString];
+    return [self initWithOctets: octets
+                       tagClass: OFASN1TagClassUniversal
+                      tagNumber: OFASN1TagNumberOctetString];
 }
 
 - (instancetype)initWithOctets: (OFData *)octets
-		      tagClass: (OFASN1TagClass)tagClass
-		     tagNumber: (OFASN1TagNumber)tagNumber
+                      tagClass: (OFASN1TagClass)tagClass
+                     tagNumber: (OFASN1TagNumber)tagNumber
 {
-	return [self initWithDEREncodedContents: octets
-				       tagClass: tagClass
-				      tagNumber: tagNumber];
+    return [self initWithDEREncodedContents: octets
+                                   tagClass: tagClass
+                                  tagNumber: tagNumber];
 }
 
 - (OFData *)octets
 {
-	return _DEREncodedContents;
+    return _DEREncodedContents;
 }
 @end

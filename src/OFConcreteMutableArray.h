@@ -25,8 +25,8 @@ OF_ASSUME_NONNULL_BEGIN
 
 @interface OFConcreteMutableArray: OFMutableArray
 {
-	OFMutableData *_array;
-	unsigned long _mutations;
+    OFMutableData *_array;
+    unsigned long _mutations;
 }
 @end
 

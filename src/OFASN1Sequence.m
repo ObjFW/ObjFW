@@ -24,17 +24,17 @@
 
 @implementation OFASN1Sequence
 + (instancetype)valueWithComponents:
-    (OFArray OF_GENERIC(OF_KINDOF(OFASN1Value *)) *)components
+  (OFArray OF_GENERIC(OF_KINDOF(OFASN1Value *)) *)components
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithComponents: components]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithComponents: components]);
 }
 
 - (instancetype)initWithComponents:
-    (OFArray OF_GENERIC(OF_KINDOF(OFASN1Value *)) *)components
+  (OFArray OF_GENERIC(OF_KINDOF(OFASN1Value *)) *)components
 {
-	return [self initWithComponents: components
-			       tagClass: OFASN1TagClassUniversal
-			      tagNumber: OFASN1TagNumberSequence];
+    return [self initWithComponents: components
+                           tagClass: OFASN1TagClassUniversal
+                          tagNumber: OFASN1TagNumberSequence];
 }
 @end

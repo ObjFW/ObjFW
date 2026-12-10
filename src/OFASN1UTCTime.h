@@ -26,9 +26,8 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFASN1UTCTime: OFPrimitiveASN1Value
 {
-	unsigned char _yearOfCentury, _month, _dayOfMonth, _hour, _minute;
-	unsigned char _second;
-	OF_RESERVE_IVARS(OFASN1UTCTime, 4)
+    unsigned char _yearOfCentury, _month, _dayOfMonth, _hour, _minute, _second;
+    OF_RESERVE_IVARS(OFASN1UTCTime, 4)
 }
 
 /**
@@ -83,12 +82,12 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased OFASN1UTCTime
  */
 + (instancetype)timeWithString: (OFString *)string
-		      tagClass: (OFASN1TagClass)tagClass
-		     tagNumber: (OFASN1TagNumber)tagNumber;
+                      tagClass: (OFASN1TagClass)tagClass
+                     tagNumber: (OFASN1TagNumber)tagNumber;
 
 /**
  * @brief Initializes an already allocated ASN.1 UTCTime with the specified
- *	  string value.
+ *        string value.
  *
  * @param string The string value of the UTCTime
  * @return An initialized OFASN1UTCTime
@@ -97,7 +96,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated ASN.1 UTCTime with the specified
- *	  string value.
+ *        string value.
  *
  * @param string The string value of the UTCTime
  * @param tagClass The tag class of the value's type
@@ -105,8 +104,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized OFASN1UTCTime
  */
 - (instancetype)initWithString: (OFString *)string
-		      tagClass: (OFASN1TagClass)tagClass
-		     tagNumber: (OFASN1TagNumber)tagNumber;
+                      tagClass: (OFASN1TagClass)tagClass
+                     tagNumber: (OFASN1TagNumber)tagNumber;
 @end
 
 OF_ASSUME_NONNULL_END

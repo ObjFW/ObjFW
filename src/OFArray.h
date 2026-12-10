@@ -45,8 +45,8 @@ OF_ASSUME_NONNULL_BEGIN
  * This is a bit mask.
  */
 OF_OPTIONS(OFArrayJoinOptions) {
-	/** Skip empty components */
-	OFArraySkipEmptyComponents = 1
+    /** Skip empty components */
+    OFArraySkipEmptyComponents = 1
 };
 
 /**
@@ -55,8 +55,8 @@ OF_OPTIONS(OFArrayJoinOptions) {
  * This is a bit mask.
  */
 OF_OPTIONS(OFArraySortOptions) {
-	/** Sort the array descending */
-	OFArraySortDescending = 1
+    /** Sort the array descending */
+    OFArraySortDescending = 1
 };
 
 #ifdef OF_HAVE_BLOCKS
@@ -66,7 +66,7 @@ OF_OPTIONS(OFArraySortOptions) {
  * @param object The current object
  * @param index The index of the current object
  * @param stop A pointer to a variable that can be set to true to stop the
- *	       enumeration
+ *             enumeration
  */
 typedef void (^OFArrayEnumerationBlock)(id object, size_t index, bool *stop);
 
@@ -115,17 +115,17 @@ typedef id _Nullable (^OFArrayFoldBlock)(id _Nullable left, id right);
  * @brief The objects of the array as a C array.
  *
  * The result is valid until the autorelease pool is released. If you want to
- * use the result outside the scope of the current autorelease pool, you have to
- * copy it.
+ * use the result outside the scope of the current autorelease pool, you have
+ * to copy it.
  */
 @property (readonly, nonatomic)
-    ObjectType const __unsafe_unretained _Nonnull *_Nonnull objects;
+  ObjectType const __unsafe_unretained _Nonnull *_Nonnull objects;
 
 /**
  * @brief The first object of the array or `nil`.
  *
  * @warning The returned object is *not* retained and autoreleased for
- *	    performance reasons!
+ *          performance reasons!
  */
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic) ObjectType firstObject;
 
@@ -133,7 +133,7 @@ typedef id _Nullable (^OFArrayFoldBlock)(id _Nullable left, id right);
  * @brief The last object of the array or `nil`.
  *
  * @warning The returned object is *not* retained and autoreleased for
- *	    performance reasons!
+ *          performance reasons!
  */
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic) ObjectType lastObject;
 
@@ -180,14 +180,14 @@ typedef id _Nullable (^OFArrayFoldBlock)(id _Nullable left, id right);
 
 /**
  * @brief Creates a new OFArray with the objects from the specified C array of
- *	  the specified length.
+ *        the specified length.
  *
  * @param objects A C array of objects
  * @param count The length of the C array
  * @return A new autoreleased OFArray
  */
 + (instancetype)arrayWithObjects: (ObjectType const _Nonnull *_Nonnull)objects
-			   count: (size_t)count;
+                           count: (size_t)count;
 
 /**
  * @brief Initializes an OFArray with no objects.
@@ -220,7 +220,7 @@ typedef id _Nullable (^OFArrayFoldBlock)(id _Nullable left, id right);
  * @return An initialized OFArray
  */
 - (instancetype)initWithObject: (ObjectType)firstObject
-		     arguments: (va_list)arguments;
+                     arguments: (va_list)arguments;
 
 /**
  * @brief Initializes an OFArray with the objects from the specified array.
@@ -232,14 +232,14 @@ typedef id _Nullable (^OFArrayFoldBlock)(id _Nullable left, id right);
 
 /**
  * @brief Initializes an OFArray with the objects from the specified C array of
- *	  the specified length.
+ *        the specified length.
  *
  * @param objects A C array of objects
  * @param count The length of the C array
  * @return An initialized OFArray
  */
 - (instancetype)initWithObjects: (ObjectType const _Nonnull *_Nonnull)objects
-			  count: (size_t)count OF_DESIGNATED_INITIALIZER;
+                          count: (size_t)count OF_DESIGNATED_INITIALIZER;
 
 /**
  * @brief Returns an OFEnumerator to enumerate through all objects of the array.
@@ -252,7 +252,7 @@ typedef id _Nullable (^OFArrayFoldBlock)(id _Nullable left, id right);
  * @brief Returns the object at the specified index in the array.
  *
  * @warning The returned object is *not* retained and autoreleased for
- *	    performance reasons!
+ *          performance reasons!
  *
  * @param index The index of the object to return
  * @return The object at the specified index in the array
@@ -292,31 +292,31 @@ typedef id _Nullable (^OFArrayFoldBlock)(id _Nullable left, id right);
  * @param range The range to copy
  */
 - (void)getObjects: (ObjectType __unsafe_unretained _Nonnull *_Nonnull)buffer
-	   inRange: (OFRange)range;
+           inRange: (OFRange)range;
 
 /**
  * @brief Returns the index of the first object that is equivalent to the
- *	  specified object or `OFNotFound` if it was not found.
+ *        specified object or `OFNotFound` if it was not found.
  *
  * @param object The object whose index is returned
- * @return The index of the first object equivalent to the specified object
- *	   or `OFNotFound` if it was not found
+ * @return The index of the first object equivalent to the specified object or
+ *         `OFNotFound` if it was not found
  */
 - (size_t)indexOfObject: (ObjectType)object;
 
 /**
  * @brief Returns the index of the first object that has the same address as the
- *	  specified object or `OFNotFound` if it was not found.
+ *        specified object or `OFNotFound` if it was not found.
  *
  * @param object The object whose index is returned
- * @return The index of the first object that has the same address as
- *	   the specified object or `OFNotFound` if it was not found
+ * @return The index of the first object that has the same address as the
+ *         specified object or `OFNotFound` if it was not found
  */
 - (size_t)indexOfObjectIdenticalTo: (ObjectType)object;
 
 /**
  * @brief Checks whether the array contains an object equal to the specified
- *	  object.
+ *        object.
  *
  * @param object The object which is checked for being in the array
  * @return A boolean whether the array contains the specified object
@@ -325,11 +325,11 @@ typedef id _Nullable (^OFArrayFoldBlock)(id _Nullable left, id right);
 
 /**
  * @brief Checks whether the array contains an object with the specified
- *	  address.
+ *        address.
  *
  * @param object The object which is checked for being in the array
  * @return A boolean whether the array contains an object with the specified
- *	   address
+ *         address
  */
 - (bool)containsObjectIdenticalTo: (ObjectType)object;
 
@@ -365,22 +365,22 @@ typedef id _Nullable (^OFArrayFoldBlock)(id _Nullable left, id right);
  * @return A string containing all objects joined by the separator
  */
 - (OFString *)componentsJoinedByString: (OFString *)separator
-			       options: (OFArrayJoinOptions)options;
+                               options: (OFArrayJoinOptions)options;
 
 /**
  * @brief Creates a string by calling the selector on all objects of the array
- *	  and joining the strings returned by calling the selector.
+ *        and joining the strings returned by calling the selector.
  *
  * @param separator The string with which the objects should be joined
  * @param selector The selector to perform on the objects
  * @return A string containing all objects joined by the separator
  */
 - (OFString *)componentsJoinedByString: (OFString *)separator
-			 usingSelector: (SEL)selector;
+                         usingSelector: (SEL)selector;
 
 /**
  * @brief Creates a string by calling the selector on all objects of the array
- *	  and joining the strings returned by calling the selector.
+ *        and joining the strings returned by calling the selector.
  *
  * @param separator The string with which the objects should be joined
  * @param selector The selector to perform on the objects
@@ -388,8 +388,8 @@ typedef id _Nullable (^OFArrayFoldBlock)(id _Nullable left, id right);
  * @return A string containing all objects joined by the separator
  */
 - (OFString *)componentsJoinedByString: (OFString *)separator
-			 usingSelector: (SEL)selector
-			       options: (OFArrayJoinOptions)options;
+                         usingSelector: (SEL)selector
+                               options: (OFArrayJoinOptions)options;
 
 /**
  * @brief Performs the specified selector on all objects in the array.
@@ -399,38 +399,38 @@ typedef id _Nullable (^OFArrayFoldBlock)(id _Nullable left, id right);
  * @param selector The selector to perform on all objects in the array
  */
 - (void)makeObjectsPerformSelector: (SEL)selector
-    OF_DEPRECATED(ObjFW, 1, 4, "Use fast enumeration instead");
+  OF_DEPRECATED(ObjFW, 1, 4, "Use fast enumeration instead");
 
 /**
  * @brief Performs the specified selector on all objects in the array with the
- *	  specified object.
+ *        specified object.
  *
  * @deprecated Use fast enumeration instead.
  *
  * @param selector The selector to perform on all objects in the array
  * @param object The object to perform the selector with on all objects in the
- *	      array
+ *               array
  */
 - (void)makeObjectsPerformSelector: (SEL)selector
-			withObject: (nullable id)object
-    OF_DEPRECATED(ObjFW, 1, 4, "Use fast enumeration instead");
+                        withObject: (nullable id)object
+  OF_DEPRECATED(ObjFW, 1, 4, "Use fast enumeration instead");
 
 /**
  * @brief Returns a copy of the array sorted using the specified selector and
- *	  options.
+ *        options.
  *
- * @param selector The selector to use to sort the array. It's signature
- *		   should be the same as that of -[compare:].
+ * @param selector The selector to use to sort the array. It's signature should
+ *                 be the same as that of @ref OFComparing#compare:.
  * @param options The options to use when sorting the array
  * @return A sorted copy of the array
  */
 - (OFArray OF_GENERIC(ObjectType) *)
-    sortedArrayUsingSelector: (SEL)selector
-		     options: (OFArraySortOptions)options;
+  sortedArrayUsingSelector: (SEL)selector
+                   options: (OFArraySortOptions)options;
 
 /**
  * @brief Returns a copy of the array sorted using the specified function and
- *	  options.
+ *        options.
  *
  * @param compare The function to use to sort the array
  * @param context Context passed to the function to compare
@@ -438,22 +438,22 @@ typedef id _Nullable (^OFArrayFoldBlock)(id _Nullable left, id right);
  * @return A sorted copy of the array
  */
 - (OFArray OF_GENERIC(ObjectType) *)
-    sortedArrayUsingFunction: (OFCompareFunction)compare
-		     context: (nullable void *)context
-		     options: (OFArraySortOptions)options;
+  sortedArrayUsingFunction: (OFCompareFunction)compare
+                   context: (nullable void *)context
+                   options: (OFArraySortOptions)options;
 
 #ifdef OF_HAVE_BLOCKS
 /**
  * @brief Returns a copy of the array sorted using the specified selector and
- *	  options.
+ *        options.
  *
  * @param comparator The comparator to use to sort the array
  * @param options The options to use when sorting the array
  * @return A sorted copy of the array
  */
 - (OFArray OF_GENERIC(ObjectType) *)
-    sortedArrayUsingComparator: (OFComparator)comparator
-		       options: (OFArraySortOptions)options;
+  sortedArrayUsingComparator: (OFComparator)comparator
+                     options: (OFArraySortOptions)options;
 #endif
 
 /**
@@ -470,8 +470,8 @@ typedef id _Nullable (^OFArrayFoldBlock)(id _Nullable left, id right);
  * @param array The array with objects to add
  * @return A new array with the objects from the specified array added
  */
-- (OFArray OF_GENERIC(ObjectType) *)arrayByAddingObjectsFromArray:
-    (OFArray OF_GENERIC(ObjectType) *)array;
+- (OFArray OF_GENERIC(ObjectType) *)
+  arrayByAddingObjectsFromArray: (OFArray OF_GENERIC(ObjectType) *)array;
 
 #ifdef OF_HAVE_BLOCKS
 /**
@@ -491,14 +491,14 @@ typedef id _Nullable (^OFArrayFoldBlock)(id _Nullable left, id right);
 
 /**
  * @brief Creates a new array, only containing the objects for which the block
- *	  returns true.
+ *        returns true.
  *
  * @param block A block which determines if the object should be in the new
- *		array
+ *              array
  * @return A new, autoreleased OFArray
  */
-- (OFArray OF_GENERIC(ObjectType) *)filteredArrayUsingBlock:
-    (OFArrayFilterBlock)block;
+- (OFArray OF_GENERIC(ObjectType) *)
+  filteredArrayUsingBlock: (OFArrayFilterBlock)block;
 
 /**
  * @brief Folds the array to a single object using the specified block.
@@ -513,7 +513,7 @@ typedef id _Nullable (^OFArrayFoldBlock)(id _Nullable left, id right);
  * folded and right what should be added to left.
  *
  * @param block A block which folds two objects into one, which is called for
- *		all objects except the first
+ *              all objects except the first
  * @return The array folded to a single object
  */
 - (nullable id)foldUsingBlock: (OFArrayFoldBlock)block;

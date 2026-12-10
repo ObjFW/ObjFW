@@ -29,30 +29,30 @@ static uint16_t *CRC16Table = NULL;
 static void
 initCRC16Table(void)
 {
-	uint16_t CRC = 1;
+    uint16_t CRC = 1;
 
-	CRC16Table = OFAllocZeroedMemory(256, sizeof(uint16_t));
+    CRC16Table = OFAllocZeroedMemory(256, sizeof(uint16_t));
 
-	for (size_t i = 128; i > 0; i >>= 1) {
-		CRC = (CRC >> 1) ^ (CRC16Magic & (~(CRC & 1) + 1));
+    for (size_t i = 128; i > 0; i >>= 1) {
+        CRC = (CRC >> 1) ^ (CRC16Magic & (~(CRC & 1) + 1));
 
-		for (size_t j = 0; j < 256; j += i << 1)
-			CRC16Table[i + j] = CRC ^ CRC16Table[j];
-	}
+        for (size_t j = 0; j < 256; j += i << 1)
+            CRC16Table[i + j] = CRC ^ CRC16Table[j];
+    }
 }
 
 uint16_t
 _OFCRC16(uint16_t CRC, const void *bytes_, size_t length)
 {
-	static OFOnceControl onceControl = OFOnceControlInitValue;
-	const unsigned char *bytes = bytes_;
+    static OFOnceControl onceControl = OFOnceControlInitValue;
+    const unsigned char *bytes = bytes_;
 
-	OFOnce(&onceControl, initCRC16Table);
+    OFOnce(&onceControl, initCRC16Table);
 
-	for (size_t i = 0; i < length; i++) {
-		CRC ^= bytes[i];
-		CRC = (CRC >> 8) ^ CRC16Table[CRC & 0xFF];
-	}
+    for (size_t i = 0; i < length; i++) {
+        CRC ^= bytes[i];
+        CRC = (CRC >> 8) ^ CRC16Table[CRC & 0xFF];
+    }
 
-	return CRC;
+    return CRC;
 }

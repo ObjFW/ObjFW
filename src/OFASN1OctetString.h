@@ -28,7 +28,7 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFASN1OctetString: OFPrimitiveASN1Value
 {
-	OF_RESERVE_IVARS(OFASN1OctetString, 4)
+    OF_RESERVE_IVARS(OFASN1OctetString, 4)
 }
 
 /**
@@ -53,12 +53,12 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased OFASN1OctetString
  */
 + (instancetype)octetStringWithOctets: (OFData *)octets
-			     tagClass: (OFASN1TagClass)tagClass
-			    tagNumber: (OFASN1TagNumber)tagNumber;
+                             tagClass: (OFASN1TagClass)tagClass
+                            tagNumber: (OFASN1TagNumber)tagNumber;
 
 /**
  * @brief Initializes an already allocated OctetString with the specified
- *	  value.
+ *        value.
  *
  * @param octets The OctetString value
  * @return An initialized OFASN1OctetString
@@ -67,7 +67,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated OctetString with the specified
- *	  value.
+ *        value.
  *
  * @param octets The OctetString value
  * @param tagClass The tag class of the value's type
@@ -75,8 +75,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized OFASN1OctetString
  */
 - (instancetype)initWithOctets: (OFData *)octets
-		      tagClass: (OFASN1TagClass)tagClass
-		     tagNumber: (OFASN1TagNumber)tagNumber;
+                      tagClass: (OFASN1TagClass)tagClass
+                     tagNumber: (OFASN1TagNumber)tagNumber;
 @end
 
 OF_ASSUME_NONNULL_END

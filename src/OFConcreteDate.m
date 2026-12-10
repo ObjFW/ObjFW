@@ -22,15 +22,15 @@
 @implementation OFConcreteDate
 - (instancetype)initWithTimeIntervalSince1970: (OFTimeInterval)seconds
 {
-	self = [super initWithTimeIntervalSince1970: seconds];
+    self = [super initWithTimeIntervalSince1970: seconds];
 
-	_seconds = seconds;
+    _seconds = seconds;
 
-	return self;
+    return self;
 }
 
 - (OFTimeInterval)timeIntervalSince1970
 {
-	return _seconds;
+    return _seconds;
 }
 @end

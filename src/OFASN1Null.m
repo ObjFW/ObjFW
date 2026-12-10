@@ -29,69 +29,69 @@
 @implementation OFASN1Null
 + (instancetype)null
 {
-	return objc_autoreleaseReturnValue([(id)[OFASN1Null alloc] init]);
+    return objc_autoreleaseReturnValue([(id)[OFASN1Null alloc] init]);
 }
 
 + (instancetype)nullWithTagClass: (OFASN1TagClass)tagClass
-		       tagNumber: (OFASN1TagNumber)tagNumber
+                       tagNumber: (OFASN1TagNumber)tagNumber
 {
-	return objc_autoreleaseReturnValue([(id)[OFASN1Null alloc]
-	    initWithTagClass: tagClass
-		   tagNumber: tagNumber]);
+    return objc_autoreleaseReturnValue(
+      [(id)[OFASN1Null alloc] initWithTagClass: tagClass
+                                     tagNumber: tagNumber]);
 }
 
 - (instancetype)init
 {
-	return [self initWithTagClass: OFASN1TagClassUniversal
-			    tagNumber: OFASN1TagNumberNull];
+    return [self initWithTagClass: OFASN1TagClassUniversal
+                        tagNumber: OFASN1TagNumberNull];
 }
 
 - (instancetype)initWithTagClass: (OFASN1TagClass)tagClass
-		       tagNumber: (OFASN1TagNumber)tagNumber
+                       tagNumber: (OFASN1TagNumber)tagNumber
 {
-	void *pool = objc_autoreleasePoolPush();
+    void *pool = objc_autoreleasePoolPush();
 
-	OFData *DEREncodedContents;
-	@try {
-		DEREncodedContents = [OFData data];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    OFData *DEREncodedContents;
+    @try {
+        DEREncodedContents = [OFData data];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	self = [self initWithDEREncodedContents: DEREncodedContents
-				       tagClass: tagClass
-				      tagNumber: tagNumber];
+    self = [self initWithDEREncodedContents: DEREncodedContents
+                                   tagClass: tagClass
+                                  tagNumber: tagNumber];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return self;
+    return self;
 }
 
 - (instancetype)initWithDEREncodedContents: (OFData *)DEREncodedContents
-				  tagClass: (OFASN1TagClass)tagClass
-				 tagNumber: (OFASN1TagNumber)tagNumber
+                                  tagClass: (OFASN1TagClass)tagClass
+                                 tagNumber: (OFASN1TagNumber)tagNumber
 {
-	self = [super initWithDEREncodedContents: DEREncodedContents
-					tagClass: tagClass
-				       tagNumber: tagNumber];
+    self = [super initWithDEREncodedContents: DEREncodedContents
+                                    tagClass: tagClass
+                                   tagNumber: tagNumber];
 
-	@try {
-		if (DEREncodedContents.count != 0)
-			@throw [OFInvalidFormatException exception];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        if (DEREncodedContents.count != 0)
+            @throw [OFInvalidFormatException exception];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat:
-	    @"<%@ [%@ %@]>",
-	    self.class, OFASN1TagClassDescription(_tagClass),
-	    OFASN1TagNumberDescription(_tagClass, _tagNumber)];
+    return [OFString stringWithFormat:
+      @"<%@ [%@ %@]>",
+      self.class, OFASN1TagClassDescription(_tagClass),
+      OFASN1TagNumberDescription(_tagClass, _tagNumber)];
 }
 @end

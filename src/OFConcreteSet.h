@@ -25,7 +25,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 @interface OFConcreteSet: OFSet
 {
-	OFMapTable *_mapTable;
+    OFMapTable *_mapTable;
 }
 
 - (instancetype)initWithCapacity: (size_t)capacity;

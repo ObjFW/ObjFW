@@ -26,44 +26,41 @@
 @implementation OFConcreteSubarray
 - (const id *)objects
 {
-	return _array.objects + _range.location;
+    return _array.objects + _range.location;
 }
 
 - (bool)isEqual: (id)object
 {
-	OFArray *otherArray;
-	id const *objects, *otherObjects;
+    if (object == self)
+        return true;
 
-	if (object == self)
-		return true;
+    if (![object isKindOfClass: [OFConcreteArray class]] &&
+        ![object isKindOfClass: [OFConcreteMutableArray class]])
+         return [super isEqual: object];
 
-	if (![object isKindOfClass: [OFConcreteArray class]] &&
-	    ![object isKindOfClass: [OFConcreteMutableArray class]])
-		return [super isEqual: object];
+    OFArray *otherArray = object;
 
-	otherArray = object;
+    if (_range.length != otherArray.count)
+        return false;
 
-	if (_range.length != otherArray.count)
-		return false;
+    id const *objects = self.objects;
+    id const *otherObjects = otherArray.objects;
 
-	objects = self.objects;
-	otherObjects = otherArray.objects;
+    for (size_t i = 0; i < _range.length; i++)
+        if (![objects[i] isEqual: otherObjects[i]])
+            return false;
 
-	for (size_t i = 0; i < _range.length; i++)
-		if (![objects[i] isEqual: otherObjects[i]])
-			return false;
-
-	return true;
+    return true;
 }
 
 #ifdef OF_HAVE_BLOCKS
 - (void)enumerateObjectsUsingBlock: (OFArrayEnumerationBlock)block
 {
-	id const *objects = self.objects;
-	bool stop = false;
+    id const *objects = self.objects;
+    bool stop = false;
 
-	for (size_t i = 0; i < _range.length && !stop; i++)
-		block(objects[i], i, &stop);
+    for (size_t i = 0; i < _range.length && !stop; i++)
+        block(objects[i], i, &stop);
 }
 #endif
 @end

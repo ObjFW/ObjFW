@@ -34,128 +34,126 @@
 @implementation OFCondition
 + (instancetype)condition
 {
-	return objc_autoreleaseReturnValue([[self alloc] init]);
+    return objc_autoreleaseReturnValue([[self alloc] init]);
 }
 
 - (instancetype)init
 {
-	self = [super init];
+    self = [super init];
 
-	if (OFPlainConditionNew(&_condition) != 0) {
-		Class c = self.class;
-		objc_release(self);
-		@throw [OFInitializationFailedException exceptionWithClass: c];
-	}
+    if (OFPlainConditionNew(&_condition) != 0) {
+        Class c = self.class;
+        objc_release(self);
+        @throw [OFInitializationFailedException exceptionWithClass: c];
+    }
 
-	_conditionInitialized = true;
+    _conditionInitialized = true;
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	if (_conditionInitialized) {
-		int error = OFPlainConditionFree(&_condition);
+    if (_conditionInitialized) {
+        int error = OFPlainConditionFree(&_condition);
 
-		if (error != 0) {
-			OFEnsure(error == EBUSY);
+        if (error != 0) {
+            OFEnsure(error == EBUSY);
 
-			@throw [OFConditionStillWaitingException
-			    exceptionWithCondition: self];
-		}
-	}
+            @throw [OFConditionStillWaitingException
+              exceptionWithCondition: self];
+        }
+    }
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (void)wait
 {
-	int error = OFPlainConditionWait(&_condition, &_mutex);
+    int error = OFPlainConditionWait(&_condition, &_mutex);
 
-	if (error != 0)
-		@throw [OFWaitForConditionFailedException
-		    exceptionWithCondition: self
-				     errNo: error];
+    if (error != 0)
+        @throw [OFWaitForConditionFailedException
+          exceptionWithCondition: self
+                           errNo: error];
 }
 
 #ifdef OF_AMIGAOS
 - (void)waitForConditionOrExecSignal: (ULONG *)signalMask
 {
-	int error = OFPlainConditionWaitOrExecSignal(&_condition, &_mutex,
-	    signalMask);
+    int error = OFPlainConditionWaitOrExecSignal(&_condition, &_mutex,
+      signalMask);
 
-	if (error != 0)
-		@throw [OFWaitForConditionFailedException
-		    exceptionWithCondition: self
-				     errNo: error];
+    if (error != 0)
+        @throw [OFWaitForConditionFailedException
+          exceptionWithCondition: self
+                           errNo: error];
 }
 #endif
 
 - (bool)waitForTimeInterval: (OFTimeInterval)timeInterval
 {
-	int error = OFPlainConditionTimedWait(&_condition, &_mutex,
-	    timeInterval);
+    int error = OFPlainConditionTimedWait(&_condition, &_mutex, timeInterval);
 
-	if (error == ETIMEDOUT)
-		return false;
+    if (error == ETIMEDOUT)
+        return false;
 
-	if (error != 0)
-		@throw [OFWaitForConditionFailedException
-		    exceptionWithCondition: self
-				     errNo: error];
+    if (error != 0)
+        @throw [OFWaitForConditionFailedException
+          exceptionWithCondition: self
+                           errNo: error];
 
-	return true;
+    return true;
 }
 
 #ifdef OF_AMIGAOS
 - (bool)waitForTimeInterval: (OFTimeInterval)timeInterval
-	       orExecSignal: (ULONG *)signalMask
+               orExecSignal: (ULONG *)signalMask
 {
-	int error = OFPlainConditionTimedWaitOrExecSignal(&_condition, &_mutex,
-	    timeInterval, signalMask);
+    int error = OFPlainConditionTimedWaitOrExecSignal(&_condition, &_mutex,
+      timeInterval, signalMask);
 
-	if (error == ETIMEDOUT)
-		return false;
+    if (error == ETIMEDOUT)
+        return false;
 
-	if (error != 0)
-		@throw [OFWaitForConditionFailedException
-		    exceptionWithCondition: self
-				     errNo: error];
+    if (error != 0)
+        @throw [OFWaitForConditionFailedException
+          exceptionWithCondition: self
+                           errNo: error];
 
-	return true;
+    return true;
 }
 #endif
 
 - (bool)waitUntilDate: (OFDate *)date
 {
-	return [self waitForTimeInterval: date.timeIntervalSinceNow];
+    return [self waitForTimeInterval: date.timeIntervalSinceNow];
 }
 
 #ifdef OF_AMIGAOS
 - (bool)waitUntilDate: (OFDate *)date orExecSignal: (ULONG *)signalMask
 {
-	return [self waitForTimeInterval: date.timeIntervalSinceNow
-			    orExecSignal: signalMask];
+    return [self waitForTimeInterval: date.timeIntervalSinceNow
+                        orExecSignal: signalMask];
 }
 #endif
 
 - (void)signal
 {
-	int error = OFPlainConditionSignal(&_condition);
+    int error = OFPlainConditionSignal(&_condition);
 
-	if (error != 0)
-		@throw [OFSignalConditionFailedException
-		    exceptionWithCondition: self
-				     errNo: error];
+    if (error != 0)
+        @throw [OFSignalConditionFailedException exceptionWithCondition: self
+                                                                  errNo: error];
 }
 
 - (void)broadcast
 {
-	int error = OFPlainConditionBroadcast(&_condition);
+    int error = OFPlainConditionBroadcast(&_condition);
 
-	if (error != 0)
-		@throw [OFBroadcastConditionFailedException
-		    exceptionWithCondition: self
-				     errNo: error];
+    if (error != 0)
+        @throw [OFBroadcastConditionFailedException
+          exceptionWithCondition: self
+                           errNo: error];
 }
 @end

@@ -23,9 +23,9 @@ OF_ASSUME_NONNULL_BEGIN
 
 @interface OFConcreteValue: OFValue
 {
-	size_t _size;
-	void *_bytes;
-	char *_objCType;
+    size_t _size;
+    void *_bytes;
+    char *_objCType;
 }
 @end
 

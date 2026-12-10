@@ -28,9 +28,9 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFASN1DateTime: OFPrimitiveASN1Value
 {
-	unsigned short _year;
-	unsigned char _month, _dayOfMonth, _hour, _minute, _second;
-	OF_RESERVE_IVARS(OFASN1DateTime, 4)
+    unsigned short _year;
+    unsigned char _month, _dayOfMonth, _hour, _minute, _second;
+    OF_RESERVE_IVARS(OFASN1DateTime, 4)
 }
 
 /**
@@ -90,8 +90,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased OFASN1DateTime
  */
 + (instancetype)timeWithString: (OFString *)string
-		      tagClass: (OFASN1TagClass)tagClass
-		     tagNumber: (OFASN1TagNumber)tagNumber;
+                      tagClass: (OFASN1TagClass)tagClass
+                     tagNumber: (OFASN1TagNumber)tagNumber;
 
 /**
  * @brief Creates an ASN.1 DATE-TIME with the specified date value.
@@ -110,12 +110,12 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased OFASN1DateTime
  */
 + (instancetype)timeWithDate: (OFDate *)date
-		    tagClass: (OFASN1TagClass)tagClass
-		   tagNumber: (OFASN1TagNumber)tagNumber;
+                    tagClass: (OFASN1TagClass)tagClass
+                   tagNumber: (OFASN1TagNumber)tagNumber;
 
 /**
  * @brief Initializes an already allocated ASN.1 DATE-TIME with the specified
- *	  string value.
+ *        string value.
  *
  * @param string The string value of the DATE-TIME
  * @return An initialized OFASN1DateTime
@@ -124,7 +124,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated ASN.1 DATE-TIME with the specified
- *	  string value.
+ *        string value.
  *
  * @param string The string value of the DATE-TIME
  * @param tagClass The tag class of the value's type
@@ -132,12 +132,12 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized OFASN1DateTime
  */
 - (instancetype)initWithString: (OFString *)string
-		      tagClass: (OFASN1TagClass)tagClass
-		     tagNumber: (OFASN1TagNumber)tagNumber;
+                      tagClass: (OFASN1TagClass)tagClass
+                     tagNumber: (OFASN1TagNumber)tagNumber;
 
 /**
  * @brief Initializes an already allocated ASN.1 DATE-TIME with the specified
- *	  date value.
+ *        date value.
  *
  * @param date The date value of the DATE-TIME
  * @return An initialized OFASN1DateTime
@@ -146,7 +146,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated ASN.1 DATE-TIME with the specified
- *	  date value.
+ *        date value.
  *
  * @param date The date value of the DATE-TIME
  * @param tagClass The tag class of the value's type
@@ -154,8 +154,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized OFASN1DateTime
  */
 - (instancetype)initWithDate: (OFDate *)date
-		    tagClass: (OFASN1TagClass)tagClass
-		   tagNumber: (OFASN1TagNumber)tagNumber;
+                    tagClass: (OFASN1TagClass)tagClass
+                   tagNumber: (OFASN1TagNumber)tagNumber;
 @end
 
 OF_ASSUME_NONNULL_END

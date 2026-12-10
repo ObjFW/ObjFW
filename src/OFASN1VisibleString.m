@@ -30,71 +30,71 @@
 @implementation OFASN1VisibleString
 - (instancetype)initWithString: (OFString *)string
 {
-	return [self initWithString: string
-			   tagClass: OFASN1TagClassUniversal
-			  tagNumber: OFASN1TagNumberVisibleString];
+    return [self initWithString: string
+                       tagClass: OFASN1TagClassUniversal
+                      tagNumber: OFASN1TagNumberVisibleString];
 }
 
 - (instancetype)initWithString: (OFString *)string
-		      tagClass: (OFASN1TagClass)tagClass
-		     tagNumber: (OFASN1TagNumber)tagNumber
+                      tagClass: (OFASN1TagClass)tagClass
+                     tagNumber: (OFASN1TagNumber)tagNumber
 {
-	void *pool = objc_autoreleasePoolPush();
+    void *pool = objc_autoreleasePoolPush();
 
-	OFData *DEREncodedContents;
-	@try {
-		const char *cString =
-		    [string insecureCStringWithEncoding: OFStringEncodingASCII];
-		size_t cStringLength =
-		    [string cStringLengthWithEncoding: OFStringEncodingASCII];
-		DEREncodedContents = [OFData dataWithItems: cString
-						     count: cStringLength];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    OFData *DEREncodedContents;
+    @try {
+        const char *cString =
+          [string insecureCStringWithEncoding: OFStringEncodingASCII];
+        size_t cStringLength =
+          [string cStringLengthWithEncoding: OFStringEncodingASCII];
+        DEREncodedContents = [OFData dataWithItems: cString
+                                             count: cStringLength];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	self = [self initWithDEREncodedContents: DEREncodedContents
-				       tagClass: tagClass
-				      tagNumber: tagNumber];
+    self = [self initWithDEREncodedContents: DEREncodedContents
+                                   tagClass: tagClass
+                                  tagNumber: tagNumber];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return self;
+    return self;
 }
 
 - (instancetype)initWithDEREncodedContents: (OFData *)DEREncodedContents
-				  tagClass: (OFASN1TagClass)tagClass
-				 tagNumber: (OFASN1TagNumber)tagNumber
+                                  tagClass: (OFASN1TagClass)tagClass
+                                 tagNumber: (OFASN1TagNumber)tagNumber
 {
-	self = [super initWithDEREncodedContents: DEREncodedContents
-					tagClass: tagClass
-				       tagNumber: tagNumber];
+    self = [super initWithDEREncodedContents: DEREncodedContents
+                                    tagClass: tagClass
+                                   tagNumber: tagNumber];
 
-	@try {
-		void *pool = objc_autoreleasePoolPush();
+    @try {
+        void *pool = objc_autoreleasePoolPush();
 
-		OFString *string = [OFString
-		    stringWithCString: DEREncodedContents.items
-			     encoding: OFStringEncodingASCII
-			       length: DEREncodedContents.count];
-		if ([string rangeOfCharacterFromSet: [OFCharacterSet
-		    controlCharacterSet]].location != OFNotFound)
-			@throw [OFInvalidEncodingException exception];
+        OFString *string =
+          [OFString stringWithCString: DEREncodedContents.items
+                             encoding: OFStringEncodingASCII
+                               length: DEREncodedContents.count];
+        if ([string rangeOfCharacterFromSet: [OFCharacterSet
+          controlCharacterSet]].location != OFNotFound)
+            @throw [OFInvalidEncodingException exception];
 
-		objc_autoreleasePoolPop(pool);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        objc_autoreleasePoolPop(pool);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (OFString *)stringValue
 {
-	return [OFString stringWithCString: _DEREncodedContents.items
-				  encoding: OFStringEncodingASCII
-				    length: _DEREncodedContents.count];
+    return [OFString stringWithCString: _DEREncodedContents.items
+                              encoding: OFStringEncodingASCII
+                                length: _DEREncodedContents.count];
 }
 @end

@@ -39,8 +39,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @param vectors The vectors to transform in-place
  * @param count The number of vectors to transform
  */
-typedef void (*OFColorSpaceTransferFunction)(OFVector4D *vectors,
-    size_t count);
+typedef void (*OFColorSpaceTransferFunction)(OFVector4D *vectors, size_t count);
 
 /**
  * @class OFColorSpace OFColorSpace.h ObjFW/ObjFW.h
@@ -49,10 +48,10 @@ typedef void (*OFColorSpaceTransferFunction)(OFVector4D *vectors,
  */
 @interface OFColorSpace: OFObject
 {
-	OFColorSpaceTransferFunction _EOTF, _OETF;
-	OFMatrix4x4 *_RGBToXYZMatrix, *_XYZToRGBMatrix;
-	bool _linear;
-	OF_RESERVE_IVARS(OFColorSpace, 4)
+    OFColorSpaceTransferFunction _EOTF, _OETF;
+    OFMatrix4x4 *_RGBToXYZMatrix, *_XYZToRGBMatrix;
+    bool _linear;
+    OF_RESERVE_IVARS(OFColorSpace, 4)
 }
 
 #ifdef OF_HAVE_CLASS_PROPERTIES
@@ -107,10 +106,10 @@ typedef void (*OFColorSpaceTransferFunction)(OFVector4D *vectors,
  * @return An new, autoreleased color space
  */
 + (instancetype)colorSpaceWithEOTF: (OFColorSpaceTransferFunction)EOTF
-			      OETF: (OFColorSpaceTransferFunction)OETF
-		    RGBToXYZMatrix: (OFMatrix4x4 *)RGBToXYZMatrix
-		    XYZToRGBMatrix: (OFMatrix4x4 *)XYZToRGBMatrix
-			    linear: (bool)linear;
+                              OETF: (OFColorSpaceTransferFunction)OETF
+                    RGBToXYZMatrix: (OFMatrix4x4 *)RGBToXYZMatrix
+                    XYZToRGBMatrix: (OFMatrix4x4 *)XYZToRGBMatrix
+                            linear: (bool)linear;
 
 /**
  * @brief The sRGB color space.
@@ -126,7 +125,7 @@ typedef void (*OFColorSpaceTransferFunction)(OFVector4D *vectors,
  * @brief The BT.709 color space.
  *
  * @note There is no linear BT.709 color space as it is identical to the linear
- *	 sRGB color space (see @ref linearSRGBColorSpace).
+ *       sRGB color space (see @ref linearSRGBColorSpace).
  */
 + (OFColorSpace *)BT709ColorSpace;
 
@@ -147,7 +146,7 @@ typedef void (*OFColorSpaceTransferFunction)(OFVector4D *vectors,
 
 /**
  * @brief The ITU-R Recommendation BT.2020 color space with linear transfer
- *	  function.
+ *        function.
  */
 + (OFColorSpace *)linearBT2020ColorSpace;
 
@@ -172,10 +171,10 @@ typedef void (*OFColorSpaceTransferFunction)(OFVector4D *vectors,
  * @return An initialized color space
  */
 - (instancetype)initWithEOTF: (OFColorSpaceTransferFunction)EOTF
-			OETF: (OFColorSpaceTransferFunction)OETF
-	      RGBToXYZMatrix: (OFMatrix4x4 *)RGBToXYZMatrix
-	      XYZToRGBMatrix: (OFMatrix4x4 *)XYZToRGBMatrix
-		      linear: (bool)linear;
+                        OETF: (OFColorSpaceTransferFunction)OETF
+              RGBToXYZMatrix: (OFMatrix4x4 *)RGBToXYZMatrix
+              XYZToRGBMatrix: (OFMatrix4x4 *)XYZToRGBMatrix
+                      linear: (bool)linear;
 @end
 
 OF_ASSUME_NONNULL_END

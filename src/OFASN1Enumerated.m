@@ -29,90 +29,88 @@
 @implementation OFASN1Enumerated
 + (instancetype)enumeratedWithLongLong: (long long)value
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithLongLong: value]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithLongLong: value]);
 }
 
 + (instancetype)enumeratedWithLongLong: (long long)value
-			      tagClass: (OFASN1TagClass)tagClass
-			     tagNumber: (OFASN1TagNumber)tagNumber
+                              tagClass: (OFASN1TagClass)tagClass
+                             tagNumber: (OFASN1TagNumber)tagNumber
 {
-	return objc_autoreleaseReturnValue([[self alloc]
-	    initWithLongLong: value
-		    tagClass: tagClass
-		   tagNumber: tagNumber]);
+    return objc_autoreleaseReturnValue([[self alloc]
+      initWithLongLong: value
+              tagClass: tagClass
+             tagNumber: tagNumber]);
 }
 
 - (instancetype)initWithLongLong: (long long)value
 {
-	return [self initWithLongLong: value
-			     tagClass: OFASN1TagClassUniversal
-			    tagNumber: OFASN1TagNumberEnumerated];
+    return [self initWithLongLong: value
+                         tagClass: OFASN1TagClassUniversal
+                        tagNumber: OFASN1TagNumberEnumerated];
 }
 
 - (instancetype)initWithLongLong: (long long)value
-			tagClass: (OFASN1TagClass)tagClass
-		       tagNumber: (OFASN1TagNumber)tagNumber
+                        tagClass: (OFASN1TagClass)tagClass
+                       tagNumber: (OFASN1TagNumber)tagNumber
 {
-	void *pool = objc_autoreleasePoolPush();
+    void *pool = objc_autoreleasePoolPush();
 
-	OFData *DEREncodedContents;
-	@try {
-		unsigned char buffer[8];
-		size_t length = _OFDEREncodeInteger(value, buffer);
-		DEREncodedContents = [OFData dataWithItems: buffer
-						     count: length];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    OFData *DEREncodedContents;
+    @try {
+        unsigned char buffer[8];
+        size_t length = _OFDEREncodeInteger(value, buffer);
+        DEREncodedContents = [OFData dataWithItems: buffer count: length];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	self = [self initWithDEREncodedContents: DEREncodedContents
-				       tagClass: tagClass
-				      tagNumber: tagNumber];
+    self = [self initWithDEREncodedContents: DEREncodedContents
+                                   tagClass: tagClass
+                                  tagNumber: tagNumber];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return self;
+    return self;
 }
 
 - (instancetype)initWithDEREncodedContents: (OFData *)DEREncodedContents
 {
-	return [self initWithDEREncodedContents: DEREncodedContents
-				       tagClass: OFASN1TagClassUniversal
-				      tagNumber: OFASN1TagNumberEnumerated];
+    return [self initWithDEREncodedContents: DEREncodedContents
+                                   tagClass: OFASN1TagClassUniversal
+                                  tagNumber: OFASN1TagNumberEnumerated];
 }
 
 - (instancetype)initWithDEREncodedContents: (OFData *)DEREncodedContents
-				  tagClass: (OFASN1TagClass)tagClass
-				 tagNumber: (OFASN1TagNumber)tagNumber
+                                  tagClass: (OFASN1TagClass)tagClass
+                                 tagNumber: (OFASN1TagNumber)tagNumber
 {
-	self = [super initWithDEREncodedContents: DEREncodedContents
-					tagClass: tagClass
-				       tagNumber: tagNumber];
+    self = [super initWithDEREncodedContents: DEREncodedContents
+                                    tagClass: tagClass
+                                   tagNumber: tagNumber];
 
-	@try {
-		size_t count = DEREncodedContents.count;
-		if (count == 0)
-			@throw [OFInvalidFormatException exception];
+    @try {
+        size_t count = DEREncodedContents.count;
+        if (count == 0)
+            @throw [OFInvalidFormatException exception];
 
-		if (count >= 2) {
-			const unsigned char *items = DEREncodedContents.items;
-			if ((items[0] == 0 && !(items[1] & 0x80)) ||
-			    (items[0] == 0xFF && (items[1] & 0x80)))
-				@throw [OFInvalidFormatException exception];
-		}
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        if (count >= 2) {
+            const unsigned char *items = DEREncodedContents.items;
+            if ((items[0] == 0 && !(items[1] & 0x80)) ||
+              (items[0] == 0xFF && (items[1] & 0x80)))
+                @throw [OFInvalidFormatException exception];
+        }
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (long long)longLongValue
 {
-	return _OFDERDecodeInteger(_DEREncodedContents.items,
-	    _DEREncodedContents.count);
+    return _OFDERDecodeInteger(_DEREncodedContents.items,
+      _DEREncodedContents.count);
 }
 @end

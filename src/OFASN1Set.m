@@ -26,93 +26,92 @@
 #import "OFInvalidFormatException.h"
 
 @implementation OFASN1Set
-+ (instancetype)valueWithComponentSet:
-    (OFCountedSet OF_GENERIC(OF_KINDOF(OFASN1Value *)) *)componentSet
++ (instancetype)valueWithComponentSet: (OFCountedSet OF_GENERIC(OF_KINDOF(
+                                         OFASN1Value *)) *)componentSet
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithComponentSet: componentSet]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithComponentSet: componentSet]);
 }
 
 + (instancetype)valueWithComponentSet: (OFCountedSet OF_GENERIC(OF_KINDOF(
-					   OFASN1Value *)) *)componentSet
-			     tagClass: (OFASN1TagClass)tagClass
-			    tagNumber: (OFASN1TagNumber)tagNumber
+                                         OFASN1Value *)) *)componentSet
+                             tagClass: (OFASN1TagClass)tagClass
+                            tagNumber: (OFASN1TagNumber)tagNumber
 {
-	return objc_autoreleaseReturnValue([[self alloc]
-	    initWithComponentSet: componentSet
-			tagClass: tagClass
-		       tagNumber: tagNumber]);
-}
-
-- (instancetype)initWithComponentSet:
-    (OFCountedSet OF_GENERIC(OF_KINDOF(OFASN1Value *)) *)componentSet
-{
-	return [self initWithComponentSet: componentSet
-				 tagClass: OFASN1TagClassUniversal
-				tagNumber: OFASN1TagNumberSet];
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithComponentSet: componentSet
+                                tagClass: tagClass
+                               tagNumber: tagNumber]);
 }
 
 - (instancetype)initWithComponentSet: (OFCountedSet OF_GENERIC(OF_KINDOF(
-					  OFASN1Value *)) *)componentSet
-			    tagClass: (OFASN1TagClass)tagClass
-			   tagNumber: (OFASN1TagNumber)tagNumber
+                                        OFASN1Value *)) *)componentSet
 {
-	void *pool = objc_autoreleasePoolPush();
+    return [self initWithComponentSet: componentSet
+                             tagClass: OFASN1TagClassUniversal
+                            tagNumber: OFASN1TagNumberSet];
+}
 
-	OFMutableArray *components;
-	@try {
-		components = [OFMutableArray
-		    arrayWithCapacity: componentSet.count];
-		for (OF_KINDOF(OFASN1Value *) component in componentSet) {
-			size_t count = [componentSet countForObject: component];
-			for (size_t i = 0; i < count; i++)
-				[components addObject: component];
-		}
+- (instancetype)initWithComponentSet: (OFCountedSet OF_GENERIC(OF_KINDOF(
+                                        OFASN1Value *)) *)componentSet
+                            tagClass: (OFASN1TagClass)tagClass
+                           tagNumber: (OFASN1TagNumber)tagNumber
+{
+    void *pool = objc_autoreleasePoolPush();
 
-		[components sort];
-		[components makeImmutable];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    OFMutableArray *components;
+    @try {
+        components = [OFMutableArray arrayWithCapacity: componentSet.count];
+        for (OF_KINDOF(OFASN1Value *) component in componentSet) {
+            size_t count = [componentSet countForObject: component];
+            for (size_t i = 0; i < count; i++)
+                [components addObject: component];
+        }
 
-	self = [self initWithComponents: components
-			       tagClass: tagClass
-			      tagNumber: tagNumber];
+        [components sort];
+        [components makeImmutable];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	objc_autoreleasePoolPop(pool);
+    self = [self initWithComponents: components
+                           tagClass: tagClass
+                          tagNumber: tagNumber];
 
-	return self;
+    objc_autoreleasePoolPop(pool);
+
+    return self;
 }
 
 - (instancetype)initWithComponents: (OFArray OF_GENERIC(OF_KINDOF(
-					OFASN1Value *)) *)components
-			  tagClass: (OFASN1TagClass)tagClass
-			 tagNumber: (OFASN1TagNumber)tagNumber
+                                      OFASN1Value *)) *)components
+                          tagClass: (OFASN1TagClass)tagClass
+                         tagNumber: (OFASN1TagNumber)tagNumber
 {
-	self = [super initWithComponents: components
-				tagClass: tagClass
-			       tagNumber: tagNumber];
+    self = [super initWithComponents: components
+                            tagClass: tagClass
+                           tagNumber: tagNumber];
 
-	@try {
-		OF_KINDOF(OFASN1Value *) previousComponent = nil;
-		for (OF_KINDOF(OFASN1Value *) component in _components) {
-			if (previousComponent != nil && [previousComponent
-			    compare: component] == OFOrderedDescending)
-				@throw [OFInvalidFormatException exception];
+    @try {
+        OF_KINDOF(OFASN1Value *) previousComponent = nil;
+        for (OF_KINDOF(OFASN1Value *) component in _components) {
+            if (previousComponent != nil &&
+              [previousComponent compare: component] == OFOrderedDescending)
+                @throw [OFInvalidFormatException exception];
 
-			previousComponent = component;
-		}
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+            previousComponent = component;
+        }
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (OFCountedSet *)componentSet
 {
-	return [OFCountedSet setWithArray: _components];
+    return [OFCountedSet setWithArray: _components];
 }
 @end

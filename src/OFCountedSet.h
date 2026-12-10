@@ -30,7 +30,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @param object The current object
  * @param count The count of the object
  * @param stop A pointer to a variable that can be set to true to stop the
- *	       enumeration
+ *             enumeration
  */
 typedef void (^OFCountedSetEnumerationBlock)(id object, size_t count,
     bool *stop);
@@ -39,14 +39,14 @@ typedef void (^OFCountedSetEnumerationBlock)(id object, size_t count,
 /**
  * @class OFCountedSet OFCountedSet.h ObjFW/ObjFW.h
  *
- * @brief An abstract class for a mutable unordered set of objects, counting how
- *	  often it contains an object.
+ * @brief An abstract class for a mutable unordered set of objects, counting
+ *        how often it contains an object.
  *
  * @note Subclasses must implement @ref countForObject: as well as all methods
- *	 of @ref OFSet and @ref OFMutableSet that need to be implemented.
+ *       of @ref OFSet and @ref OFMutableSet that need to be implemented.
  */
 @interface OFCountedSet OF_GENERIC(ObjectType):
-    OFMutableSet OF_GENERIC(ObjectType)
+  OFMutableSet OF_GENERIC(ObjectType)
 #if !defined(OF_HAVE_GENERICS) && !defined(DOXYGEN)
 # define ObjectType id
 #endif

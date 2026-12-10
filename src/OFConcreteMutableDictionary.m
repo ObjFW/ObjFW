@@ -32,50 +32,49 @@
 @implementation OFConcreteMutableDictionary
 + (void)initialize
 {
-	if (self == [OFConcreteMutableDictionary class])
-		[self inheritMethodsFromClass: [OFConcreteDictionary class]];
+    if (self == [OFConcreteMutableDictionary class])
+        [self inheritMethodsFromClass: [OFConcreteDictionary class]];
 }
 
 - (void)setObject: (id)object forKey: (id)key
 {
-	if (object == self || key == self)
-		@throw [OFInvalidArgumentException exception];
+    if (object == self || key == self)
+        @throw [OFInvalidArgumentException exception];
 
-	[_mapTable setObject: object forKey: key];
+    [_mapTable setObject: object forKey: key];
 }
 
 - (void)removeObjectForKey: (id)key
 {
-	[_mapTable removeObjectForKey: key];
+    [_mapTable removeObjectForKey: key];
 }
 
 - (void)removeAllObjects
 {
-	[_mapTable removeAllObjects];
+    [_mapTable removeAllObjects];
 }
 
 #ifdef OF_HAVE_BLOCKS
 - (void)replaceObjectsUsingBlock: (OFDictionaryReplaceBlock)block
 {
-	@try {
-		[_mapTable replaceObjectsUsingBlock:
-		    ^ void *(void *key, void *object) {
-			id new = block(key, object);
+    @try {
+        [_mapTable replaceObjectsUsingBlock:
+          ^ void *(void *key, void *object) {
+            id new = block(key, object);
 
-			if (new == self)
-				@throw [OFInvalidArgumentException exception];
+            if (new == self)
+                @throw [OFInvalidArgumentException exception];
 
-			return new;
-		}];
-	} @catch (OFEnumerationMutationException *e) {
-		@throw [OFEnumerationMutationException
-		    exceptionWithObject: self];
-	}
+            return new;
+        }];
+    } @catch (OFEnumerationMutationException *e) {
+        @throw [OFEnumerationMutationException exceptionWithObject: self];
+    }
 }
 #endif
 
 - (void)makeImmutable
 {
-	object_setClass(self, [OFConcreteDictionary class]);
+    object_setClass(self, [OFConcreteDictionary class]);
 }
 @end

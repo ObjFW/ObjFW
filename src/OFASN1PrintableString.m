@@ -36,8 +36,8 @@ static OFCharacterSet *ASN1PrintableStringCharacterSet;
 static void
 initASN1PrintableStringCharacterSet(void)
 {
-	ASN1PrintableStringCharacterSet =
-	    [[OFASN1PrintableStringCharacterSet alloc] init];
+    ASN1PrintableStringCharacterSet =
+      [[OFASN1PrintableStringCharacterSet alloc] init];
 }
 
 @implementation OFASN1PrintableStringCharacterSet
@@ -45,109 +45,108 @@ OF_SINGLETON_METHODS
 
 - (bool)characterIsMember: (OFUnichar)character
 {
-	if (character >= 0x80)
-		return false;
+    if (character >= 0x80)
+        return false;
 
-	if (OFASCIIIsAlnum(character))
-		return true;
+    if (OFASCIIIsAlnum(character))
+        return true;
 
-	switch (character) {
-	case ' ':
-	case '\'':
-	case '(':
-	case ')':
-	case '+':
-	case ',':
-	case '-':
-	case '.':
-	case '/':
-	case ':':
-	case '=':
-	case '?':
-		return true;
-	default:
-		return false;
-	}
+    switch (character) {
+    case ' ':
+    case '\'':
+    case '(':
+    case ')':
+    case '+':
+    case ',':
+    case '-':
+    case '.':
+    case '/':
+    case ':':
+    case '=':
+    case '?':
+        return true;
+    default:
+        return false;
+    }
 }
 @end
 
 @implementation OFCharacterSet (ASN1PrintableStringCharacterSet)
 + (OFCharacterSet *)ASN1PrintableStringCharacterSet
 {
-	static OFOnceControl onceControl = OFOnceControlInitValue;
-	OFOnce(&onceControl, initASN1PrintableStringCharacterSet);
+    static OFOnceControl onceControl = OFOnceControlInitValue;
+    OFOnce(&onceControl, initASN1PrintableStringCharacterSet);
 
-	return ASN1PrintableStringCharacterSet;
+    return ASN1PrintableStringCharacterSet;
 }
 @end
 
 @implementation OFASN1PrintableString
 - (instancetype)initWithString: (OFString *)string
 {
-	return [self initWithString: string
-			   tagClass: OFASN1TagClassUniversal
-			  tagNumber: OFASN1TagNumberPrintableString];
+    return [self initWithString: string
+                       tagClass: OFASN1TagClassUniversal
+                      tagNumber: OFASN1TagNumberPrintableString];
 }
 
 - (instancetype)initWithString: (OFString *)string
-		      tagClass: (OFASN1TagClass)tagClass
-		     tagNumber: (OFASN1TagNumber)tagNumber
+                      tagClass: (OFASN1TagClass)tagClass
+                     tagNumber: (OFASN1TagNumber)tagNumber
 {
-	void *pool = objc_autoreleasePoolPush();
+    void *pool = objc_autoreleasePoolPush();
 
-	OFData *DEREncodedContents;
-	@try {
-		const char *cString =
-		    [string insecureCStringWithEncoding: OFStringEncodingASCII];
-		size_t cStringLength =
-		    [string cStringLengthWithEncoding: OFStringEncodingASCII];
-		DEREncodedContents = [OFData dataWithItems: cString
-						     count: cStringLength];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    OFData *DEREncodedContents;
+    @try {
+        const char *cString =
+          [string insecureCStringWithEncoding: OFStringEncodingASCII];
+        size_t cStringLength =
+          [string cStringLengthWithEncoding: OFStringEncodingASCII];
+        DEREncodedContents = [OFData dataWithItems: cString
+                                             count: cStringLength];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	self = [self initWithDEREncodedContents: DEREncodedContents
-				       tagClass: tagClass
-				      tagNumber: tagNumber];
+    self = [self initWithDEREncodedContents: DEREncodedContents
+                                   tagClass: tagClass
+                                  tagNumber: tagNumber];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return self;
+    return self;
 }
 
 - (instancetype)initWithDEREncodedContents: (OFData *)DEREncodedContents
-				  tagClass: (OFASN1TagClass)tagClass
-				 tagNumber: (OFASN1TagNumber)tagNumber
+                                  tagClass: (OFASN1TagClass)tagClass
+                                 tagNumber: (OFASN1TagNumber)tagNumber
 {
-	@try {
-		void *pool = objc_autoreleasePoolPush();
+    @try {
+        void *pool = objc_autoreleasePoolPush();
 
-		OFString *string = [OFString
-		    stringWithCString: DEREncodedContents.items
-			     encoding: OFStringEncodingASCII
-			       length: DEREncodedContents.count];
-		if ([string rangeOfCharacterFromSet: [OFCharacterSet
-		    ASN1PrintableStringCharacterSet].invertedSet].location !=
-		    OFNotFound)
-			@throw [OFInvalidEncodingException exception];
+        OFString *string = [OFString
+          stringWithCString: DEREncodedContents.items
+                   encoding: OFStringEncodingASCII
+                     length: DEREncodedContents.count];
+        if ([string rangeOfCharacterFromSet: [OFCharacterSet
+          ASN1PrintableStringCharacterSet].invertedSet].location != OFNotFound)
+            @throw [OFInvalidEncodingException exception];
 
-		objc_autoreleasePoolPop(pool);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        objc_autoreleasePoolPop(pool);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return [super initWithDEREncodedContents: DEREncodedContents
-					tagClass: tagClass
-				       tagNumber: tagNumber];
+    return [super initWithDEREncodedContents: DEREncodedContents
+                                    tagClass: tagClass
+                                   tagNumber: tagNumber];
 }
 
 - (OFString *)stringValue
 {
-	return [OFString stringWithCString: _DEREncodedContents.items
-				  encoding: OFStringEncodingASCII
-				    length: _DEREncodedContents.count];
+    return [OFString stringWithCString: _DEREncodedContents.items
+                              encoding: OFStringEncodingASCII
+                                length: _DEREncodedContents.count];
 }
 @end

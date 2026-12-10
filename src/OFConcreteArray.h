@@ -25,7 +25,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 @interface OFConcreteArray: OFArray
 {
-	OFMutableData *_array;
+    OFMutableData *_array;
 }
 @end
 

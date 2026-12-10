@@ -34,7 +34,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Checks whether the collection contains an object equal to the
- *	  specified object.
+ *        specified object.
  *
  * @param object The object which is checked for being in the collection
  * @return A boolean whether the collection contains the specified object

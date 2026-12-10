@@ -65,7 +65,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @throw OFHashNotCalculatedException The hash hasn't been calculated yet
  */
 @property (readonly, nonatomic) const unsigned char *digest
-    OF_RETURNS_INNER_POINTER;
+  OF_RETURNS_INNER_POINTER;
 
 /**
  * @brief Creates a new cryptographic hash.
@@ -117,8 +117,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief Resets all state so that a new hash can be calculated.
  *
  * @warning This invalidates any pointer previously returned by @ref digest. If
- *	    you are still interested in the previous digest, you need to
- *	    @ref OFCopyMemory it yourself before calling @ref reset!
+ *          you are still interested in the previous digest, you need to
+ *          @ref OFCopyMemory it yourself before calling @ref reset!
  */
 - (void)reset;
 @end

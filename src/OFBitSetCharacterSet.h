@@ -23,8 +23,8 @@ OF_ASSUME_NONNULL_BEGIN
 
 @interface OFBitSetCharacterSet: OFCharacterSet
 {
-	unsigned long *_bitSet;
-	size_t _size;
+    unsigned long *_bitSet;
+    size_t _size;
 }
 @end
 

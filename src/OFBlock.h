@@ -50,7 +50,7 @@ extern void *_Nullable _Block_copy(const void *_Nullable);
 extern void _Block_release(const void *_Nullable);
 
 # if defined(OF_WINDOWS) && \
-    (defined(OF_NO_SHARED) || defined(OF_COMPILING_OBJFW))
+  (defined(OF_NO_SHARED) || defined(OF_COMPILING_OBJFW))
 /*
  * Clang has implicit declarations for these, but they are dllimport. When
  * compiling ObjFW itself or using it as a static library, these need to be
@@ -59,9 +59,9 @@ extern void _Block_release(const void *_Nullable);
 extern __declspec(dllexport) struct objc_class _NSConcreteStackBlock;
 extern __declspec(dllexport) struct objc_class _NSConcreteGlobalBlock;
 extern __declspec(dllexport) void _Block_object_assign(void *, const void *,
-    const int);
+  const int);
 extern __declspec(dllexport) void _Block_object_dispose(const void *,
-    const int);
+  const int);
 # endif
 # ifdef OF_COMPILING_AMIGA_LIBRARY
 extern void _Block_object_assign(void *, const void *, const int);

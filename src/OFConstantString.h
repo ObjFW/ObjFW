@@ -40,8 +40,8 @@ extern void *_OFConstantStringClassReference;
 OF_SUBCLASSING_RESTRICTED
 @interface OFConstantString: OFString
 {
-	char *_cString;
-	unsigned int _cStringLength;
+    char *_cString;
+    unsigned int _cStringLength;
 }
 @end
 

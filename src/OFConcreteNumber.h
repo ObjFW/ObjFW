@@ -23,12 +23,12 @@ OF_ASSUME_NONNULL_BEGIN
 
 @interface OFConcreteNumber: OFNumber
 {
-	union {
-		double float_;
-		long long signed_;
-		unsigned long long unsigned_;
-	} _value;
-	char _typeEncoding;
+    union {
+        double float_;
+        long long signed_;
+        unsigned long long unsigned_;
+    } _value;
+    char _typeEncoding;
 }
 @end
 

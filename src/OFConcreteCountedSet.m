@@ -32,151 +32,145 @@
 @implementation OFConcreteCountedSet
 + (void)initialize
 {
-	if (self == [OFConcreteCountedSet class])
-		[self inheritMethodsFromClass: [OFConcreteMutableSet class]];
+    if (self == [OFConcreteCountedSet class])
+        [self inheritMethodsFromClass: [OFConcreteMutableSet class]];
 }
 
 - (instancetype)initWithSet: (OFSet *)set
 {
-	self = [self init];
+    self = [self init];
 
-	@try {
-		void *pool = objc_autoreleasePoolPush();
+    @try {
+        void *pool = objc_autoreleasePoolPush();
 
-		if (set == nil)
-			@throw [OFInvalidArgumentException exception];
+        if (set == nil)
+            @throw [OFInvalidArgumentException exception];
 
-		if ([set isKindOfClass: [OFCountedSet class]]) {
-			OFCountedSet *countedSet = (OFCountedSet *)set;
+        if ([set isKindOfClass: [OFCountedSet class]]) {
+            OFCountedSet *countedSet = (OFCountedSet *)set;
 
-			for (id object in countedSet) {
-				size_t count =
-				    [countedSet countForObject: object];
+            for (id object in countedSet) {
+                size_t count = [countedSet countForObject: object];
 
-				for (size_t i = 0; i < count; i++)
-					[self addObject: object];
-			}
-		} else
-			for (id object in set)
-				[self addObject: object];
+                for (size_t i = 0; i < count; i++)
+                    [self addObject: object];
+            }
+        } else
+            for (id object in set)
+                [self addObject: object];
 
-		objc_autoreleasePoolPop(pool);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        objc_autoreleasePoolPop(pool);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (instancetype)initWithArray: (OFArray *)array
 {
-	self = [self init];
+    self = [self init];
 
-	@try {
-		id const *objects = array.objects;
-		size_t count = array.count;
+    @try {
+        id const *objects = array.objects;
+        size_t count = array.count;
 
-		if (array == nil)
-			@throw [OFInvalidArgumentException exception];
+        if (array == nil)
+            @throw [OFInvalidArgumentException exception];
 
-		for (size_t i = 0; i < count; i++)
-			[self addObject: objects[i]];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        for (size_t i = 0; i < count; i++)
+            [self addObject: objects[i]];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (instancetype)initWithObjects: (id const *)objects count: (size_t)count
 {
-	self = [self init];
+    self = [self init];
 
-	@try {
-		for (size_t i = 0; i < count; i++)
-			[self addObject: objects[i]];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        for (size_t i = 0; i < count; i++)
+            [self addObject: objects[i]];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (instancetype)initWithObject: (id)firstObject arguments: (va_list)arguments
 {
-	self = [self init];
+    self = [self init];
 
-	@try {
-		id object;
+    @try {
+        [self addObject: firstObject];
 
-		[self addObject: firstObject];
+        id object;
+        while ((object = va_arg(arguments, id)) != nil)
+            [self addObject: object];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-		while ((object = va_arg(arguments, id)) != nil)
-			[self addObject: object];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
-
-	return self;
+    return self;
 }
 
 - (size_t)countForObject: (id)object
 {
-	return (size_t)(uintptr_t)[_mapTable objectForKey: object];
+    return (size_t)(uintptr_t)[_mapTable objectForKey: object];
 }
 
 #ifdef OF_HAVE_BLOCKS
 - (void)enumerateObjectsAndCountUsingBlock: (OFCountedSetEnumerationBlock)block
 {
-	@try {
-		[_mapTable enumerateKeysAndObjectsUsingBlock:
-		    ^ (void *key, void *object, bool *stop) {
-			block(key, (size_t)(uintptr_t)object, stop);
-		}];
-	} @catch (OFEnumerationMutationException *e) {
-		@throw [OFEnumerationMutationException
-		    exceptionWithObject: self];
-	}
+    @try {
+        [_mapTable enumerateKeysAndObjectsUsingBlock:
+          ^ (void *key, void *object, bool *stop) {
+            block(key, (size_t)(uintptr_t)object, stop);
+        }];
+    } @catch (OFEnumerationMutationException *e) {
+        @throw [OFEnumerationMutationException exceptionWithObject: self];
+    }
 }
 #endif
 
 - (void)addObject: (id)object
 {
-	size_t count;
+    if (object == self)
+        @throw [OFInvalidArgumentException exception];
 
-	if (object == self)
-		@throw [OFInvalidArgumentException exception];
+    size_t count = (size_t)(uintptr_t)[_mapTable objectForKey: object];
 
-	count = (size_t)(uintptr_t)[_mapTable objectForKey: object];
+    if (SIZE_MAX - count < 1 || UINTPTR_MAX - count < 1)
+        @throw [OFOutOfRangeException exception];
 
-	if (SIZE_MAX - count < 1 || UINTPTR_MAX - count < 1)
-		@throw [OFOutOfRangeException exception];
-
-	[_mapTable setObject: (void *)(uintptr_t)(count + 1) forKey: object];
+    [_mapTable setObject: (void *)(uintptr_t)(count + 1) forKey: object];
 }
 
 - (void)removeObject: (id)object
 {
-	size_t count = (size_t)(uintptr_t)[_mapTable objectForKey: object];
+    size_t count = (size_t)(uintptr_t)[_mapTable objectForKey: object];
+    if (count == 0)
+        return;
 
-	if (count == 0)
-		return;
+    count--;
 
-	count--;
-
-	if (count > 0)
-		[_mapTable setObject: (void *)(uintptr_t)count forKey: object];
-	else
-		[_mapTable removeObjectForKey: object];
+    if (count > 0)
+        [_mapTable setObject: (void *)(uintptr_t)count forKey: object];
+    else
+        [_mapTable removeObjectForKey: object];
 }
 
 - (void)removeAllObjects
 {
-	[_mapTable removeAllObjects];
+    [_mapTable removeAllObjects];
 }
 
 - (void)makeImmutable
