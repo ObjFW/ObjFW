@@ -20,13 +20,13 @@
 #import "OFSeekableStream.h"
 #import "OFKernelEventObserver.h"
 
-#ifndef OF_AMIGAOS
+#if defined(OF_WINDOWS) || defined(OF_AMIGAOS)
+typedef struct _OFFileHandle *_Nullable OFFileHandle;
+static const OFFileHandle OFInvalidFileHandle = NULL;
+#else
 # define OF_FILE_HANDLE_IS_FD
 typedef int OFFileHandle;
 static const OFFileHandle OFInvalidFileHandle = -1;
-#else
-typedef struct _OFFileHandle *OFFileHandle;
-static const OFFileHandle OFInvalidFileHandle = NULL;
 #endif
 
 OF_ASSUME_NONNULL_BEGIN
@@ -35,6 +35,9 @@ OF_ASSUME_NONNULL_BEGIN
  * @class OFFile OFFile.h ObjFW/ObjFW.h
  *
  * @brief A class which provides methods to read and write files.
+ *
+ * @note Regular files do not support asynchonous operations! These only work
+ *	 on files that are pipes or devices.
  */
 OF_SUBCLASSING_RESTRICTED
 @interface OFFile: OFSeekableStream
@@ -54,13 +57,13 @@ OF_SUBCLASSING_RESTRICTED
  *             @n
  *	       Possible modes are:
  *	       Mode           | Description
- *	       ---------------|-------------------------------------
+ *	       ---------------|---------------------------------------------
  *	       `r`            | Read-only
  *	       `r+`           | Read-write
  *	       `w`            | Write-only, create or truncate
- *	       `wx`           | Write-only, create or fail, exclusive
+ *	       `wx`           | Write-only, create or fail if already exists
  *	       `w+`           | Read-write, create or truncate
- *	       `w+x`          | Read-write, create or fail, exclusive
+ *	       `w+x`          | Read-write, create or fail if already exists
  *	       `a`            | Write-only, create or append
  *	       `a+`           | Read-write, create or append
  * @return A new autoreleased OFFile
@@ -82,22 +85,19 @@ OF_SUBCLASSING_RESTRICTED
  * @brief Initializes an already allocated OFFile.
  *
  * @param path The path to the file to open as a string
- * @param mode The mode in which the file should be opened.@n
+ * @param mode The mode in which the file should be opened.
+ *	       @n
  *	       Possible modes are:
  *	       Mode           | Description
  *	       ---------------|-------------------------------------
- *	       `r`            | read-only
- *	       `rb`           | read-only, binary
- *	       `r+`           | read-write
- *	       `rb+` or `r+b` | read-write, binary
- *	       `w`            | write-only, create, truncate
- *	       `wb`           | write-only, create, truncate, binary
- *	       `w`            | read-write, create, truncate
- *	       `wb+` or `w+b` | read-write, create, truncate, binary
- *	       `a`            | write-only, create, append
- *	       `ab`           | write-only, create, append, binary
- *	       `a+`           | read-write, create, append
- *	       `ab+` or `a+b` | read-write, create, append, binary
+ *	       `r`            | Read-only
+ *	       `r+`           | Read-write
+ *	       `w`            | Write-only, create or truncate
+ *	       `wx`           | Write-only, create or fail if already exists
+ *	       `w+`           | Read-write, create or truncate
+ *	       `w+x`          | Read-write, create or fail if already exists
+ *	       `a`            | Write-only, create or append
+ *	       `a+`           | Read-write, create or append
  * @return An initialized OFFile
  * @throw OFOpenItemFailedException Opening the file failed
  */

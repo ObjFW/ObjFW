@@ -32,6 +32,9 @@
 
 #import "OFInitializationFailedException.h"
 
+#ifdef OF_COMPILING_AMIGA_LIBRARY
+struct Library *DOSBase;
+#endif
 #ifdef OF_AMIGAOS4
 extern struct Library *DOSBase;
 extern struct DOSIFace *IDOS;
@@ -45,13 +48,18 @@ struct TimeRequest OFTimeRequest;
 #else
 struct timerequest OFTimeRequest;
 #endif
+#ifdef OF_MORPHOS
+struct Library *RandomBase;
+#endif
 
 OF_CONSTRUCTOR()
 {
-#ifdef OF_AMIGAOS4
+#if defined(OF_COMPILING_AMIGA_LIBRARY) || defined(OF_AMIGAOS4)
 	if ((DOSBase = OpenLibrary("dos.library", 36)) == NULL)
 		@throw [OFInitializationFailedException exception];
+#endif
 
+#ifdef OF_AMIGAOS4
 	if ((IDOS = (struct DOSIFace *)
 	    GetInterface(DOSBase, "main", 1, NULL)) == NULL)
 		@throw [OFInitializationFailedException exception];
@@ -75,10 +83,20 @@ OF_CONSTRUCTOR()
 	    &OFTimeRequest.tr_node, 0) != 0)
 		@throw [OFInitializationFailedException exception];
 #endif
+
+#ifdef OF_MORPHOS
+	if ((RandomBase = OpenLibrary("random.library", 2)) == NULL)
+		@throw [OFInitializationFailedException exception];
+#endif
 }
 
 OF_DESTRUCTOR()
 {
+#ifdef OF_MORPHOS
+	if (RandomBase != NULL)
+		CloseLibrary(RandomBase);
+#endif
+
 #ifdef OF_AMIGAOS4
 	if (OFTimeRequest.Request.io_Device != NULL)
 		CloseDevice(&OFTimeRequest.Request);
@@ -96,10 +114,12 @@ OF_DESTRUCTOR()
 		CloseLibrary(LocaleBase);
 
 #ifdef OF_AMIGAOS4
-	if (DOSBase != NULL)
-		CloseLibrary(DOSBase);
-
 	if (IDOS != NULL)
 		DropInterface((struct Interface *)IDOS);
+#endif
+
+#if defined(OF_COMPILING_AMIGA_LIBRARY) || defined(OF_AMIGAOS4)
+	if (DOSBase != NULL)
+		CloseLibrary(DOSBase);
 #endif
 }

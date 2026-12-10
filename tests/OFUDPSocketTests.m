@@ -19,6 +19,7 @@
 
 #include "config.h"
 
+#include <errno.h>
 #include <string.h>
 
 #import "ObjFW.h"
@@ -36,13 +37,21 @@
 
 	sock = [OFUDPSocket socket];
 
-	addr1 = [sock bindToHost: @"127.0.0.1" port: 0];
+	@try {
+		addr1 = [sock bindToHost: @"127.0.0.1" port: 0];
+	} @catch (OFBindIPSocketFailedException *e) {
+		if (e.errNo == EAFNOSUPPORT)
+			OTSkip(@"TCP/IP unsupported");
+
+		@throw e;
+	}
+
 	OTAssertEqualObjects(OFSocketAddressString(&addr1), @"127.0.0.1");
 
 	[sock sendBuffer: "Hello" length: 6 receiver: &addr1];
 
 	[sock receiveIntoBuffer: buffer length: 6 sender: &addr2];
-	OTAssertEqual(memcmp(buffer, "Hello", 6), 0);
+	OTAssertEqual(OFCompareMemory(buffer, "Hello", 6), OFOrderedSame);
 	OTAssertEqualObjects(OFSocketAddressString(&addr2), @"127.0.0.1");
 	OTAssertEqual(OFSocketAddressIPPort(&addr2),
 	    OFSocketAddressIPPort(&addr1));

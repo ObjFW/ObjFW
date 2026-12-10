@@ -41,6 +41,7 @@ typedef OFDictionary OF_GENERIC(OFNetworkInterfaceKey, id) *OFNetworkInterface;
 #ifdef __cplusplus
 extern "C" {
 #endif
+#ifndef OF_AMIGAOS
 /**
  * @brief The index of a network interface.
  *
@@ -62,31 +63,47 @@ extern const OFNetworkInterfaceKey OFNetworkInterfaceHardwareAddress;
  */
 extern const OFNetworkInterfaceKey OFNetworkInterfaceIPv4Addresses;
 
-#ifdef OF_HAVE_IPV6
 /**
  * @brief The IPv6 addresses of a network interface.
  *
  * This maps to an @ref OFData of @ref OFSocketAddress.
  */
 extern const OFNetworkInterfaceKey OFNetworkInterfaceIPv6Addresses;
-#endif
 
-#ifdef OF_HAVE_IPX
 /**
  * @brief The IPX addresses of a network interface.
  *
  * This maps to an @ref OFData of @ref OFSocketAddress.
  */
 extern const OFNetworkInterfaceKey OFNetworkInterfaceIPXAddresses;
-#endif
 
-#ifdef OF_HAVE_APPLETALK
 /**
  * @brief The AppleTalk addresses of a network interface.
  *
  * This maps to an @ref OFData of @ref OFSocketAddress.
  */
 extern const OFNetworkInterfaceKey OFNetworkInterfaceAppleTalkAddresses;
+#else
+extern const OFNetworkInterfaceKey *_Nonnull OFNetworkInterfaceIndexRef(void);
+extern const OFNetworkInterfaceKey *_Nonnull
+    OFNetworkInterfaceHardwareAddressRef(void);
+extern const OFNetworkInterfaceKey *_Nonnull
+    OFNetworkInterfaceIPv4AddressesRef(void);
+extern const OFNetworkInterfaceKey *_Nonnull
+    OFNetworkInterfaceIPv6AddressesRef(void);
+extern const OFNetworkInterfaceKey *_Nonnull
+    OFNetworkInterfaceIPXAddressesRef(void);
+extern const OFNetworkInterfaceKey *_Nonnull
+    OFNetworkInterfaceAppleTalkAddressesRef(void);
+# define OFNetworkInterfaceIndex (*OFNetworkInterfaceIndexRef())
+# define OFNetworkInterfaceHardwareAddress \
+	(*OFNetworkInterfaceHardwareAddressRef())
+# define OFNetworkInterfaceIPv4Addresses (*OFNetworkInterfaceIPv4AddressesRef())
+# define OFNetworkInterfaceIPv6Addresses \
+	(*OFNetworkInterfaceIPv6AddressesRef())
+# define OFNetworkInterfaceIPXAddresses (*OFNetworkInterfaceIPXAddressesRef())
+# define OFNetworkInterfaceAppleTalkAddresses \
+	(*OFNetworkInterfaceAppleTalkAddressesRef())
 #endif
 #ifdef __cplusplus
 }

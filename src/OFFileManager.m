@@ -40,6 +40,7 @@
 #import "OFDictionary.h"
 #ifdef OF_HAVE_FILES
 # import "OFFile.h"
+# import "OFFile+Private.h"
 #endif
 #import "OFFileManager.h"
 #import "OFIRI.h"
@@ -54,6 +55,7 @@
 #import "OFCopyItemFailedException.h"
 #import "OFCreateDirectoryFailedException.h"
 #import "OFGetCurrentDirectoryFailedException.h"
+#import "OFGetItemAttributesFailedException.h"
 #import "OFInitializationFailedException.h"
 #import "OFInvalidArgumentException.h"
 #import "OFMoveItemFailedException.h"
@@ -61,7 +63,7 @@
 #import "OFOutOfMemoryException.h"
 #import "OFOutOfRangeException.h"
 #import "OFRemoveItemFailedException.h"
-#import "OFGetItemAttributesFailedException.h"
+#import "OFReplaceItemFailedException.h"
 #import "OFUndefinedKeyException.h"
 #import "OFUnsupportedProtocolException.h"
 
@@ -89,7 +91,209 @@
 # define CurrentDir(lock) SetCurrentDir(lock)
 #endif
 
-#include "OFFileManagerConstants.inc"
+#ifdef OF_AMIGAOS
+# undef OFFileSize
+# undef OFFileType
+# undef OFFilePOSIXPermissions
+# undef OFFileOwnerAccountID
+# undef OFFileGroupOwnerAccountID
+# undef OFFileOwnerAccountName
+# undef OFFileGroupOwnerAccountName
+# undef OFFileLastAccessDate
+# undef OFFileModificationDate
+# undef OFFileStatusChangeDate
+# undef OFFileCreationDate
+# undef OFFileSymbolicLinkDestination
+# undef OFFileExtendedAttributesNames
+# undef OFFileAmigaProtection
+# undef OFFileAmigaComment
+# undef OFFileMSDOSAttributes
+# undef OFFileTypeRegular
+# undef OFFileTypeDirectory
+# undef OFFileTypeSymbolicLink
+# undef OFFileTypeFIFO
+# undef OFFileTypeCharacterSpecial
+# undef OFFileTypeBlockSpecial
+# undef OFFileTypeSocket
+# undef OFFileTypeUnknown
+#endif
+
+const OFFileAttributeKey OFFileSize = @"OFFileSize";
+const OFFileAttributeKey OFFileType = @"OFFileType";
+const OFFileAttributeKey OFFilePOSIXPermissions = @"OFFilePOSIXPermissions";
+const OFFileAttributeKey OFFileOwnerAccountID = @"OFFileOwnerAccountID";
+const OFFileAttributeKey OFFileGroupOwnerAccountID =
+    @"OFFileGroupOwnerAccountID";
+const OFFileAttributeKey OFFileOwnerAccountName = @"OFFileOwnerAccountName";
+const OFFileAttributeKey OFFileGroupOwnerAccountName =
+    @"OFFileGroupOwnerAccountName";
+const OFFileAttributeKey OFFileLastAccessDate = @"OFFileLastAccessDate";
+const OFFileAttributeKey OFFileModificationDate = @"OFFileModificationDate";
+const OFFileAttributeKey OFFileStatusChangeDate = @"OFFileStatusChangeDate";
+const OFFileAttributeKey OFFileCreationDate = @"OFFileCreationDate";
+const OFFileAttributeKey OFFileSymbolicLinkDestination =
+    @"OFFileSymbolicLinkDestination";
+const OFFileAttributeKey OFFileExtendedAttributesNames =
+    @"OFFileExtendedAttributesNames";
+const OFFileAttributeKey OFFileAmigaProtection = @"OFFileAmigaProtection";
+const OFFileAttributeKey OFFileAmigaComment = @"OFFileAmigaComment";
+const OFFileAttributeKey OFFileMSDOSAttributes = @"OFFileMSDOSAttributes";
+
+const OFFileAttributeType OFFileTypeRegular = @"OFFileTypeRegular";
+const OFFileAttributeType OFFileTypeDirectory = @"OFFileTypeDirectory";
+const OFFileAttributeType OFFileTypeSymbolicLink = @"OFFileTypeSymbolicLink";
+const OFFileAttributeType OFFileTypeFIFO = @"OFFileTypeFIFO";
+const OFFileAttributeType OFFileTypeCharacterSpecial =
+    @"OFFileTypeCharacterSpecial";
+const OFFileAttributeType OFFileTypeBlockSpecial = @"OFFileTypeBlockSpecial";
+const OFFileAttributeType OFFileTypeSocket = @"OFFileTypeSocket";
+const OFFileAttributeType OFFileTypeUnknown = @"OFFileTypeUnknown";
+
+#ifdef OF_AMIGAOS
+const OFFileAttributeKey *
+OFFileSizeRef(void)
+{
+	return &OFFileSize;
+}
+
+const OFFileAttributeKey *
+OFFileTypeRef(void)
+{
+	return &OFFileType;
+}
+
+const OFFileAttributeKey *
+OFFilePOSIXPermissionsRef(void)
+{
+	return &OFFilePOSIXPermissions;
+}
+
+const OFFileAttributeKey *
+OFFileOwnerAccountIDRef(void)
+{
+	return &OFFileOwnerAccountID;
+}
+
+const OFFileAttributeKey *
+OFFileGroupOwnerAccountIDRef(void)
+{
+	return &OFFileGroupOwnerAccountID;
+}
+
+const OFFileAttributeKey *
+OFFileOwnerAccountNameRef(void)
+{
+	return &OFFileOwnerAccountName;
+}
+
+const OFFileAttributeKey *
+OFFileGroupOwnerAccountNameRef(void)
+{
+	return &OFFileGroupOwnerAccountName;
+}
+
+const OFFileAttributeKey *
+OFFileLastAccessDateRef(void)
+{
+	return &OFFileLastAccessDate;
+}
+
+const OFFileAttributeKey *
+OFFileModificationDateRef(void)
+{
+	return &OFFileModificationDate;
+}
+
+const OFFileAttributeKey *
+OFFileStatusChangeDateRef(void)
+{
+	return &OFFileStatusChangeDate;
+}
+
+const OFFileAttributeKey *
+OFFileCreationDateRef(void)
+{
+	return &OFFileCreationDate;
+}
+
+const OFFileAttributeKey *
+OFFileSymbolicLinkDestinationRef(void)
+{
+	return &OFFileSymbolicLinkDestination;
+}
+
+const OFFileAttributeKey *
+OFFileExtendedAttributesNamesRef(void)
+{
+	return &OFFileExtendedAttributesNames;
+}
+
+const OFFileAttributeKey *
+OFFileAmigaProtectionRef(void)
+{
+	return &OFFileAmigaProtection;
+}
+
+const OFFileAttributeKey *
+OFFileAmigaCommentRef(void)
+{
+	return &OFFileAmigaComment;
+}
+
+const OFFileAttributeKey *
+OFFileMSDOSAttributesRef(void)
+{
+	return &OFFileMSDOSAttributes;
+}
+
+const OFFileAttributeType *
+OFFileTypeRegularRef(void)
+{
+	return &OFFileTypeRegular;
+}
+
+const OFFileAttributeType *
+OFFileTypeDirectoryRef(void)
+{
+	return &OFFileTypeDirectory;
+}
+
+const OFFileAttributeType *
+OFFileTypeSymbolicLinkRef(void)
+{
+	return &OFFileTypeSymbolicLink;
+}
+
+const OFFileAttributeType *
+OFFileTypeFIFORef(void)
+{
+	return &OFFileTypeFIFO;
+}
+
+const OFFileAttributeType *
+OFFileTypeCharacterSpecialRef(void)
+{
+	return &OFFileTypeCharacterSpecial;
+}
+
+const OFFileAttributeType *
+OFFileTypeBlockSpecialRef(void)
+{
+	return &OFFileTypeBlockSpecial;
+}
+
+const OFFileAttributeType *
+OFFileTypeSocketRef(void)
+{
+	return &OFFileTypeSocket;
+}
+
+const OFFileAttributeType *
+OFFileTypeUnknownRef(void)
+{
+	return &OFFileTypeUnknown;
+}
+#endif
 
 static OFFileManager *defaultManager;
 
@@ -144,22 +348,74 @@ attributeForKeyOrException(OFFileAttributes attributes, OFFileAttributeKey key)
 # if defined(OF_WINDOWS)
 	OFString *ret;
 
-	if ([OFSystemInfo isWindowsNT]) {
-		wchar_t *buffer = _wgetcwd(NULL, 0);
+	@synchronized ([OFFileManager class]) {
+		if ([OFSystemInfo isWindowsNT]) {
+			DWORD length, bufferLength;
+			wchar_t *buffer = NULL;
 
-		@try {
-			ret = [OFString stringWithUTF16String: buffer];
-		} @finally {
-			free(buffer);
-		}
-	} else {
-		char *buffer = _getcwd(NULL, 0);
+			do {
+				OFFreeMemory(buffer);
 
-		@try {
-			ret = [OFString stringWithCString: buffer
-						 encoding: [OFLocale encoding]];
-		} @finally {
-			free(buffer);
+				bufferLength = GetCurrentDirectoryW(0, NULL);
+				if (bufferLength > MAXDWORD - 1)
+					@throw [OFOutOfRangeException
+					    exception];
+
+				buffer = OFAllocMemory(
+				    bufferLength + 1, sizeof(wchar_t));
+				length = GetCurrentDirectoryW(
+				    bufferLength + 1, buffer);
+			} while (length > bufferLength);
+
+			if (length == 0) {
+				int errNo = _OFFileErrorToErrNo();
+
+				OFFreeMemory(buffer);
+
+				@throw [OFGetCurrentDirectoryFailedException
+				    exceptionWithErrNo: errNo];
+			}
+
+			@try {
+				ret = [OFString stringWithUTF16String: buffer
+							       length: length];
+			} @finally {
+				OFFreeMemory(buffer);
+			}
+		} else {
+			DWORD length, bufferLength;
+			char *buffer = NULL;
+
+			do {
+				OFFreeMemory(buffer);
+
+				bufferLength = GetCurrentDirectoryA(0, NULL);
+				if (bufferLength > MAXDWORD - 1)
+					@throw [OFOutOfRangeException
+					    exception];
+
+				buffer = OFAllocMemory(bufferLength + 1, 1);
+				length = GetCurrentDirectoryA(
+				    bufferLength + 1, buffer);
+			} while (length > bufferLength);
+
+			if (length == 0) {
+				int errNo = _OFFileErrorToErrNo();
+
+				OFFreeMemory(buffer);
+
+				@throw [OFGetCurrentDirectoryFailedException
+				    exceptionWithErrNo: errNo];
+			}
+
+			@try {
+				ret = [OFString
+				    stringWithCString: buffer
+					     encoding: [OFLocale encoding]
+					       length: length];
+			} @finally {
+				OFFreeMemory(buffer);
+			}
 		}
 	}
 
@@ -360,7 +616,7 @@ attributeForKeyOrException(OFFileAttributes attributes, OFFileAttributeKey key)
 	OFMutableIRI *mutableIRI;
 	OFArray OF_GENERIC(OFString *) *components;
 	OFMutableArray OF_GENERIC(OFIRI *) *componentIRIs;
-	size_t componentIRIsCount;
+	size_t componentIRICount;
 	ssize_t i;
 
 	if (IRI == nil)
@@ -419,14 +675,14 @@ attributeForKeyOrException(OFFileAttributes attributes, OFFileAttributeKey key)
 			    objc_autorelease([mutableIRI copy])];
 	}
 
-	componentIRIsCount = componentIRIs.count;
-	for (i = componentIRIsCount - 1; i > 0; i--) {
+	componentIRICount = componentIRIs.count;
+	for (i = componentIRICount - 1; i > 0; i--) {
 		if ([self directoryExistsAtIRI:
 		    [componentIRIs objectAtIndex: i]])
 			break;
 	}
 
-	if (++i == (ssize_t)componentIRIsCount) {
+	if (++i == (ssize_t)componentIRICount) {
 		/*
 		 * The IRI exists, even though before we made sure it did not.
 		 * That means it was created in the meantime by something else,
@@ -436,7 +692,7 @@ attributeForKeyOrException(OFFileAttributes attributes, OFFileAttributeKey key)
 		return;
 	}
 
-	for (; i < (ssize_t)componentIRIsCount; i++)
+	for (; i < (ssize_t)componentIRICount; i++)
 		[self createDirectoryAtIRI: [componentIRIs objectAtIndex: i]];
 
 	objc_autoreleasePoolPop(pool);
@@ -536,30 +792,44 @@ attributeForKeyOrException(OFFileAttributes attributes, OFFileAttributeKey key)
 	if (path == nil)
 		@throw [OFInvalidArgumentException exception];
 
-# ifdef OF_AMIGAOS
+# if defined(OF_WINDOWS)
+	@synchronized ([OFFileManager class]) {
+		bool success;
+		if ([OFSystemInfo isWindowsNT])
+			success = SetCurrentDirectoryW(path.UTF16String);
+		else
+			success = SetCurrentDirectoryA(
+			    [path cStringWithEncoding: [OFLocale encoding]]);
+
+		if (!success)
+			@throw [OFChangeCurrentDirectoryFailedException
+			    exceptionWithPath: path
+					errNo: _OFFileErrorToErrNo()];
+
+		OFString *fullPath = self.currentDirectoryPath;
+		if ([fullPath characterAtIndex: 1] == ':') {
+			OFString *key = [OFString stringWithFormat: @"=%C:",
+			    [fullPath characterAtIndex: 0]];
+
+			if ([OFSystemInfo isWindowsNT])
+				SetEnvironmentVariableW(key.UTF16String,
+				    fullPath.UTF16String);
+			else {
+				OFStringEncoding encoding = [OFLocale encoding];
+				SetEnvironmentVariableA(
+				    [key cStringWithEncoding: encoding],
+				    [fullPath cStringWithEncoding: encoding]);
+			}
+		}
+	}
+# elif defined(OF_AMIGAOS)
 	BPTR lock, oldLock;
 
 	if ((lock = Lock([path cStringWithEncoding: [OFLocale encoding]],
-	    SHARED_LOCK)) == 0) {
-		int errNo;
-
-		switch (IoErr()) {
-		case ERROR_OBJECT_IN_USE:
-		case ERROR_DISK_NOT_VALIDATED:
-			errNo = EBUSY;
-			break;
-		case ERROR_OBJECT_NOT_FOUND:
-			errNo = ENOENT;
-			break;
-		default:
-			errNo = 0;
-			break;
-		}
-
+	    SHARED_LOCK)) == 0)
 		@throw [OFChangeCurrentDirectoryFailedException
 		    exceptionWithPath: path
-				errNo: errNo];
-	}
+				errNo: _OFFileIoErrToErrNo()];
 
 	oldLock = CurrentDir(lock);
 
@@ -570,17 +840,7 @@ attributeForKeyOrException(OFFileAttributes attributes, OFFileAttributeKey key)
 
 	dirChanged = true;
 # else
-	int status;
-
-#  ifdef OF_WINDOWS
-	if ([OFSystemInfo isWindowsNT])
-		status = _wchdir(path.UTF16String);
-	else
-#  endif
-		status = chdir(
-		    [path cStringWithEncoding: [OFLocale encoding]]);
-
-	if (status != 0)
+	if (chdir([path cStringWithEncoding: [OFLocale encoding]]) != 0)
 		@throw [OFChangeCurrentDirectoryFailedException
 		    exceptionWithPath: path
 				errNo: errno];
@@ -625,8 +885,10 @@ attributeForKeyOrException(OFFileAttributes attributes, OFFileAttributeKey key)
 		@throw [OFUnsupportedProtocolException
 		    exceptionWithIRI: source];
 
-	if ([IRIHandler copyItemAtIRI: source toIRI: destination])
+	if ([IRIHandler copyItemAtIRI: source toIRI: destination]) {
+		objc_autoreleasePoolPop(pool);
 		return;
+	}
 
 	if ([self fileExistsAtIRI: destination])
 		@throw [OFCopyItemFailedException
@@ -812,8 +1074,10 @@ attributeForKeyOrException(OFFileAttributes attributes, OFFileAttributeKey key)
 		    exceptionWithIRI: source];
 
 	@try {
-		if ([IRIHandler moveItemAtIRI: source toIRI: destination])
+		if ([IRIHandler moveItemAtIRI: source toIRI: destination]) {
+			objc_autoreleasePoolPop(pool);
 			return;
+		}
 	} @catch (OFMoveItemFailedException *e) {
 		if (e.errNo != EXDEV)
 			@throw e;
@@ -828,7 +1092,15 @@ attributeForKeyOrException(OFFileAttributes attributes, OFFileAttributeKey key)
 	@try {
 		[self copyItemAtIRI: source toIRI: destination];
 	} @catch (OFCopyItemFailedException *e) {
-		[self removeItemAtIRI: destination];
+		@try {
+			[self removeItemAtIRI: destination];
+		} @catch (OFRemoveItemFailedException *innerException) {
+			if (innerException.errNo != ENOENT)
+				@throw [OFMoveItemFailedException
+				    exceptionWithSourceIRI: source
+					    destinationIRI: destination
+						     errNo: e.errNo];
+		}
 
 		@throw [OFMoveItemFailedException
 		    exceptionWithSourceIRI: source
@@ -840,6 +1112,65 @@ attributeForKeyOrException(OFFileAttributes attributes, OFFileAttributeKey key)
 		[self removeItemAtIRI: source];
 	} @catch (OFRemoveItemFailedException *e) {
 		@throw [OFMoveItemFailedException
+		    exceptionWithSourceIRI: source
+			    destinationIRI: destination
+				     errNo: e.errNo];
+	}
+
+	objc_autoreleasePoolPop(pool);
+}
+
+#ifdef OF_HAVE_FILES
+- (void)replaceItemAtPath: (OFString *)destination
+	   withItemAtPath: (OFString *)source
+{
+	void *pool = objc_autoreleasePoolPush();
+	[self replaceItemAtIRI: [OFIRI fileIRIWithPath: destination
+					   isDirectory: false]
+		 withItemAtIRI: [OFIRI fileIRIWithPath: source
+					   isDirectory: false]];
+	objc_autoreleasePoolPop(pool);
+}
+#endif
+
+- (void)replaceItemAtIRI: (OFIRI *)destination withItemAtIRI: (OFIRI *)source
+{
+	void *pool;
+	OFIRIHandler *IRIHandler;
+
+	if (source == nil || destination == nil)
+		@throw [OFInvalidArgumentException exception];
+
+	pool = objc_autoreleasePoolPush();
+
+	if ((IRIHandler = [OFIRIHandler handlerForIRI: source]) == nil)
+		@throw [OFUnsupportedProtocolException
+		    exceptionWithIRI: source];
+
+	@try {
+		if ([IRIHandler replaceItemAtIRI: destination
+				   withItemAtIRI: source]) {
+			objc_autoreleasePoolPop(pool);
+			return;
+		}
+	} @catch (OFReplaceItemFailedException *e) {
+		if (e.errNo != EXDEV)
+			@throw e;
+	}
+
+	@try {
+		[self removeItemAtIRI: destination];
+	} @catch (OFRemoveItemFailedException *e) {
+		@throw [OFReplaceItemFailedException
+		    exceptionWithSourceIRI: source
+			    destinationIRI: destination
+				     errNo: e.errNo];
+	}
+
+	@try {
+		[self moveItemAtIRI: source toIRI: destination];
+	} @catch (OFMoveItemFailedException *e) {
+		@throw [OFReplaceItemFailedException
 		    exceptionWithSourceIRI: source
 			    destinationIRI: destination
 				     errNo: e.errNo];

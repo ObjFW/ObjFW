@@ -19,6 +19,7 @@
 
 #include "config.h"
 
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -60,6 +61,7 @@
 
 #ifdef OF_WINDOWS
 # include <windows.h>
+const PIMAGE_TLS_CALLBACK __dyn_tls_init_callback __attribute__((__common__));
 #endif
 
 #ifdef OF_AMIGAOS
@@ -67,10 +69,18 @@
 # define USE_INLINE_STDARG
 # include <proto/exec.h>
 # include <clib/debug_protos.h>
-# define __NOLIBBASE_
+# define __NOLIBBASE__
 # include <proto/intuition.h>
-# undef __NOLIBBASE_
+# undef __NOLIBBASE__
+# ifdef OF_MORPHOS
+#  include <proto/random.h>
+# endif
 # undef Class
+#endif
+
+#ifdef OF_COMPILING_AMIGA_LIBRARY
+# import "amiga-library.h"
+extern struct Library *ObjFWBase;
 #endif
 
 #ifdef OF_APPLE_RUNTIME
@@ -78,13 +88,14 @@ extern id _objc_rootRetain(id object);
 extern uintptr_t _objc_rootRetainCount(id object);
 extern void _objc_rootRelease(id object);
 extern id _objc_rootAutorelease(id object);
+extern bool _objc_rootTryRetain(id object);
 #endif
 #if defined(OF_HAVE_FORWARDING_TARGET_FOR_SELECTOR)
 extern id _OFForward(id, SEL, ...);
 extern struct Stret _OFForward_stret(id, SEL, ...);
 #else
 # define _OFForward OFMethodNotFound
-# define _OFForward_stret OFMethodNotFound_stret
+# define _OFForward_stret _OFMethodNotFound_stret
 #endif
 
 #ifdef OF_WINDOWS
@@ -96,6 +107,14 @@ static struct {
 } allocFailedException;
 
 unsigned long OFHashSeed;
+
+#ifdef OF_AMIGAOS
+unsigned long *
+OFHashSeedRef(void)
+{
+	return &OFHashSeed;
+}
+#endif
 
 void *
 OFAllocMemory(size_t count, size_t size)
@@ -110,7 +129,7 @@ OFAllocMemory(size_t count, size_t size)
 
 	if OF_UNLIKELY ((pointer = malloc(count * size)) == NULL)
 		@throw [OFOutOfMemoryException
-		    exceptionWithRequestedSize: size];
+		    exceptionWithRequestedSize: count * size];
 
 	return pointer;
 }
@@ -129,7 +148,36 @@ OFAllocZeroedMemory(size_t count, size_t size)
 
 	if OF_UNLIKELY ((pointer = calloc(count, size)) == NULL)
 		@throw [OFOutOfMemoryException
-		    exceptionWithRequestedSize: size];
+		    exceptionWithRequestedSize: count * size];
+
+	return pointer;
+}
+
+void *
+OFAllocAlignedMemory(size_t count, size_t size, size_t alignment)
+{
+	if OF_UNLIKELY (count == 0 || size == 0)
+		return NULL;
+
+	if OF_UNLIKELY (count > SIZE_MAX / size)
+		@throw [OFOutOfRangeException exception];
+
+	void *pointer;
+#ifdef HAVE_POSIX_MEMALIGN
+	if (alignment < sizeof(void *))
+		alignment = sizeof(void *);
+
+	int ret = posix_memalign(&pointer, alignment, count * size);
+
+	if OF_UNLIKELY (ret == EINVAL)
+		@throw [OFInvalidArgumentException exception];
+
+	if OF_UNLIKELY (ret != 0)
+#else
+	if OF_UNLIKELY ((pointer = malloc(count * size)) == NULL)
+#endif
+		@throw [OFOutOfMemoryException
+		    exceptionWithRequestedSize: count * size];
 
 	return pointer;
 }
@@ -147,7 +195,7 @@ OFResizeMemory(void *pointer, size_t count, size_t size)
 
 	if OF_UNLIKELY ((pointer = realloc(pointer, count * size)) == NULL)
 		@throw [OFOutOfMemoryException
-		    exceptionWithRequestedSize: size];
+		    exceptionWithRequestedSize: count * size];
 
 	return pointer;
 }
@@ -158,8 +206,8 @@ OFFreeMemory(void *pointer)
 	free(pointer);
 }
 
-#if (!defined(HAVE_ARC4RANDOM) && !defined(HAVE_GETRANDOM)) || \
-    defined(OF_WINDOWS)
+#if (!defined(HAVE_ARC4RANDOM) && !defined(HAVE_GETRANDOM) && \
+    !defined(OF_MORPHOS)) || defined(OF_WINDOWS)
 static OFOnceControl randomOnceControl = OFOnceControlInitValue;
 
 static void
@@ -189,7 +237,9 @@ initRandom(void)
 uint16_t
 OFRandom16(void)
 {
-#if defined(HAVE_ARC4RANDOM)
+#if defined(OF_MORPHOS)
+	return (uint16_t)Random();
+#elif defined(HAVE_ARC4RANDOM)
 	return arc4random();
 #elif defined(HAVE_GETRANDOM)
 	uint16_t buffer;
@@ -219,7 +269,9 @@ OFRandom16(void)
 uint32_t
 OFRandom32(void)
 {
-#if defined(HAVE_ARC4RANDOM)
+#if defined(OF_MORPHOS)
+	return (uint32_t)Random();
+#elif defined(HAVE_ARC4RANDOM)
 	return arc4random();
 #elif defined(HAVE_GETRANDOM)
 	uint32_t buffer;
@@ -245,7 +297,13 @@ OFRandom32(void)
 uint64_t
 OFRandom64(void)
 {
-#if defined(HAVE_ARC4RANDOM_BUF)
+#if defined(OF_MORPHOS)
+	uint64_t buffer;
+
+	RandomBytes(&buffer, sizeof(buffer));
+
+	return buffer;
+#elif defined(HAVE_ARC4RANDOM_BUF)
 	uint64_t buffer;
 
 	arc4random_buf(&buffer, sizeof(buffer));
@@ -291,6 +349,9 @@ typeEncodingForSelector(Class class, SEL selector)
 
 #if !defined(OF_APPLE_RUNTIME) || defined(__OBJC2__)
 static void
+# ifdef OF_COMPILING_AMIGA_LIBRARY
+__saveds
+# endif
 uncaughtExceptionHandler(id exception)
 {
 # ifdef OF_AMIGAOS
@@ -351,16 +412,13 @@ uncaughtExceptionHandler(id exception)
 # endif
 			}
 		} else {
-			for (size_t i = 0; i < count; i++) {
-				void *address = [[stackTraceAddresses
-				    objectAtIndex: i] pointerValue];
-
+			for (OFValue *address in stackTraceAddresses)
 # ifdef OF_AMIGAOS
-				kprintf("%s:   %p\n", programName, address);
+				kprintf("%s:   %p\n",
+				    programName, address.pointerValue);
 # else
-				OFLog(@"  %p", address);
+				OFLog(@"  %p", address.pointerValue);
 # endif
-			}
 		}
 	}
 
@@ -403,6 +461,9 @@ uncaughtExceptionHandler(id exception)
 #endif
 
 static void
+#ifdef OF_COMPILING_AMIGA_LIBRARY
+__saveds
+#endif
 enumerationMutationHandler(id object)
 {
 	@throw [OFEnumerationMutationException exceptionWithObject: object];
@@ -422,8 +483,8 @@ OFMethodNotFound(id object, SEL selector)
 	OF_UNREACHABLE
 }
 
-void OF_NO_RETURN_FUNC
-OFMethodNotFound_stret(void *stret, id object, SEL selector)
+void OF_NO_RETURN_FUNC OF_VISIBILITY_HIDDEN
+_OFMethodNotFound_stret(void *stret, id object, SEL selector)
 {
 	OFMethodNotFound(object, selector);
 }
@@ -440,6 +501,9 @@ OFAllocObject(Class class, size_t extraSize, size_t extraAlignment,
 	if OF_UNLIKELY (extraAlignment > 1)
 		extraAlignment = OFRoundUpToPowerOf2(extraAlignment,
 		    instanceSize) - instanceSize;
+
+	if (SIZE_MAX - extraAlignment < extraSize)
+		@throw [OFOutOfRangeException exception];
 
 	instance = class_createInstance(class, extraAlignment + extraSize);
 
@@ -462,7 +526,7 @@ _NSPrintForDebugger(id object)
 }
 
 /* References for static linking */
-void OF_VISIBILITY_INTERNAL
+void OF_VISIBILITY_HIDDEN
 _references_to_categories_of_OFObject(void)
 {
 	_OFObject_KeyValueCoding_reference = 1;
@@ -471,8 +535,34 @@ _references_to_categories_of_OFObject(void)
 @implementation OFObject
 + (void)load
 {
+#ifdef OF_COMPILING_AMIGA_LIBRARY
+	size_t trampolineSize = objc_libraryTrampolineSize();
+	uint32_t *trampolines = malloc(4 * trampolineSize * sizeof(uint32_t));
+
+	if (trampolines == NULL)
+		@throw [OFInitializationFailedException
+		    exceptionWithClass: self];
+
+	objc_createLibraryTrampoline(&trampolines[0 * trampolineSize],
+	    (IMP)uncaughtExceptionHandler, ObjFWBase);
+	objc_createLibraryTrampoline(&trampolines[1 * trampolineSize],
+	    (IMP)_OFForward, ObjFWBase);
+	objc_createLibraryTrampoline(&trampolines[2 * trampolineSize],
+	    (IMP)_OFForward_stret, ObjFWBase);
+	objc_createLibraryTrampoline(&trampolines[3 * trampolineSize],
+	    (IMP)enumerationMutationHandler, ObjFWBase);
+	CacheFlushDataInstArea(trampolines,
+	    4 * trampolineSize * sizeof(uint32_t));
+#endif
+
 #if !defined(OF_APPLE_RUNTIME) || defined(__OBJC2__)
+# ifdef OF_COMPILING_AMIGA_LIBRARY
+	objc_setUncaughtExceptionHandler(
+	    (objc_uncaught_exception_handler)(uintptr_t)
+	    &trampolines[0 * trampolineSize]);
+# else
 	objc_setUncaughtExceptionHandler(uncaughtExceptionHandler);
+# endif
 #endif
 
 #if defined(OF_APPLE_RUNTIME)
@@ -489,10 +579,22 @@ _references_to_categories_of_OFObject(void)
 		objc_setForwardHandler((void *)&_OFForward,
 		    (void *)&_OFForward_stret);
 #else
+# ifdef OF_COMPILING_AMIGA_LIBRARY
+	objc_setForwardHandler(
+	    (IMP)(uintptr_t)&trampolines[1 * trampolineSize],
+	    (IMP)(uintptr_t)&trampolines[2 * trampolineSize]);
+# else
 	objc_setForwardHandler((IMP)&_OFForward, (IMP)&_OFForward_stret);
+# endif
 #endif
 
+#ifdef OF_COMPILING_AMIGA_LIBRARY
+	objc_setEnumerationMutationHandler(
+	    (objc_enumeration_mutation_handler)(uintptr_t)
+	    &trampolines[3 * trampolineSize]);
+#else
 	objc_setEnumerationMutationHandler(enumerationMutationHandler);
+#endif
 
 	do {
 		OFHashSeed = OFRandom32();
@@ -1262,9 +1364,7 @@ _references_to_categories_of_OFObject(void)
 
 - (bool)retainWeakReference
 {
-	[self retain];
-
-	return true;
+	return _objc_rootTryRetain(self);
 }
 
 - (void)dealloc

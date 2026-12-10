@@ -85,7 +85,7 @@
 				    include.stringValue];
 
 	[_impl writeFormat: @"\n"
-			    @"extern struct Library *%@;\n"
+			    @"struct Library *%@;\n"
 			    @"\n",
 			    libBase];
 
@@ -104,6 +104,12 @@
 		OFArray OF_GENERIC(OFXMLElement *) *arguments =
 		    [function elementsForName: @"argument"];
 		size_t argumentIndex;
+
+		if ([[function attributeForName: @"skip-linklib"].stringValue
+		    isEqual: @"true"]) {
+			funcIndex++;
+			continue;
+		}
 
 		if (returnType == nil)
 			returnType = @"void";

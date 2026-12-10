@@ -21,18 +21,23 @@
 
 #include "platform.h"
 
+#if defined(OF_MACOS) || defined(OF_IOS)
+# define _DARWIN_UNLIMITED_SELECT
+#endif
+
 #ifdef OF_WINDOWS
 /* Win32 has a ridiculous default of 64, even though it supports much more. */
 # define FD_SETSIZE 1024
 #endif
 
 #include <errno.h>
+#include <math.h>
 #include <string.h>
 
 #include <sys/time.h>
 
 #import "OFSelectKernelEventObserver.h"
-#import "OFArray.h"
+#import "OFSet.h"
 #import "OFSocket.h"
 #import "OFSocket+Private.h"
 
@@ -51,14 +56,75 @@
 # pragma GCC diagnostic ignored "-Wstrict-aliasing"
 #endif
 
+static void
+growFDSets(fd_set **readFDs, fd_set **writeFDs, fd_set **exceptFDs,
+    int maxFD, int newFD)
+{
+#if defined(OF_MACOS) || defined(OF_IOS)
+	size_t oldSize = OFRoundUpToPowerOf2(sizeof(fd_mask),
+	    (maxFD + 1) / NFDBITS + ((maxFD + 1) % NFDBITS > 0 ? 1 : 0));
+	size_t newSize = OFRoundUpToPowerOf2(sizeof(fd_mask),
+	    (newFD + 1) / NFDBITS + ((newFD + 1) % NFDBITS > 0 ? 1 : 0));
+
+	if (newSize != oldSize) {
+		*readFDs = OFResizeMemory(*readFDs, newSize, sizeof(fd_mask));
+		*writeFDs = OFResizeMemory(*writeFDs, newSize, sizeof(fd_mask));
+		*exceptFDs = OFResizeMemory(*exceptFDs,
+		    newSize, sizeof(fd_mask));
+	}
+
+	for (int i = maxFD + 1; i <= newFD; i++) {
+		FD_CLR(i, *readFDs);
+		FD_CLR(i, *writeFDs);
+		FD_CLR(i, *exceptFDs);
+	}
+#endif
+}
+
+static fd_set *
+copyFDSet(fd_set *set, int maxFD)
+{
+#if defined(OF_MACOS) || defined(OF_IOS)
+	size_t size = OFRoundUpToPowerOf2(sizeof(fd_mask),
+	    (maxFD + 1) / NFDBITS + ((maxFD + 1) % NFDBITS > 0 ? 1 : 0));
+
+	fd_set *copy = OFAllocMemory(size, sizeof(fd_mask));
+	OFCopyMemory(copy, set, size * sizeof(fd_mask));
+#else
+	fd_set *copy = OFAllocMemory(1, sizeof(fd_set));
+# ifdef FD_COPY
+	FD_COPY(set, copy);
+# else
+	*copy = *set;
+# endif
+#endif
+
+	return copy;
+}
+
 @implementation OFSelectKernelEventObserver
 - (instancetype)initWithRunLoopMode: (OFRunLoopMode)runLoopMode
 {
 	self = [super initWithRunLoopMode: runLoopMode];
 
 	@try {
-		FD_ZERO(&_readFDs);
-		FD_ZERO(&_writeFDs);
+#if defined(OF_MACOS) || defined(OF_IOS)
+		size_t size = OFRoundUpToPowerOf2(sizeof(fd_mask),
+		    (_cancelFD[0] + 1) / NFDBITS +
+		    ((_cancelFD[0] + 1) % NFDBITS > 0 ? 1 : 0));
+
+		_readFDs = OFAllocZeroedMemory(size, sizeof(fd_mask));
+		_writeFDs = OFAllocZeroedMemory(size, sizeof(fd_mask));
+		_exceptFDs = OFAllocZeroedMemory(size, sizeof(fd_mask));
+#else
+		_readFDs = OFAllocMemory(1, sizeof(*_readFDs));
+		_writeFDs = OFAllocMemory(1, sizeof(*_writeFDs));
+		_exceptFDs = OFAllocMemory(1, sizeof(*_exceptFDs));
+
+		FD_ZERO(_readFDs);
+		FD_ZERO(_writeFDs);
+		FD_ZERO(_exceptFDs);
+#endif
 
 #ifdef OF_AMIGAOS
 		_maxFD = -1;
@@ -69,7 +135,7 @@
 			    exceptionWithClass: self.class];
 # endif
 
-		FD_SET(_cancelFD[0], &_readFDs);
+		FD_SET(_cancelFD[0], _readFDs);
 
 		if (_cancelFD[0] > INT_MAX)
 			@throw [OFOutOfRangeException exception];
@@ -84,6 +150,15 @@
 	return self;
 }
 
+- (void)dealloc
+{
+	OFFreeMemory(_readFDs);
+	OFFreeMemory(_writeFDs);
+	OFFreeMemory(_exceptFDs);
+
+	[super dealloc];
+}
+
 - (void)addObjectForReading: (id <OFReadyForReadingObserving>)object
 {
 	int fd = object.fileDescriptorForReading;
@@ -96,15 +171,17 @@
 	if (fd > INT_MAX - 1)
 		@throw [OFOutOfRangeException exception];
 
-#ifndef OF_WINDOWS
+#if !defined(OF_MACOS) && !defined(OF_IOS) && !defined(OF_WINDOWS)
 	if (fd >= (int)FD_SETSIZE)
 		@throw [OFOutOfRangeException exception];
 #endif
 
-	if (fd > _maxFD)
+	if (fd > _maxFD) {
+		growFDSets(&_readFDs, &_writeFDs, &_exceptFDs, _maxFD, fd);
 		_maxFD = fd;
+	}
 
-	FD_SET((OFSocketHandle)fd, &_readFDs);
+	FD_SET((OFSocketHandle)fd, _readFDs);
 
 	[super addObjectForReading: object];
 }
@@ -121,17 +198,49 @@
 	if (fd > INT_MAX - 1)
 		@throw [OFOutOfRangeException exception];
 
-#ifndef OF_WINDOWS
+#if !defined(OF_MACOS) && !defined(OF_IOS) && !defined(OF_WINDOWS)
 	if (fd >= (int)FD_SETSIZE)
 		@throw [OFOutOfRangeException exception];
 #endif
 
-	if (fd > _maxFD)
+	if (fd > _maxFD) {
+		growFDSets(&_readFDs, &_writeFDs, &_exceptFDs, _maxFD, fd);
 		_maxFD = fd;
+	}
 
-	FD_SET((OFSocketHandle)fd, &_writeFDs);
+	FD_SET((OFSocketHandle)fd, _writeFDs);
 
 	[super addObjectForWriting: object];
+}
+
+- (void)addObjectForConnecting: (id <OFReadyForConnectingObserving>)object
+{
+	int fd = object.fileDescriptorForConnecting;
+
+	if (fd < 0)
+		@throw [OFObserveKernelEventsFailedException
+		    exceptionWithObserver: self
+				    errNo: EBADF];
+
+	if (fd > INT_MAX - 1)
+		@throw [OFOutOfRangeException exception];
+
+#if !defined(OF_MACOS) && !defined(OF_IOS) && !defined(OF_WINDOWS)
+	if (fd >= (int)FD_SETSIZE)
+		@throw [OFOutOfRangeException exception];
+#endif
+
+	if (fd > _maxFD) {
+		growFDSets(&_readFDs, &_writeFDs, &_exceptFDs, _maxFD, fd);
+		_maxFD = fd;
+	}
+
+	FD_SET((OFSocketHandle)fd, _writeFDs);
+#ifdef OF_WINDOWS
+	FD_SET((OFSocketHandle)fd, _exceptFDs);
+#endif
+
+	[super addObjectForConnecting: object];
 }
 
 - (void)removeObjectForReading: (id <OFReadyForReadingObserving>)object
@@ -145,12 +254,10 @@
 		    exceptionWithObserver: self
 				    errNo: EBADF];
 
-#ifndef OF_WINDOWS
-	if (fd >= (int)FD_SETSIZE)
+	if (fd > _maxFD)
 		@throw [OFOutOfRangeException exception];
-#endif
 
-	FD_CLR((OFSocketHandle)fd, &_readFDs);
+	FD_CLR((OFSocketHandle)fd, _readFDs);
 
 	[super removeObjectForReading: object];
 }
@@ -167,136 +274,210 @@
 				    errNo: EBADF];
 
 
-#ifndef OF_WINDOWS
-	if (fd >= (int)FD_SETSIZE)
+	if (fd > _maxFD)
 		@throw [OFOutOfRangeException exception];
-#endif
 
-	FD_CLR((OFSocketHandle)fd, &_writeFDs);
+	if (![_connectObjects containsObject: (id)object])
+		FD_CLR((OFSocketHandle)fd, _writeFDs);
 
 	[super removeObjectForWriting: object];
 }
 
+- (void)removeObjectForConnecting: (id <OFReadyForConnectingObserving>)object
+{
+	/* TODO: Adjust _maxFD */
+
+	int fd = object.fileDescriptorForConnecting;
+
+	if (fd < 0)
+		@throw [OFObserveKernelEventsFailedException
+		    exceptionWithObserver: self
+				    errNo: EBADF];
+
+
+	if (fd > _maxFD)
+		@throw [OFOutOfRangeException exception];
+
+	if (![_writeObjects containsObject: (id)object])
+		FD_CLR((OFSocketHandle)fd, _writeFDs);
+#ifdef OF_WINDOWS
+	FD_CLR((OFSocketHandle)fd, _exceptFDs);
+#endif
+
+	[super removeObjectForConnecting: object];
+}
+
 - (void)observeForTimeInterval: (OFTimeInterval)timeInterval
 {
-	fd_set readFDs;
-	fd_set writeFDs;
-	struct timeval timeout;
-	int events;
-#ifdef OF_AMIGAOS
-	BYTE cancelSignal;
-	ULONG execSignalMask;
-#endif
-	void *pool;
-
 	if ([self processReadBuffers])
 		return;
 
-#ifdef FD_COPY
-	FD_COPY(&_readFDs, &readFDs);
-	FD_COPY(&_writeFDs, &writeFDs);
-#else
-	readFDs = _readFDs;
-	writeFDs = _writeFDs;
-#endif
+	if (timeInterval < 0.0)
+		timeInterval = 0.0;
 
-	/*
-	 * We cast to int before assigning to tv_usec in order to avoid a
-	 * warning with Apple GCC on PowerPC. POSIX defines this as suseconds_t,
-	 * however, this is not available on Win32. As an int should always
-	 * satisfy the required range, we just cast to int.
-	 */
+	fd_set *readFDs = NULL, *writeFDs = NULL, *exceptFDs = NULL;
+	@try {
+		readFDs = copyFDSet(_readFDs, _maxFD);
+		writeFDs = copyFDSet(_writeFDs, _maxFD);
+		exceptFDs = copyFDSet(_exceptFDs, _maxFD);
+
+		/*
+		 * We cast to int before assigning to tv_usec in order to avoid
+		 * a warning with Apple GCC on PowerPC. POSIX defines this as
+		 * suseconds_t, however, this is not available on Win32. As an
+		 * int should always satisfy the required range, we just cast
+		 * to int.
+		 */
+		struct timeval timeout = {
 #ifndef OF_WINDOWS
-	timeout.tv_sec = (time_t)timeInterval;
+			.tv_sec = (time_t)floor(timeInterval),
 #else
-	timeout.tv_sec = (long)timeInterval;
+			.tv_sec = (long)floor(timeInterval),
 #endif
-	timeout.tv_usec = (int)((timeInterval - timeout.tv_sec) * 1000000);
+			.tv_usec = (int)
+			    ((timeInterval - floor(timeInterval)) * 1000000.0)
+		};
 
 #ifdef OF_AMIGAOS
-	if ((cancelSignal = AllocSignal(-1)) == (BYTE)-1)
-		@throw [OFObserveKernelEventsFailedException
-		    exceptionWithObserver: self
-				    errNo: EAGAIN];
-
-	execSignalMask = _execSignalMask | (1ul << cancelSignal);
-
-	Forbid();
-
-	_waitingTask = FindTask(NULL);
-	_cancelSignal = cancelSignal;
-
-	events = WaitSelect(_maxFD + 1, &readFDs, &writeFDs, NULL,
-	    (void *)(timeInterval != -1 ? &timeout : NULL), &execSignalMask);
-
-	execSignalMask &= ~(1ul << cancelSignal);
-
-	_waitingTask = NULL;
-	FreeSignal(_cancelSignal);
-
-	Permit();
-
-	if (events < 0) {
-		int errNo = _OFSocketErrNo();
-
-		if (errNo != EINTR)
+		BYTE cancelSignal;
+		if ((cancelSignal = AllocSignal(-1)) == (BYTE)-1)
 			@throw [OFObserveKernelEventsFailedException
 			    exceptionWithObserver: self
-					    errNo: errNo];
-	} else if (execSignalMask != 0 &&
-	    [_delegate respondsToSelector: @selector(execSignalWasReceived:)])
-		[_delegate execSignalWasReceived: execSignalMask];
+					    errNo: EAGAIN];
+
+		ULONG execSignalMask = _execSignalMask | (1ul << cancelSignal);
+
+		Forbid();
+
+		_waitingTask = FindTask(NULL);
+		_cancelSignal = cancelSignal;
+
+		int events = WaitSelect(_maxFD + 1, readFDs, writeFDs,
+		    exceptFDs, (void *)(timeInterval != 64060588800.0 ?
+		    &timeout : NULL), &execSignalMask);
+
+		execSignalMask &= ~(1ul << cancelSignal);
+
+		_waitingTask = NULL;
+		FreeSignal(_cancelSignal);
+
+		Permit();
+
+		if (events < 0) {
+			int errNo = _OFSocketErrNo();
+
+			if (errNo != EINTR)
+				@throw [OFObserveKernelEventsFailedException
+				    exceptionWithObserver: self
+						    errNo: errNo];
+		} else if (execSignalMask != 0 && [_delegate respondsToSelector:
+		    @selector(execSignalWasReceived:)])
+			[_delegate execSignalWasReceived: execSignalMask];
 #else
-	while ((events = select(_maxFD + 1, &readFDs, &writeFDs, NULL,
-	    (timeInterval != -1 ? &timeout : NULL))) < 0) {
-		int errNo = _OFSocketErrNo();
+		int events;
+		while ((events = select(_maxFD + 1, readFDs, writeFDs,
+		    exceptFDs, (timeInterval != 64060588800.0 ?
+		    &timeout : NULL))) < 0) {
+			int errNo = _OFSocketErrNo();
 
-		if (errNo != EINTR)
-			@throw [OFObserveKernelEventsFailedException
-			    exceptionWithObserver: self
-					    errNo: errNo];
-	}
+			if (errNo != EINTR)
+				@throw [OFObserveKernelEventsFailedException
+				    exceptionWithObserver: self
+						    errNo: errNo];
+		}
 
-	if (FD_ISSET(_cancelFD[0], &readFDs)) {
-		char buffer;
-
+		if (FD_ISSET(_cancelFD[0], readFDs)) {
+			char buffer;
 # ifdef OF_HAVE_PIPE
-		OFEnsure(read(_cancelFD[0], &buffer, 1) == 1);
+			OFEnsure(read(_cancelFD[0], &buffer, 1) == 1);
 # else
-		OFEnsure(recvfrom(_cancelFD[0], (void *)&buffer, 1, 0, NULL,
-		    NULL) == 1);
+			OFEnsure(recvfrom(_cancelFD[0], (void *)&buffer, 1, 0,
+			    NULL, NULL) == 1);
 # endif
-	}
+		}
 #endif
 
-	pool = objc_autoreleasePoolPush();
+		void *pool = objc_autoreleasePoolPush();
 
-	for (id <OFReadyForReadingObserving> object in
-	    objc_autorelease([_readObjects copy])) {
-		void *pool2 = objc_autoreleasePoolPush();
-		int fd = object.fileDescriptorForReading;
+		for (id <OFReadyForReadingObserving> object in
+		    objc_autorelease([_readObjects copy])) {
+			/*
+			 * Might have been removed by a handler while it is
+			 * still in our copy.
+			 */
+			if (![_readObjects containsObject: object])
+				continue;
 
-		if (FD_ISSET((OFSocketHandle)fd, &readFDs) &&
-		    [_delegate respondsToSelector:
-		    @selector(objectIsReadyForReading:)])
-			[_delegate objectIsReadyForReading: object];
+			void *pool2 = objc_autoreleasePoolPush();
+			int fd = object.fileDescriptorForReading;
 
-		objc_autoreleasePoolPop(pool2);
+			OFEnsure(fd >= 0 && fd <= _maxFD);
+
+			if (FD_ISSET((OFSocketHandle)fd, readFDs) &&
+			    [_delegate respondsToSelector:
+			    @selector(objectIsReadyForReading:)])
+				[_delegate objectIsReadyForReading: object];
+
+			objc_autoreleasePoolPop(pool2);
+		}
+
+		for (id <OFReadyForWritingObserving> object in
+		    objc_autorelease([_writeObjects copy])) {
+			/*
+			 * Might have been removed by a handler while it is
+			 * still in our copy.
+			 */
+			if (![_writeObjects containsObject: object])
+				continue;
+
+			void *pool2 = objc_autoreleasePoolPush();
+			int fd = object.fileDescriptorForWriting;
+
+			OFEnsure(fd >= 0 && fd <= _maxFD);
+
+			if (FD_ISSET((OFSocketHandle)fd, writeFDs) &&
+			    [_delegate respondsToSelector:
+			    @selector(objectIsReadyForWriting:)])
+				[_delegate objectIsReadyForWriting: object];
+
+			objc_autoreleasePoolPop(pool2);
+		}
+
+		for (id <OFReadyForConnectingObserving> object in
+		    objc_autorelease([_connectObjects copy])) {
+			/*
+			 * Might have been removed by a handler while it is
+			 * still in our copy.
+			 */
+			if (![_connectObjects containsObject: object])
+				continue;
+
+			void *pool2 = objc_autoreleasePoolPush();
+			int fd = object.fileDescriptorForConnecting;
+
+			OFEnsure(fd >= 0 && fd <= _maxFD);
+
+#ifdef OF_WINDOWS
+			if ((FD_ISSET((OFSocketHandle)fd, writeFDs) ||
+			    FD_ISSET((OFSocketHandle)fd, exceptFDs)) &&
+			    [_delegate respondsToSelector:
+			    @selector(objectIsReadyForConnecting:)])
+				[_delegate objectIsReadyForConnecting: object];
+#else
+			if (FD_ISSET((OFSocketHandle)fd, writeFDs) &&
+			    [_delegate respondsToSelector:
+			    @selector(objectIsReadyForConnecting:)])
+				[_delegate objectIsReadyForConnecting: object];
+#endif
+
+			objc_autoreleasePoolPop(pool2);
+		}
+
+		objc_autoreleasePoolPop(pool);
+	} @finally {
+		OFFreeMemory(readFDs);
+		OFFreeMemory(writeFDs);
+		OFFreeMemory(exceptFDs);
 	}
-
-	for (id <OFReadyForWritingObserving> object in
-	    objc_autorelease([_writeObjects copy])) {
-		void *pool2 = objc_autoreleasePoolPush();
-		int fd = object.fileDescriptorForWriting;
-
-		if (FD_ISSET((OFSocketHandle)fd, &writeFDs) &&
-		    [_delegate respondsToSelector:
-		    @selector(objectIsReadyForWriting:)])
-			[_delegate objectIsReadyForWriting: object];
-
-		objc_autoreleasePoolPop(pool2);
-	}
-
-	objc_autoreleasePoolPop(pool);
 }
 @end

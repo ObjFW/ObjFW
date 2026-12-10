@@ -22,6 +22,9 @@
 #import "OFTLSStream.h"
 #import "OFArray.h"
 #import "OFDate.h"
+#import "OFPKCS8PrivateKey.h"
+#import "OFX509Certificate.h"
+#import "OFX509Certificate+Private.h"
 
 #import "OFNotImplementedException.h"
 #import "OFTLSHandshakeFailedException.h"
@@ -34,7 +37,20 @@
 }
 @end
 
+#ifdef OF_AMIGAOS
+# undef OFTLSStreamImplementation
+#endif
+
 Class OFTLSStreamImplementation = Nil;
+
+#ifdef OF_AMIGAOS
+Class *
+OFTLSStreamImplementationRef(void)
+{
+	return &OFTLSStreamImplementation;
+}
+#endif
+
 static const OFRunLoopMode handshakeRunLoopMode =
     @"OFTLSStreamHandshakeRunLoopMode";
 
@@ -42,7 +58,7 @@ static const OFRunLoopMode handshakeRunLoopMode =
  * References to exceptions. This is needed because they are only used by
  * subclasses that are in a different library.
  */
-void OF_VISIBILITY_INTERNAL
+void OF_VISIBILITY_HIDDEN
 _references_to_exceptions_of_OFTLSStream(void)
 {
 	_OFTLSHandshakeFailedException_reference = 1;
@@ -142,6 +158,8 @@ OFTLSStreamErrorCodeDescription(OFTLSStreamErrorCode errorCode)
 - (void)dealloc
 {
 	objc_release(_underlyingStream);
+	objc_release(_certificateChain);
+	objc_release(_privateKey);
 
 	[super dealloc];
 }
@@ -167,6 +185,32 @@ OFTLSStreamErrorCodeDescription(OFTLSStreamErrorCode errorCode)
 	return _certificateChain;
 }
 
+- (void)setPrivateKey: (OFPKCS8PrivateKey *)privateKey
+{
+	OFPKCS8PrivateKey *old = _privateKey;
+	_privateKey = objc_retain(privateKey);
+	objc_release(old);
+}
+
+- (OFPKCS8PrivateKey *)privateKey
+{
+	if (_privateKey == nil && _certificateChain != nil) {
+		OFPKCS8PrivateKey *privateKey =
+		    objc_getAssociatedObject(_certificateChain.firstObject,
+		    _OFX509CertificatePrivateKeyKey);
+
+		if (privateKey != nil)
+			return privateKey;
+	}
+
+	return _privateKey;
+}
+
+- (OFArray OF_GENERIC(OFX509Certificate *) *)peerCertificateChain
+{
+	OF_UNRECOGNIZED_SELECTOR
+}
+
 - (size_t)lowlevelReadIntoBuffer: (void *)buffer length: (size_t)length
 {
 	OF_UNRECOGNIZED_SELECTOR
@@ -179,7 +223,7 @@ OFTLSStreamErrorCodeDescription(OFTLSStreamErrorCode errorCode)
 
 - (bool)lowlevelIsAtEndOfStream
 {
-	return _underlyingStream.atEndOfStream;
+	return _atEndOfStream;
 }
 
 - (int)fileDescriptorForReading

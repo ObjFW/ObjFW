@@ -95,7 +95,7 @@ _OFForward:
 	cmpdi	%r3, 0
 	beq-	0f
 	ld	%r4, 128(%r1)
-	cmpw	%r3, %r4
+	cmpd	%r3, %r4
 	beq-	0f
 
 	std	%r3, 128(%r1)
@@ -219,7 +219,7 @@ _OFForward_stret:
 	cmpdi	%r3, 0
 	beq-	0f
 	ld	%r4, 136(%r1)
-	cmpw	%r3, %r4
+	cmpd	%r3, %r4
 	beq-	0f
 
 	std	%r3, 136(%r1)
@@ -263,7 +263,7 @@ _OFForward_stret:
 	ld	%r4, 136(%r1)
 	ld	%r5, 144(%r1)
 
-	bl	OFMethodNotFound_stret
+	bl	_OFMethodNotFound_stret
 	nop
 
 	addi	%r1, %r1, 256

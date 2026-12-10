@@ -106,7 +106,7 @@ extern int OFPlainMutexTryLock(OFPlainMutex *mutex);
 extern int OFPlainMutexUnlock(OFPlainMutex *mutex);
 
 /**
- * @brief Destroys the specified mutex
+ * @brief Destroys the specified mutex.
  *
  * @param mutex A pointer to the mutex to destruct
  * @return 0 on success, or an error number from `<errno.h>` on error
@@ -256,11 +256,9 @@ static OF_INLINE int
 OFSpinlockUnlock(OFSpinlock *spinlock)
 {
 #if defined(OF_HAVE_ATOMIC_OPS)
-	bool ret = OFAtomicIntCompareAndSwap(spinlock, 1, 0);
-
 	OFReleaseMemoryBarrier();
 
-	return (ret ? 0 : EINVAL);
+	return (OFAtomicIntCompareAndSwap(spinlock, 1, 0) ? 0 : EINVAL);
 #elif defined(OF_HAVE_PTHREAD_SPINLOCKS)
 	return pthread_spin_unlock(spinlock);
 #else

@@ -33,7 +33,6 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief A class that handles Deflate decompression transparently for an
  *	  underlying stream.
  */
-OF_SUBCLASSING_RESTRICTED
 @interface OFDeflateStream: OFStream <OFReadyForReadingObserving>
 {
 	OFStream *_stream;
@@ -61,20 +60,23 @@ OF_SUBCLASSING_RESTRICTED
 				struct _OFHuffmanTree *_Nullable treeIter;
 				uint8_t *_Nullable lengths;
 				uint16_t receivedCount;
-				uint8_t value, litLenCodesCount, distCodesCount;
-				uint8_t codeLenCodesCount;
+				uint8_t value, litLenCodeCount, distCodeCount;
+				uint8_t codeLenCodeCount;
 			} huffmanTree;
 			struct {
 				struct _OFHuffmanTree *_Nullable litLenTree;
 				struct _OFHuffmanTree *_Nullable distTree;
 				struct _OFHuffmanTree *_Nullable treeIter;
 				int state;
-				uint16_t value, length, distance, extraBits;
+				uint16_t value;
+				uint32_t length;
+				uint16_t distance, extraBits;
 			} huffman;
 		} ctx;
 		bool inLastBlock;
 	} *_Nullable _inflateCtx;
 	bool _atEndOfStream;
+	OF_RESERVE_IVARS(OFDeflateStream, 3)
 }
 
 /**

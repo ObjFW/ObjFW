@@ -62,7 +62,7 @@ static OFString *string = @"{\"f\\0o\x6f\"\t:'b\\na\\r', \"x\":/*foo*/ [.5\r,"
 
 - (void)testJSONRepresentation
 {
-	OTAssert(_dictionary.JSONRepresentation,
+	OTAssertEqualObjects(_dictionary.JSONRepresentation,
 	    @"{\"f\\u0000oo\":\"b\\na\\r\",\"x\":[0.5,15,null,\"fo\\u0000o\","
 	    @"false]}");
 }
@@ -88,7 +88,7 @@ static OFString *string = @"{\"f\\0o\x6f\"\t:'b\\na\\r', \"x\":/*foo*/ [.5\r,"
 {
 	OTAssertEqualObjects([_dictionary JSONRepresentationWithOptions:
 	    OFJSONRepresentationOptionJSON5],
-	    @"{\"f\\0oo\":\"b\\\na\\r\",x:[0.5,15,null,\"fo\\0o\",false]}");
+	    @"{\"f\\0oo\":\"b\\n\\\na\\r\",x:[0.5,15,null,\"fo\\0o\",false]}");
 }
 
 - (void)testObjectByParsingJSONFailsWithInvalidJSON
@@ -134,7 +134,7 @@ static OFString *string = @"{\"f\\0o\x6f\"\t:'b\\na\\r', \"x\":/*foo*/ [.5\r,"
 {
 	OTAssertThrowsSpecific(
 	    [@"[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[{}]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]"
-	    objectByParsingJSON],
-	    OFInvalidJSONException);
+	    objectByParsingJSONWithDepthLimit: 32],
+	    OFOutOfRangeException);
 }
 @end

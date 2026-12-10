@@ -24,14 +24,22 @@
 #import "OFGnuTLSTLSStream.h"
 #import "OFArray.h"
 #import "OFData.h"
-#import "OFGnuTLSX509Certificate.h"
+#import "OFPKCS8PrivateKey.h"
 
 #import "OFAlreadyOpenException.h"
 #import "OFInitializationFailedException.h"
 #import "OFNotOpenException.h"
+#import "OFOutOfRangeException.h"
 #import "OFReadFailedException.h"
 #import "OFTLSHandshakeFailedException.h"
 #import "OFWriteFailedException.h"
+
+#include <gnutls/x509.h>
+
+#ifdef OF_WINDOWS
+# include <windows.h>
+const PIMAGE_TLS_CALLBACK __dyn_tls_init_callback __attribute__((__common__));
+#endif
 
 int _ObjFWTLS_reference;
 
@@ -119,7 +127,8 @@ writeFunc(gnutls_transport_ptr_t transport, const void *buffer, size_t length)
 
 - (void)dealloc
 {
-	[self close];
+	if (_session != NULL)
+		[self close];
 
 	objc_release(_host);
 
@@ -156,7 +165,12 @@ writeFunc(gnutls_transport_ptr_t transport, const void *buffer, size_t length)
 	if (!_handshakeDone)
 		@throw [OFNotOpenException exceptionWithObject: self];
 
-	if ((ret = gnutls_record_recv(_session, buffer, length)) < 0) {
+	if ((ret = gnutls_record_recv(_session, buffer, length)) <= 0) {
+		if (ret == 0) {
+			_atEndOfStream = true;
+			return 0;
+		}
+
 		/*
 		 * The underlying stream might have had data ready, but not
 		 * enough for GnuTLS to return decrypted data. This means the
@@ -256,25 +270,87 @@ writeFunc(gnutls_transport_ptr_t transport, const void *buffer, size_t length)
 	}
 
 	if (_certificateChain.count > 0) {
-		OFMutableData *certs = [OFMutableData
-		    dataWithItemSize: sizeof(gnutls_x509_crt_t)
-			    capacity: _certificateChain.count];
-		gnutls_x509_privkey_t key =
-		    ((OFGnuTLSX509Certificate *)_certificateChain.firstObject)
-		    .of_privateKey;
+		OFMutableData *certs =
+		    [OFMutableData dataWithItemSize: sizeof(gnutls_x509_crt_t)
+					   capacity: _certificateChain.count];
+		@try {
+			for (OFX509Certificate *cert in _certificateChain) {
+#define IFEC initFailedErrorCode
+				OFData *certData = cert.DERRepresentation;
+				if (certData.count > UINT_MAX)
+					@throw [OFOutOfRangeException
+					    exception];
 
-		for (OFGnuTLSX509Certificate *cert in _certificateChain) {
-			gnutls_x509_crt_t gnuTLSCert = cert.of_certificate;
-			[certs addItem: &gnuTLSCert];
+				[certs increaseCountBy: 1];
+				gnutls_x509_crt_t *gCert =
+				    certs.mutableLastItem;
+				if (gnutls_x509_crt_init(gCert) != 0) {
+					[certs removeLastItem];
+					@throw [OFTLSHandshakeFailedException
+					    exceptionWithStream: self
+							   host: host
+						      errorCode: IFEC];
+				}
+
+				gnutls_datum_t datum = {
+					.data = (unsigned char *)certData.items,
+					.size = (unsigned int)certData.count
+				};
+				if (gnutls_x509_crt_import(*gCert, &datum,
+				    GNUTLS_X509_FMT_DER) != 0)
+					@throw [OFTLSHandshakeFailedException
+					    exceptionWithStream: self
+							   host: host
+						      errorCode: IFEC];
+#undef IFEC
+			}
+
+			if (certs.count > UINT_MAX)
+				@throw [OFOutOfRangeException exception];
+
+			OFData *privateKeyData =
+			    [self.privateKey DERRepresentation];
+			if (privateKeyData.count > UINT_MAX)
+				@throw [OFOutOfRangeException exception];
+
+			gnutls_x509_privkey_t privateKey;
+			if (gnutls_x509_privkey_init(&privateKey) != 0)
+				@throw [OFTLSHandshakeFailedException
+				    exceptionWithStream: self
+						   host: host
+					      errorCode: initFailedErrorCode];
+
+			gnutls_datum_t datum = {
+				.data = (unsigned char *)privateKeyData.items,
+				.size = (unsigned int)privateKeyData.count
+			};
+			if (gnutls_x509_privkey_import(privateKey, &datum,
+			    GNUTLS_X509_FMT_DER) != 0) {
+				gnutls_x509_privkey_deinit(privateKey);
+				@throw [OFTLSHandshakeFailedException
+				    exceptionWithStream: self
+						   host: host
+					      errorCode: initFailedErrorCode];
+			}
+
+			if (gnutls_certificate_set_x509_key(_credentials,
+			    (gnutls_x509_crt_t *)certs.items,
+			    (unsigned int)certs.count, privateKey) < 0) {
+				gnutls_x509_privkey_deinit(privateKey);
+				@throw [OFTLSHandshakeFailedException
+				    exceptionWithStream: self
+						   host: host
+					      errorCode: initFailedErrorCode];
+			}
+
+			gnutls_x509_privkey_deinit(privateKey);
+		} @finally {
+			gnutls_x509_crt_t *items = certs.mutableItems;
+			size_t count = certs.count;
+
+			for (size_t i = 0; i < count; i++)
+				gnutls_x509_crt_deinit(items[i]);
 		}
-
-		if (gnutls_certificate_set_x509_key(_credentials,
-		    (gnutls_x509_crt_t *)certs.items, (unsigned int)certs.count,
-		    key) < 0)
-			@throw [OFTLSHandshakeFailedException
-			    exceptionWithStream: self
-					   host: host
-				      errorCode: initFailedErrorCode];
 	}
 
 	if (gnutls_credentials_set(_session, GNUTLS_CRD_CERTIFICATE,
@@ -386,6 +462,8 @@ writeFunc(gnutls_transport_ptr_t transport, const void *buffer, size_t length)
 		}
 	}
 
+	objc_autorelease(_delegate);
+
 	if (_server) {
 		if ([_delegate respondsToSelector: @selector(
 		    streamDidPerformServerHandshake:exception:)])
@@ -398,8 +476,6 @@ writeFunc(gnutls_transport_ptr_t transport, const void *buffer, size_t length)
 			    didPerformClientHandshakeWithHost: _host
 						    exception: exception];
 	}
-
-	objc_release(_delegate);
 
 	return false;
 }
@@ -446,6 +522,8 @@ writeFunc(gnutls_transport_ptr_t transport, const void *buffer, size_t length)
 		}
 	}
 
+	objc_autorelease(_delegate);
+
 	if (_server) {
 		if ([_delegate respondsToSelector: @selector(
 		    streamDidPerformServerHandshake:exception:)])
@@ -458,8 +536,6 @@ writeFunc(gnutls_transport_ptr_t transport, const void *buffer, size_t length)
 			    didPerformClientHandshakeWithHost: _host
 						    exception: exception];
 	}
-
-	objc_release(_delegate);
 
 	return nil;
 }

@@ -34,18 +34,27 @@
 #include <iphlpapi.h>
 #undef interface
 
+static HMODULE iphlpapi;
 static WINAPI ULONG (*GetAdaptersAddressesFuncPtr)(ULONG, ULONG, PVOID,
     PIP_ADAPTER_ADDRESSES, PULONG);
+static WINAPI ULONG (*GetAdaptersInfoFuncPtr)(PIP_ADAPTER_INFO, PULONG);
+
+OF_DESTRUCTOR()
+{
+	if (iphlpapi != NULL)
+		FreeLibrary(iphlpapi);
+}
 
 static void
 init(void)
 {
-	HMODULE module;
-
-	if ((module = GetModuleHandle("iphlpapi.dll")) != NULL)
+	if ((iphlpapi = LoadLibraryA("iphlpapi.dll")) != NULL) {
 		GetAdaptersAddressesFuncPtr = (WINAPI ULONG (*)(ULONG, ULONG,
 		    PVOID, PIP_ADAPTER_ADDRESSES, PULONG))
-		    GetProcAddress(module, "GetAdaptersAddresses");
+		    GetProcAddress(iphlpapi, "GetAdaptersAddresses");
+		GetAdaptersInfoFuncPtr = (WINAPI ULONG (*)(PIP_ADAPTER_INFO,
+		    PULONG))GetProcAddress(iphlpapi, "GetAdaptersInfo");
+	}
 }
 
 static OFMutableDictionary OF_GENERIC(OFString *, OFNetworkInterface) *
@@ -108,21 +117,17 @@ networkInterfacesFromGetAdaptersAddresses(void)
 			for (__typeof__(iter->FirstUnicastAddress) addrIter =
 			    iter->FirstUnicastAddress; addrIter != NULL;
 			    addrIter = addrIter->Next) {
-				OFSocketAddress address;
-				int length;
-				OFNetworkInterfaceKey key;
-				OFMutableData *addresses;
-
-				length = (int)sizeof(address.sockaddr);
+				OFSocketAddress address = { 0 };
+				int length = (int)sizeof(address.sockaddr);
 				if (length > addrIter->Address.iSockaddrLength)
 					length =
 					    addrIter->Address.iSockaddrLength;
 
-				memset(&address, 0, sizeof(OFSocketAddress));
-				memcpy(&address.sockaddr,
+				OFCopyMemory(&address.sockaddr,
 				    addrIter->Address.lpSockaddr,
 				    (size_t)length);
 
+				OFNetworkInterfaceKey key;
 				switch (address.sockaddr.in.sin_family) {
 				case AF_INET:
 					address.family =
@@ -138,7 +143,8 @@ networkInterfacesFromGetAdaptersAddresses(void)
 					continue;
 				}
 
-				addresses = [interface objectForKey: key];
+				OFMutableData *addresses =
+				    [interface objectForKey: key];
 				if (addresses == nil) {
 					addresses = [OFMutableData
 					    dataWithItemSize:
@@ -174,7 +180,8 @@ networkInterfacesFromGetAdaptersInfo(void)
 		return nil;
 
 	@try {
-		ULONG error = GetAdaptersInfo(adapterInfo, &adapterInfoSize);
+		ULONG error = GetAdaptersInfoFuncPtr(adapterInfo,
+		    &adapterInfoSize);
 
 		if (error == ERROR_BUFFER_OVERFLOW) {
 			PIP_ADAPTER_INFO newAdapterInfo =
@@ -184,7 +191,8 @@ networkInterfacesFromGetAdaptersInfo(void)
 				return nil;
 
 			adapterInfo = newAdapterInfo;
-			error = GetAdaptersInfo(adapterInfo, &adapterInfoSize);
+			error = GetAdaptersInfoFuncPtr(adapterInfo,
+			    &adapterInfoSize);
 		}
 
 		if (error != ERROR_SUCCESS)
@@ -253,8 +261,12 @@ networkInterfacesFromGetAdaptersInfo(void)
 
 	if (GetAdaptersAddressesFuncPtr != NULL)
 		ret = networkInterfacesFromGetAdaptersAddresses();
-	else
+	else if (GetAdaptersInfoFuncPtr != NULL)
 		ret = networkInterfacesFromGetAdaptersInfo();
+	else {
+		objc_autoreleasePoolPop(pool);
+		return [OFDictionary dictionary];
+	}
 
 	enumerator = [ret objectEnumerator];
 	while ((interface = [enumerator nextObject]) != nil)

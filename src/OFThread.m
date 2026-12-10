@@ -99,11 +99,6 @@
 # import "OFThreadStillRunningException.h"
 #endif
 
-#ifdef OF_MINT
-/* freemint-gcc does not have trunc() */
-# define trunc(x) ((int64_t)(x))
-#endif
-
 #if defined(OF_HAVE_THREADS)
 # import "OFTLSKey.h"
 # if defined(OF_AMIGAOS) && defined(OF_HAVE_SOCKETS)
@@ -129,7 +124,6 @@ static void
 callMain(id object)
 {
 	OFThread *thread = (OFThread *)object;
-	OFString *name;
 
 	if (OFTLSKeySet(threadSelfKey, thread) != 0)
 		@throw [OFInitializationFailedException
@@ -138,13 +132,6 @@ callMain(id object)
 #ifndef OF_OBJFW_RUNTIME
 	thread->_pool = objc_autoreleasePoolPush();
 #endif
-
-	name = thread.name;
-	if (name != nil)
-		OFSetThreadName(
-		    [name cStringWithEncoding: [OFLocale encoding]]);
-	else
-		OFSetThreadName(object_getClassName(thread));
 
 #if defined(OF_AMIGAOS) && defined(OF_HAVE_SOCKETS)
 	if (thread.supportsSockets)
@@ -271,15 +258,15 @@ callMain(id object)
 		return;
 
 #if defined(OF_WINDOWS)
-	if (timeInterval * 1000 > UINT_MAX)
+	if (timeInterval * 1000.0 > UINT_MAX)
 		@throw [OFOutOfRangeException exception];
 
-	Sleep((unsigned int)(timeInterval * 1000));
+	Sleep((unsigned int)(timeInterval * 1000.0));
 #elif defined(OF_NINTENDO_3DS)
 	if (timeInterval * 1000000000 > INT64_MAX)
 		@throw [OFOutOfRangeException exception];
 
-	svcSleepThread((int64_t)(timeInterval * 1000000000));
+	svcSleepThread((int64_t)(timeInterval * 1000000000.0));
 #elif defined(OF_AMIGAOS)
 # ifdef OF_AMIGAOS4
 	struct TimeRequest request = OFTimeRequest;
@@ -287,28 +274,29 @@ callMain(id object)
 	request.Request.io_Message.mn_ReplyPort =
 	    &((struct Process *)FindTask(NULL))->pr_MsgPort;
 	request.Request.io_Command = TR_ADDREQUEST;
-	request.Time.Seconds = (ULONG)timeInterval;
+	request.Time.Seconds = (ULONG)floor(timeInterval);
 	request.Time.Microseconds = (ULONG)
-	    ((timeInterval - (unsigned int)timeInterval) * 1000000);
+	    ((timeInterval - floor(timeInterval)) * 1000000.0);
 # else
 	struct timerequest request = OFTimeRequest;
 
 	request.tr_node.io_Message.mn_ReplyPort =
 	    &((struct Process *)FindTask(NULL))->pr_MsgPort;
 	request.tr_node.io_Command = TR_ADDREQUEST;
-	request.tr_time.tv_secs = (ULONG)timeInterval;
+	request.tr_time.tv_secs = (ULONG)floor(timeInterval);
 	request.tr_time.tv_micro = (ULONG)
-	    ((timeInterval - (unsigned int)timeInterval) * 1000000);
+	    ((timeInterval - floor(timeInterval)) * 1000000.0);
 # endif
 
 	DoIO((struct IORequest *)&request);
 #elif defined(HAVE_NANOSLEEP)
 	struct timespec rqtp;
 
-	rqtp.tv_sec = (time_t)timeInterval;
-	rqtp.tv_nsec = (long)((timeInterval - rqtp.tv_sec) * 1000000000);
+	rqtp.tv_sec = (time_t)floor(timeInterval);
+	rqtp.tv_nsec =
+	    (long)((timeInterval - floor(timeInterval)) * 1000000000.0);
 
-	if (rqtp.tv_sec != trunc(timeInterval))
+	if (rqtp.tv_sec != floor(timeInterval))
 		@throw [OFOutOfRangeException exception];
 
 	nanosleep(&rqtp, NULL);
@@ -318,16 +306,16 @@ callMain(id object)
 	if (timeInterval > UINT64_MAX / 60)
 		@throw [OFOutOfRangeException exception];
 
-	counter = timeInterval * 60;
+	counter = round(timeInterval * 60.0);
 	while (counter--)
 		swiWaitForVBlank();
 #else
 	if (timeInterval > UINT_MAX)
 		@throw [OFOutOfRangeException exception];
 
-	sleep((unsigned int)timeInterval);
+	sleep((unsigned int)floor(timeInterval));
 	usleep((unsigned int)
-	    ((timeInterval - (unsigned int)timeInterval) * 1000000));
+	    ((timeInterval - floor(timeInterval)) * 1000000.0));
 #endif
 }
 
@@ -425,6 +413,8 @@ callMain(id object)
 		if (OFPlainThreadAttributesInit(&_attr) != 0)
 			@throw [OFInitializationFailedException
 			    exceptionWithClass: self.class];
+
+		_name = [self.className copy];
 	} @catch (id e) {
 		objc_release(self);
 		@throw e;
@@ -473,24 +463,27 @@ callMain(id object)
 
 - (void)start
 {
-	int error;
-
 	if (_running == OFThreadStateRunning)
 		@throw [OFThreadStillRunningException
 		    exceptionWithThread: self];
 
+	const char *name = [_name cStringWithEncoding: [OFLocale encoding]];
+
 	if (_running == OFThreadStateWaitingForJoin) {
 		OFPlainThreadDetach(_thread);
 		objc_release(_returnValue);
+		_returnValue = nil;
 	}
 
 	objc_retain(self);
-
 	_running = OFThreadStateRunning;
 
-	if ((error = OFPlainThreadNew(&_thread, [_name cStringWithEncoding:
-	    [OFLocale encoding]], callMain, self, &_attr)) != 0) {
+	int error;
+	if ((error = OFPlainThreadNew(&_thread, name, callMain, self,
+	    &_attr)) != 0) {
+		_running = OFThreadStateNotRunning;
 		objc_release(self);
+
 		@throw [OFStartThreadFailedException
 		    exceptionWithThread: self
 				  errNo: error];
@@ -526,9 +519,14 @@ callMain(id object)
 	if (_runLoop == nil) {
 		OFRunLoop *tmp = [[OFRunLoop alloc] init];
 
+		OFReleaseMemoryBarrier();
+
 		if (!OFAtomicPointerCompareAndSwap(
-		    (void **)&_runLoop, nil, tmp))
+		    (void **)&_runLoop, nil, tmp)) {
+			OFAcquireMemoryBarrier();
+
 			objc_release(tmp);
+		}
 	}
 # else
 	@synchronized (self) {
@@ -599,6 +597,7 @@ callMain(id object)
 # ifdef OF_HAVE_BLOCKS
 	objc_release(_block);
 # endif
+	objc_release(_name);
 
 	[super dealloc];
 }

@@ -37,6 +37,7 @@
 - (instancetype)initWithSocket: (id)sock
 			  host: (OFString *)host
 			  port: (uint16_t)port
+		 addressFamily: (OFSocketAddressFamily)addressFamily
 		      delegate: (id)delegate
 		       handler: (id)handler
 {
@@ -46,6 +47,7 @@
 		_socket = objc_retain(sock);
 		_host = [host copy];
 		_port = port;
+		_addressFamily = addressFamily;
 		_delegate = objc_retain(delegate);
 		_handler = [handler copy];
 	} @catch (id e) {
@@ -150,6 +152,7 @@
 	OFSocketAddress address = *(const OFSocketAddress *)
 	    [_socketAddresses itemAtIndex: _socketAddressesIndex++];
 	int errNo;
+	OFTimer *timer;
 
 	OFSocketAddressSetIPPort(&address, _port);
 
@@ -160,7 +163,14 @@
 				    port: _port
 				  socket: _socket
 				   errNo: errNo];
-			[self didConnect];
+
+			timer = [OFTimer
+			    timerWithTimeInterval: 0
+					   target: self
+					 selector: @selector(didConnect)
+					  repeats: false];
+			[[OFRunLoop currentRunLoop] addTimer: timer
+						     forMode: runLoopMode];
 			return;
 		}
 
@@ -205,7 +215,15 @@
 						   port: _port
 						 socket: _socket
 						  errNo: errNo];
-				[self didConnect];
+
+				timer = [OFTimer
+				    timerWithTimeInterval: 0
+						   target: self
+						 selector: @selector(didConnect)
+						  repeats: false];
+				[[OFRunLoop currentRunLoop]
+				    addTimer: timer
+				     forMode: runLoopMode];
 				return;
 			}
 
@@ -220,7 +238,11 @@
 	[_socket setCanBlock: false];
 #endif
 
-	[self didConnect];
+	timer = [OFTimer timerWithTimeInterval: 0
+					target: self
+				      selector: @selector(didConnect)
+				       repeats: 0];
+	[[OFRunLoop currentRunLoop] addTimer: timer forMode: runLoopMode];
 }
 
 - (void)resolver: (OFDNSResolver *)resolver
@@ -257,7 +279,7 @@
 
 	[[OFThread DNSResolver]
 	    asyncResolveAddressesForHost: _host
-			   addressFamily: OFSocketAddressFamilyAny
+			   addressFamily: _addressFamily
 			     runLoopMode: runLoopMode
 				delegate: self];
 }

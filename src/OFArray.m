@@ -211,12 +211,10 @@ OF_SINGLETON_METHODS
 	va_list argumentsCopy;
 	id *objects;
 
-	if (firstObject == nil)
-		return [self init];
-
 	va_copy(argumentsCopy, arguments);
 	while (va_arg(argumentsCopy, id) != nil)
 		count++;
+	va_end(argumentsCopy);
 
 	@try {
 		objects = OFAllocMemory(count, sizeof(id));
@@ -228,10 +226,8 @@ OF_SINGLETON_METHODS
 	@try {
 		objects[0] = firstObject;
 
-		for (size_t i = 1; i < count; i++) {
+		for (size_t i = 1; i < count; i++)
 			objects[i] = va_arg(arguments, id);
-			OFEnsure(objects[i] != nil);
-		}
 
 		self = [self initWithObjects: objects count: count];
 	} @finally {
@@ -247,6 +243,9 @@ OF_SINGLETON_METHODS
 	size_t count;
 
 	@try {
+		if (array == nil)
+			@throw [OFInvalidArgumentException exception];
+
 		count = array.count;
 		objects = OFAllocMemory(count, sizeof(id));
 
@@ -272,8 +271,7 @@ OF_SINGLETON_METHODS
 # pragma clang diagnostic ignored "-Wunknown-pragmas"
 # pragma clang diagnostic ignored "-Wobjc-designated-initializers"
 #endif
-- (instancetype)initWithObjects: (id const *)objects
-			  count: (size_t)count
+- (instancetype)initWithObjects: (id const *)objects count: (size_t)count
 {
 	OF_INVALID_INIT_METHOD
 }
@@ -454,9 +452,9 @@ OF_SINGLETON_METHODS
 	OFMutableArray *ret = [OFMutableArray arrayWithCapacity: indexes.count];
 	void *pool = objc_autoreleasePoolPush();
 	const OFRange *ranges = indexes.of_ranges.items;
-	size_t rangesCount = indexes.of_ranges.count;
+	size_t rangeCount = indexes.of_ranges.count;
 
-	for (size_t i = 0; i < rangesCount; i++)
+	for (size_t i = 0; i < rangeCount; i++)
 		for (size_t j = ranges[i].location; j < OFEndOfRange(ranges[i]);
 		    j++)
 			[ret addObject: [self objectAtIndex: j]];

@@ -27,6 +27,10 @@
 #include <errno.h>
 #include <string.h>
 
+#ifdef HAVE_FCNTL_H
+# include <fcntl.h>
+#endif
+
 #import "OFStreamSocket.h"
 #import "OFStreamSocket+Private.h"
 #import "OFRunLoop.h"
@@ -220,7 +224,7 @@
 	    &len) != 0)
 		return _OFSocketErrNo();
 
-	return errNo;
+	return _OFSocketNormalizeErrNo(errNo);
 }
 #endif
 
@@ -440,7 +444,7 @@
 		@throw [OFNotOpenException exceptionWithObject: self];
 
 	_listening = false;
-	memset(&_remoteAddress, 0, sizeof(_remoteAddress));
+	OFFillMemory(&_remoteAddress, 0, sizeof(_remoteAddress));
 
 	closesocket(_socket);
 	_socket = OFInvalidSocketHandle;

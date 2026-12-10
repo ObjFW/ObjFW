@@ -47,6 +47,8 @@ typedef enum {
 	OFPixelFormatRGB888 = _OFPixelFormatInt8,
 	/** BGR with 8 bits per channel as 3 consecutive bytes. */
 	OFPixelFormatBGR888,
+	/** RGB with 5/6/5 bits per channel in 16 bit integers. */
+	OFPixelFormatRGB565 = _OFPixelFormatInt16,
 	/** RGBA with 8 bits per channel in 32 bit integers. */
 	OFPixelFormatRGBA8888 = _OFPixelFormatInt32,
 	/** ARGB with 8 bits per channel in 32 bit integers. */
@@ -77,6 +79,7 @@ typedef OFConstantString *OFImageFormat;
 #ifdef __cplusplus
 extern "C" {
 #endif
+#ifndef OF_AMIGAOS
 /**
  * @brief The BMP image format.
  */
@@ -101,6 +104,18 @@ extern const OFImageFormat OFImageFormatPNG;
  * @brief The Quite Okay Image Format.
  */
 extern const OFImageFormat OFImageFormatQOI;
+#else
+extern const OFImageFormat *_Nonnull OFImageFormatBMPRef(void);
+extern const OFImageFormat *_Nonnull OFImageFormatGIFRef(void);
+extern const OFImageFormat *_Nonnull OFImageFormatJPEGRef(void);
+extern const OFImageFormat *_Nonnull OFImageFormatPNGRef(void);
+extern const OFImageFormat *_Nonnull OFImageFormatQOIRef(void);
+# define OFImageFormatBMP (*OFImageFormatBMPRef())
+# define OFImageFormatGIF (*OFImageFormatGIFRef())
+# define OFImageFormatJPEG (*OFImageFormatJPEGRef())
+# define OFImageFormatPNG (*OFImageFormatPNGRef())
+# define OFImageFormatQOI (*OFImageFormatQOIRef())
+#endif
 #ifdef __cplusplus
 }
 #endif
@@ -211,7 +226,7 @@ extern const OFImageFormat OFImageFormatQOI;
  * @param pixels The pixels for the new image
  * @param pixelFormat The pixel format of the pixels for the new image
  * @param size The size for the new image in pixels
- * @param freeWhenDone Whether to free the pointer when it is no onger needed
+ * @param freeWhenDone Whether to free the pointer when it is no longer needed
  *		       by the OFImage
  * @return A new image
  * @throw OFInvalidArgumentException The specified size is not integral

@@ -55,8 +55,7 @@ static WINAPI DWORD (*XInputGetCapabilitiesExFuncPtr)(DWORD, DWORD, DWORD,
     struct XInputCapabilitiesEx *);
 
 @implementation OHXInputGameController
-@synthesize vendorID = _vendorID, productID = _productID;
-@synthesize extendedGamepad = _extendedGamepad;
+@synthesize VIDPID = _VIDPID, extendedGamepad = _extendedGamepad;
 
 + (void)initialize
 {
@@ -73,12 +72,12 @@ static WINAPI DWORD (*XInputGetCapabilitiesExFuncPtr)(DWORD, DWORD, DWORD,
 		    DWORD, struct XInputCapabilitiesEx *))
 		    GetProcAddress(module, (LPCSTR)108);
 		XInputVersion = 14;
-	} else if ((module = LoadLibrary("xinput1_3.dll")) != NULL) {
+	} else if ((module = LoadLibraryA("xinput1_3.dll")) != NULL) {
 		XInputGetStateFuncPtr =
 		    (WINAPI DWORD (*)(DWORD, XINPUT_STATE *))
 		    GetProcAddress(module, (LPCSTR)100);
 		XInputVersion = 13;
-	} else if ((module = LoadLibrary("xinput9_1_0.dll")) != NULL) {
+	} else if ((module = LoadLibraryA("xinput9_1_0.dll")) != NULL) {
 		XInputGetStateFuncPtr =
 		    (WINAPI DWORD (*)(DWORD, XINPUT_STATE *))
 		    GetProcAddress(module, "XInputGetState");
@@ -140,14 +139,11 @@ static WINAPI DWORD (*XInputGetCapabilitiesExFuncPtr)(DWORD, DWORD, DWORD,
 
 			if (XInputGetCapabilitiesExFuncPtr(1, _index,
 			    XINPUT_FLAG_GAMEPAD, &capabilities) ==
-			    ERROR_SUCCESS) {
-				_vendorID = [[OFNumber alloc]
-				    initWithUnsignedShort:
-				    capabilities.vendorID];
-				_productID = [[OFNumber alloc]
-				    initWithUnsignedShort:
-				    capabilities.productID];
-			}
+			    ERROR_SUCCESS)
+				_VIDPID = (OHVIDPID){
+				    capabilities.vendorID,
+				    capabilities.productID
+				};
 		}
 
 		_extendedGamepad = [[OHXboxGamepad alloc]
@@ -164,8 +160,6 @@ static WINAPI DWORD (*XInputGetCapabilitiesExFuncPtr)(DWORD, DWORD, DWORD,
 
 - (void)dealloc
 {
-	objc_release(_vendorID);
-	objc_release(_productID);
 	objc_release(_extendedGamepad);
 
 	[super dealloc];
@@ -246,12 +240,12 @@ static WINAPI DWORD (*XInputGetCapabilitiesExFuncPtr)(DWORD, DWORD, DWORD,
 	return nil;
 }
 
-- (id <OHGameControllerProfile>)profile
+- (OFObject <OHGameControllerProfile> *)profile
 {
 	return _extendedGamepad;
 }
 
-- (id <OHGamepad>)gamepad
+- (OFObject <OHGamepad> *)gamepad
 {
 	return _extendedGamepad;
 }

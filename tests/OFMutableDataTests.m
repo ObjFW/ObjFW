@@ -123,10 +123,6 @@
 	indexes = [OFIndexSet indexSetWithIndexesInRange: OFMakeRange(6, 1)];
 	OTAssertThrowsSpecific([_mutableData removeItemsAtIndexes: indexes],
 	    OFOutOfRangeException);
-
-	indexes = [OFIndexSet indexSetWithIndexesInRange: OFMakeRange(7, 0)];
-	OTAssertThrowsSpecific([_mutableData removeItemsAtIndexes: indexes],
-	    OFOutOfRangeException);
 }
 
 - (void)testInsertItemsAtIndexCount
@@ -219,6 +215,13 @@
 	}
 
 	return self;
+}
+
+- (void)dealloc
+{
+	objc_release(_data);
+
+	[super dealloc];
 }
 
 - (size_t)count

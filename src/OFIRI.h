@@ -56,6 +56,10 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief The host part of the IRI.
+ *
+ * @throw OFInvalidFormatException The host is not properly percent-encoded
+ * @throw OFInvalidEncodingException The host is not valid UTF-8 after
+ *				     percent-decoding
  */
 @property OF_NULLABLE_PROPERTY (readonly, copy, nonatomic) OFString *host;
 
@@ -72,6 +76,10 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief The user part of the IRI.
+ *
+ * @throw OFInvalidFormatException The user is not properly percent-encoded
+ * @throw OFInvalidEncodingException The user is not valid UTF-8 after
+ *				     percent-decoding
  */
 @property OF_NULLABLE_PROPERTY (readonly, copy, nonatomic) OFString *user;
 
@@ -83,6 +91,10 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief The password part of the IRI.
+ *
+ * @throw OFInvalidFormatException The password is not properly percent-encoded
+ * @throw OFInvalidEncodingException The password is not valid UTF-8 after
+ *				     percent-decoding
  */
 @property OF_NULLABLE_PROPERTY (readonly, copy, nonatomic) OFString *password;
 
@@ -94,6 +106,10 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief The path part of the IRI.
+ *
+ * @throw OFInvalidFormatException The path is not properly percent-encoded
+ * @throw OFInvalidEncodingException The path is not valid UTF-8 after
+ *				     percent-decoding
  */
 @property (readonly, copy, nonatomic) OFString *path;
 
@@ -106,6 +122,10 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief The path of the IRI split into components.
  *
  * The first component must always be `/` to designate the root.
+ *
+ * @throw OFInvalidFormatException The path is not properly percent-encoded
+ * @throw OFInvalidEncodingException The path is not valid UTF-8 after
+ *				     percent-decoding
  */
 @property (readonly, copy, nonatomic)
     OFArray OF_GENERIC(OFString *) *pathComponents;
@@ -114,16 +134,28 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief The last path component of the IRI.
  *
  * Returns the empty string if the path is the root.
+ *
+ * @throw OFInvalidFormatException The path is not properly percent-encoded
+ * @throw OFInvalidEncodingException The path is not valid UTF-8 after
+ *				     percent-decoding
  */
 @property (readonly, copy, nonatomic) OFString *lastPathComponent;
 
 /**
  * @brief The path extension of the IRI.
+ *
+ * @throw OFInvalidFormatException The path is not properly percent-encoded
+ * @throw OFInvalidEncodingException The path is not valid UTF-8 after
+ *				     percent-decoding
  */
 @property (readonly, copy, nonatomic) OFString *pathExtension;
 
 /**
  * @brief The query part of the IRI.
+ *
+ * @throw OFInvalidFormatException The query is not properly percent-encoded
+ * @throw OFInvalidEncodingException The query is not valid UTF-8 after
+ *				     percent-decoding
  */
 @property OF_NULLABLE_PROPERTY (readonly, copy, nonatomic) OFString *query;
 
@@ -144,13 +176,19 @@ OF_ASSUME_NONNULL_BEGIN
  *         [OFPair pairWithFirstObject: @"key2" secondObject: @"value2"],
  *     ]
  *
- * @throw OFInvalidFormatException The query is not in the correct format
+ * @throw OFInvalidFormatException The query is not properly percent-encoded
+ * @throw OFInvalidEncodingException The query is not valid UTF-8 after
+ *				     percent-decoding
  */
 @property OF_NULLABLE_PROPERTY (readonly, copy, nonatomic)
     OFArray OF_GENERIC(OFPair OF_GENERIC(OFString *, OFString *) *) *queryItems;
 
 /**
  * @brief The fragment part of the IRI.
+ *
+ * @throw OFInvalidFormatException The fragment is not properly percent-encoded
+ * @throw OFInvalidEncodingException The fragment is not valid UTF-8 after
+ *				     percent-decoding
  */
 @property OF_NULLABLE_PROPERTY (readonly, copy, nonatomic) OFString *fragment;
 

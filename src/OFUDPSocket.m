@@ -40,13 +40,34 @@
 
 #import "OFAlreadyOpenException.h"
 #import "OFBindIPSocketFailedException.h"
+#import "OFInvalidArgumentException.h"
+#import "OFWriteFailedException.h"
+
+enum {
+	flagAllowsIPv4  = 0x01,
+	flagAllowsIPv6  = 0x02
+};
 
 @implementation OFUDPSocket
 @dynamic delegate;
 
-- (void)of_bindToAddress: (OFSocketAddress *)address
-	       extraType: (int)extraType
+- (instancetype)init
 {
+	self = [super init];
+
+	_flags = flagAllowsIPv4;
+#ifdef OF_HAVE_IPV6
+	_flags |= flagAllowsIPv6;
+#endif
+
+	return self;
+}
+
+- (void)of_bindToAddress: (OFSocketAddress *)address extraType: (int)extraType
+{
+#ifdef IPV6_V6ONLY
+	const int one = 1;
+#endif
 #if SOCK_CLOEXEC == 0 && defined(HAVE_FCNTL) && defined(FD_CLOEXEC)
 	int flags;
 #endif
@@ -55,21 +76,41 @@
 	uint16_t port;
 #endif
 
-	if ((_socket = socket(
-	    ((struct sockaddr *)&address->sockaddr)->sa_family,
-	    SOCK_DGRAM | SOCK_CLOEXEC | extraType, 0)) == OFInvalidSocketHandle)
+	if (!(_flags & flagAllowsIPv4) &&
+	    OFSocketAddressIsIPv4MappedIPv6(address))
 		@throw [OFBindIPSocketFailedException
 		    exceptionWithHost: OFSocketAddressString(address)
 				 port: OFSocketAddressIPPort(address)
 			       socket: self
-				errNo: _OFSocketErrNo()];
+				errNo: EINVAL];
+
+	if ((_socket = socket(
+	    ((struct sockaddr *)&address->sockaddr)->sa_family,
+	    SOCK_DGRAM | SOCK_CLOEXEC | extraType, 0)) ==
+	    OFInvalidSocketHandle) {
+		int errNo = _OFSocketErrNo();
+
+		@throw [OFBindIPSocketFailedException
+		    exceptionWithHost: OFSocketAddressString(address)
+				 port: OFSocketAddressIPPort(address)
+			       socket: self
+				errNo: errNo];
+	}
 
 	_canBlock = true;
 
 #if SOCK_CLOEXEC == 0 && defined(HAVE_FCNTL) && defined(FD_CLOEXEC)
-	/* {} needed to avoid warning with Clang 10 if next #if is false. */
+	/* {} needed to avoid warning with Clang 10 if next 2 #if is false. */
 	if ((flags = fcntl(_socket, F_GETFD, 0)) != -1) {
 		fcntl(_socket, F_SETFD, flags | FD_CLOEXEC);
+	}
+#endif
+
+#ifdef IPV6_V6ONLY
+	/* {} needed to avoid warning with Clang 10 if next #if is false. */
+	if ((_flags & (flagAllowsIPv4 | flagAllowsIPv6)) == flagAllowsIPv6) {
+		setsockopt(_socket, IPPROTO_IPV6, IPV6_V6ONLY, (char *)&one,
+		    (socklen_t)sizeof(one));
 	}
 #endif
 
@@ -96,7 +137,7 @@
 			int ret;
 
 			while (rnd < 1024)
-				rnd = (uint16_t)rand();
+				rnd = OFRandom16();
 
 			OFSocketAddressSetIPPort(address, rnd);
 
@@ -127,7 +168,7 @@
 	host = OFSocketAddressString(address);
 	port = OFSocketAddressIPPort(address);
 
-	memset(address, 0, sizeof(*address));
+	OFFillMemory(address, 0, sizeof(*address));
 
 	address->length = (socklen_t)sizeof(address->sockaddr);
 	if (_OFGetSockName(_socket, (struct sockaddr *)&address->sockaddr,
@@ -165,6 +206,32 @@
 #endif
 }
 
+- (void)setAllowsIPv4: (bool)allowsIPv4
+{
+	if (allowsIPv4)
+		_flags |= flagAllowsIPv4;
+	else
+		_flags &= ~flagAllowsIPv4;
+}
+
+- (bool)allowsIPv4
+{
+	return (_flags & flagAllowsIPv4);
+}
+
+- (void)setAllowsIPv6: (bool)allowsIPv6
+{
+	if (allowsIPv6)
+		_flags |= flagAllowsIPv6;
+	else
+		_flags &= ~flagAllowsIPv6;
+}
+
+- (bool)allowsIPv6
+{
+	return (_flags & flagAllowsIPv6);
+}
+
 - (OFSocketAddress)bindToHost: (OFString *)host port: (uint16_t)port
 {
 	void *pool = objc_autoreleasePoolPush();
@@ -174,9 +241,19 @@
 	if (_socket != OFInvalidSocketHandle)
 		@throw [OFAlreadyOpenException exceptionWithObject: self];
 
+	OFSocketAddressFamily addressFamily;
+	if ((_flags & flagAllowsIPv4) && (_flags & flagAllowsIPv6))
+		addressFamily = OFSocketAddressFamilyAny;
+	else if (_flags & flagAllowsIPv4)
+		addressFamily = OFSocketAddressFamilyIPv4;
+	else if (_flags & flagAllowsIPv6)
+		addressFamily = OFSocketAddressFamilyIPv6;
+	else
+		@throw [OFInvalidArgumentException exception];
+
 	socketAddresses = [[OFThread DNSResolver]
 	    resolveAddressesForHost: host
-		      addressFamily: OFSocketAddressFamilyAny];
+		      addressFamily: addressFamily];
 
 	address = *(OFSocketAddress *)[socketAddresses itemAtIndex: 0];
 	OFSocketAddressSetIPPort(&address, port);
@@ -186,5 +263,19 @@
 	objc_autoreleasePoolPop(pool);
 
 	return address;
+}
+
+- (void)sendBuffer: (const void *)buffer
+	    length: (size_t)length
+	  receiver: (const OFSocketAddress *)receiver
+{
+	if (!(_flags & flagAllowsIPv4) &&
+	    OFSocketAddressIsIPv4MappedIPv6(receiver))
+		@throw [OFWriteFailedException exceptionWithObject: self
+						   requestedLength: length
+						      bytesWritten: 0
+							     errNo: EINVAL];
+
+	[super sendBuffer: buffer length: length receiver: receiver];
 }
 @end

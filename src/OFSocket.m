@@ -76,8 +76,7 @@
 #if defined(OF_HAVE_THREADS) && !defined(OF_AMIGAOS)
 static OFMutex *mutex;
 
-static void
-releaseMutex(void)
+OF_DESTRUCTOR()
 {
 	objc_release(mutex);
 }
@@ -144,7 +143,6 @@ init(void)
 
 # if defined(OF_HAVE_THREADS) && !defined(OF_AMIGAOS)
 	mutex = [[OFMutex alloc] init];
-	atexit(releaseMutex);
 # endif
 
 	initSuccessful = true;
@@ -234,10 +232,10 @@ _OFSocketDeinit(void)
 #endif
 
 int
-_OFSocketErrNo(void)
+_OFSocketNormalizeErrNo(int errNo)
 {
-#if defined(OF_WINDOWS)
-	switch (WSAGetLastError()) {
+#ifdef OF_WINDOWS
+	switch (errNo) {
 	case WSAEACCES:
 		return EACCES;
 	case WSAEADDRINUSE:
@@ -327,10 +325,20 @@ _OFSocketErrNo(void)
 	}
 
 	return 0;
-#elif defined(OF_AMIGAOS)
-	return Errno();
 #else
-	return errno;
+	return errNo;
+#endif
+}
+
+int
+_OFSocketErrNo(void)
+{
+#if defined(OF_WINDOWS)
+	return _OFSocketNormalizeErrNo(WSAGetLastError());
+#elif defined(OF_AMIGAOS)
+	return _OFSocketNormalizeErrNo(Errno());
+#else
+	return _OFSocketNormalizeErrNo(errno);
 #endif
 }
 
@@ -359,19 +367,19 @@ OFSocketAddressParseIPv4(OFString *IPv4, uint16_t port)
 	void *pool = objc_autoreleasePoolPush();
 	OFCharacterSet *whitespaceCharacterSet =
 	    [OFCharacterSet whitespaceCharacterSet];
-	OFSocketAddress ret;
-	struct sockaddr_in *addrIn = &ret.sockaddr.in;
 	OFArray OF_GENERIC(OFString *) *components;
 	uint32_t addr;
 
-	memset(&ret, '\0', sizeof(ret));
-	ret.family = OFSocketAddressFamilyIPv4;
+	OFSocketAddress ret = {
+		.family = OFSocketAddressFamilyIPv4,
 #if defined(OF_WII) || defined(OF_NINTENDO_3DS)
-	ret.length = 8;
+		.length = 8,
 #else
-	ret.length = (socklen_t)sizeof(ret.sockaddr.in);
+		.length = (socklen_t)sizeof(ret.sockaddr.in),
 #endif
+	};
 
+	struct sockaddr_in *addrIn = &ret.sockaddr.in;
 	addrIn->sin_family = AF_INET;
 	addrIn->sin_port = OFToBigEndian16(port);
 #ifdef OF_WII
@@ -387,9 +395,6 @@ OFSocketAddressParseIPv4(OFString *IPv4, uint16_t port)
 
 	for (OFString *component in components) {
 		unsigned char number;
-
-		if (component.length == 0)
-			@throw [OFInvalidFormatException exception];
 
 		if ([component rangeOfCharacterFromSet:
 		    whitespaceCharacterSet].location != OFNotFound)
@@ -415,6 +420,9 @@ static uint16_t
 parseIPv6Component(OFString *component)
 {
 	unsigned short number;
+
+	if (component.length == 0)
+		return 0;
 
 	if ([component rangeOfCharacterFromSet:
 	    [OFCharacterSet whitespaceCharacterSet]].location != OFNotFound)
@@ -465,14 +473,14 @@ OFSocketAddress
 OFSocketAddressParseIPv6(OFString *IPv6, uint16_t port)
 {
 	void *pool = objc_autoreleasePoolPush();
-	OFSocketAddress ret;
-	struct sockaddr_in6 *addrIn6 = &ret.sockaddr.in6;
 	size_t doubleColon, percent;
 
-	memset(&ret, '\0', sizeof(ret));
-	ret.family = OFSocketAddressFamilyIPv6;
-	ret.length = (socklen_t)sizeof(ret.sockaddr.in6);
+	OFSocketAddress ret = {
+		.family = OFSocketAddressFamilyIPv6,
+		.length = (socklen_t)sizeof(ret.sockaddr.in6)
+	};
 
+	struct sockaddr_in6 *addrIn6 = &ret.sockaddr.in6;
 #ifdef AF_INET6
 	addrIn6->sin6_family = AF_INET6;
 #else
@@ -580,25 +588,29 @@ OFSocketAddressMakeUNIX(OFString *path)
 	void *pool = objc_autoreleasePoolPush();
 	OFStringEncoding encoding = [OFLocale encoding];
 	size_t length = [path cStringLengthWithEncoding: encoding];
-	OFSocketAddress ret;
+
+	OFSocketAddress ret = {
+		.family = OFSocketAddressFamilyUNIX,
+		.length = (socklen_t)
+		    (offsetof(struct sockaddr_un, sun_path) + length),
+		.sockaddr = {
+			.un = {
+#ifdef HAVE_STRUCT_SOCKADDR_UN_SUN_LEN
+				.sun_len = (uint8_t)length,
+#endif
+#ifdef AF_UNIX
+				.sun_family = AF_UNIX
+#else
+				.sun_family = AF_UNSPEC
+#endif
+			}
+		}
+	};
 
 	if (length > sizeof(ret.sockaddr.un.sun_path))
 		@throw [OFOutOfRangeException exception];
 
-	memset(&ret, '\0', sizeof(ret));
-	ret.family = OFSocketAddressFamilyUNIX;
-	ret.length = (socklen_t)
-	    (offsetof(struct sockaddr_un, sun_path) + length);
-
-#ifdef HAVE_STRUCT_SOCKADDR_UN_SUN_LEN
-	ret.sockaddr.un.sun_len = (uint8_t)length;
-#endif
-#ifdef AF_UNIX
-	ret.sockaddr.un.sun_family = AF_UNIX;
-#else
-	ret.sockaddr.un.sun_family = AF_UNSPEC;
-#endif
-	memcpy(ret.sockaddr.un.sun_path,
+	OFCopyMemory(ret.sockaddr.un.sun_path,
 	    [path cStringWithEncoding: encoding], length);
 
 #ifdef OF_LINUX
@@ -615,22 +627,24 @@ OFSocketAddress
 OFSocketAddressMakeIPX(uint32_t network, const unsigned char node[IPX_NODE_LEN],
     uint16_t port)
 {
-	OFSocketAddress ret;
-
-	memset(&ret, '\0', sizeof(ret));
-	ret.family = OFSocketAddressFamilyIPX;
-	ret.length = (socklen_t)sizeof(ret.sockaddr.ipx);
-
+	OFSocketAddress ret = {
+		.family = OFSocketAddressFamilyIPX,
+		.length = (socklen_t)sizeof(ret.sockaddr.ipx),
+		.sockaddr = {
+			.ipx = {
 #ifdef AF_IPX
-	ret.sockaddr.ipx.sipx_family = AF_IPX;
+				.sipx_family = AF_IPX,
 #else
-	ret.sockaddr.ipx.sipx_family = AF_UNSPEC;
+				.sipx_family = AF_UNSPEC,
 #endif
+				.sipx_port = OFToBigEndian16(port)
+			}
+		}
+	};
 	network = OFToBigEndian32(network);
-	memcpy(&ret.sockaddr.ipx.sipx_network, &network,
+	OFCopyMemory(&ret.sockaddr.ipx.sipx_network, &network,
 	    sizeof(ret.sockaddr.ipx.sipx_network));
-	memcpy(ret.sockaddr.ipx.sipx_node, node, IPX_NODE_LEN);
-	ret.sockaddr.ipx.sipx_port = OFToBigEndian16(port);
+	OFCopyMemory(ret.sockaddr.ipx.sipx_node, node, IPX_NODE_LEN);
 
 	return ret;
 }
@@ -638,24 +652,26 @@ OFSocketAddressMakeIPX(uint32_t network, const unsigned char node[IPX_NODE_LEN],
 OFSocketAddress
 OFSocketAddressMakeAppleTalk(uint16_t network, uint8_t node, uint8_t port)
 {
-	OFSocketAddress ret;
-
-	memset(&ret, '\0', sizeof(ret));
-	ret.family = OFSocketAddressFamilyAppleTalk;
-	ret.length = (socklen_t)sizeof(ret.sockaddr.at);
-
+	OFSocketAddress ret = {
+		.family = OFSocketAddressFamilyAppleTalk,
+		.length = (socklen_t)sizeof(ret.sockaddr.at),
+		.sockaddr = {
+			.at = {
 #ifdef AF_APPLETALK
-	ret.sockaddr.at.sat_family = AF_APPLETALK;
+				.sat_family = AF_APPLETALK,
 #else
-	ret.sockaddr.at.sat_family = AF_UNSPEC;
+				.sat_family = AF_UNSPEC,
 #endif
 #ifdef OF_WINDOWS
-	ret.sockaddr.at.sat_net = network;
+				.sat_net = network,
 #else
-	ret.sockaddr.at.sat_net = OFToBigEndian16(network);
+				.sat_net = OFToBigEndian16(network),
 #endif
-	ret.sockaddr.at.sat_node = node;
-	ret.sockaddr.at.sat_port = port;
+				.sat_node = node,
+				.sat_port = port
+			}
+		}
+	};
 
 	return ret;
 }
@@ -671,6 +687,12 @@ OFSocketAddressEqual(const OFSocketAddress *address1,
 	void *pool;
 	OFString *path1, *path2;
 	bool ret;
+
+	if (address1 == address2)
+		return true;
+
+	if (address1 == NULL || address2 == NULL)
+		return false;
 
 	if (address1->family != address2->family)
 		return false;
@@ -705,9 +727,11 @@ OFSocketAddressEqual(const OFSocketAddress *address1,
 
 		if (addrIn6_1->sin6_port != addrIn6_2->sin6_port)
 			return false;
-		if (memcmp(addrIn6_1->sin6_addr.s6_addr,
+		if (OFCompareMemory(addrIn6_1->sin6_addr.s6_addr,
 		    addrIn6_2->sin6_addr.s6_addr,
-		    sizeof(addrIn6_1->sin6_addr.s6_addr)) != 0)
+		    sizeof(addrIn6_1->sin6_addr.s6_addr)) != OFOrderedSame)
+			return false;
+		if (addrIn6_1->sin6_scope_id != addrIn6_2->sin6_scope_id)
 			return false;
 
 		return true;
@@ -738,11 +762,11 @@ OFSocketAddressEqual(const OFSocketAddress *address1,
 
 		if (addrIPX1->sipx_port != addrIPX2->sipx_port)
 			return false;
-		if (memcmp(&addrIPX1->sipx_network, &addrIPX2->sipx_network,
-		    4) != 0)
+		if (OFCompareMemory(&addrIPX1->sipx_network,
+		    &addrIPX2->sipx_network, 4) != OFOrderedSame)
 			return false;
-		if (memcmp(addrIPX1->sipx_node, addrIPX2->sipx_node,
-		    IPX_NODE_LEN) != 0)
+		if (OFCompareMemory(addrIPX1->sipx_node, addrIPX2->sipx_node,
+		    IPX_NODE_LEN) != OFOrderedSame)
 			return false;
 
 		return true;
@@ -807,6 +831,11 @@ OFSocketAddressHash(const OFSocketAddress *address)
 			OFHashAddByte(&hash,
 			    address->sockaddr.in6.sin6_addr.s6_addr[i]);
 
+		OFHashAddByte(&hash, address->sockaddr.in6.sin6_scope_id >> 24);
+		OFHashAddByte(&hash, address->sockaddr.in6.sin6_scope_id >> 16);
+		OFHashAddByte(&hash, address->sockaddr.in6.sin6_scope_id >> 8);
+		OFHashAddByte(&hash, address->sockaddr.in6.sin6_scope_id);
+
 		break;
 	case OFSocketAddressFamilyUNIX:;
 		void *pool = objc_autoreleasePoolPush();
@@ -827,7 +856,7 @@ OFSocketAddressHash(const OFSocketAddress *address)
 		OFHashAddByte(&hash, address->sockaddr.ipx.sipx_port >> 8);
 		OFHashAddByte(&hash, address->sockaddr.ipx.sipx_port);
 
-		memcpy(network, &address->sockaddr.ipx.sipx_network,
+		OFCopyMemory(network, &address->sockaddr.ipx.sipx_network,
 		    sizeof(network));
 
 		for (size_t i = 0; i < sizeof(network); i++)
@@ -876,33 +905,42 @@ IPv6String(const OFSocketAddress *address)
 	OFMutableString *string = [OFMutableString string];
 	const struct sockaddr_in6 *addrIn6 = &address->sockaddr.in6;
 	int_fast8_t zerosStart = -1, maxZerosStart = -1;
-	uint_fast8_t zerosCount = 0, maxZerosCount = 0;
+	uint_fast8_t zeroCount = 0, maxZeroCount = 0;
 	bool first = true;
+
+	if (OFCompareMemory(addrIn6->sin6_addr.s6_addr,
+	    "\0\0\0\0\0\0\0\0\0\0\xFF\xFF", 12) == OFOrderedSame)
+		return [OFString stringWithFormat:
+		    @"::ffff:%u.%u.%u.%u",
+		    addrIn6->sin6_addr.s6_addr[12],
+		    addrIn6->sin6_addr.s6_addr[13],
+		    addrIn6->sin6_addr.s6_addr[14],
+		    addrIn6->sin6_addr.s6_addr[15]];
 
 	for (uint_fast8_t i = 0; i < 16; i += 2) {
 		if (addrIn6->sin6_addr.s6_addr[i] == 0 &&
 		    addrIn6->sin6_addr.s6_addr[i + 1] == 0) {
 			if (zerosStart >= 0)
-				zerosCount++;
+				zeroCount++;
 			else {
 				zerosStart = i;
-				zerosCount = 1;
+				zeroCount = 1;
 			}
 		} else {
-			if (zerosCount > maxZerosCount) {
+			if (zeroCount > maxZeroCount) {
 				maxZerosStart = zerosStart;
-				maxZerosCount = zerosCount;
+				maxZeroCount = zeroCount;
 			}
 
 			zerosStart = -1;
 		}
 	}
-	if (zerosCount > maxZerosCount) {
+	if (zeroCount > maxZeroCount) {
 		maxZerosStart = zerosStart;
-		maxZerosCount = zerosCount;
+		maxZeroCount = zeroCount;
 	}
 
-	if (maxZerosCount >= 2) {
+	if (maxZeroCount >= 2) {
 		for (int_fast8_t i = 0; i < maxZerosStart; i += 2) {
 			[string appendFormat:
 			    (first ? @"%x" : @":%x"),
@@ -914,7 +952,7 @@ IPv6String(const OFSocketAddress *address)
 		[string appendString: @"::"];
 		first = true;
 
-		for (int_fast8_t i = maxZerosStart + (maxZerosCount * 2);
+		for (int_fast8_t i = maxZerosStart + (maxZeroCount * 2);
 		    i < 16; i += 2) {
 			[string appendFormat:
 			    (first ? @"%x" : @":%x"),
@@ -955,7 +993,8 @@ IPXString(const OFSocketAddress *address)
 	uint32_t network;
 	uint64_t node;
 
-	memcpy(&network, &addrIPX->sipx_network, sizeof(addrIPX->sipx_network));
+	OFCopyMemory(&network, &addrIPX->sipx_network,
+	    sizeof(addrIPX->sipx_network));
 	node = ((uint64_t)addrIPX->sipx_node[0] << 40) |
 	    ((uint64_t)addrIPX->sipx_node[1] << 32) |
 	    ((uint64_t)addrIPX->sipx_node[2] << 24) |
@@ -1052,12 +1091,31 @@ OFSocketAddressIPPort(const OFSocketAddress *address)
 	}
 }
 
+bool
+OFSocketAddressIsIPv4MappedIPv6(const OFSocketAddress *address)
+{
+	if (address->family != OFSocketAddressFamilyIPv6)
+		return false;
+
+	static const uint8_t prefix[] = {
+		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xFF, 0xFF
+	};
+	if (OFCompareMemory(address->sockaddr.in6.sin6_addr.s6_addr,
+	    prefix, sizeof(prefix)) == OFOrderedSame)
+		return true;
+
+	return false;
+}
+
 OFString *
 OFSocketAddressUNIXPath(const OFSocketAddress *address)
 {
 	socklen_t length;
 
 	if (address->family != OFSocketAddressFamilyUNIX)
+		@throw [OFInvalidArgumentException exception];
+
+	if (address->length < (socklen_t)offsetof(struct sockaddr_un, sun_path))
 		@throw [OFInvalidArgumentException exception];
 
 	length =
@@ -1079,7 +1137,7 @@ OFSocketAddressSetIPXNetwork(OFSocketAddress *address, uint32_t network)
 		@throw [OFInvalidArgumentException exception];
 
 	network = OFToBigEndian32(network);
-	memcpy(&address->sockaddr.ipx.sipx_network, &network,
+	OFCopyMemory(&address->sockaddr.ipx.sipx_network, &network,
 	    sizeof(address->sockaddr.ipx.sipx_network));
 }
 
@@ -1091,7 +1149,8 @@ OFSocketAddressIPXNetwork(const OFSocketAddress *address)
 	if (address->family != OFSocketAddressFamilyIPX)
 		@throw [OFInvalidArgumentException exception];
 
-	memcpy(&network, &address->sockaddr.ipx.sipx_network, sizeof(network));
+	OFCopyMemory(&network, &address->sockaddr.ipx.sipx_network,
+	    sizeof(network));
 
 	return OFFromBigEndian32(network);
 }
@@ -1103,7 +1162,7 @@ OFSocketAddressSetIPXNode(OFSocketAddress *address,
 	if (address->family != OFSocketAddressFamilyIPX)
 		@throw [OFInvalidArgumentException exception];
 
-	memcpy(address->sockaddr.ipx.sipx_node, node, IPX_NODE_LEN);
+	OFCopyMemory(address->sockaddr.ipx.sipx_node, node, IPX_NODE_LEN);
 }
 
 void
@@ -1113,7 +1172,7 @@ OFSocketAddressGetIPXNode(const OFSocketAddress *address,
 	if (address->family != OFSocketAddressFamilyIPX)
 		@throw [OFInvalidArgumentException exception];
 
-	memcpy(node, address->sockaddr.ipx.sipx_node, IPX_NODE_LEN);
+	OFCopyMemory(node, address->sockaddr.ipx.sipx_node, IPX_NODE_LEN);
 }
 
 void

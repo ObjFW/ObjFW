@@ -49,8 +49,10 @@
 #import "OFAlreadyOpenException.h"
 #import "OFBindIPSocketFailedException.h"
 #import "OFGetOptionFailedException.h"
+#import "OFInvalidArgumentException.h"
 #import "OFNotImplementedException.h"
 #import "OFNotOpenException.h"
+#import "OFOutOfRangeException.h"
 #import "OFSetOptionFailedException.h"
 
 #if defined(OF_MACOS) || defined(OF_IOS)
@@ -60,9 +62,11 @@
 #endif
 
 enum {
-	flagAllowsMPTCP = 1,
-	flagMapIPv4 = 2,
-	flagUseConnectX = 4
+	flagAllowsIPv4  = 0x01,
+	flagAllowsIPv6  = 0x02,
+	flagAllowsMPTCP = 0x04,
+	flagMapIPv4     = 0x08,
+	flagUseConnectX = 0x10
 };
 
 static const OFRunLoopMode connectRunLoopMode =
@@ -82,7 +86,7 @@ mapIPv4(const OFSocketAddress *IPv4Address)
 
 	IPv6Address.sockaddr.in6.sin6_family = AF_INET6;
 	IPv6Address.sockaddr.in6.sin6_port = IPv4Address->sockaddr.in.sin_port;
-	memcpy(&IPv6Address.sockaddr.in6.sin6_addr.s6_addr[12],
+	OFCopyMemory(&IPv6Address.sockaddr.in6.sin6_addr.s6_addr[12],
 	    &IPv4Address->sockaddr.in.sin_addr.s_addr, 4);
 	IPv6Address.sockaddr.in6.sin6_addr.s6_addr[10] = 0xFF;
 	IPv6Address.sockaddr.in6.sin6_addr.s6_addr[11] = 0xFF;
@@ -151,6 +155,10 @@ mapIPv4(const OFSocketAddress *IPv4Address)
 	self = [super init];
 
 	@try {
+		_flags = flagAllowsIPv4;
+#ifdef OF_HAVE_IPV6
+		_flags |= flagAllowsIPv6;
+#endif
 		_SOCKS5Host = [defaultSOCKS5Host copy];
 		_SOCKS5Port = defaultSOCKS5Port;
 	} @catch (id e) {
@@ -171,6 +179,9 @@ mapIPv4(const OFSocketAddress *IPv4Address)
 - (bool)of_createSocketForAddress: (const OFSocketAddress *)address
 			    errNo: (int *)errNo
 {
+#ifdef IPV6_V6ONLY
+	static int one = 1;
+#endif
 #if SOCK_CLOEXEC == 0 && defined(HAVE_FCNTL) && defined(FD_CLOEXEC)
 	int flags;
 #endif
@@ -178,8 +189,29 @@ mapIPv4(const OFSocketAddress *IPv4Address)
 	if (_socket != OFInvalidSocketHandle)
 		@throw [OFAlreadyOpenException exceptionWithObject: self];
 
+	if (address->family == OFSocketAddressFamilyIPv4) {
+		if (!(_flags & flagAllowsIPv4)) {
+			*errNo = EINVAL;
+			return false;
+		}
+	} else if (address->family == OFSocketAddressFamilyIPv6) {
+		if (!(_flags & flagAllowsIPv6)) {
+			*errNo = EINVAL;
+			return false;
+		}
+
+		if (!(_flags & flagAllowsIPv4) &&
+		    OFSocketAddressIsIPv4MappedIPv6(address)) {
+			*errNo = EINVAL;
+			return false;
+		}
+	} else
+		@throw [OFInvalidArgumentException exception];
+
 #if defined(OF_LINUX) && defined(IPPROTO_MPTCP)
-	if (_flags & flagAllowsMPTCP) {
+	_flags &= ~flagMapIPv4;
+
+	if ((_flags & flagAllowsMPTCP) && (_flags & flagAllowsIPv6)) {
 		/*
 		 * For MPTCP sockets, we always use AF_INET6, so that IPv4 and
 		 * IPv6 can both be used for a single connection.
@@ -190,18 +222,18 @@ mapIPv4(const OFSocketAddress *IPv4Address)
 		if (_socket != OFInvalidSocketHandle &&
 		    address->family == OFSocketAddressFamilyIPv4)
 			_flags |= flagMapIPv4;
-		else
-			_flags &= ~flagMapIPv4;
-	}
+	} else if ((_flags & flagAllowsMPTCP) && (_flags & flagAllowsIPv4))
+		_socket = socket(AF_INET, SOCK_STREAM | SOCK_CLOEXEC,
+		    IPPROTO_MPTCP);
 #elif (defined(OF_MACOS) || defined(OF_IOS)) && defined(SAE_ASSOCID_ANY)
+	_flags &= ~flagUseConnectX;
+
 	if (_flags & flagAllowsMPTCP) {
 		_socket = socket(AF_MULTIPATH, SOCK_STREAM | SOCK_CLOEXEC,
 		    IPPROTO_TCP);
 
 		if (_socket != OFInvalidSocketHandle)
 			_flags |= flagUseConnectX;
-		else
-			_flags &= ~flagUseConnectX;
 	}
 #endif
 
@@ -217,6 +249,13 @@ mapIPv4(const OFSocketAddress *IPv4Address)
 #if SOCK_CLOEXEC == 0 && defined(HAVE_FCNTL) && defined(FD_CLOEXEC)
 	if ((flags = fcntl(_socket, F_GETFD, 0)) != -1)
 		fcntl(_socket, F_SETFD, flags | FD_CLOEXEC);
+#endif
+
+#ifdef IPV6_V6ONLY
+	if ((_flags & (flagAllowsIPv4 | flagAllowsIPv6 | flagUseConnectX)) ==
+	    flagAllowsIPv6)
+		setsockopt(_socket, IPPROTO_IPV6, IPV6_V6ONLY, (char *)&one,
+		    (socklen_t)sizeof(one));
 #endif
 
 	return true;
@@ -273,6 +312,7 @@ mapIPv4(const OFSocketAddress *IPv4Address)
 				fcntl(newSock, F_SETFD, flags | FD_CLOEXEC);
 # endif
 
+
 			if (connect(newSock,
 			    (struct sockaddr *)&address->sockaddr,
 			    address->length) != 0) {
@@ -305,6 +345,21 @@ mapIPv4(const OFSocketAddress *IPv4Address)
 	_socket = OFInvalidSocketHandle;
 }
 
+- (int)fileDescriptorForConnecting
+{
+#ifndef OF_WINDOWS
+	return _socket;
+#else
+	if (_socket == OFInvalidSocketHandle)
+		return -1;
+
+	if (_socket > INT_MAX)
+		@throw [OFOutOfRangeException exception];
+
+	return (int)_socket;
+#endif
+}
+
 - (void)connectToHost: (OFString *)host port: (uint16_t)port
 {
 	void *pool = objc_autoreleasePoolPush();
@@ -314,17 +369,19 @@ mapIPv4(const OFSocketAddress *IPv4Address)
 	OFRunLoop *runLoop = [OFRunLoop currentRunLoop];
 
 	_delegate = connectDelegate;
-	[self asyncConnectToHost: host
-			    port: port
-		     runLoopMode: connectRunLoopMode];
+	@try {
+		[self asyncConnectToHost: host
+				    port: port
+			     runLoopMode: connectRunLoopMode];
 
-	while (!connectDelegate->_done)
-		[runLoop runMode: connectRunLoopMode beforeDate: nil];
+		while (!connectDelegate->_done)
+			[runLoop runMode: connectRunLoopMode beforeDate: nil];
 
-	/* Cleanup */
-	[runLoop runMode: connectRunLoopMode beforeDate: [OFDate date]];
-
-	_delegate = delegate;
+		/* Cleanup */
+		[runLoop runMode: connectRunLoopMode beforeDate: [OFDate date]];
+	} @finally {
+		_delegate = delegate;
+	}
 
 	if (connectDelegate->_exception != nil)
 		@throw connectDelegate->_exception;
@@ -346,6 +403,16 @@ mapIPv4(const OFSocketAddress *IPv4Address)
 	void *pool = objc_autoreleasePoolPush();
 	id <OFTCPSocketDelegate> delegate;
 
+	OFSocketAddressFamily addressFamily;
+	if ((_flags & flagAllowsIPv4) && (_flags & flagAllowsIPv6))
+		addressFamily = OFSocketAddressFamilyAny;
+	else if (_flags & flagAllowsIPv4)
+		addressFamily = OFSocketAddressFamilyIPv4;
+	else if (_flags & flagAllowsIPv6)
+		addressFamily = OFSocketAddressFamilyIPv6;
+	else
+		@throw [OFInvalidArgumentException exception];
+
 	if (_SOCKS5Host != nil) {
 		delegate = objc_autorelease([[OFTCPSocketSOCKS5Connector alloc]
 		    initWithSocket: self
@@ -365,6 +432,7 @@ mapIPv4(const OFSocketAddress *IPv4Address)
 		  initWithSocket: self
 			    host: host
 			    port: port
+		   addressFamily: addressFamily
 			delegate: delegate
 			 handler: NULL
 	    ]) startWithRunLoopMode: runLoopMode];
@@ -422,6 +490,16 @@ mapIPv4(const OFSocketAddress *IPv4Address)
 	void *pool = objc_autoreleasePoolPush();
 	id <OFTCPSocketDelegate> delegate = nil;
 
+	OFSocketAddressFamily addressFamily;
+	if ((_flags & flagAllowsIPv4) && (_flags & flagAllowsIPv6))
+		addressFamily = OFSocketAddressFamilyAny;
+	else if (_flags & flagAllowsIPv4)
+		addressFamily = OFSocketAddressFamilyIPv4;
+	else if (_flags & flagAllowsIPv6)
+		addressFamily = OFSocketAddressFamilyIPv6;
+	else
+		@throw [OFInvalidArgumentException exception];
+
 	if (_SOCKS5Host != nil) {
 		delegate = objc_autorelease([[OFTCPSocketSOCKS5Connector alloc]
 		    initWithSocket: self
@@ -437,6 +515,7 @@ mapIPv4(const OFSocketAddress *IPv4Address)
 		  initWithSocket: self
 			    host: host
 			    port: port
+		   addressFamily: addressFamily
 			delegate: delegate
 			 handler: (delegate == nil ? handler : NULL)])
 	    startWithRunLoopMode: runLoopMode];
@@ -462,15 +541,33 @@ mapIPv4(const OFSocketAddress *IPv4Address)
 		@throw [OFNotImplementedException exceptionWithSelector: _cmd
 								 object: self];
 
+	OFSocketAddressFamily addressFamily;
+	if ((_flags & flagAllowsIPv4) && (_flags & flagAllowsIPv6))
+		addressFamily = OFSocketAddressFamilyAny;
+	else if (_flags & flagAllowsIPv4)
+		addressFamily = OFSocketAddressFamilyIPv4;
+	else if (_flags & flagAllowsIPv6)
+		addressFamily = OFSocketAddressFamilyIPv6;
+	else
+		@throw [OFInvalidArgumentException exception];
+
 	socketAddresses = [[OFThread DNSResolver]
 	    resolveAddressesForHost: host
-		      addressFamily: OFSocketAddressFamilyAny];
+		      addressFamily: addressFamily];
 
 	address = *(OFSocketAddress *)[socketAddresses itemAtIndex: 0];
 	OFSocketAddressSetIPPort(&address, port);
 
+	if (!(_flags & flagAllowsIPv4) &&
+	    OFSocketAddressIsIPv4MappedIPv6(&address))
+		@throw [OFBindIPSocketFailedException
+		    exceptionWithHost: host
+				 port: port
+			       socket: self
+				errNo: EINVAL];
+
 #if defined(OF_LINUX) && defined(IPPROTO_MPTCP)
-	if (_flags & flagAllowsMPTCP) {
+	if ((_flags & flagAllowsMPTCP) && (_flags & flagAllowsIPv6)) {
 		/*
 		 * For MPTCP sockets, we always use AF_INET6, so that IPv4 and
 		 * IPv6 can both be used for a single connection.
@@ -481,7 +578,9 @@ mapIPv4(const OFSocketAddress *IPv4Address)
 		if (_socket != OFInvalidSocketHandle &&
 		    address.family == OFSocketAddressFamilyIPv4)
 			address = mapIPv4(&address);
-	}
+	} else if ((_flags & flagAllowsMPTCP) && (_flags & flagAllowsIPv4))
+		_socket = socket(AF_INET, SOCK_STREAM | SOCK_CLOEXEC,
+		    IPPROTO_MPTCP);
 #endif
 
 	if (_socket == OFInvalidSocketHandle)
@@ -501,8 +600,18 @@ mapIPv4(const OFSocketAddress *IPv4Address)
 		fcntl(_socket, F_SETFD, flags | FD_CLOEXEC);
 #endif
 
+#ifndef OF_WINDOWS
 	setsockopt(_socket, SOL_SOCKET, SO_REUSEADDR,
 	    (char *)&one, (socklen_t)sizeof(one));
+#endif
+
+#ifdef IPV6_V6ONLY
+	/* {} needed to avoid warning with Clang 10 if next #if is false. */
+	if ((_flags & (flagAllowsIPv4 | flagAllowsIPv6)) == flagAllowsIPv6) {
+		setsockopt(_socket, IPPROTO_IPV6, IPV6_V6ONLY,
+		    (char *)&one, (socklen_t)sizeof(one));
+	}
+#endif
 
 #if defined(OF_HPUX) || defined(OF_WII) || defined(OF_NINTENDO_3DS)
 	if (port != 0) {
@@ -527,7 +636,7 @@ mapIPv4(const OFSocketAddress *IPv4Address)
 			int ret;
 
 			while (rnd < 1024)
-				rnd = (uint16_t)rand();
+				rnd = OFRandom16();
 
 			OFSocketAddressSetIPPort(&address, rnd);
 
@@ -553,7 +662,7 @@ mapIPv4(const OFSocketAddress *IPv4Address)
 #endif
 
 #if !defined(OF_HPUX) && !defined(OF_WII) && !defined(OF_NINTENDO_3DS)
-	memset(&address, 0, sizeof(address));
+	OFFillMemory(&address, 0, sizeof(address));
 
 	address.length = (socklen_t)sizeof(address.sockaddr);
 	if (_OFGetSockName(_socket, (struct sockaddr *)&address.sockaddr,
@@ -595,14 +704,16 @@ mapIPv4(const OFSocketAddress *IPv4Address)
 	return address;
 }
 
-#if defined(OF_LINUX) && defined(IPPROTO_MPTCP)
 - (instancetype)accept
 {
 	OFTCPSocket *sock = [super accept];
+	sock.allowsIPv4 = self.allowsIPv4;
+	sock.allowsIPv6 = self.allowsIPv6;
+#if defined(OF_LINUX) && defined(IPPROTO_MPTCP)
 	sock.allowsMPTCP = self.allowsMPTCP;
+#endif
 	return sock;
 }
-#endif
 
 #if !defined(OF_WII) && !defined(OF_NINTENDO_3DS)
 - (void)setSendsKeepAlives: (bool)sendsKeepAlives
@@ -657,6 +768,32 @@ mapIPv4(const OFSocketAddress *IPv4Address)
 	return !v;
 }
 #endif
+
+- (void)setAllowsIPv4: (bool)allowsIPv4
+{
+	if (allowsIPv4)
+		_flags |= flagAllowsIPv4;
+	else
+		_flags &= ~flagAllowsIPv4;
+}
+
+- (bool)allowsIPv4
+{
+	return (_flags & flagAllowsIPv4);
+}
+
+- (void)setAllowsIPv6: (bool)allowsIPv6
+{
+	if (allowsIPv6)
+		_flags |= flagAllowsIPv6;
+	else
+		_flags &= ~flagAllowsIPv6;
+}
+
+- (bool)allowsIPv6
+{
+	return (_flags & flagAllowsIPv6);
+}
 
 - (void)setAllowsMPTCP: (bool)allowsMPTCP
 {

@@ -82,7 +82,7 @@ typedef void (^OFTCPSocketConnectedHandler)(OFTCPSocket *socket,
  * To connect to a server, create a socket and connect it.
  * To create a server, create a socket, bind it and listen on it.
  */
-@interface OFTCPSocket: OFStreamSocket
+@interface OFTCPSocket: OFStreamSocket <OFReadyForConnectingObserving>
 {
 	OFString *_Nullable _SOCKS5Host;
 	uint16_t _SOCKS5Port;
@@ -122,6 +122,20 @@ typedef void (^OFTCPSocketConnectedHandler)(OFTCPSocket *socket,
  */
 @property (nonatomic) bool canDelaySendingSegments;
 #endif
+
+/**
+ * @brief Whether the socket allows IPv4.
+ *
+ * Defaults to true.
+ */
+@property (nonatomic) bool allowsIPv4;
+
+/**
+ * @brief Whether the socket allows IPv6.
+ *
+ * Defaults to true if supported.
+ */
+@property (nonatomic) bool allowsIPv6;
 
 /**
  * @brief Whether the socket allows MPTCP.

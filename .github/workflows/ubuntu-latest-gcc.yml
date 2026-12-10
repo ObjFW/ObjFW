@@ -19,6 +19,7 @@ jobs:
           - --disable-shared
           - --disable-shared --enable-seluid24
           - --disable-compiler-tls --disable-threads
+          - --disable-atomics
           - --with-tls=gnutls
           - --with-tls=gnutls --disable-shared
           - --with-tls=mbedtls
@@ -28,7 +29,7 @@ jobs:
       run: |
         sudo apt-get update
         sudo apt-get install gobjc libsctp-dev libssl-dev gnutls-dev libmbedtls-dev
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v6
     - name: autogen.sh
       run: ./autogen.sh
     - name: configure

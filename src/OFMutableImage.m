@@ -70,7 +70,8 @@
 		width = size.width;
 		height = size.height;
 
-		if (width != size.width || height != size.height)
+		if (width != size.width || height != size.height ||
+		    width == 0 || height == 0)
 			@throw [OFInvalidArgumentException exception];
 
 		if (SIZE_MAX / width < height)
@@ -84,8 +85,10 @@
 		if (bitsPerPixel % CHAR_BIT != 0)
 			@throw [OFInvalidArgumentException exception];
 
-		_pixels = OFAllocZeroedMemory(width * height,
-		    bitsPerPixel / CHAR_BIT);
+		_pixels = OFAllocAlignedMemory(width * height,
+		    bitsPerPixel / CHAR_BIT, OF_BIGGEST_ALIGNMENT);
+		OFFillMemory(_pixels, 0,
+		    width * height * (bitsPerPixel / CHAR_BIT));
 		_freeWhenDone = true;
 	} @catch (id e) {
 		objc_release(self);

@@ -295,7 +295,7 @@ setModificationDate(OFString *path, OFLHAArchiveEntry *entry)
 
 				if (entry.operatingSystemIdentifier != '\0') {
 					OFString *OSID =
-					    [OFString stringWithFormat: @"%c",
+					    [OFString stringWithFormat: @"%C",
 					    entry.operatingSystemIdentifier];
 
 					[OFStdOut writeString: @"\t"];
@@ -314,8 +314,8 @@ setModificationDate(OFString *path, OFLHAArchiveEntry *entry)
 				[OFStdOut writeString: @"\t"];
 				[OFStdOut writeLine: OF_LOCALIZED(
 				    @"list_extensions",
-				    @"Extensions: %[extensions]",
-				    @"extensions", extensions)];
+				    @"Extensions: %[@extensions]",
+				    @"@extensions", extensions)];
 			}
 		}
 
@@ -563,7 +563,8 @@ outer_loop_end:
 
 		attributes = [fileManager attributesOfItemAtPath: fileName];
 		type = attributes.fileType;
-		entry = [OFMutableLHAArchiveEntry entryWithFileName: fileName];
+		entry = [OFMutableLHAArchiveEntry entryWithFileName:
+		    [app archivePathForPath: fileName]];
 
 #ifdef OF_FILE_MANAGER_SUPPORTS_PERMISSIONS
 		entry.POSIXPermissions =

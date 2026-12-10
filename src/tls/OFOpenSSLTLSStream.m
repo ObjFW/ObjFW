@@ -24,18 +24,24 @@
 #import "OFOpenSSLTLSStream.h"
 #import "OFArray.h"
 #import "OFData.h"
-#import "OFOpenSSLX509Certificate.h"
+#import "OFPKCS8PrivateKey.h"
 
 #include <openssl/err.h>
 
 #import "OFAlreadyOpenException.h"
 #import "OFInitializationFailedException.h"
 #import "OFNotOpenException.h"
+#import "OFOutOfRangeException.h"
 #import "OFReadFailedException.h"
 #import "OFTLSHandshakeFailedException.h"
 #import "OFWriteFailedException.h"
 
 #define bufferSize OFOpenSSLTLSStreamBufferSize
+
+#ifdef OF_WINDOWS
+# include <windows.h>
+const PIMAGE_TLS_CALLBACK __dyn_tls_init_callback __attribute__((__common__));
+#endif
 
 int _ObjFWTLS_reference;
 static SSL_CTX *clientContext, *serverContext;
@@ -48,6 +54,21 @@ OF_DESTRUCTOR()
 	if (OpenSSL4Base != NULL)
 		CloseLibrary(OpenSSL4Base);
 }
+#endif
+
+#ifdef OF_COMPILING_AMIGA_LIBRARY
+/*
+ * We need a local __restore_r13 in every ObjFWTLS file that has a __saveds
+ * function (note that ObjC methods are __saveds) because libssl_sharedext
+ * contains a global __restore_r13 that we must not use.
+ */
+__asm__ (
+    ".section .text\n"
+    ".align 2\n"
+    "__restore_r13:\n"
+    "	lwz	%r13, 44(%r12)\n"
+    "	blr\n"
+);
 #endif
 
 static OFTLSStreamErrorCode
@@ -207,8 +228,15 @@ errToErrorCode(const SSL *SSL_)
 	if (ret == 1)
 		return bytesRead;
 
-	if (SSL_get_error(_SSL, ret) == SSL_ERROR_WANT_READ) {
+	switch (SSL_get_error(_SSL, ret)) {
+	case SSL_ERROR_WANT_READ:
 		if (BIO_ctrl_pending(_readBIO) < 1) {
+			if (_underlyingStream.atEndOfStream)
+				@throw [OFReadFailedException
+				    exceptionWithObject: self
+					requestedLength: length
+						  errNo: ECONNRESET];
+
 			@try {
 				size_t tmp = [_underlyingStream
 				    readIntoBuffer: _buffer
@@ -219,8 +247,13 @@ errToErrorCode(const SSL *SSL_)
 				OFEnsure(BIO_write(_readBIO, _buffer,
 				    (int)tmp) == (int)tmp);
 			} @catch (OFReadFailedException *e) {
-				if (e.errNo == EWOULDBLOCK || e.errNo != EAGAIN)
+				if (e.errNo == EWOULDBLOCK || e.errNo == EAGAIN)
 					return 0;
+
+				@throw [OFReadFailedException
+				    exceptionWithObject: self
+					requestedLength: length
+						  errNo: e.errNo];
 			}
 		}
 
@@ -239,8 +272,17 @@ errToErrorCode(const SSL *SSL_)
 		if (ret == 1)
 			return bytesRead;
 
-		if (SSL_get_error(_SSL, ret) == SSL_ERROR_WANT_READ)
+		switch (SSL_get_error(_SSL, ret)) {
+		case SSL_ERROR_ZERO_RETURN:
+			_atEndOfStream = true;
+		case SSL_ERROR_WANT_READ:
 			return 0;
+		}
+
+		break;
+	case SSL_ERROR_ZERO_RETURN:
+		_atEndOfStream = true;
+		return 0;
 	}
 
 	/* FIXME: Translate error to errNo */
@@ -349,7 +391,11 @@ errToErrorCode(const SSL *SSL_)
 		if (_verifiesCertificates) {
 			SSL_set_verify(_SSL, SSL_VERIFY_PEER, NULL);
 
+#if OPENSSL_VERSION_MAJOR >= 4
+			if (SSL_set1_dnsname(_SSL, _host.UTF8String) != 1)
+#else
 			if (SSL_set1_host(_SSL, _host.UTF8String) != 1)
+#endif
 				@throw [OFTLSHandshakeFailedException
 				    exceptionWithStream: self
 						   host: host
@@ -358,29 +404,80 @@ errToErrorCode(const SSL *SSL_)
 	}
 
 	if (_certificateChain.count > 0) {
-		OFOpenSSLX509Certificate *certificate =
-		    (OFOpenSSLX509Certificate *)_certificateChain.firstObject;
-		bool first = true;
+		OFData *certData =
+		    [_certificateChain.firstObject DERRepresentation];
+		OFData *privateKeyData = [self.privateKey DERRepresentation];
 
-		if (SSL_use_certificate(_SSL,
-		    certificate.of_certificate) != 1 ||
-		    SSL_use_PrivateKey(_SSL, certificate.of_privateKey) != 1)
+		if (certData.count > LONG_MAX ||
+		    privateKeyData.count > LONG_MAX)
+			@throw [OFOutOfRangeException exception];
+
+		const unsigned char *buffer = certData.items;
+		X509 *cert;
+		if ((cert = d2i_X509(NULL, &buffer,
+		    (long)certData.count)) == NULL)
 			@throw [OFTLSHandshakeFailedException
 			    exceptionWithStream: self
 					   host: host
 				      errorCode: initFailedErrorCode];
 
-		for (OFOpenSSLX509Certificate *iter in _certificateChain) {
+		if (SSL_use_certificate(_SSL, cert) != 1) {
+			X509_free(cert);
+			@throw [OFTLSHandshakeFailedException
+			    exceptionWithStream: self
+					   host: host
+				      errorCode: initFailedErrorCode];
+		}
+
+		X509_free(cert);
+
+		buffer = privateKeyData.items;
+		EVP_PKEY *privateKey;
+		if ((privateKey = d2i_AutoPrivateKey(NULL, &buffer,
+		    (long)privateKeyData.count)) == NULL)
+			@throw [OFTLSHandshakeFailedException
+			    exceptionWithStream: self
+					   host: host
+				      errorCode: initFailedErrorCode];
+
+		if (SSL_use_PrivateKey(_SSL, privateKey) != 1) {
+			EVP_PKEY_free(privateKey);
+			@throw [OFTLSHandshakeFailedException
+			    exceptionWithStream: self
+					   host: host
+				      errorCode: initFailedErrorCode];
+		}
+
+		EVP_PKEY_free(privateKey);
+
+		bool first = true;
+		for (OFX509Certificate *iter in _certificateChain) {
 			if (first) {
 				first = false;
 				continue;
 			}
 
-			if (SSL_add1_chain_cert(_SSL, iter.of_certificate) != 1)
+			certData = iter.DERRepresentation;
+			if (certData.count > LONG_MAX)
+				@throw [OFOutOfRangeException exception];
+
+			buffer = certData.items;
+			if ((cert = d2i_X509(NULL, &buffer,
+			    (long)certData.count)) == NULL)
 				@throw [OFTLSHandshakeFailedException
 				    exceptionWithStream: self
 						   host: host
 					      errorCode: initFailedErrorCode];
+
+			if (SSL_add1_chain_cert(_SSL, cert) != 1) {
+				X509_free(cert);
+				@throw [OFTLSHandshakeFailedException
+				    exceptionWithStream: self
+						   host: host
+					      errorCode: initFailedErrorCode];
+			}
+
+			X509_free(cert);
 		}
 	}
 
@@ -393,8 +490,7 @@ errToErrorCode(const SSL *SSL_)
 		OFEnsure(tmp >= 0);
 
 		@try {
-			[_underlyingStream writeBuffer: _buffer
-						length: tmp];
+			[_underlyingStream writeBuffer: _buffer length: tmp];
 			[_underlyingStream flushWriteBuffer];
 		} @catch (OFWriteFailedException *e) {
 			exception = e;
@@ -543,6 +639,8 @@ inform_delegate:
 	}
 
 inform_delegate:
+	objc_autorelease(_delegate);
+
 	if (_server) {
 		if ([_delegate respondsToSelector: @selector(
 		    streamDidPerformServerHandshake:exception:)])
@@ -555,8 +653,6 @@ inform_delegate:
 			    didPerformClientHandshakeWithHost: _host
 						    exception: exception];
 	}
-
-	objc_release(_delegate);
 
 	return false;
 }
@@ -636,6 +732,8 @@ inform_delegate:
 	}
 
 inform_delegate:
+	objc_autorelease(_delegate);
+
 	if (_server) {
 		if ([_delegate respondsToSelector: @selector(
 		    streamDidPerformServerHandshake:exception:)])
@@ -649,8 +747,88 @@ inform_delegate:
 						    exception: exception];
 	}
 
-	objc_release(_delegate);
-
 	return nil;
+}
+
+- (OFArray OF_GENERIC(OFX509Certificate *) *)peerCertificateChain
+{
+	OFMutableArray *chain = [OFMutableArray array];
+	void *pool = objc_autoreleasePoolPush();
+	STACK_OF(X509) *certs;
+
+	/*
+	 * For some reason, OpenSSL does not include the peer certificate
+	 * itself when we're a server.
+	 */
+	if (_server) {
+		X509 *cert = SSL_get_peer_certificate(_SSL);
+		if (cert == NULL) {
+			objc_autoreleasePoolPop(pool);
+			return nil;
+		}
+
+		@try {
+			unsigned char *output = NULL;
+			int length = i2d_X509(cert, &output);
+			if (length < 0) {
+				objc_autoreleasePoolPop(pool);
+				return nil;
+			}
+
+			@try {
+				OFASN1Sequence *sequence = [[OFData
+				    dataWithItems: output
+					    count: length] valueByParsingDER];
+				if (![sequence isKindOfClass:
+				    [OFASN1Sequence class]]) {
+					objc_autoreleasePoolPop(pool);
+					return nil;
+				}
+
+				[chain addObject: [sequence parsedAs:
+				    [OFX509Certificate class]]];
+			} @finally {
+				OPENSSL_free(output);
+			}
+		} @finally {
+			X509_free(cert);
+		}
+	}
+
+	certs = SSL_get_peer_cert_chain(_SSL);
+	if (certs == NULL && !_server) {
+		objc_autoreleasePoolPop(pool);
+		return nil;
+	}
+
+	for (int i = 0; i < sk_X509_num(certs); i++) {
+		X509 *cert = sk_X509_value(certs, i);
+
+		unsigned char *output = NULL;
+		int length = i2d_X509(cert, &output);
+		if (length < 0) {
+			objc_autoreleasePoolPop(pool);
+			return nil;
+		}
+
+		@try {
+			OFASN1Sequence *sequence = [[OFData
+			    dataWithItems: output
+				    count: length] valueByParsingDER];
+			if (![sequence isKindOfClass: [OFASN1Sequence class]]) {
+				objc_autoreleasePoolPop(pool);
+				return nil;
+			}
+
+			[chain addObject:
+			    [sequence parsedAs: [OFX509Certificate class]]];
+		} @finally {
+			OPENSSL_free(output);
+		}
+	}
+
+	objc_autoreleasePoolPop(pool);
+
+	return chain;
 }
 @end

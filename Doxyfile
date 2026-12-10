@@ -1,7 +1,7 @@
 PROJECT_NAME = "ObjFW"
 OUTPUT_DIRECTORY = docs/
 INPUT = src src/exceptions src/runtime src/test src/bridge src/hid
-FILE_PATTERNS = *.h *.m
+FILE_PATTERNS = *.h
 HTML_OUTPUT = .
 HAVE_DOT = NO
 GENERATE_LATEX = NO
@@ -36,12 +36,14 @@ PREDEFINED = _Nonnull=						\
 	     OF_NO_RETURN_FUNC=					\
 	     OF_NULLABLE_PROPERTY(...)=				\
 	     OF_NULL_RESETTABLE_PROPERTY(...)=			\
+	     "OF_OPTIONS(name)=enum name"			\
 	     OF_REQUIRES_SUPER=					\
 	     OF_RETURNS_INNER_POINTER=				\
 	     OF_RETURNS_NOT_RETAINED=				\
 	     OF_RETURNS_RETAINED=				\
 	     OF_ROOT_CLASS=					\
 	     OF_SENTINEL=					\
+	     OF_VISIBILITY_HIDDEN=				\
 	     OF_WARN_UNUSED_RESULT=				\
 	     OF_WEAK_UNAVAILABLE=				\
 	     SIGHUP						\

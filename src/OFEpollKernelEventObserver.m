@@ -29,9 +29,9 @@
 #include <sys/epoll.h>
 
 #import "OFEpollKernelEventObserver.h"
-#import "OFArray.h"
 #import "OFMapTable.h"
 #import "OFNull.h"
+#import "OFSet.h"
 
 #import "OFInitializationFailedException.h"
 #import "OFObserveKernelEventsFailedException.h"
@@ -46,19 +46,16 @@ static const OFMapTableFunctions mapFunctions = { NULL };
 	self = [super initWithRunLoopMode: runLoopMode];
 
 	@try {
-		struct epoll_event event;
-
 #ifdef HAVE_EPOLL_CREATE1
 		if ((_epfd = epoll_create1(EPOLL_CLOEXEC)) == -1)
 			@throw [OFInitializationFailedException
 			    exceptionWithClass: self.class];
 #else
-		int flags;
-
 		if ((_epfd = epoll_create(1)) == -1)
 			@throw [OFInitializationFailedException
 			    exceptionWithClass: self.class];
 
+		int flags;
 		if ((flags = fcntl(_epfd, F_GETFD, 0)) != -1)
 			fcntl(_epfd, F_SETFD, flags | FD_CLOEXEC);
 #endif
@@ -67,9 +64,10 @@ static const OFMapTableFunctions mapFunctions = { NULL };
 		    initWithKeyFunctions: mapFunctions
 			 objectFunctions: mapFunctions];
 
-		memset(&event, 0, sizeof(event));
-		event.events = EPOLLIN;
-		event.data.ptr = [OFNull null];
+		struct epoll_event event = {
+			.events = EPOLLIN,
+			.data.ptr = [OFNull null]
+		};
 
 		if (epoll_ctl(_epfd, EPOLL_CTL_ADD, _cancelFD[0], &event) == -1)
 			@throw [OFInitializationFailedException
@@ -95,15 +93,13 @@ static const OFMapTableFunctions mapFunctions = { NULL };
       fileDescriptor: (int)fd
 	      events: (int)addEvents OF_DIRECT
 {
-	struct epoll_event event;
-	intptr_t events;
-
-	events = (intptr_t)[_FDToEvents
+	intptr_t events = (intptr_t)[_FDToEvents
 	    objectForKey: (void *)((intptr_t)fd + 1)];
 
-	memset(&event, 0, sizeof(event));
-	event.events = (int)events | addEvents;
-	event.data.ptr = object;
+	struct epoll_event event = {
+		.events = (int)events | addEvents,
+		.data.ptr = object
+	};
 
 	if (epoll_ctl(_epfd, (events == 0 ? EPOLL_CTL_ADD : EPOLL_CTL_MOD),
 	    fd, &event) == -1)
@@ -139,11 +135,10 @@ static const OFMapTableFunctions mapFunctions = { NULL };
 
 		[_FDToEvents removeObjectForKey: (void *)((intptr_t)fd + 1)];
 	} else {
-		struct epoll_event event;
-
-		memset(&event, 0, sizeof(event));
-		event.events = (int)events;
-		event.data.ptr = object;
+		struct epoll_event event = {
+			.events = (int)events,
+			.data.ptr = object
+		};
 
 		if (epoll_ctl(_epfd, EPOLL_CTL_MOD, fd, &event) == -1)
 			@throw [OFObserveKernelEventsFailedException
@@ -166,11 +161,22 @@ static const OFMapTableFunctions mapFunctions = { NULL };
 
 - (void)addObjectForWriting: (id <OFReadyForWritingObserving>)object
 {
-	[self of_addObject: object
-	    fileDescriptor: object.fileDescriptorForWriting
-		    events: EPOLLOUT];
+	if (![_connectObjects containsObject: (id)object])
+		[self of_addObject: object
+		    fileDescriptor: object.fileDescriptorForWriting
+			    events: EPOLLOUT];
 
 	[super addObjectForWriting: object];
+}
+
+- (void)addObjectForConnecting: (id <OFReadyForConnectingObserving>)object
+{
+	if (![_writeObjects containsObject: (id)object])
+		[self of_addObject: object
+		    fileDescriptor: object.fileDescriptorForConnecting
+			    events: EPOLLOUT];
+
+	[super addObjectForConnecting: object];
 }
 
 - (void)removeObjectForReading: (id <OFReadyForReadingObserving>)object
@@ -184,57 +190,119 @@ static const OFMapTableFunctions mapFunctions = { NULL };
 
 - (void)removeObjectForWriting: (id <OFReadyForWritingObserving>)object
 {
-	[self of_removeObject: object
-	       fileDescriptor: object.fileDescriptorForWriting
-		       events: EPOLLOUT];
+	if (![_connectObjects containsObject: (id)object])
+		[self of_removeObject: object
+		       fileDescriptor: object.fileDescriptorForWriting
+			       events: EPOLLOUT];
 
 	[super removeObjectForWriting: object];
 }
 
+- (void)removeObjectForConnecting: (id <OFReadyForConnectingObserving>)object
+{
+	if (![_writeObjects containsObject: (id)object])
+		[self of_removeObject: object
+		       fileDescriptor: object.fileDescriptorForConnecting
+			       events: EPOLLOUT];
+
+	[super removeObjectForConnecting: object];
+}
+
 - (void)observeForTimeInterval: (OFTimeInterval)timeInterval
 {
-	OFNull *nullObject = [OFNull null];
-	struct epoll_event eventList[eventListSize];
-	int events;
-
 	if ([self processReadBuffers])
 		return;
 
+	if (timeInterval < 0.0)
+		timeInterval = 0.0;
+	if (timeInterval * 1000.0 > INT_MAX &&  timeInterval != 64060588800.0)
+		timeInterval = INT_MAX / 1000.0;
+
+	int events;
+	struct epoll_event eventList[eventListSize];
 	while ((events = epoll_wait(_epfd, eventList, eventListSize,
-	    (timeInterval != -1 ? timeInterval * 1000 : -1))) < 0)
+	    (timeInterval != 64060588800.0 ? (int)(timeInterval * 1000.0) :
+	    -1))) < 0)
 		if (errno != EINTR)
 			@throw [OFObserveKernelEventsFailedException
 			    exceptionWithObserver: self
 					    errNo: errno];
 
-	for (int i = 0; i < events; i++) {
-		if (eventList[i].events & EPOLLIN) {
-			void *pool = objc_autoreleasePoolPush();
+	void *pool = objc_autoreleasePoolPush();
 
+	/*
+	 * Retain all objects, as a handler might remove an object from the
+	 * event observer while we're still iterating.
+	 */
+	for (int i = 0; i < events; i++)
+		objc_retainAutorelease(eventList[i].data.ptr);
+
+	OFNull *nullObject = [OFNull null];
+	for (int i = 0; i < events; i++) {
+		if (eventList[i].events & (EPOLLERR | EPOLLHUP)) {
+			void *pool2 = objc_autoreleasePoolPush();
+			id object = eventList[i].data.ptr;
+
+			if ([_readObjects containsObject: object] &&
+			    [_delegate respondsToSelector:
+			    @selector(objectIsReadyForReading:)])
+				[_delegate objectIsReadyForReading:
+				    eventList[i].data.ptr];
+
+			if ([_connectObjects containsObject: object]) {
+				if ([_delegate respondsToSelector:
+				    @selector(objectIsReadyForConnecting:)])
+					[_delegate
+					    objectIsReadyForConnecting: object];
+			} else if ([_writeObjects containsObject: object]) {
+				if ([_delegate respondsToSelector:
+				    @selector(objectIsReadyForWriting:)])
+					[_delegate
+					    objectIsReadyForWriting: object];
+			}
+
+			objc_autoreleasePoolPop(pool2);
+
+			continue;
+		}
+
+		if (eventList[i].events & EPOLLIN) {
 			if (eventList[i].data.ptr == nullObject) {
 				char buffer;
 				OFEnsure(read(_cancelFD[0], &buffer, 1) == 1);
 				continue;
 			}
 
+			void *pool2 = objc_autoreleasePoolPush();
+
 			if ([_delegate respondsToSelector:
 			    @selector(objectIsReadyForReading:)])
 				[_delegate objectIsReadyForReading:
 				    eventList[i].data.ptr];
 
-			objc_autoreleasePoolPop(pool);
+			objc_autoreleasePoolPop(pool2);
 		}
 
 		if (eventList[i].events & EPOLLOUT) {
-			void *pool = objc_autoreleasePoolPush();
+			void *pool2 = objc_autoreleasePoolPush();
+			id object = eventList[i].data.ptr;
 
-			if ([_delegate respondsToSelector:
-			    @selector(objectIsReadyForWriting:)])
-				[_delegate objectIsReadyForWriting:
-				    eventList[i].data.ptr];
+			if ([_connectObjects containsObject: object]) {
+				if ([_delegate respondsToSelector:
+				    @selector(objectIsReadyForConnecting:)])
+					[_delegate
+					    objectIsReadyForConnecting: object];
+			} else {
+				if ([_delegate respondsToSelector:
+				    @selector(objectIsReadyForWriting:)])
+					[_delegate
+					    objectIsReadyForWriting: object];
+			}
 
-			objc_autoreleasePoolPop(pool);
+			objc_autoreleasePoolPop(pool2);
 		}
 	}
+
+	objc_autoreleasePoolPop(pool);
 }
 @end

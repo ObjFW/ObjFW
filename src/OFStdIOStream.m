@@ -101,9 +101,35 @@ _reference_to_OFWin32ConsoleStdIOStream(void)
 }
 #endif
 
+#ifdef OF_AMIGAOS
+# undef OFStdIn
+# undef OFStdOut
+# undef OFStdErr
+#endif
+
 OFStdIOStream *OFStdIn = nil;
 OFStdIOStream *OFStdOut = nil;
 OFStdIOStream *OFStdErr = nil;
+
+#ifdef OF_AMIGAOS
+OFStdIOStream **
+OFStdInRef(void)
+{
+	return &OFStdIn;
+}
+
+OFStdIOStream **
+OFStdOutRef(void)
+{
+	return &OFStdOut;
+}
+
+OFStdIOStream **
+OFStdErrRef(void)
+{
+	return &OFStdErr;
+}
+#endif
 
 #ifdef OF_AMIGAOS
 OF_DESTRUCTOR()
@@ -424,7 +450,11 @@ colorTo256Color(uint8_t red, uint8_t green, uint8_t blue)
 
 	_handle = handle;
 	_closable = closable;
+# ifdef OF_MORPHOS
+	_colors = 256;
+# else
 	_colors = 16;
+# endif
 	_cursorVisible = true;
 
 	return self;
@@ -707,7 +737,7 @@ colorTo256Color(uint8_t red, uint8_t green, uint8_t blue)
 
 	gettextinfo(&ti);
 
-	return ti.screenwidth;
+	return ti.screenheight;
 #elif defined(HAVE_IOCTL) && defined(TIOCGWINSZ) && \
     !defined(OF_AMIGAOS) && !defined(OF_WII_U)
 	struct winsize ws;
@@ -801,7 +831,9 @@ colorTo256Color(uint8_t red, uint8_t green, uint8_t blue)
 			[self writeFormat: @"\033[38;5;%um",
 					   colorTo256Color(redInt, greenInt,
 					       blueInt)];
-	}
+	} else
+		/* Refuse to set color */
+		return;
 #endif
 
 	objc_release(_foregroundColor);
@@ -833,7 +865,7 @@ colorTo256Color(uint8_t red, uint8_t green, uint8_t blue)
 #else
 	if ((code = colorToANSI(color)) != -1)
 		[self writeFormat: @"\033[%um", code + 10];
-	else {
+	else if (self.colors >= 256) {
 		float red, green, blue, alpha;
 		uint8_t redInt, greenInt, blueInt;
 
@@ -853,7 +885,9 @@ colorTo256Color(uint8_t red, uint8_t green, uint8_t blue)
 			[self writeFormat: @"\033[48;5;%um",
 					   colorTo256Color(redInt, greenInt,
 					       blueInt)];
-	}
+	} else
+		/* Refuse to set color */
+		return;
 #endif
 
 	objc_release(_backgroundColor);

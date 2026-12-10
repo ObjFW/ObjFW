@@ -104,12 +104,13 @@ OFPlainConditionWaitOrExecSignal(OFPlainCondition *condition,
 	int error = 0;
 	ULONG mask;
 
-	if (waitingTask.sigBit == -1)
+	if (waitingTask.sigBit == 0xFF)
 		return EAGAIN;
 
 	Forbid();
 
 	if ((error = OFPlainMutexUnlock(mutex)) != 0) {
+		Permit();
 		FreeSignal(waitingTask.sigBit);
 		return error;
 	}
@@ -201,7 +202,7 @@ OFPlainConditionTimedWaitOrExecSignal(OFPlainCondition *condition,
 
 	NewList(&port.mp_MsgList);
 
-	if (waitingTask.sigBit == -1 || port.mp_SigBit == -1) {
+	if (waitingTask.sigBit == 0xFF || port.mp_SigBit == 0xFF) {
 		error = EAGAIN;
 		goto fail;
 	}
@@ -244,9 +245,9 @@ OFPlainConditionTimedWaitOrExecSignal(OFPlainCondition *condition,
 	Permit();
 
 fail:
-	if (waitingTask.sigBit != -1)
+	if (waitingTask.sigBit != 0xFF)
 		FreeSignal(waitingTask.sigBit);
-	if (port.mp_SigBit != -1)
+	if (port.mp_SigBit != 0xFF)
 		FreeSignal(port.mp_SigBit);
 
 	return error;

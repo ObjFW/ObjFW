@@ -47,7 +47,19 @@
 #import "OFObserveKernelEventsFailedException.h"
 #import "OFWriteFailedException.h"
 
-#include "OFRunLoopConstants.inc"
+#ifdef OF_AMIGAOS
+# undef OFDefaultRunLoopMode
+#endif
+
+const OFRunLoopMode OFDefaultRunLoopMode = @"OFDefaultRunLoopMode";
+
+#ifdef OF_AMIGAOS
+const OFRunLoopMode *
+OFDefaultRunLoopModeRef(void)
+{
+	return &OFDefaultRunLoopMode;
+}
+#endif
 
 static OFRunLoop *mainRunLoop = nil;
 
@@ -63,7 +75,7 @@ static OFRunLoop *mainRunLoop = nil;
 #endif
 #ifdef OF_HAVE_SOCKETS
 	OFKernelEventObserver *_kernelEventObserver;
-	OFMutableDictionary *_readQueues, *_writeQueues;
+	OFMutableDictionary *_readQueues, *_writeQueues, *_connectQueues;
 #endif
 #ifdef OF_HAVE_THREADS
 	OFCondition *_condition;
@@ -261,6 +273,7 @@ static OFRunLoop *mainRunLoop = nil;
 #ifdef OF_HAVE_SOCKETS
 		_readQueues = [[OFMutableDictionary alloc] init];
 		_writeQueues = [[OFMutableDictionary alloc] init];
+		_connectQueues = [[OFMutableDictionary alloc] init];
 
 		if ([OFKernelEventObserver handlesForeignEvents]) {
 			_kernelEventObserver = [[OFKernelEventObserver alloc]
@@ -299,6 +312,7 @@ static OFRunLoop *mainRunLoop = nil;
 	objc_release(_kernelEventObserver);
 	objc_release(_readQueues);
 	objc_release(_writeQueues);
+	objc_release(_connectQueues);
 #endif
 #ifdef OF_HAVE_THREADS
 	objc_release(_condition);
@@ -322,42 +336,32 @@ static OFRunLoop *mainRunLoop = nil;
 	 * Retain the queue so that it doesn't disappear from us because the
 	 * handler called -[cancelAsyncRequests].
 	 */
-	OFList OF_GENERIC(OF_KINDOF(OFRunLoopReadQueueItem *)) *queue =
-	    objc_retain([_readQueues objectForKey: object]);
+	OFList *queue = objc_retainAutorelease(
+	    [_readQueues objectForKey: object]);
+	if (queue == nil)
+		return;
 
-	OFAssert(queue != nil);
+	/*
+	 * We also need to retain the queue item so that it doesn't disappear
+	 * from us because the handler called -[cancelAsyncRequests].
+	 */
+	id queueItem = objc_retainAutorelease(queue.firstObject);
 
-	@try {
-		if (![queue.firstObject handleObject: object]) {
-			OFListItem listItem = queue.firstListItem;
+	if (![queueItem handleObject: object]) {
+		OFListItem listItem = queue.firstListItem;
+		/*
+		 * The handler might have called -[cancelAsyncRequests] so that
+		 * our queue is now empty, in which case we should do nothing.
+		 */
+		if (listItem == NULL)
+			return;
 
-			/*
-			 * The handler might have called -[cancelAsyncRequests]
-			 * so that our queue is now empty, in which case we
-			 * should do nothing.
-			 */
-			if (listItem != NULL) {
-				/*
-				 * Make sure we keep the target until after we
-				 * are done removing the object. The reason for
-				 * this is that the target might call
-				 * -[cancelAsyncRequests] in its dealloc.
-				 */
-				objc_retainAutorelease(
-				    OFListItemObject(listItem));
+		[queue removeListItem: listItem];
 
-				[queue removeListItem: listItem];
-
-				if (queue.count == 0) {
-					[_kernelEventObserver
-					    removeObjectForReading: object];
-					[_readQueues
-					    removeObjectForKey: object];
-				}
-			}
+		if (queue.count == 0) {
+			[_kernelEventObserver removeObjectForReading: object];
+			[_readQueues removeObjectForKey: object];
 		}
-	} @finally {
-		objc_release(queue);
 	}
 }
 
@@ -367,41 +371,70 @@ static OFRunLoop *mainRunLoop = nil;
 	 * Retain the queue so that it doesn't disappear from us because the
 	 * handler called -[cancelAsyncRequests].
 	 */
-	OFList *queue = objc_retain([_writeQueues objectForKey: object]);
+	OFList *queue = objc_retainAutorelease(
+	    [_writeQueues objectForKey: object]);
+	if (queue == nil)
+		return;
 
-	OFAssert(queue != nil);
+	/*
+	 * We also need to retain the queue item so that it doesn't disappear
+	 * from us because the handler called -[cancelAsyncRequests].
+	 */
+	id queueItem = objc_retainAutorelease(queue.firstObject);
 
-	@try {
-		if (![queue.firstObject handleObject: object]) {
-			OFListItem listItem = queue.firstListItem;
+	if (![queueItem handleObject: object]) {
+		OFListItem listItem = queue.firstListItem;
+		/*
+		 * The handler might have called -[cancelAsyncRequests]
+		 * so that our queue is now empty, in which case we
+		 * should do nothing.
+		 */
+		if (listItem == NULL)
+			return;
 
-			/*
-			 * The handler might have called -[cancelAsyncRequests]
-			 * so that our queue is now empty, in which case we
-			 * should do nothing.
-			 */
-			if (listItem != NULL) {
-				/*
-				 * Make sure we keep the target until after we
-				 * are done removing the object. The reason for
-				 * this is that the target might call
-				 * -[cancelAsyncRequests] in its dealloc.
-				 */
-				objc_retainAutorelease(
-				    OFListItemObject(listItem));
+		[queue removeListItem: listItem];
 
-				[queue removeListItem: listItem];
-
-				if (queue.count == 0) {
-					[_kernelEventObserver
-					    removeObjectForWriting: object];
-					[_writeQueues
-					    removeObjectForKey: object];
-				}
-			}
+		if (queue.count == 0) {
+			[_kernelEventObserver removeObjectForWriting: object];
+			[_writeQueues removeObjectForKey: object];
 		}
-	} @finally {
-		objc_release(queue);
+	}
+}
+
+- (void)objectIsReadyForConnecting: (id)object
+{
+	/*
+	 * Retain the queue so that it doesn't disappear from us because the
+	 * handler called -[cancelAsyncRequests].
+	 */
+	OFList *queue = objc_retainAutorelease(
+	    [_connectQueues objectForKey: object]);
+	if (queue == nil)
+		return;
+
+	/*
+	 * We also need to retain the queue item so that it doesn't disappear
+	 * from us because the handler called -[cancelAsyncRequests].
+	 */
+	id queueItem = objc_retainAutorelease(queue.firstObject);
+
+	if (![queueItem handleObject: object]) {
+		OFListItem listItem = queue.firstListItem;
+		/*
+		 * The handler might have called -[cancelAsyncRequests]
+		 * so that our queue is now empty, in which case we
+		 * should do nothing.
+		 */
+		if (listItem == NULL)
+			return;
+
+		[queue removeListItem: listItem];
+
+		if (queue.count == 0) {
+			[_kernelEventObserver
+			    removeObjectForConnecting: object];
+			[_connectQueues removeObjectForKey: object];
+		}
 	}
 }
 #endif
@@ -748,9 +781,9 @@ static OFRunLoop *mainRunLoop = nil;
 			allowsLossyEncoding = [object allowsLossyEncoding];
 
 		if (allowsLossyEncoding)
-			cString = [_string cStringWithEncoding: _encoding];
-		else
 			cString = [_string lossyCStringWithEncoding: _encoding];
+		else
+			cString = [_string cStringWithEncoding: _encoding];
 
 		length = cStringLength - _writtenLength;
 		[object writeBuffer: cString + _writtenLength length: length];
@@ -1296,43 +1329,116 @@ stateForMode(OFRunLoop *self, OFRunLoopMode mode, bool create,
 }
 
 #ifdef OF_HAVE_SOCKETS
-# define NEW_READ(type, object, mode)					 \
-	void *pool = objc_autoreleasePoolPush();			 \
-	OFRunLoop *runLoop = [self currentRunLoop];			 \
-	OFRunLoopState *state = stateForMode(runLoop, mode, true, true); \
-	OFList *queue = [state->_readQueues objectForKey: object];	 \
-	type *queueItem;						 \
-									 \
-	if (queue == nil) {						 \
-		queue = [OFList list];					 \
-		[state->_readQueues setObject: queue forKey: object];	 \
-	}								 \
-									 \
-	if (queue.count == 0)						 \
-		[state->_kernelEventObserver				 \
-		    addObjectForReading: object];			 \
-									 \
-	queueItem = objc_autorelease([[type alloc] init]);
-# define NEW_WRITE(type, object, mode)					 \
-	void *pool = objc_autoreleasePoolPush();			 \
-	OFRunLoop *runLoop = [self currentRunLoop];			 \
-	OFRunLoopState *state = stateForMode(runLoop, mode, true, true); \
-	OFList *queue = [state->_writeQueues objectForKey: object];	 \
-	type *queueItem;						 \
-									 \
-	if (queue == nil) {						 \
-		queue = [OFList list];					 \
-		[state->_writeQueues setObject: queue forKey: object];	 \
-	}								 \
-									 \
-	if (queue.count == 0)						 \
-		[state->_kernelEventObserver				 \
-		    addObjectForWriting: object];			 \
-									 \
-	queueItem = objc_autorelease([[type alloc] init]);
-#define QUEUE_ITEM							 \
-	[queue appendObject: queueItem];				 \
-									 \
+# define NEW_READ(type, object, mode)					    \
+	void *pool = objc_autoreleasePoolPush();			    \
+	OFRunLoop *runLoop = [self currentRunLoop];			    \
+	OFRunLoopState *state = stateForMode(runLoop, mode, true, true);    \
+	OFList *queue = [state->_readQueues objectForKey: object];	    \
+									    \
+	if (queue == nil) {						    \
+		queue = [OFList list];					    \
+		[state->_readQueues setObject: queue forKey: object];	    \
+	}								    \
+									    \
+	if (queue.count == 0) {						    \
+		@try {							    \
+			[state->_kernelEventObserver			    \
+			    addObjectForReading: object];		    \
+		} @catch (id e) {					    \
+			[state->_readQueues removeObjectForKey: object];    \
+			@throw e;					    \
+		}							    \
+	}								    \
+									    \
+	type *queueItem = objc_autorelease([[type alloc] init]);	    \
+									    \
+	@try {
+# define NEW_WRITE(type, object, mode)					    \
+	void *pool = objc_autoreleasePoolPush();			    \
+	OFRunLoop *runLoop = [self currentRunLoop];			    \
+	OFRunLoopState *state = stateForMode(runLoop, mode, true, true);    \
+	OFList *queue = [state->_writeQueues objectForKey: object];	    \
+									    \
+	if (queue == nil) {						    \
+		queue = [OFList list];					    \
+		[state->_writeQueues setObject: queue forKey: object];	    \
+	}								    \
+									    \
+	if (queue.count == 0) {						    \
+		@try {							    \
+			[state->_kernelEventObserver			    \
+			    addObjectForWriting: object];		    \
+		} @catch (id e) {					    \
+			[state->_writeQueues removeObjectForKey: object];   \
+			@throw e;					    \
+		}							    \
+	}								    \
+									    \
+	type *queueItem = objc_autorelease([[type alloc] init]);	    \
+									    \
+	@try {
+# define NEW_CONNECT(type, object, mode)				    \
+	void *pool = objc_autoreleasePoolPush();			    \
+	OFRunLoop *runLoop = [self currentRunLoop];			    \
+	OFRunLoopState *state = stateForMode(runLoop, mode, true, true);    \
+	OFList *queue = [state->_connectQueues objectForKey: object];	    \
+									    \
+	if (queue == nil) {						    \
+		queue = [OFList list];					    \
+		[state->_connectQueues setObject: queue forKey: object];    \
+	}								    \
+									    \
+	if (queue.count == 0) {						    \
+		@try {							    \
+			[state->_kernelEventObserver			    \
+			    addObjectForConnecting: object];		    \
+		} @catch (id e) {					    \
+			[state->_connectQueues removeObjectForKey: object]; \
+			@throw e;					    \
+		}							    \
+	}								    \
+									    \
+	type *queueItem = objc_autorelease([[type alloc] init]);	    \
+									    \
+	@try {
+#define QUEUE_READ(object)						    \
+		[queue appendObject: queueItem];			    \
+	} @catch (id e) {						    \
+		if (queue.count == 0) {					    \
+			[state->_kernelEventObserver			    \
+			    removeObjectForReading: object];		    \
+			[state->_readQueues removeObjectForKey: object];    \
+		}							    \
+									    \
+		@throw e;						    \
+	}								    \
+									    \
+	objc_autoreleasePoolPop(pool);
+#define QUEUE_WRITE(object)						    \
+		[queue appendObject: queueItem];			    \
+	} @catch (id e) {						    \
+		if (queue.count == 0) {					    \
+			[state->_kernelEventObserver			    \
+			    removeObjectForWriting: object];		    \
+			[state->_writeQueues removeObjectForKey: object];   \
+		}							    \
+									    \
+		@throw e;						    \
+	}								    \
+									    \
+	objc_autoreleasePoolPop(pool);
+#define QUEUE_CONNECT(object)						    \
+		[queue appendObject: queueItem];			    \
+	} @catch (id e) {						    \
+		if (queue.count == 0) {					    \
+			[state->_kernelEventObserver			    \
+			    removeObjectForConnecting: object];		    \
+			[state->_connectQueues removeObjectForKey: object]; \
+		}							    \
+									    \
+		@throw e;						    \
+	}								    \
+									    \
 	objc_autoreleasePoolPop(pool);
 
 + (void)of_addAsyncReadForStream: (OFStream <OFReadyForReadingObserving> *)
@@ -1354,7 +1460,7 @@ stateForMode(OFRunLoop *self, OFRunLoopMode mode, bool create,
 	queueItem->_buffer = buffer;
 	queueItem->_length = length;
 
-	QUEUE_ITEM
+	QUEUE_READ(stream)
 }
 
 + (void)of_addAsyncReadForStream: (OFStream <OFReadyForReadingObserving> *)
@@ -1376,7 +1482,7 @@ stateForMode(OFRunLoop *self, OFRunLoopMode mode, bool create,
 	queueItem->_buffer = buffer;
 	queueItem->_exactLength = exactLength;
 
-	QUEUE_ITEM
+	QUEUE_READ(stream)
 }
 
 + (void)of_addAsyncReadStringForStream: (OFStream <OFReadyForReadingObserving
@@ -1396,7 +1502,7 @@ stateForMode(OFRunLoop *self, OFRunLoopMode mode, bool create,
 # endif
 	queueItem->_encoding = encoding;
 
-	QUEUE_ITEM
+	QUEUE_READ(stream)
 }
 
 + (void)of_addAsyncReadLineForStream: (OFStream <OFReadyForReadingObserving> *)
@@ -1416,7 +1522,7 @@ stateForMode(OFRunLoop *self, OFRunLoopMode mode, bool create,
 # endif
 	queueItem->_encoding = encoding;
 
-	QUEUE_ITEM
+	QUEUE_READ(stream)
 }
 
 + (void)of_addAsyncWriteForStream: (OFStream <OFReadyForWritingObserving> *)
@@ -1436,7 +1542,7 @@ stateForMode(OFRunLoop *self, OFRunLoopMode mode, bool create,
 # endif
 	queueItem->_data = [data copy];
 
-	QUEUE_ITEM
+	QUEUE_WRITE(stream)
 }
 
 + (void)of_addAsyncWriteForStream: (OFStream <OFReadyForWritingObserving> *)
@@ -1458,7 +1564,7 @@ stateForMode(OFRunLoop *self, OFRunLoopMode mode, bool create,
 	queueItem->_string = [string copy];
 	queueItem->_encoding = encoding;
 
-	QUEUE_ITEM
+	QUEUE_WRITE(stream)
 }
 
 # if !defined(OF_WII) && !defined(OF_NINTENDO_3DS)
@@ -1466,11 +1572,11 @@ stateForMode(OFRunLoop *self, OFRunLoopMode mode, bool create,
 			       mode: (OFRunLoopMode)mode
 			   delegate: (id <OFRunLoopConnectDelegate>)delegate
 {
-	NEW_WRITE(OFRunLoopConnectQueueItem, sock, mode)
+	NEW_CONNECT(OFRunLoopConnectQueueItem, sock, mode)
 
 	queueItem->_delegate = objc_retain(delegate);
 
-	QUEUE_ITEM
+	QUEUE_CONNECT(sock)
 }
 # endif
 
@@ -1486,7 +1592,7 @@ stateForMode(OFRunLoop *self, OFRunLoopMode mode, bool create,
 	queueItem->_handler = [handler copy];
 # endif
 
-	QUEUE_ITEM
+	QUEUE_READ(sock)
 }
 
 + (void)of_addAsyncReceiveForDatagramSocket: (OFDatagramSocket *)sock
@@ -1507,7 +1613,7 @@ stateForMode(OFRunLoop *self, OFRunLoopMode mode, bool create,
 	queueItem->_buffer = buffer;
 	queueItem->_length = length;
 
-	QUEUE_ITEM
+	QUEUE_READ(sock)
 }
 
 + (void)of_addAsyncSendForDatagramSocket: (OFDatagramSocket *)sock
@@ -1528,7 +1634,7 @@ stateForMode(OFRunLoop *self, OFRunLoopMode mode, bool create,
 	queueItem->_data = [data copy];
 	queueItem->_receiver = *receiver;
 
-	QUEUE_ITEM
+	QUEUE_WRITE(sock)
 }
 
 + (void)of_addAsyncReceiveForSequencedPacketSocket: (OFSequencedPacketSocket *)
@@ -1550,7 +1656,7 @@ stateForMode(OFRunLoop *self, OFRunLoopMode mode, bool create,
 	queueItem->_buffer = buffer;
 	queueItem->_length = length;
 
-	QUEUE_ITEM
+	QUEUE_READ(sock)
 }
 
 + (void)of_addAsyncSendForSequencedPacketSocket: (OFSequencedPacketSocket *)sock
@@ -1569,7 +1675,7 @@ stateForMode(OFRunLoop *self, OFRunLoopMode mode, bool create,
 # endif
 	queueItem->_data = [data copy];
 
-	QUEUE_ITEM
+	QUEUE_WRITE(sock)
 }
 
 # ifdef OF_HAVE_SCTP
@@ -1592,7 +1698,7 @@ stateForMode(OFRunLoop *self, OFRunLoopMode mode, bool create,
 	queueItem->_buffer = buffer;
 	queueItem->_length = length;
 
-	QUEUE_ITEM
+	QUEUE_READ(sock)
 }
 
 + (void)of_addAsyncSendForSCTPSocket: (OFSCTPSocket *)sock
@@ -1613,48 +1719,116 @@ stateForMode(OFRunLoop *self, OFRunLoopMode mode, bool create,
 	queueItem->_data = [data copy];
 	queueItem->_info = [info copy];
 
-	QUEUE_ITEM
+	QUEUE_WRITE(sock)
 }
 # endif
 # undef NEW_READ
 # undef NEW_WRITE
-# undef QUEUE_ITEM
+# undef NEW_CONNECT
+# undef QUEUE_READ
+# undef QUEUE_WRITE
+# undef QUEUE_CONNECT
 
-+ (void)of_cancelAsyncRequestsForObject: (id)object mode: (OFRunLoopMode)mode
++ (void)of_cancelAsyncRequestsForObject: (id)object
 {
 	void *pool = objc_autoreleasePoolPush();
 	OFRunLoop *runLoop = [self currentRunLoop];
-	OFRunLoopState *state = stateForMode(runLoop, mode, false, false);
-	OFList *queue;
 
-	if (state == nil)
-		return;
+#ifdef OF_HAVE_THREADS
+	[runLoop->_statesMutex lock];
+	@try {
+#endif
+		OFEnumerator OF_GENERIC(OFRunLoopState *) *enumerator =
+		    [runLoop->_states objectEnumerator];
+		for (OFRunLoopState *state in enumerator) {
+			OFList *queue;
 
-	if ((queue = [state->_writeQueues objectForKey: object]) != nil) {
-		OFAssert(queue.count > 0);
+			if ((queue = [state->_connectQueues
+			    objectForKey: object]) != nil) {
+				OFAssert(queue.count > 0);
 
-		/*
-		 * Clear the queue now, in case this has been called from a
-		 * handler, as otherwise, we'd do the cleanups below twice.
-		 */
-		[queue removeAllObjects];
+				/*
+				 * Retain and autorelease the queue items so
+				 * they only get deallocated once we're out of
+				 * the lock. Not doing so could cause a
+				 * deadlock, as -[cancelAsyncRequests] might be
+				 * called in -[dealloc].
+				 */
+				for (id item in queue)
+					objc_retainAutorelease(item);
 
-		[state->_kernelEventObserver removeObjectForWriting: object];
-		[state->_writeQueues removeObjectForKey: object];
+				/*
+				 * Clear the queue now, in case this has been
+				 * called from a handler, as otherwise, we'd do
+				 * the cleanups below twice.
+				 */
+				[queue removeAllObjects];
+
+				[state->_kernelEventObserver
+				    removeObjectForConnecting: object];
+				[state->_connectQueues
+				    removeObjectForKey: object];
+			}
+
+			if ((queue = [state->_writeQueues
+			    objectForKey: object]) != nil) {
+				OFAssert(queue.count > 0);
+
+				/*
+				 * Retain and autorelease the queue items so
+				 * they only get deallocated once we're out of
+				 * the lock. Not doing so could cause a
+				 * deadlock, as -[cancelAsyncRequests] might be
+				 * called in -[dealloc].
+				 */
+				for (id item in queue)
+					objc_retainAutorelease(item);
+
+				/*
+				 * Clear the queue now, in case this has been
+				 * called from a handler, as otherwise, we'd do
+				 * the cleanups below twice.
+				 */
+				[queue removeAllObjects];
+
+				[state->_kernelEventObserver
+				    removeObjectForWriting: object];
+				[state->_writeQueues
+				    removeObjectForKey: object];
+			}
+
+			if ((queue = [state->_readQueues
+			    objectForKey: object]) != nil) {
+				OFAssert(queue.count > 0);
+
+				/*
+				 * Retain and autorelease the queue items so
+				 * they only get deallocated once we're out of
+				 * the lock. Not doing so could cause a
+				 * deadlock, as -[cancelAsyncRequests] might be
+				 * called in -[dealloc].
+				 */
+				for (id item in queue)
+					objc_retainAutorelease(item);
+
+				/*
+				 * Clear the queue now, in case this has been
+				 * called from a handler, as otherwise, we'd do
+				 * the cleanups below twice.
+				 */
+				[queue removeAllObjects];
+
+				[state->_kernelEventObserver
+				    removeObjectForReading: object];
+				[state->_readQueues
+				    removeObjectForKey: object];
+			}
+		}
+#ifdef OF_HAVE_THREADS
+	} @finally {
+		[runLoop->_statesMutex unlock];
 	}
-
-	if ((queue = [state->_readQueues objectForKey: object]) != nil) {
-		OFAssert(queue.count > 0);
-
-		/*
-		 * Clear the queue now, in case this has been called from a
-		 * handler, as otherwise, we'd do the cleanups below twice.
-		 */
-		[queue removeAllObjects];
-
-		[state->_kernelEventObserver removeObjectForReading: object];
-		[state->_readQueues removeObjectForKey: object];
-	}
+#endif
 
 	objc_autoreleasePoolPop(pool);
 }
@@ -1712,13 +1886,12 @@ stateForMode(OFRunLoop *self, OFRunLoopMode mode, bool create,
 	@try {
 #endif
 		[state->_timersQueue insertObject: timer];
+		[timer of_setInRunLoop: self mode: mode];
 #ifdef OF_HAVE_THREADS
 	} @finally {
 		[state->_timersQueueMutex unlock];
 	}
 #endif
-
-	[timer of_setInRunLoop: self mode: mode];
 
 #ifdef OF_HAVE_SOCKETS
 	[state->_kernelEventObserver cancel];
@@ -1840,6 +2013,15 @@ stateForMode(OFRunLoop *self, OFRunLoopMode mode, bool create,
 				    removeItemAtIndex: i];
 
 				found = true;
+				i--;
+				count--;
+
+				/*
+				 * We only need to re-acquire signals, as the
+				 * others are not accessed in the branch that
+				 * is always taken after setting `found`.
+				 */
+				signals = state->_execSignals.items;
 			} else
 				newMask |= (1ul << signals[i]);
 		}

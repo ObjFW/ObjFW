@@ -19,6 +19,7 @@
 
 #include "config.h"
 
+#include <errno.h>
 #include <string.h>
 
 #import "ObjFW.h"
@@ -37,7 +38,15 @@
 	server = [OFTCPSocket socket];
 	client = [OFTCPSocket socket];
 
-	address = [server bindToHost: @"127.0.0.1" port: 0];
+	@try {
+		address = [server bindToHost: @"127.0.0.1" port: 0];
+	} @catch (OFBindIPSocketFailedException *e) {
+		if (e.errNo == EAFNOSUPPORT)
+			OTSkip(@"TCP/IP unsupported");
+
+		@throw e;
+	}
+
 	[server listen];
 
 	[client connectToHost: @"127.0.0.1"
@@ -50,6 +59,6 @@
 	[client writeString: @"Hello!"];
 
 	[accepted readIntoBuffer: buffer exactLength: 6];
-	OTAssertEqual(memcmp(buffer, "Hello!", 6), 0);
+	OTAssertEqual(OFCompareMemory(buffer, "Hello!", 6), OFOrderedSame);
 }
 @end

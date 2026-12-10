@@ -22,7 +22,6 @@
 #include <errno.h>
 
 #import "OFKernelEventObserver.h"
-#import "OFArray.h"
 #import "OFData.h"
 #import "OFDate.h"
 #ifdef HAVE_EPOLL
@@ -37,6 +36,7 @@
 #ifdef HAVE_SELECT
 # import "OFSelectKernelEventObserver.h"
 #endif
+#import "OFSet.h"
 #import "OFSocket.h"
 #import "OFSocket+Private.h"
 #import "OFStream.h"
@@ -69,11 +69,11 @@
 + (instancetype)alloc
 {
 	if (self == [OFKernelEventObserver class])
-#if defined(HAVE_KQUEUE)
+#if defined(HAVE_KQUEUE) && (!defined(OF_MACOS) || !defined(OF_HAVE_APPLETALK))
 		return [OFKqueueKernelEventObserver alloc];
 #elif defined(HAVE_EPOLL)
 		return [OFEpollKernelEventObserver alloc];
-#elif defined(HAVE_POLL)
+#elif defined(HAVE_POLL) && (!defined(OF_MACOS) || !defined(OF_HAVE_APPLETALK))
 		return [OFPollKernelEventObserver alloc];
 #elif defined(HAVE_SELECT)
 		return [OFSelectKernelEventObserver alloc];
@@ -99,17 +99,13 @@
 	self = [super init];
 
 	@try {
-#if !defined(OF_HAVE_PIPE) && !defined(OF_WII) && !defined(OF_AMIGAOS) && \
-    !defined(OF_NINTENDO_3DS)
-		socklen_t cancelAddrLen;
-#endif
-
 		if (!_OFSocketInit())
 			@throw [OFInitializationFailedException
 			    exceptionWithClass: self.class];
 
-		_readObjects = [[OFMutableArray alloc] init];
-		_writeObjects = [[OFMutableArray alloc] init];
+		_readObjects = [[OFMutableSet alloc] init];
+		_writeObjects = [[OFMutableSet alloc] init];
+		_connectObjects = [[OFMutableSet alloc] init];
 
 #if defined(OF_HAVE_PIPE) && !defined(OF_AMIGAOS)
 		if (pipe(_cancelFD))
@@ -118,26 +114,32 @@
 #elif !defined(OF_AMIGAOS)
 		_cancelFD[0] = _cancelFD[1] = socket(AF_INET, SOCK_DGRAM, 0);
 
+# ifdef OF_HAVE_IPX
+		if (_cancelFD[0] == OFInvalidSocketHandle &&
+		    _OFSocketErrNo() == EAFNOSUPPORT) {
+			_cancelFD[0] = _cancelFD[1] =
+			    socket(AF_IPX, SOCK_DGRAM, 0);
+
+			static const unsigned char zeroNode[IPX_NODE_LEN] =
+			    { 0 };
+			_cancelAddr = OFSocketAddressMakeIPX(0, zeroNode, 0);
+		} else
+# endif
+			_cancelAddr = OFSocketAddressParseIPv4(@"127.0.0.1", 0);
+
 		if (_cancelFD[0] == OFInvalidSocketHandle)
 			@throw [OFInitializationFailedException
 			    exceptionWithClass: self.class];
 
-		_cancelAddr.sin_family = AF_INET;
-		_cancelAddr.sin_port = 0;
-		_cancelAddr.sin_addr.s_addr = inet_addr((void *)"127.0.0.1");
-# ifdef OF_WII
-		_cancelAddr.sin_len = 8;
-# endif
-
 # if !defined(OF_WII) && !defined(OF_NINTENDO_3DS)
-		if (bind(_cancelFD[0], (struct sockaddr *)&_cancelAddr,
-		    sizeof(_cancelAddr)) != 0)
+		if (bind(_cancelFD[0], (struct sockaddr *)&_cancelAddr.sockaddr,
+		    _cancelAddr.length) != 0)
 			@throw [OFInitializationFailedException
 			    exceptionWithClass: self.class];
 
-		cancelAddrLen = sizeof(_cancelAddr);
 		if (_OFGetSockName(_cancelFD[0],
-		    (struct sockaddr *)&_cancelAddr, &cancelAddrLen) != 0)
+		    (struct sockaddr *)&_cancelAddr.sockaddr,
+		    &_cancelAddr.length) != 0)
 			@throw [OFInitializationFailedException
 			    exceptionWithClass: self.class];
 # else
@@ -146,12 +148,12 @@
 			int ret;
 
 			while (rnd < 1024)
-				rnd = (uint16_t)rand();
+				rnd = OFRandom16();
 
-			_cancelAddr.sin_port = OFToBigEndian16(rnd);
+			OFSocketAddressSetIPPort(&_cancelAddr, rnd);
 			ret = bind(_cancelFD[0],
-			    (struct sockaddr *)&_cancelAddr,
-			    sizeof(_cancelAddr));
+			    (struct sockaddr *)&_cancelAddr.sockaddr,
+			    _cancelAddr.length);
 
 			if (ret == 0)
 				break;
@@ -184,6 +186,7 @@
 
 	objc_release(_readObjects);
 	objc_release(_writeObjects);
+	objc_release(_connectObjects);
 
 	[super dealloc];
 }
@@ -198,14 +201,24 @@
 	[_writeObjects addObject: object];
 }
 
+- (void)addObjectForConnecting: (id <OFReadyForConnectingObserving>)object
+{
+	[_connectObjects addObject: object];
+}
+
 - (void)removeObjectForReading: (id <OFReadyForReadingObserving>)object
 {
-	[_readObjects removeObjectIdenticalTo: object];
+	[_readObjects removeObject: object];
 }
 
 - (void)removeObjectForWriting: (id <OFReadyForWritingObserving>)object
 {
-	[_writeObjects removeObjectIdenticalTo: object];
+	[_writeObjects removeObject: object];
+}
+
+- (void)removeObjectForConnecting: (id <OFReadyForConnectingObserving>)object
+{
+	[_connectObjects removeObject: object];
 }
 
 - (bool)processReadBuffers
@@ -245,7 +258,7 @@
 
 - (void)observe
 {
-	[self observeForTimeInterval: -1];
+	[self observeForTimeInterval: 64060588800.0];
 }
 
 - (void)observeForTimeInterval: (OFTimeInterval)timeInterval
@@ -272,13 +285,9 @@
 #elif defined(OF_HAVE_PIPE)
 	while (write(_cancelFD[1], "", 1) < 1)
 		OFEnsure(errno == EINTR);
-#elif defined(OF_WII)
-	while (sendto(_cancelFD[1], "", 1, 0,
-	    (struct sockaddr *)&_cancelAddr, 8) < 1)
-		OFEnsure(_OFSocketErrNo() == EINTR);
 #else
 	while (sendto(_cancelFD[1], (void *)"", 1, 0,
-	    (struct sockaddr *)&_cancelAddr, sizeof(_cancelAddr)) < 1)
+	    (struct sockaddr *)&_cancelAddr.sockaddr, _cancelAddr.length) < 1)
 		OFEnsure(_OFSocketErrNo() == EINTR);
 #endif
 }

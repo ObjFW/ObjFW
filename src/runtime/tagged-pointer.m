@@ -26,9 +26,10 @@
 #define numTaggedPointerBits 4
 #define maxNumTaggedPointerClasses (1 << (numTaggedPointerBits - 1))
 
-Class _objc_taggedPointerClasses[maxNumTaggedPointerClasses];
-static int taggedPointerClassesCount;
-uintptr_t _objc_taggedPointerSecret;
+Class _objc_taggedPointerClasses[maxNumTaggedPointerClasses]
+    OF_VISIBILITY_HIDDEN;
+static int taggedPointerClassCount;
+uintptr_t _objc_taggedPointerSecret OF_VISIBILITY_HIDDEN;
 
 void
 objc_setTaggedPointerSecret(uintptr_t secret)
@@ -39,21 +40,18 @@ objc_setTaggedPointerSecret(uintptr_t secret)
 int
 objc_registerTaggedPointerClass(Class class)
 {
-	int i;
-
 	_objc_globalMutex_lock();
+	@try {
+		if (taggedPointerClassCount == maxNumTaggedPointerClasses)
+			return -1;
 
-	if (taggedPointerClassesCount == maxNumTaggedPointerClasses) {
+		int i = taggedPointerClassCount++;
+		_objc_taggedPointerClasses[i] = class;
+
+		return i;
+	} @finally {
 		_objc_globalMutex_unlock();
-		return -1;
 	}
-
-	i = taggedPointerClassesCount++;
-	_objc_taggedPointerClasses[i] = class;
-
-	_objc_globalMutex_unlock();
-
-	return i;
 }
 
 bool

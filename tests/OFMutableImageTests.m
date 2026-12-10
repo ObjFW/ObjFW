@@ -130,6 +130,49 @@
 	    [OFColor black]);
 }
 
+- (void)testRGB565WriteAndRead
+{
+	OFMutableImage *image = [OFMutableImage
+	    imageWithSize: OFMakeSize(2.0f, 3.0f)
+	      pixelFormat: OFPixelFormatRGB565];
+	OFColor *color;
+
+	/* Everything is initialized with 0. */
+	OTAssertEqualObjects([image colorAtPoint: OFMakePoint(0.0f, 0.0f)],
+	    [OFColor black]);
+	OTAssertEqualObjects([image colorAtPoint: OFMakePoint(0.0f, 1.0f)],
+	    [OFColor black]);
+	OTAssertEqualObjects([image colorAtPoint: OFMakePoint(0.0f, 2.0f)],
+	    [OFColor black]);
+	OTAssertEqualObjects([image colorAtPoint: OFMakePoint(1.0f, 0.0f)],
+	    [OFColor black]);
+	OTAssertEqualObjects([image colorAtPoint: OFMakePoint(1.0f, 1.0f)],
+	    [OFColor black]);
+	OTAssertEqualObjects([image colorAtPoint: OFMakePoint(1.0f, 2.0f)],
+	    [OFColor black]);
+
+	/* Set one pixel. */
+	color = [OFColor colorWithRed: 1.0f / 31.0f
+				green: 21.0f / 63.0f
+				 blue: 17.0f / 31.0f
+				alpha: 1.0f];
+	[image setColor: color atPoint: OFMakePoint(1.0f, 1.0f)];
+	OTAssertEqualObjects([image colorAtPoint: OFMakePoint(1.0f, 1.0f)],
+	    color);
+
+	/* Others must be unchanged. */
+	OTAssertEqualObjects([image colorAtPoint: OFMakePoint(0.0f, 0.0f)],
+	    [OFColor black]);
+	OTAssertEqualObjects([image colorAtPoint: OFMakePoint(0.0f, 1.0f)],
+	    [OFColor black]);
+	OTAssertEqualObjects([image colorAtPoint: OFMakePoint(0.0f, 2.0f)],
+	    [OFColor black]);
+	OTAssertEqualObjects([image colorAtPoint: OFMakePoint(1.0f, 0.0f)],
+	    [OFColor black]);
+	OTAssertEqualObjects([image colorAtPoint: OFMakePoint(1.0f, 2.0f)],
+	    [OFColor black]);
+}
+
 - (void)testRGBA8888WriteAndRead
 {
 	OFMutableImage *image = [OFMutableImage

@@ -98,7 +98,7 @@
 	    &len) != 0)
 		return _OFSocketErrNo();
 
-	return errNo;
+	return _OFSocketNormalizeErrNo(errNo);
 }
 #endif
 
@@ -536,8 +536,7 @@
 
 - (void)cancelAsyncRequests
 {
-	[OFRunLoop of_cancelAsyncRequestsForObject: self
-					      mode: OFDefaultRunLoopMode];
+	[OFRunLoop of_cancelAsyncRequestsForObject: self];
 }
 
 - (int)fileDescriptorForReading
@@ -592,7 +591,7 @@
 		@throw [OFNotOpenException exceptionWithObject: self];
 
 	_listening = false;
-	memset(&_remoteAddress, 0, sizeof(_remoteAddress));
+	OFFillMemory(&_remoteAddress, 0, sizeof(_remoteAddress));
 
 	closesocket(_socket);
 	_socket = OFInvalidSocketHandle;

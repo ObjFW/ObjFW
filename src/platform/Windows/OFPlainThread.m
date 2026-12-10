@@ -23,17 +23,30 @@
 
 #import "OFPlainThread.h"
 #import "OFConstantString.h"
+#import "OFTLSKey.h"
 
 #include <windows.h>
 
 struct ThreadContext {
 	void (*function)(id);
 	id object;
+	HANDLE handle;
 };
+
+static OFTLSKey currentThreadKey;
+static OFTLSKey foreignThreadKey;
+
+OF_CONSTRUCTOR()
+{
+	OFEnsure(OFTLSKeyNew(&currentThreadKey) == 0);
+	OFEnsure(OFTLSKeyNew(&foreignThreadKey) == 0);
+}
 
 static WINAPI void
 functionWrapper(struct ThreadContext *context)
 {
+	OFTLSKeySet(currentThreadKey, context->handle);
+
 	context->function(context->object);
 
 	free(context);
@@ -77,9 +90,10 @@ OFPlainThreadNew(OFPlainThread *thread, const char *name, void (*function)(id),
 	context->object = object;
 
 	*thread = CreateThread(NULL, (attr != NULL ? attr->stackSize : 0),
-	    (LPTHREAD_START_ROUTINE)functionWrapper, context, 0, &threadID);
+	    (LPTHREAD_START_ROUTINE)functionWrapper, context, CREATE_SUSPENDED,
+	    &threadID);
 
-	if (thread == NULL) {
+	if (*thread == NULL) {
 		int error;
 
 		switch (GetLastError()) {
@@ -98,9 +112,36 @@ OFPlainThreadNew(OFPlainThread *thread, const char *name, void (*function)(id),
 	}
 
 	if (attr != NULL && attr->priority != 0)
-		OFEnsure(!SetThreadPriority(*thread, priority));
+		OFEnsure(SetThreadPriority(*thread, priority));
+
+	context->handle = *thread;
+	ResumeThread(*thread);
 
 	return 0;
+}
+
+OFPlainThread
+OFCurrentPlainThread(void)
+{
+	OFPlainThread currentThread = OFTLSKeyGet(currentThreadKey);
+
+	if (currentThread == NULL) {
+		if (!DuplicateHandle(GetCurrentProcess(), GetCurrentThread(),
+		    GetCurrentProcess(), &currentThread, 0, FALSE,
+		    DUPLICATE_SAME_ACCESS))
+			return INVALID_HANDLE_VALUE;
+
+		OFTLSKeySet(currentThreadKey, currentThread);
+		OFTLSKeySet(foreignThreadKey, (void *)1);
+	}
+
+	return currentThread;
+}
+
+bool
+OFPlainThreadIsCurrent(OFPlainThread thread)
+{
+	return (thread == OFCurrentPlainThread());
 }
 
 int
@@ -133,4 +174,15 @@ OFPlainThreadDetach(OFPlainThread thread)
 void
 OFSetThreadName(const char *name)
 {
+}
+
+void OF_VISIBILITY_HIDDEN
+_OFPlainThreadExitHandler(void)
+{
+	if (OFTLSKeyGet(foreignThreadKey) == (void *)1) {
+		OFPlainThread currentThread = OFTLSKeyGet(currentThreadKey);
+
+		if (currentThread != NULL)
+			CloseHandle(currentThread);
+	}
 }

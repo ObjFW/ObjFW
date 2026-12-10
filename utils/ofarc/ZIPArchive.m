@@ -77,7 +77,7 @@ setPermissions(OFString *path, OFZIPArchiveEntry *entry)
 	if ((entry.versionMadeBy >> 8) ==
 	    OFZIPArchiveEntryAttributeCompatibilityMSDOS) {
 		OFNumber *MSDOSAttributes = [OFNumber numberWithUnsignedLong:
-		    (entry.versionSpecificAttributes >> 16)];
+		    (entry.versionSpecificAttributes & 0x3F)];
 		[attributes setObject: MSDOSAttributes
 			       forKey: OFFileMSDOSAttributes];
 	}
@@ -302,7 +302,7 @@ setModificationDate(OFString *path, OFZIPArchiveEntry *entry)
 					    @"prot", protectionString)];
 				} else if ((versionMadeBy >> 8) == VerMSDOS) {
 					uint32_t attributes = entry
-					    .versionSpecificAttributes >> 16;
+					    .versionSpecificAttributes;
 					OFString *attributesString = [OFString
 					    stringWithFormat:
 					    @"%04x", attributes];
@@ -566,36 +566,25 @@ outer_loop_end:
 
 	_archive.archiveComment = archiveComment;
 
-	for (OFString *localFileName in files) {
+	for (OFString *fileName in files) {
 		void *pool = objc_autoreleasePoolPush();
-		OFArray OF_GENERIC (OFString *) *components;
-		OFString *fileName;
 		OFFileAttributes attributes;
-		bool isDirectory = false;
+		OFFileAttributeType type;
 		OFMutableZIPArchiveEntry *entry;
 		uint16_t version = 45;
-		unsigned long long size;
 		OFStream *output;
 
 		[app checkForCancellation];
-
-		components = localFileName.pathComponents;
-		fileName = [components componentsJoinedByString: @"/"];
-
-		attributes = [fileManager
-		    attributesOfItemAtPath: localFileName];
-
-		if ([attributes.fileType isEqual: OFFileTypeDirectory]) {
-			isDirectory = true;
-			fileName = [fileName stringByAppendingString: @"/"];
-		}
 
 		if (app->_outputLevel >= 0)
 			[OFStdErr writeString: OF_LOCALIZED(@"adding_file",
 			    @"Adding %[file]...",
 			    @"file", fileName)];
 
-		entry = [OFMutableZIPArchiveEntry entryWithFileName: fileName];
+		attributes = [fileManager attributesOfItemAtPath: fileName];
+		type = attributes.fileType;
+		entry = [OFMutableZIPArchiveEntry entryWithFileName:
+		    [app archivePathForPath: fileName]];
 
 #if defined(OF_AMIGAOS)
 		version |= OFZIPArchiveEntryAttributeCompatibilityAmiga << 8;
@@ -608,20 +597,16 @@ outer_loop_end:
 		entry.minVersionNeeded = version;
 		entry.versionMadeBy = version;
 
-		size = (isDirectory ? 0 : attributes.fileSize);
-		entry.compressedSize = size;
-		entry.uncompressedSize = size;
-
 		entry.compressionMethod =
 		    OFZIPArchiveEntryCompressionMethodNone;
 		entry.modificationDate = attributes.fileModificationDate;
 
 #if defined(OF_AMIGAOS)
 		entry.versionSpecificAttributes =
-		    ((uint32_t)attributes.fileAmigaProtection << 16) ^ 0xF;
+		    ((uint32_t)attributes.fileAmigaProtection ^ 0xF) << 16;
 #elif defined(OF_MSDOS)
 		entry.versionSpecificAttributes =
-		    (uint32_t)attributes.fileMSDOSAttributes << 16;
+		    (uint32_t)attributes.fileMSDOSAttributes;
 #else
 		OFNumber *POSIXPermissions =
 		    [attributes objectForKey: OFFilePOSIXPermissions];
@@ -637,12 +622,35 @@ outer_loop_end:
 		}
 #endif
 
-		[entry makeImmutable];
+		if ([type isEqual: OFFileTypeDirectory]) {
+			if (![entry.fileName hasSuffix: @"/"])
+				entry.fileName = [entry.fileName
+				    stringByAppendingString: @"/"];
+
+			/*
+			 * Some implementations do not check the version the
+			 * entry was made by and simply assume the lowest byte
+			 * is MS-DOS attributes. For example, Microsoft Plus!
+			 * 98 would treat directories as files if the directory
+			 * MS-DOS attribute is not set. Luckily, all other
+			 * platforms shift their attributes left by 16 bits and
+			 * ignore the other 16 bits, so we can just always set
+			 * the MS-DOS directory attribute.
+			 */
+			[entry setVersionSpecificAttributes:
+			    entry.versionSpecificAttributes |
+			    OFFileMSDOSAttributeDirectory];
+		}
+
+		if ([type isEqual: OFFileTypeRegular])
+			[entry setUsesZIP64:
+			    (attributes.fileSize > UINT32_MAX)];
 
 		output = [_archive streamForWritingEntry: entry];
 
-		if (!isDirectory) {
+		if ([type isEqual: OFFileTypeRegular]) {
 			unsigned long long written = 0;
+			unsigned long long size = attributes.fileSize;
 			int8_t percent = -1, newPercent;
 
 			OFFile *input = [OFFile fileWithPath: fileName

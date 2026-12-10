@@ -39,6 +39,8 @@
 #import "OFInvalidFormatException.h"
 #import "OFNotOpenException.h"
 #import "OFOutOfRangeException.h"
+#import "OFReadFailedException.h"
+#import "OFSeekFailedException.h"
 #import "OFTruncatedDataException.h"
 #import "OFWriteFailedException.h"
 
@@ -225,7 +227,8 @@ parsePAXExtendedHeader(OFStream *stream, OFMutableDictionary *header)
 
 - (void)dealloc
 {
-	[self close];
+	if (_stream != nil)
+		[self close];
 
 	objc_release(_globalExtendedHeader);
 	objc_release(_currentEntry);
@@ -327,6 +330,8 @@ parsePAXExtendedHeader(OFStream *stream, OFMutableDictionary *header)
 		if (empty)
 			@throw [OFInvalidFormatException exception];
 
+		objc_release(_currentEntry);
+		_currentEntry = nil;
 		_currentEntry = [[OFTarArchiveEntry alloc]
 		    of_initWithHeader: (unsigned char *)buffer
 		       extendedHeader: extendedHeader
@@ -381,7 +386,7 @@ parsePAXExtendedHeader(OFStream *stream, OFMutableDictionary *header)
 - (void)close
 {
 	if (_stream == nil)
-		return;
+		@throw [OFNotOpenException exceptionWithObject: self];
 
 	@try {
 		[_lastReturnedStream close];
@@ -392,7 +397,7 @@ parsePAXExtendedHeader(OFStream *stream, OFMutableDictionary *header)
 
 	if (_mode == modeWrite || _mode == modeAppend) {
 		char buffer[1024];
-		memset(buffer, '\0', 1024);
+		OFFillMemory(buffer, '\0', 1024);
 		[_stream writeBuffer: buffer length: 1024];
 	}
 
@@ -487,7 +492,15 @@ parsePAXExtendedHeader(OFStream *stream, OFMutableDictionary *header)
 	if (_stream == nil)
 		@throw [OFNotOpenException exceptionWithObject: self];
 
-	[self of_skip];
+	@try {
+		[self of_skip];
+	} @catch (OFSeekFailedException *e) {
+		if (!_stream.atEndOfStream)
+			@throw e;
+	} @catch (OFReadFailedException *e) {
+		if (!_stream.atEndOfStream)
+			@throw e;
+	}
 
 	objc_release(_stream);
 	_stream = nil;

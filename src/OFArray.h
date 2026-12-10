@@ -44,20 +44,20 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * This is a bit mask.
  */
-typedef enum {
+OF_OPTIONS(OFArrayJoinOptions) {
 	/** Skip empty components */
 	OFArraySkipEmptyComponents = 1
-} OFArrayJoinOptions;
+};
 
 /**
  * @brief Options for sorting an array.
  *
  * This is a bit mask.
  */
-typedef enum {
+OF_OPTIONS(OFArraySortOptions) {
 	/** Sort the array descending */
 	OFArraySortDescending = 1
-} OFArraySortOptions;
+};
 
 #ifdef OF_HAVE_BLOCKS
 /**
@@ -279,8 +279,6 @@ typedef id _Nullable (^OFArrayFoldBlock)(id _Nullable left, id right);
  * @brief Set the value for the specified key
  *
  * @ref setValue:forKey: is called for each object in the array.
- *
- * @note A @ref OFNull value is translated to nil!
  *
  * @param value The value for the specified key
  * @param key The key of the value to set

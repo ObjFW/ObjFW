@@ -130,7 +130,7 @@ struct ATInterfaceConfig {
 				   errNo: errNo];
 	}
 
-	memset(&address, 0, sizeof(address));
+	OFFillMemory(&address, 0, sizeof(address));
 	address.family = OFSocketAddressFamilyAppleTalk;
 	address.length = (socklen_t)sizeof(address.sockaddr);
 
@@ -166,14 +166,20 @@ struct ATInterfaceConfig {
 #ifdef OF_MACOS
 	if (setsockopt(_socket, ATPROTO_NONE, DDP_STRIPHDR, &one,
 	    (socklen_t)sizeof(one)) != 0 || ioctlsocket(_socket, _IOWR('a', 2,
-	    struct ATInterfaceConfig), &config) != 0)
+	    struct ATInterfaceConfig), &config) != 0) {
+		int errNo = _OFSocketErrNo();
+
+		closesocket(_socket);
+		_socket = OFInvalidSocketHandle;
+
 		@throw [OFBindDDPSocketFailedException
 		    exceptionWithNetwork: network
 				    node: node
 				    port: port
 			    protocolType: protocolType
 				  socket: self
-				   errNo: _OFSocketErrNo()];
+				   errNo: errNo];
+	}
 
 	OFSocketAddressSetAppleTalkNetwork(&address, config.address.s_net);
 	OFSocketAddressSetAppleTalkNode(&address, config.address.s_node);

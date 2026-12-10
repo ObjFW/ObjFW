@@ -38,13 +38,10 @@ OF_ASSUME_NONNULL_BEGIN
 
 #if defined(OF_WINDOWS)
 typedef __int64 OFStreamOffset;
-#elif defined(OF_ANDROID)
-typedef long long OFStreamOffset;
-#elif defined(OF_MORPHOS)
-typedef long long OFStreamOffset;
 #elif defined(OF_HAVE_OFF64_T)
-typedef off64_t OFStreamOffset;
+typedef long long OFStreamOffset;
 #else
+/* Change to always `long long` on ABI bump */
 typedef off_t OFStreamOffset;
 #endif
 
@@ -52,11 +49,11 @@ typedef off_t OFStreamOffset;
  * @brief From where to seek.
  */
 typedef enum {
-	/** Seek to the end of the stream + offset. */
+	/** Seek to the specified byte. */
 	OFSeekSet,
 	/** Seek to the current location + offset. */
 	OFSeekCurrent,
-	/** Seek to the specified byte. */
+	/** Seek to the end of the stream + offset. */
 	OFSeekEnd
 } OFSeekWhence;
 
@@ -79,9 +76,15 @@ typedef enum {
 /**
  * @brief Seeks to the specified offset.
  *
+ * @note What happens when seeking past the end of the stream is
+ *	 implementation-defined. For example, for @ref OFFile, it depends on
+ *	 the operating system the program is running on. Portable software
+ *	 should not rely on any behavior and instead extend a file by seeking
+ *	 to the end and then writing zeros.
+ *
  * @param offset The offset in bytes
  * @param whence From where to seek.
- * @return The new offset form the start of the file
+ * @return The new offset from the start of the file
  * @throw OFSeekFailedException Seeking failed
  * @throw OFNotOpenException The stream is not open
  */

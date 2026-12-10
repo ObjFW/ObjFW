@@ -26,7 +26,7 @@ OF_ASSUME_NONNULL_BEGIN
 #ifdef __cplusplus
 extern "C" {
 #endif
-extern int _OFString_PercentEncoding_reference OF_VISIBILITY_INTERNAL;
+extern int _OFString_PercentEncoding_reference OF_VISIBILITY_HIDDEN;
 #ifdef __cplusplus
 }
 #endif
@@ -36,6 +36,8 @@ extern int _OFString_PercentEncoding_reference OF_VISIBILITY_INTERNAL;
  * @brief The string with percent encoding removed.
  *
  * @throw OFInvalidFormatException The string is not in proper percent encoding
+ * @throw OFInvalidEncodingException The string is not valid UTF-8 after
+ *				     percent-decoding
  */
 @property (readonly, nonatomic) OFString *stringByRemovingPercentEncoding;
 

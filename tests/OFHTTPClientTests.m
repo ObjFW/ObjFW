@@ -35,10 +35,12 @@
 {
 	OFCondition *_condition;
 	uint16_t _port;
+	OFConstantString *_skip;
 }
 
 @property (readonly, nonatomic) OFCondition *condition;
 @property (readonly) uint16_t port;
+@property (readonly, nonatomic) OFConstantString *skip;
 @end
 
 @implementation OFHTTPClientTests
@@ -87,6 +89,9 @@
 	[server.condition wait];
 	[server.condition unlock];
 
+	if (server.skip != nil)
+		OTSkip(server.skip);
+
 	IRI = [OFIRI IRIWithString:
 	    [OFString stringWithFormat: @"http://127.0.0.1:%" @PRIu16 "/foo",
 					server.port]];
@@ -109,14 +114,15 @@
 	data = [_response readDataUntilEndOfStream];
 	OTAssertEqual(data.count, 7);
 	OTAssertEqual(data.itemSize, 1);
-	OTAssertEqual(memcmp(data.items, "foo\nbar", 7), 0);
+	OTAssertEqual(OFCompareMemory(data.items, "foo\nbar", 7),
+	    OFOrderedSame);
 
 	OTAssertNil([server join]);
 }
 @end
 
 @implementation HTTPClientTestsServer
-@synthesize condition = _condition, port = _port;
+@synthesize condition = _condition, port = _port, skip = _skip;
 
 - (instancetype)init
 {
@@ -135,6 +141,7 @@
 - (void)dealloc
 {
 	objc_release(_condition);
+	objc_release(_skip);
 
 	[super dealloc];
 }
@@ -151,7 +158,21 @@
 
 	listener = [OFTCPSocket socket];
 	listener.allowsMPTCP = true;
-	address = [listener bindToHost: @"127.0.0.1" port: 0];
+
+	@try {
+		address = [listener bindToHost: @"127.0.0.1" port: 0];
+	} @catch (OFBindIPSocketFailedException *e) {
+		if (e.errNo != EAFNOSUPPORT)
+			@throw e;
+
+		_skip = @"TCP/IP unsupported";
+
+		[_condition signal];
+		[_condition unlock];
+
+		return nil;
+	}
+
 	_port = OFSocketAddressIPPort(&address);
 	[listener listen];
 
@@ -190,7 +211,7 @@
 		return @"Missing empty line";
 
 	[client readIntoBuffer: buffer exactLength: 5];
-	if (memcmp(buffer, "Hello", 5) != 0)
+	if (OFCompareMemory(buffer, "Hello", 5) != OFOrderedSame)
 		return @"Missing body";
 
 	[client writeString: @"HTTP/1.0 200 OK\r\n"

@@ -46,21 +46,22 @@ struct objc_class {
 	Class _Nullable *_Nullable subclassList;
 	void *_Nullable siblingClass;
 	struct objc_protocol_list *_Nullable protocols;
-	void *_Nullable GCObjectType;
+	struct objc_dtable *_Nullable initDTable;
 	unsigned long ABIVersion;
 	int32_t *_Nonnull *_Nullable ivarOffsets;
 	struct objc_property_list *_Nullable propertyList;
 };
 
 enum _objc_class_info {
-	_OBJC_CLASS_INFO_CLASS       = 0x0001,
-	_OBJC_CLASS_INFO_METACLASS   = 0x0002,
-	_OBJC_CLASS_INFO_NEW_ABI     = 0x0010,
-	_OBJC_CLASS_INFO_SETUP       = 0x0100,
-	_OBJC_CLASS_INFO_LOADED      = 0x0200,
-	_OBJC_CLASS_INFO_DTABLE      = 0x0400,
-	_OBJC_CLASS_INFO_INITIALIZED = 0x0800,
-	_OBJC_CLASS_INFO_RUNTIME_RR  = 0x1000
+	_OBJC_CLASS_INFO_CLASS        = 0x0001,
+	_OBJC_CLASS_INFO_METACLASS    = 0x0002,
+	_OBJC_CLASS_INFO_NEW_ABI      = 0x0010,
+	_OBJC_CLASS_INFO_SETUP        = 0x0100,
+	_OBJC_CLASS_INFO_LOADED       = 0x0200,
+	_OBJC_CLASS_INFO_DTABLE       = 0x0400,
+	_OBJC_CLASS_INFO_INITIALIZING = 0x0800,
+	_OBJC_CLASS_INFO_INITIALIZED  = 0x1000,
+	_OBJC_CLASS_INFO_RUNTIME_RR   = 0x2000
 };
 
 struct objc_object {
@@ -176,8 +177,8 @@ struct objc_static_instances {
 struct objc_symtab {
 	unsigned long unknown;
 	struct objc_selector *_Nullable selectorRefs;
-	uint16_t classDefsCount;
-	uint16_t categoryDefsCount;
+	uint16_t classDefCount;
+	uint16_t categoryDefCount;
 	void *_Nonnull defs[1];
 };
 
@@ -196,7 +197,7 @@ struct objc_hashtable_bucket {
 struct objc_hashtable {
 	objc_hashtable_hash_func hash;
 	objc_hashtable_equal_func equal;
-	uint32_t count, size;
+	uint32_t count, size, tombstones;
 	struct objc_hashtable_bucket *_Nonnull *_Nullable data;
 };
 
@@ -243,6 +244,9 @@ struct objc_linklib_context {
 	void (*_Nonnull _Unwind_Resume)(void *_Nonnull);
 	void (*_Nonnull __register_frame)(void *_Nonnull);
 	void (*_Nonnull __deregister_frame)(void *_Nonnull);
+	int (*_Nonnull posix_memalign)(void **, size_t, size_t);
+	int (*_Nonnull vsnprintf)(char *restrict, size_t, const char *restrict,
+	    va_list);
 };
 
 extern bool objc_init(unsigned int version,
@@ -255,74 +259,75 @@ extern const char *_Nullable _class_getMethodTypeEncoding(Class _Nullable class,
 # endif
 #endif
 
+extern void _objc_processClassLoadQueue(void) OF_VISIBILITY_HIDDEN;
 extern void _objc_registerAllCategories(struct objc_symtab *_Nonnull)
-    OF_VISIBILITY_INTERNAL;
+    OF_VISIBILITY_HIDDEN;
 extern struct objc_category *_Nullable *_Nullable
-    _objc_categoriesForClass(Class _Nonnull) OF_VISIBILITY_INTERNAL;
-extern void _objc_processCategoriesLoadQueue(void) OF_VISIBILITY_INTERNAL;
-extern void _objc_unregisterAllCategories(void) OF_VISIBILITY_INTERNAL;
-extern void _objc_initializeClass(Class _Nonnull) OF_VISIBILITY_INTERNAL;
-extern void _objc_updateDTable(Class _Nonnull) OF_VISIBILITY_INTERNAL;
+    _objc_categoriesForClass(Class _Nonnull) OF_VISIBILITY_HIDDEN;
+extern void _objc_processCategoryLoadQueue(void) OF_VISIBILITY_HIDDEN;
+extern void _objc_unregisterAllCategories(void) OF_VISIBILITY_HIDDEN;
+extern void _objc_initializeClass(Class _Nonnull) OF_VISIBILITY_HIDDEN;
+extern void _objc_updateDTable(Class _Nonnull) OF_VISIBILITY_HIDDEN;
 extern void _objc_registerAllClasses(struct objc_symtab *_Nonnull)
-    OF_VISIBILITY_INTERNAL;
+    OF_VISIBILITY_HIDDEN;
 extern Class _Nullable _objc_classnameToClass(const char *_Nonnull, bool)
-    OF_VISIBILITY_INTERNAL;
-extern void _objc_unregisterClass(Class _Nonnull) OF_VISIBILITY_INTERNAL;
-extern void _objc_unregisterAllClasses(void) OF_VISIBILITY_INTERNAL;
-extern uint32_t _objc_string_hash(const void *_Nonnull) OF_VISIBILITY_INTERNAL;
+    OF_VISIBILITY_HIDDEN;
+extern void _objc_unregisterClass(Class _Nonnull) OF_VISIBILITY_HIDDEN;
+extern void _objc_unregisterAllClasses(void) OF_VISIBILITY_HIDDEN;
+extern uint32_t _objc_string_hash(const void *_Nonnull) OF_VISIBILITY_HIDDEN;
 extern bool _objc_string_equal(const void *_Nonnull, const void *_Nonnull)
-    OF_VISIBILITY_INTERNAL;
+    OF_VISIBILITY_HIDDEN;
 extern struct objc_hashtable *_Nonnull _objc_hashtable_new(
     objc_hashtable_hash_func, objc_hashtable_equal_func, uint32_t)
-    OF_VISIBILITY_INTERNAL;
-extern struct objc_hashtable_bucket _objc_deletedBucket OF_VISIBILITY_INTERNAL;
+    OF_VISIBILITY_HIDDEN;
+extern struct objc_hashtable_bucket _objc_hashtable_tombstone
+    OF_VISIBILITY_HIDDEN;
 extern void _objc_hashtable_set(struct objc_hashtable *_Nonnull,
-    const void *_Nonnull, const void *_Nonnull) OF_VISIBILITY_INTERNAL;
+    const void *_Nonnull, const void *_Nonnull) OF_VISIBILITY_HIDDEN;
 extern void *_Nullable _objc_hashtable_get(struct objc_hashtable *_Nonnull,
-    const void *_Nonnull) OF_VISIBILITY_INTERNAL;
+    const void *_Nonnull) OF_VISIBILITY_HIDDEN;
 extern void _objc_hashtable_delete(struct objc_hashtable *_Nonnull,
-    const void *_Nonnull) OF_VISIBILITY_INTERNAL;
+    const void *_Nonnull) OF_VISIBILITY_HIDDEN;
 extern void _objc_hashtable_free(struct objc_hashtable *_Nonnull)
-    OF_VISIBILITY_INTERNAL;
+    OF_VISIBILITY_HIDDEN;
 extern void _objc_registerSelector(struct objc_selector *_Nonnull)
-    OF_VISIBILITY_INTERNAL;
+    OF_VISIBILITY_HIDDEN;
 extern void _objc_registerAllSelectors(struct objc_symtab *_Nonnull)
-    OF_VISIBILITY_INTERNAL;
-extern void _objc_unregisterAllSelectors(void) OF_VISIBILITY_INTERNAL;
+    OF_VISIBILITY_HIDDEN;
+extern void _objc_unregisterAllSelectors(void) OF_VISIBILITY_HIDDEN;
 extern struct objc_sparsearray *_Nonnull _objc_sparsearray_new(uint8_t)
-    OF_VISIBILITY_INTERNAL;
+    OF_VISIBILITY_HIDDEN;
 extern void *_Nullable _objc_sparsearray_get(struct objc_sparsearray *_Nonnull,
-    uintptr_t) OF_VISIBILITY_INTERNAL;
+    uintptr_t) OF_VISIBILITY_HIDDEN;
 extern void _objc_sparsearray_set(struct objc_sparsearray *_Nonnull, uintptr_t,
-    void *_Nullable) OF_VISIBILITY_INTERNAL;
+    void *_Nullable) OF_VISIBILITY_HIDDEN;
 extern void _objc_sparsearray_free(struct objc_sparsearray *_Nonnull)
-    OF_VISIBILITY_INTERNAL;
-extern struct objc_dtable *_Nonnull _objc_dtable_new(void)
-    OF_VISIBILITY_INTERNAL;
+    OF_VISIBILITY_HIDDEN;
+extern struct objc_dtable *_Nonnull _objc_dtable_new(void) OF_VISIBILITY_HIDDEN;
 extern void _objc_dtable_copy(struct objc_dtable *_Nonnull,
-    struct objc_dtable *_Nonnull) OF_VISIBILITY_INTERNAL;
+    struct objc_dtable *_Nonnull) OF_VISIBILITY_HIDDEN;
 extern void _objc_dtable_set(struct objc_dtable *_Nonnull, uint32_t,
-    IMP _Nullable) OF_VISIBILITY_INTERNAL;
+    IMP _Nullable) OF_VISIBILITY_HIDDEN;
 extern void _objc_dtable_free(struct objc_dtable *_Nonnull)
-    OF_VISIBILITY_INTERNAL;
-extern void _objc_dtable_cleanup(void) OF_VISIBILITY_INTERNAL;
+    OF_VISIBILITY_HIDDEN;
+extern void _objc_dtable_cleanup(void) OF_VISIBILITY_HIDDEN;
 extern void _objc_initStaticInstances(struct objc_symtab *_Nonnull)
-    OF_VISIBILITY_INTERNAL;
-extern void _objc_forgetPendingStaticInstances(void) OF_VISIBILITY_INTERNAL;
-extern void _objc_zeroWeakReferences(id _Nonnull) OF_VISIBILITY_INTERNAL;
+    OF_VISIBILITY_HIDDEN;
+extern void _objc_forgetPendingStaticInstances(void) OF_VISIBILITY_HIDDEN;
+extern void _objc_zeroWeakReferences(id _Nonnull) OF_VISIBILITY_HIDDEN;
 extern Class _Nullable _object_getTaggedPointerClass(id _Nonnull)
-    OF_VISIBILITY_INTERNAL;
+    OF_VISIBILITY_HIDDEN;
 #ifdef OF_HAVE_THREADS
-extern void _objc_globalMutex_lock(void) OF_VISIBILITY_INTERNAL;
-extern void _objc_globalMutex_unlock(void) OF_VISIBILITY_INTERNAL;
-extern void _objc_globalMutex_free(void) OF_VISIBILITY_INTERNAL;
+extern void _objc_globalMutex_lock(void) OF_VISIBILITY_HIDDEN;
+extern void _objc_globalMutex_unlock(void) OF_VISIBILITY_HIDDEN;
+extern void _objc_globalMutex_free(void) OF_VISIBILITY_HIDDEN;
 #else
 # define _objc_globalMutex_lock()
 # define _objc_globalMutex_unlock()
 # define _objc_globalMutex_free()
 #endif
 extern char *_Nullable _objc_strdup(const char *_Nonnull string)
-    OF_VISIBILITY_INTERNAL;
+    OF_VISIBILITY_HIDDEN;
 
 static OF_INLINE IMP _Nullable
 _objc_dtable_get(const struct objc_dtable *_Nonnull dtable, uint32_t idx)
@@ -342,10 +347,10 @@ _objc_dtable_get(const struct objc_dtable *_Nonnull dtable, uint32_t idx)
 }
 
 extern void OF_NO_RETURN_FUNC _objc_error(const char *_Nonnull title,
-    const char *_Nonnull format, ...) OF_VISIBILITY_INTERNAL;
-#define _OBJC_ERROR(...)						\
-	_objc_error("ObjFWRT @ " __FILE__ ":" OF_STRINGIFY(__LINE__),	\
-	    __VA_ARGS__)
+    const char *_Nonnull format, ...) OF_VISIBILITY_HIDDEN;
+#define _OBJC_ERROR(...)					\
+	_objc_error("ObjFWRT @ " __FILE__ ":"			\
+	    OF_PREPROCESSOR_STRINGIFY(__LINE__), __VA_ARGS__)
 
 #if defined(OF_ELF)
 # if defined(OF_AMD64) || defined(OF_X86) || \

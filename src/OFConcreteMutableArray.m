@@ -56,7 +56,7 @@
 
 - (void)addObject: (id)object
 {
-	if (object == nil)
+	if (object == nil || object == self)
 		@throw [OFInvalidArgumentException exception];
 
 	[_array addItem: &object];
@@ -67,7 +67,7 @@
 
 - (void)insertObject: (id)object atIndex: (size_t)idx
 {
-	if (object == nil)
+	if (object == nil || object == self)
 		@throw [OFInvalidArgumentException exception];
 
 	[_array insertItem: &object atIndex: idx];
@@ -81,11 +81,26 @@
 {
 	id const *objects = array.objects;
 	size_t count = array.count;
+	bool containsSelf = false;
 
-	[_array insertItems: objects atIndex: idx count: count];
-
-	for (size_t i = 0; i < count; i++)
+	for (size_t i = 0; i < count; i++) {
 		objc_retain(objects[i]);
+
+		if (objects[i] == self)
+			containsSelf = true;
+	}
+
+	@try {
+		if (containsSelf)
+			@throw [OFInvalidArgumentException exception];
+
+		[_array insertItems: objects atIndex: idx count: count];
+	} @catch (id e) {
+		for (size_t i = 0; i < count; i++)
+			objc_release(objects[i]);
+
+		@throw e;
+	}
 
 	_mutations++;
 }
@@ -94,14 +109,29 @@
 {
 	id const *objects = array.objects;
 	size_t count = array.count;
+	bool containsSelf = false;
 
 	if (indexes.count != count)
 		@throw [OFOutOfRangeException exception];
 
-	[_array insertItems: objects atIndexes: indexes];
-
-	for (size_t i = 0; i < count; i++)
+	for (size_t i = 0; i < count; i++) {
 		objc_retain(objects[i]);
+
+		if (objects[i] == self)
+			containsSelf = true;
+	}
+
+	@try {
+		if (containsSelf)
+			@throw [OFInvalidArgumentException exception];
+
+		[_array insertItems: objects atIndexes: indexes];
+	} @catch (id e) {
+		for (size_t i = 0; i < count; i++)
+			objc_release(objects[i]);
+
+		@throw e;
+	}
 
 	_mutations++;
 }
@@ -111,7 +141,7 @@
 	id *objects;
 	size_t count;
 
-	if (oldObject == nil || newObject == nil)
+	if (oldObject == nil || newObject == nil || newObject == self)
 		@throw [OFInvalidArgumentException exception];
 
 	objects = _array.mutableItems;
@@ -131,7 +161,7 @@
 	id *objects;
 	id oldObject;
 
-	if (object == nil)
+	if (object == nil || object == self)
 		@throw [OFInvalidArgumentException exception];
 
 	objects = _array.mutableItems;
@@ -149,7 +179,7 @@
 	id *objects;
 	size_t count;
 
-	if (oldObject == nil || newObject == nil)
+	if (oldObject == nil || newObject == nil || newObject == self)
 		@throw [OFInvalidArgumentException exception];
 
 	objects = _array.mutableItems;
@@ -171,23 +201,30 @@
 {
 	void *pool = objc_autoreleasePoolPush();
 	const OFRange *ranges = indexes.of_ranges.items;
-	size_t rangesCount = indexes.of_ranges.count;
+	size_t rangeCount = indexes.of_ranges.count;
 	id const *objectsObjects = objects.objects;
-	size_t objectsCount = objects.count;
+	size_t objectCount = objects.count;
 	size_t objectsIndex = 0;
 	id *items = _array.mutableItems;
 	size_t count = _array.count;
 
-	if (objectsCount != indexes.count)
+	if (objectCount != indexes.count)
 		@throw [OFOutOfRangeException exception];
 
-	for (size_t i = 0; i < rangesCount; i++) {
+	for (size_t i = 0; i < objectCount; i++)
+		if (objectsObjects[i] == self)
+			@throw [OFInvalidArgumentException exception];
+
+	for (size_t i = 0; i < rangeCount; i++) {
 		if (OFEndOfRange(ranges[i]) > count)
 			@throw [OFOutOfRangeException exception];
 
 		for (size_t j = ranges[i].location; j < OFEndOfRange(ranges[i]);
-		    j++)
+		    j++) {
+			objc_retain(objectsObjects[objectsIndex]);
+			objc_release(items[j]);
 			items[j] = objectsObjects[objectsIndex++];
+		}
 	}
 
 	objc_autoreleasePoolPop(pool);
@@ -267,6 +304,7 @@
 		objc_release(objects[i]);
 
 	[_array removeAllItems];
+	_mutations++;
 }
 
 - (void)removeObjectsInRange: (OFRange)range
@@ -279,7 +317,8 @@
 		@throw [OFOutOfRangeException exception];
 
 	copy = OFAllocMemory(range.length, sizeof(*copy));
-	memcpy(copy, objects + range.location, range.length * sizeof(*copy));
+	OFCopyMemory(copy, objects + range.location,
+	    range.length * sizeof(*copy));
 
 	@try {
 		[_array removeItemsInRange: range];
@@ -294,30 +333,30 @@
 
 - (void)removeObjectsAtIndexes: (OFIndexSet *)indexes
 {
-	size_t indexesCount = indexes.count;
+	size_t indexCount = indexes.count;
 	const OFRange *ranges = indexes.of_ranges.items;
-	size_t rangesCount = indexes.of_ranges.count;
+	size_t rangeCount = indexes.of_ranges.count;
 	id const *objects = _array.items;
 	size_t count = _array.count;
 	size_t copyIndex = 0;
 	id *copy;
 
-	copy = OFAllocMemory(indexesCount, sizeof(*copy));
-
-	for (size_t i = 0; i < rangesCount; i++) {
-		if (OFEndOfRange(ranges[i]) > count)
-			@throw [OFOutOfRangeException exception];
-
-		memcpy(copy + copyIndex, objects + ranges[i].location,
-		    ranges[i].length * sizeof(*copy));
-		copyIndex += ranges[i].length;
-	}
-
+	copy = OFAllocMemory(indexCount, sizeof(*copy));
 	@try {
+		for (size_t i = 0; i < rangeCount; i++) {
+			if (OFEndOfRange(ranges[i]) > count)
+				@throw [OFOutOfRangeException exception];
+
+			OFCopyMemory(copy + copyIndex,
+			    objects + ranges[i].location,
+			    ranges[i].length * sizeof(*copy));
+			copyIndex += ranges[i].length;
+		}
+
 		[_array removeItemsAtIndexes: indexes];
 		_mutations++;
 
-		for (size_t i = 0; i < indexesCount; i++)
+		for (size_t i = 0; i < indexCount; i++)
 			objc_release(copy[i]);
 	} @finally {
 		OFFreeMemory(copy);
@@ -430,20 +469,19 @@
 	unsigned long mutations = _mutations;
 
 	for (size_t i = 0; i < count; i++) {
-		id new;
+		id new = block(objects[i], i);
 
 		if (_mutations != mutations)
 			@throw [OFEnumerationMutationException
 			    exceptionWithObject: self];
 
-		new = block(objects[i], i);
-
-		if (new == nil)
+		if (new == nil || new == self)
 			@throw [OFInvalidArgumentException exception];
 
 		if (new != objects[i]) {
-			objc_release(objects[i]);
+			id old = objects[i];
 			objects[i] = objc_retain(new);
+			objc_release(old);
 		}
 	}
 }

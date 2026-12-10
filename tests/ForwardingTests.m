@@ -32,7 +32,7 @@
 @interface ForwardingTests: OTTestCase
 @end
 
-static size_t forwardingsCount = 0;
+static size_t forwardingCount = 0;
 static bool success = false;
 static id target = nil;
 
@@ -73,7 +73,7 @@ test(id self, SEL _cmd)
 {
 	[super setUp];
 
-	forwardingsCount = 0;
+	forwardingCount = 0;
 	success = false;
 	target = nil;
 }
@@ -82,23 +82,23 @@ test(id self, SEL _cmd)
 {
 	[ForwardingTestObject test];
 	OTAssertTrue(success);
-	OTAssertEqual(forwardingsCount, 1);
+	OTAssertEqual(forwardingCount, 1);
 
 	[ForwardingTestObject test];
-	OTAssertEqual(forwardingsCount, 1);
+	OTAssertEqual(forwardingCount, 1);
 }
 
-- (void)forwardingMessageAndAddingInstanceMethod
+- (void)testForwardingMessageAndAddingInstanceMethod
 {
 	ForwardingTestObject *testObject =
 	    objc_autorelease([[ForwardingTestObject alloc] init]);
 
 	[testObject test];
 	OTAssertTrue(success);
-	OTAssertEqual(forwardingsCount, 1);
+	OTAssertEqual(forwardingCount, 1);
 
 	[testObject test];
-	OTAssertEqual(forwardingsCount, 1);
+	OTAssertEqual(forwardingCount, 1);
 }
 
 #ifdef OF_HAVE_FORWARDING_TARGET_FOR_SELECTOR
@@ -136,7 +136,7 @@ test(id self, SEL _cmd)
  * stret forwarding handler instead of the regular one.
  */
 # if !(defined(OF_WINDOWS) && defined(OF_AMD64) && \
-    defined(OF_HAVE_FORWARDING_TARGET_FOR_SELECTOR_STRET)) && \
+    !defined(OF_HAVE_FORWARDING_TARGET_FOR_SELECTOR_STRET)) && \
     !(defined(OF_APPLE_RUNTIME) && defined(OF_AMD64))
 - (void)testForwardingTargetForSelectorFPRet
 {
@@ -158,8 +158,9 @@ test(id self, SEL _cmd)
 
 	target = objc_autorelease([[ForwardingTarget alloc] init]);
 
-	OTAssertEqual(memcmp([testObject forwardingTargetStRetTest].buffer,
-	    "abcdefghijklmnopqrstuvwxyz", 27), 0);
+	OTAssertEqual(OFCompareMemory(
+	    [testObject forwardingTargetStRetTest].buffer,
+	    "abcdefghijklmnopqrstuvwxyz", 27), OFOrderedSame);
 }
 # endif
 
@@ -214,7 +215,7 @@ test(id self, SEL _cmd)
 @implementation ForwardingTestObject
 + (bool)resolveClassMethod: (SEL)selector
 {
-	forwardingsCount++;
+	forwardingCount++;
 
 	if (sel_isEqual(selector, @selector(test))) {
 		class_replaceMethod(object_getClass(self), @selector(test),
@@ -227,7 +228,7 @@ test(id self, SEL _cmd)
 
 + (bool)resolveInstanceMethod: (SEL)selector
 {
-	forwardingsCount++;
+	forwardingCount++;
 
 	if (sel_isEqual(selector, @selector(test))) {
 		class_replaceMethod(self, @selector(test), (IMP)test, "v@:");
@@ -318,7 +319,7 @@ test(id self, SEL _cmd)
 
 	OTAssertEqual(self, target);
 
-	memcpy(ret.buffer, "abcdefghijklmnopqrstuvwxyz", 27);
+	OFCopyMemory(ret.buffer, "abcdefghijklmnopqrstuvwxyz", 27);
 
 	return ret;
 }

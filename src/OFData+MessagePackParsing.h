@@ -24,7 +24,7 @@ OF_ASSUME_NONNULL_BEGIN
 #ifdef __cplusplus
 extern "C" {
 #endif
-extern int _OFData_MessagePackParsing_reference OF_VISIBILITY_INTERNAL;
+extern int _OFData_MessagePackParsing_reference OF_VISIBILITY_HIDDEN;
 #ifdef __cplusplus
 }
 #endif
@@ -45,7 +45,7 @@ extern int _OFData_MessagePackParsing_reference OF_VISIBILITY_INTERNAL;
 /**
  * @brief Parses the MessagePack representation and returns it as an object.
  *
- * @param depthLimit The maximum depth the parser should accept (defaults to 32
+ * @param depthLimit The maximum depth the parser should accept (defaults to 128
  *		     if not specified, 0 means no limit (insecure!))
  * @return The MessagePack representation as an object
  * @throw OFInvalidFormatException The MessagePack representation contained in

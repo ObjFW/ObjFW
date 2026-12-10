@@ -48,6 +48,7 @@
 #import "OFAlreadyOpenException.h"
 #import "OFBindIPSocketFailedException.h"
 #import "OFGetOptionFailedException.h"
+#import "OFInvalidArgumentException.h"
 #import "OFNotOpenException.h"
 #import "OFOutOfRangeException.h"
 #import "OFReadFailedException.h"
@@ -57,6 +58,11 @@
 #ifdef OF_SOLARIS
 # define SCTP_UNORDERED MSG_UNORDERED
 #endif
+
+enum {
+	flagAllowsIPv4  = 0x01,
+	flagAllowsIPv6  = 0x02
+};
 
 const OFSCTPMessageInfoKey OFSCTPStreamID = @"OFSCTPStreamID";
 const OFSCTPMessageInfoKey OFSCTPPPID = @"OFSCTPPPID";
@@ -97,9 +103,24 @@ static const OFRunLoopMode connectRunLoopMode =
 @implementation OFSCTPSocket
 @dynamic delegate;
 
+- (instancetype)init
+{
+	self = [super init];
+
+	_flags = flagAllowsIPv4;
+#ifdef OF_HAVE_IPV6
+	_flags |= flagAllowsIPv6;
+#endif
+
+	return self;
+}
+
 - (bool)of_createSocketForAddress: (const OFSocketAddress *)address
 			    errNo: (int *)errNo
 {
+#ifdef IPV6_V6ONLY
+	const int one = 1;
+#endif
 	const struct sctp_event_subscribe events = {
 		.sctp_data_io_event = 1
 	};
@@ -109,6 +130,25 @@ static const OFRunLoopMode connectRunLoopMode =
 
 	if (_socket != OFInvalidSocketHandle)
 		@throw [OFAlreadyOpenException exceptionWithObject: self];
+
+	if (address->family == OFSocketAddressFamilyIPv4) {
+		if (!(_flags & flagAllowsIPv4)) {
+			*errNo = EINVAL;
+			return false;
+		}
+	} else if (address->family == OFSocketAddressFamilyIPv6) {
+		if (!(_flags & flagAllowsIPv6)) {
+			*errNo = EINVAL;
+			return false;
+		}
+
+		if (!(_flags & flagAllowsIPv4) &&
+		    OFSocketAddressIsIPv4MappedIPv6(address)) {
+			*errNo = EINVAL;
+			return false;
+		}
+	} else
+		@throw [OFInvalidArgumentException exception];
 
 	if ((_socket = socket(
 	    ((struct sockaddr *)&address->sockaddr)->sa_family,
@@ -132,6 +172,12 @@ static const OFRunLoopMode connectRunLoopMode =
 
 		return false;
 	}
+
+#ifdef IPV6_V6ONLY
+	if ((_flags & (flagAllowsIPv4 | flagAllowsIPv6)) == flagAllowsIPv6)
+		setsockopt(_socket, IPPROTO_IPV6, IPV6_V6ONLY, (char *)&one,
+		    (socklen_t)sizeof(one));
+#endif
 
 	return true;
 }
@@ -157,6 +203,47 @@ static const OFRunLoopMode connectRunLoopMode =
 	_socket = OFInvalidSocketHandle;
 }
 
+- (int)fileDescriptorForConnecting
+{
+#ifndef OF_WINDOWS
+	return _socket;
+#else
+	if (_socket == OFInvalidSocketHandle)
+		return -1;
+
+	if (_socket > INT_MAX)
+		@throw [OFOutOfRangeException exception];
+
+	return (int)_socket;
+#endif
+}
+
+- (void)setAllowsIPv4: (bool)allowsIPv4
+{
+	if (allowsIPv4)
+		_flags |= flagAllowsIPv4;
+	else
+		_flags &= ~flagAllowsIPv4;
+}
+
+- (bool)allowsIPv4
+{
+	return (_flags & flagAllowsIPv4);
+}
+
+- (void)setAllowsIPv6: (bool)allowsIPv6
+{
+	if (allowsIPv6)
+		_flags |= flagAllowsIPv6;
+	else
+		_flags &= ~flagAllowsIPv6;
+}
+
+- (bool)allowsIPv6
+{
+	return (_flags & flagAllowsIPv6);
+}
+
 - (void)connectToHost: (OFString *)host port: (uint16_t)port
 {
 	void *pool = objc_autoreleasePoolPush();
@@ -166,17 +253,19 @@ static const OFRunLoopMode connectRunLoopMode =
 	OFRunLoop *runLoop = [OFRunLoop currentRunLoop];
 
 	_delegate = connectDelegate;
-	[self asyncConnectToHost: host
-			    port: port
-		     runLoopMode: connectRunLoopMode];
+	@try {
+		[self asyncConnectToHost: host
+				    port: port
+			     runLoopMode: connectRunLoopMode];
 
-	while (!connectDelegate->_done)
-		[runLoop runMode: connectRunLoopMode beforeDate: nil];
+		while (!connectDelegate->_done)
+			[runLoop runMode: connectRunLoopMode beforeDate: nil];
 
-	/* Cleanup */
-	[runLoop runMode: connectRunLoopMode beforeDate: [OFDate date]];
-
-	_delegate = delegate;
+		/* Cleanup */
+		[runLoop runMode: connectRunLoopMode beforeDate: [OFDate date]];
+	} @finally {
+		_delegate = delegate;
+	}
 
 	if (connectDelegate->_exception != nil)
 		@throw connectDelegate->_exception;
@@ -200,10 +289,21 @@ static const OFRunLoopMode connectRunLoopMode =
 	if (_socket != OFInvalidSocketHandle)
 		@throw [OFAlreadyOpenException exceptionWithObject: self];
 
+	OFSocketAddressFamily addressFamily;
+	if ((_flags & flagAllowsIPv4) && (_flags & flagAllowsIPv6))
+		addressFamily = OFSocketAddressFamilyAny;
+	else if (_flags & flagAllowsIPv4)
+		addressFamily = OFSocketAddressFamilyIPv4;
+	else if (_flags & flagAllowsIPv6)
+		addressFamily = OFSocketAddressFamilyIPv6;
+	else
+		@throw [OFInvalidArgumentException exception];
+
 	[objc_autorelease([[OFAsyncIPSocketConnector alloc]
 	    initWithSocket: self
 		      host: host
 		      port: port
+	     addressFamily: addressFamily
 		  delegate: _delegate
 		   handler: NULL]) startWithRunLoopMode: runLoopMode];
 
@@ -231,10 +331,21 @@ static const OFRunLoopMode connectRunLoopMode =
 	if (_socket != OFInvalidSocketHandle)
 		@throw [OFAlreadyOpenException exceptionWithObject: self];
 
+	OFSocketAddressFamily addressFamily;
+	if ((_flags & flagAllowsIPv4) && (_flags & flagAllowsIPv6))
+		addressFamily = OFSocketAddressFamilyAny;
+	else if (_flags & flagAllowsIPv4)
+		addressFamily = OFSocketAddressFamilyIPv4;
+	else if (_flags & flagAllowsIPv6)
+		addressFamily = OFSocketAddressFamilyIPv6;
+	else
+		@throw [OFInvalidArgumentException exception];
+
 	[objc_autorelease([[OFAsyncIPSocketConnector alloc]
 	    initWithSocket: self
 		      host: host
 		      port: port
+	     addressFamily: addressFamily
 		  delegate: nil
 		   handler: handler]) startWithRunLoopMode: runLoopMode];
 
@@ -255,12 +366,30 @@ static const OFRunLoopMode connectRunLoopMode =
 	if (_socket != OFInvalidSocketHandle)
 		@throw [OFAlreadyOpenException exceptionWithObject: self];
 
+	OFSocketAddressFamily addressFamily;
+	if ((_flags & flagAllowsIPv4) && (_flags & flagAllowsIPv6))
+		addressFamily = OFSocketAddressFamilyAny;
+	else if (_flags & flagAllowsIPv4)
+		addressFamily = OFSocketAddressFamilyIPv4;
+	else if (_flags & flagAllowsIPv6)
+		addressFamily = OFSocketAddressFamilyIPv6;
+	else
+		@throw [OFInvalidArgumentException exception];
+
 	socketAddresses = [[OFThread DNSResolver]
 	    resolveAddressesForHost: host
-		      addressFamily: OFSocketAddressFamilyAny];
+		      addressFamily: addressFamily];
 
 	address = *(OFSocketAddress *)[socketAddresses itemAtIndex: 0];
 	OFSocketAddressSetIPPort(&address, port);
+
+	if (!(_flags & flagAllowsIPv4) &&
+	    OFSocketAddressIsIPv4MappedIPv6(&address))
+		@throw [OFBindIPSocketFailedException
+		    exceptionWithHost: host
+				 port: port
+			       socket: self
+				errNo: EINVAL];
 
 	if ((_socket = socket(
 	    ((struct sockaddr *)&address.sockaddr)->sa_family,
@@ -278,8 +407,16 @@ static const OFRunLoopMode connectRunLoopMode =
 		fcntl(_socket, F_SETFD, flags | FD_CLOEXEC);
 #endif
 
+#ifndef OF_WINDOWS
 	setsockopt(_socket, SOL_SOCKET, SO_REUSEADDR,
 	    (char *)&one, (socklen_t)sizeof(one));
+#endif
+
+#ifdef IPV6_V6ONLY
+	if ((_flags & (flagAllowsIPv4 | flagAllowsIPv6)) == flagAllowsIPv6)
+		setsockopt(_socket, IPPROTO_IPV6, IPV6_V6ONLY, (char *)&one,
+		    (socklen_t)sizeof(one));
+#endif
 
 	if (bind(_socket, (struct sockaddr *)&address.sockaddr,
 	    address.length) != 0) {
@@ -294,7 +431,7 @@ static const OFRunLoopMode connectRunLoopMode =
 								  errNo: errNo];
 	}
 
-	memset(&address, 0, sizeof(address));
+	OFFillMemory(&address, 0, sizeof(address));
 
 	address.length = (socklen_t)sizeof(address.sockaddr);
 	if (_OFGetSockName(_socket, (struct sockaddr *)&address.sockaddr,
@@ -348,6 +485,9 @@ static const OFRunLoopMode connectRunLoopMode =
 		    exceptionWithSocket: self
 				  errNo: _OFSocketErrNo()];
 
+	accepted.allowsIPv4 = self.allowsIPv4;
+	accepted.allowsIPv6 = self.allowsIPv6;
+
 	return accepted;
 }
 
@@ -395,7 +535,7 @@ static const OFRunLoopMode connectRunLoopMode =
 
 		if (cmsg->cmsg_type == SCTP_SNDRCV) {
 			struct sctp_sndrcvinfo sndrcv;
-			memcpy(&sndrcv, CMSG_DATA(cmsg), sizeof(sndrcv));
+			OFCopyMemory(&sndrcv, CMSG_DATA(cmsg), sizeof(sndrcv));
 			OFNumber *streamID = [OFNumber numberWithUnsignedShort:
 			    sndrcv.sinfo_stream];
 			OFNumber *PPID = [OFNumber numberWithUnsignedLong:
@@ -504,7 +644,7 @@ static const OFRunLoopMode connectRunLoopMode =
 	cmsg->cmsg_level = IPPROTO_SCTP;
 	cmsg->cmsg_type = SCTP_SNDRCV;
 	cmsg->cmsg_len = CMSG_LEN(sizeof(sndrcv));
-	memcpy(CMSG_DATA(cmsg), &sndrcv, sizeof(sndrcv));
+	OFCopyMemory(CMSG_DATA(cmsg), &sndrcv, sizeof(sndrcv));
 
 	if ((bytesWritten = sendmsg(_socket, &msg, 0)) < 0)
 		@throw [OFWriteFailedException
@@ -525,7 +665,7 @@ static const OFRunLoopMode connectRunLoopMode =
 
 - (void)asyncSendData: (OFData *)data info: (OFSCTPMessageInfo)info
 {
-	[self asyncSendData: data info: nil runLoopMode: OFDefaultRunLoopMode];
+	[self asyncSendData: data info: info runLoopMode: OFDefaultRunLoopMode];
 }
 
 - (void)asyncSendData: (OFData *)data

@@ -21,13 +21,15 @@
 
 #include <errno.h>
 
+#include "unistd_wrapper.h"
+
 #import "OFMbedTLSTLSStream.h"
 #import "OFApplication.h"
 #import "OFArray.h"
 #import "OFData.h"
 #import "OFDictionary.h"
 #import "OFLocale.h"
-#import "OFMbedTLSX509Certificate.h"
+#import "OFPKCS8PrivateKey.h"
 
 #import "OFAlreadyOpenException.h"
 #import "OFInitializationFailedException.h"
@@ -37,12 +39,21 @@
 #import "OFTLSHandshakeFailedException.h"
 #import "OFWriteFailedException.h"
 
-#include <mbedtls/ctr_drbg.h>
-#include <mbedtls/entropy.h>
+#if MBEDTLS_VERSION_MAJOR < 4
+# include <mbedtls/ctr_drbg.h>
+# include <mbedtls/entropy.h>
+#endif
+
+#ifdef OF_WINDOWS
+# include <windows.h>
+const PIMAGE_TLS_CALLBACK __dyn_tls_init_callback __attribute__((__common__));
+#endif
 
 int _ObjFWTLS_reference;
+#if MBEDTLS_VERSION_MAJOR < 4
 static mbedtls_entropy_context entropy;
 static mbedtls_ctr_drbg_context CTRDRBG;
+#endif
 
 static OFTLSStreamErrorCode
 verifyResultToErrorCode(const mbedtls_ssl_context *SSL)
@@ -83,6 +94,9 @@ readFunc(void *ctx, unsigned char *buffer, size_t length)
 		length = [stream.underlyingStream readIntoBuffer: buffer
 							  length: length];
 	} @catch (OFReadFailedException *e) {
+		if (e.errNo == EWOULDBLOCK || e.errNo == EAGAIN)
+			return MBEDTLS_ERR_SSL_WANT_READ;
+
 		return -1;
 	}
 
@@ -133,9 +147,15 @@ writeFunc(void *ctx, const unsigned char *buffer, size_t length)
 	if (self != [OFMbedTLSTLSStream class])
 		return;
 
+#if MBEDTLS_VERSION_MAJOR >= 4
+	if (psa_crypto_init() != PSA_SUCCESS)
+#else
 	mbedtls_entropy_init(&entropy);
+	mbedtls_ctr_drbg_init(&CTRDRBG);
+
 	if (mbedtls_ctr_drbg_seed(&CTRDRBG, mbedtls_entropy_func, &entropy,
 	    NULL, 0) != 0)
+#endif
 		@throw [OFInitializationFailedException
 		    exceptionWithClass: self];
 }
@@ -163,6 +183,11 @@ writeFunc(void *ctx, const unsigned char *buffer, size_t length)
 	if (_initialized)
 		[self close];
 
+	if (_freeOwnChain)
+		mbedtls_x509_crt_free(&_ownChain);
+	if (_freePKContext)
+		mbedtls_pk_free(&_PKContext);
+
 	objc_release(_host);
 
 	mbedtls_ssl_config_free(&_config);
@@ -178,6 +203,12 @@ writeFunc(void *ctx, const unsigned char *buffer, size_t length)
 
 	if (_handshakeDone)
 		mbedtls_ssl_close_notify(&_SSL);
+
+	if (_freeOwnChain)
+		mbedtls_x509_crt_free(&_ownChain);
+	if (_freePKContext)
+		mbedtls_pk_free(&_PKContext);
+	_freeOwnChain = _freePKContext = false;
 
 	mbedtls_ssl_free(&_SSL);
 	_initialized = _handshakeDone = false;
@@ -195,7 +226,12 @@ writeFunc(void *ctx, const unsigned char *buffer, size_t length)
 	if (!_handshakeDone)
 		@throw [OFNotOpenException exceptionWithObject: self];
 
-	if ((ret = mbedtls_ssl_read(&_SSL, buffer, length)) < 0) {
+	if ((ret = mbedtls_ssl_read(&_SSL, buffer, length)) <= 0) {
+		if (ret == MBEDTLS_ERR_SSL_PEER_CLOSE_NOTIFY) {
+			_atEndOfStream = true;
+			return 0;
+		}
+
 		/*
 		 * The underlying stream might have had data ready, but not
 		 * enough for Mbed TLS to return decrypted data. This means the
@@ -268,7 +304,9 @@ writeFunc(void *ctx, const unsigned char *buffer, size_t length)
 				   host: host
 			      errorCode: initFailedErrorCode];
 
+#if MBEDTLS_VERSION_MAJOR < 4
 	mbedtls_ssl_conf_rng(&_config, mbedtls_ctr_drbg_random, &CTRDRBG);
+#endif
 
 	/* TODO: Add other ways to add a CA chain */
 	CAFilePath = [[OFApplication environment]
@@ -289,18 +327,36 @@ writeFunc(void *ctx, const unsigned char *buffer, size_t length)
 	}
 
 	if (_certificateChain.count > 0) {
-		/*
-		 * Mbed TLS does not allow storing the certificates
-		 * independently, so the chain has to be kept. This means we
-		 * can just get the first certificate and get the entire chain
-		 * from it.
-		 */
-		OFMbedTLSX509CertificateChain *chain =
-		    ((OFMbedTLSX509Certificate *)_certificateChain.firstObject)
-		    .of_chain;
+		mbedtls_x509_crt_init(&_ownChain);
+		_freeOwnChain = true;
 
-		if (mbedtls_ssl_conf_own_cert(&_config, chain.certificate,
-		    chain.privateKey) != 0)
+		for (OFX509Certificate *cert in _certificateChain) {
+			OFData *certData = cert.DERRepresentation;
+			if (mbedtls_x509_crt_parse(&_ownChain, certData.items,
+			    certData.count) != 0)
+				@throw [OFTLSHandshakeFailedException
+				    exceptionWithStream: self
+						   host: host
+					      errorCode: initFailedErrorCode];
+		}
+
+		mbedtls_pk_init(&_PKContext);
+		_freePKContext = true;
+
+		OFData *privateKeyData = [self.privateKey DERRepresentation];
+		if (mbedtls_pk_parse_key(&_PKContext, privateKeyData.items,
+		    privateKeyData.count, NULL, 0
+#if MBEDTLS_VERSION_MAJOR == 3
+		    , mbedtls_ctr_drbg_random, &CTRDRBG
+#endif
+		    ) != 0)
+			@throw [OFTLSHandshakeFailedException
+			    exceptionWithStream: self
+					   host: host
+				      errorCode: initFailedErrorCode];
+
+		if (mbedtls_ssl_conf_own_cert(&_config, &_ownChain,
+		    &_PKContext) != 0)
 			@throw [OFTLSHandshakeFailedException
 			    exceptionWithStream: self
 					   host: host
@@ -413,6 +469,8 @@ writeFunc(void *ctx, const unsigned char *buffer, size_t length)
 						     &_SSL, status)];
 	}
 
+	objc_autorelease(_delegate);
+
 	if (_server) {
 		if ([_delegate respondsToSelector: @selector(
 		    streamDidPerformServerHandshake:exception:)])
@@ -425,8 +483,6 @@ writeFunc(void *ctx, const unsigned char *buffer, size_t length)
 			    didPerformClientHandshakeWithHost: _host
 						    exception: exception];
 	}
-
-	objc_release(_delegate);
 
 	return false;
 }
@@ -460,6 +516,8 @@ writeFunc(void *ctx, const unsigned char *buffer, size_t length)
 						     &_SSL, status)];
 	}
 
+	objc_autorelease(_delegate);
+
 	if (_server) {
 		if ([_delegate respondsToSelector: @selector(
 		    streamDidPerformServerHandshake:exception:)])
@@ -472,8 +530,6 @@ writeFunc(void *ctx, const unsigned char *buffer, size_t length)
 			    didPerformClientHandshakeWithHost: _host
 						    exception: exception];
 	}
-
-	objc_release(_delegate);
 
 	return nil;
 }

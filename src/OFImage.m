@@ -30,7 +30,51 @@
 #import "OFNotImplementedException.h"
 #import "OFOutOfRangeException.h"
 
-#include "OFImageConstants.inc"
+#ifdef OF_AMIGAOS
+# undef OFImageFormatBMP
+# undef OFImageFormatGIF
+# undef OFImageFormatJPEG
+# undef OFImageFormatPNG
+# undef OFImageFormatQOI
+#endif
+
+const OFImageFormat OFImageFormatBMP = @"OFImageFormatBMP";
+const OFImageFormat OFImageFormatGIF = @"OFImageFormatGIF";
+const OFImageFormat OFImageFormatJPEG = @"OFImageFormatJPEG";
+const OFImageFormat OFImageFormatPNG = @"OFImageFormatPNG";
+const OFImageFormat OFImageFormatQOI = @"OFImageFormatQOI";
+
+#ifdef OF_AMIGAOS
+const OFImageFormat *
+OFImageFormatBMPRef(void)
+{
+	return &OFImageFormatBMP;
+}
+
+const OFImageFormat *
+OFImageFormatGIFRef(void)
+{
+	return &OFImageFormatGIF;
+}
+
+const OFImageFormat *
+OFImageFormatJPEGRef(void)
+{
+	return &OFImageFormatJPEG;
+}
+
+const OFImageFormat *
+OFImageFormatPNGRef(void)
+{
+	return &OFImageFormatPNG;
+}
+
+const OFImageFormat *
+OFImageFormatQOIRef(void)
+{
+	return &OFImageFormatQOI;
+}
+#endif
 
 @implementation OFImage
 + (instancetype)imageWithPixels: (const void *)pixels
@@ -116,13 +160,11 @@
 	self = [super init];
 
 	@try {
-		unsigned int bitsPerPixel;
-		size_t width, height, count;
+		size_t width = size.width;
+		size_t height = size.height;
 
-		width = size.width;
-		height = size.height;
-
-		if (width != size.width || height != size.height)
+		if (width != size.width || height != size.height ||
+		    width == 0 || height == 0)
 			@throw [OFInvalidArgumentException exception];
 
 		if (SIZE_MAX / width < height)
@@ -132,16 +174,18 @@
 		_pixelFormat = pixelFormat;
 		_colorSpace = objc_retain(colorSpace);
 
-		bitsPerPixel = self.bitsPerPixel;
+		unsigned int bitsPerPixel = self.bitsPerPixel;
 		if (bitsPerPixel % CHAR_BIT != 0)
 			@throw [OFInvalidArgumentException exception];
 
-		count = width * height;
-
-		_pixels = OFAllocZeroedMemory(count, bitsPerPixel / CHAR_BIT);
+		size_t count = width * height;
+		_pixels = OFAllocAlignedMemory(count, bitsPerPixel / CHAR_BIT,
+		    OF_BIGGEST_ALIGNMENT);
+		OFFillMemory(_pixels, 0, count * (bitsPerPixel / CHAR_BIT));
 		_freeWhenDone = true;
 
-		memcpy(_pixels, pixels, count * (bitsPerPixel / CHAR_BIT));
+		OFCopyMemory(_pixels, pixels,
+		    count * (bitsPerPixel / CHAR_BIT));
 	} @catch (id e) {
 		objc_release(self);
 		@throw e;
@@ -171,11 +215,14 @@
 	self = [super init];
 
 	@try {
-		if (size.width != (size_t)size.width ||
-		    size.height != (size_t)size.height)
+		size_t width = size.width;
+		size_t height = size.height;
+
+		if (width != size.width || height != size.height ||
+		    width == 0 || height == 0)
 			@throw [OFInvalidArgumentException exception];
 
-		if (SIZE_MAX / (size_t)size.width < (size_t)size.height)
+		if (SIZE_MAX / width < height)
 			@throw [OFOutOfRangeException exception];
 
 		_pixels = (void *)pixels;
@@ -226,6 +273,8 @@
 	switch (_pixelFormat) {
 	case OFPixelFormatUnknown:
 		return 0;
+	case OFPixelFormatRGB565:
+		return 16;
 	case OFPixelFormatRGB888:
 	case OFPixelFormatBGR888:
 		return 24;
@@ -307,7 +356,8 @@
 	if (otherFormat == _pixelFormat) {
 		size_t length = width * height * (self.bitsPerPixel / CHAR_BIT);
 
-		return (memcmp(_pixels, otherPixels, length) == 0);
+		return (OFCompareMemory(_pixels, otherPixels, length) ==
+		    OFOrderedSame);
 	}
 
 	for (size_t y = 0; y < height; y++) {

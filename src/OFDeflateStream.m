@@ -35,6 +35,7 @@
 #import "OFNotImplementedException.h"
 #import "OFNotOpenException.h"
 #import "OFOutOfMemoryException.h"
+#import "OFTruncatedDataException.h"
 
 enum State {
 	stateBlockHeader,
@@ -116,6 +117,10 @@ tryReadBits(OFDeflateStream *stream, uint16_t *bits, uint8_t count)
 			if OF_LIKELY (ctx->bufferIndex < ctx->bufferLength)
 				ctx->byte = ctx->buffer[ctx->bufferIndex++];
 			else {
+				if (stream->_stream.atEndOfStream)
+					@throw [OFTruncatedDataException
+					    exception];
+
 				size_t length = [stream->_stream
 				    readIntoBuffer: ctx->buffer
 					    length: OFInflateStreamBufferSize];
@@ -230,9 +235,8 @@ tryReadBits(OFDeflateStream *stream, uint16_t *bits, uint8_t count)
 		if (_inflateCtx->state == stateHuffmanTree) {
 			OFFreeMemory(_inflateCtx->ctx.huffmanTree.lengths);
 
-			if (_inflateCtx->ctx.huffmanTree.codeLenTree != NULL)
-				_OFHuffmanTreeFree(
-				    _inflateCtx->ctx.huffmanTree.codeLenTree);
+			_OFHuffmanTreeFree(
+			    _inflateCtx->ctx.huffmanTree.codeLenTree);
 		}
 
 		if (_inflateCtx->state == stateHuffmanTree ||
@@ -294,7 +298,7 @@ start:
 			ctx->state = stateUncompressedBlockHeader;
 			ctx->bitIndex = 8;
 			ctx->ctx.uncompressedHeader.position = 0;
-			memset(ctx->ctx.uncompressedHeader.length, 0, 4);
+			OFFillMemory(ctx->ctx.uncompressedHeader.length, 0, 4);
 			break;
 		case 1: /* Fixed Huffman */
 			ctx->state = stateHuffmanBlock;
@@ -308,9 +312,9 @@ start:
 			ctx->ctx.huffmanTree.lengths = NULL;
 			ctx->ctx.huffmanTree.receivedCount = 0;
 			ctx->ctx.huffmanTree.value = 0xFE;
-			ctx->ctx.huffmanTree.litLenCodesCount = 0xFF;
-			ctx->ctx.huffmanTree.distCodesCount = 0xFF;
-			ctx->ctx.huffmanTree.codeLenCodesCount = 0xFF;
+			ctx->ctx.huffmanTree.litLenCodeCount = 0xFF;
+			ctx->ctx.huffmanTree.distCodeCount = 0xFF;
+			ctx->ctx.huffmanTree.codeLenCodeCount = 0xFF;
 			break;
 		default:
 			@throw [OFInvalidFormatException exception];
@@ -336,15 +340,10 @@ start:
 		    (uint16_t)~(CTX.length[2] | (CTX.length[3] << 8)))
 			@throw [OFInvalidFormatException exception];
 
+		tmp = CTX.length[0] | (CTX.length[1] << 8);
+		OFFillMemory(&CTX, 0, sizeof(CTX));
+		ctx->ctx.uncompressed.length = tmp;
 		ctx->state = stateUncompressedBlock;
-
-		/*
-		 * Do not reorder! _context.uncompressed.position and
-		 * _context.uncompressedHeader.length overlap!
-		 */
-		ctx->ctx.uncompressed.length =
-		    CTX.length[0] | (CTX.length[1] << 8);
-		ctx->ctx.uncompressed.position = 0;
 
 		goto start;
 #undef CTX
@@ -376,15 +375,17 @@ start:
 		bytesWritten += tmp;
 
 		CTX.position += tmp;
-		if OF_UNLIKELY (CTX.position == CTX.length)
+		if OF_UNLIKELY (CTX.position == CTX.length) {
+			OFFillMemory(&CTX, 0, sizeof(CTX));
 			ctx->state = stateBlockHeader;
+		}
 
 		goto start;
 #undef CTX
 	case stateHuffmanTree:
 #define CTX ctx->ctx.huffmanTree
 		if OF_LIKELY (CTX.value == 0xFE) {
-			if OF_LIKELY (CTX.litLenCodesCount == 0xFF) {
+			if OF_LIKELY (CTX.litLenCodeCount == 0xFF) {
 				if OF_UNLIKELY (!tryReadBits(self, &bits, 5))
 					return bytesWritten;
 
@@ -392,28 +393,28 @@ start:
 					@throw [OFInvalidFormatException
 					    exception];
 
-				CTX.litLenCodesCount = bits;
+				CTX.litLenCodeCount = bits;
 			}
 
-			if OF_LIKELY (CTX.distCodesCount == 0xFF) {
+			if OF_LIKELY (CTX.distCodeCount == 0xFF) {
 				if OF_UNLIKELY (!tryReadBits(self, &bits, 5))
 					return bytesWritten;
 
-				CTX.distCodesCount = bits;
+				CTX.distCodeCount = bits;
 			}
 
-			if OF_LIKELY (CTX.codeLenCodesCount == 0xFF) {
+			if OF_LIKELY (CTX.codeLenCodeCount == 0xFF) {
 				if OF_UNLIKELY (!tryReadBits(self, &bits, 4))
 					return bytesWritten;
 
-				CTX.codeLenCodesCount = bits;
+				CTX.codeLenCodeCount = bits;
 			}
 
 			if OF_LIKELY (CTX.lengths == NULL)
 				CTX.lengths = OFAllocZeroedMemory(19, 1);
 
 			for (uint16_t i = CTX.receivedCount;
-			    i < CTX.codeLenCodesCount + 4; i++) {
+			    i < CTX.codeLenCodeCount + 4; i++) {
 				if OF_UNLIKELY (!tryReadBits(self, &bits, 3)) {
 					CTX.receivedCount = i;
 					return bytesWritten;
@@ -433,10 +434,10 @@ start:
 
 		if OF_LIKELY (CTX.lengths == NULL)
 			CTX.lengths = OFAllocMemory(
-			    CTX.litLenCodesCount + CTX.distCodesCount + 258, 1);
+			    CTX.litLenCodeCount + CTX.distCodeCount + 258, 1);
 
 		for (uint16_t i = CTX.receivedCount;
-		    i < CTX.litLenCodesCount + CTX.distCodesCount + 258;) {
+		    i < CTX.litLenCodeCount + CTX.distCodeCount + 258;) {
 			uint8_t j, count;
 
 			if OF_LIKELY (CTX.value == 0xFF) {
@@ -498,7 +499,7 @@ start:
 			}
 
 			if OF_UNLIKELY (i + count >
-			    CTX.litLenCodesCount + CTX.distCodesCount + 258)
+			    CTX.litLenCodeCount + CTX.distCodeCount + 258)
 				@throw [OFInvalidFormatException exception];
 
 			for (j = 0; j < count; j++)
@@ -511,10 +512,10 @@ start:
 		CTX.codeLenTree = NULL;
 
 		CTX.litLenTree = _OFHuffmanTreeNew(CTX.lengths,
-		    CTX.litLenCodesCount + 257);
+		    CTX.litLenCodeCount + 257);
 		CTX.distTree = _OFHuffmanTreeNew(
-		    CTX.lengths + CTX.litLenCodesCount + 257,
-		    CTX.distCodesCount + 1);
+		    CTX.lengths + CTX.litLenCodeCount + 257,
+		    CTX.distCodeCount + 1);
 
 		OFFreeMemory(CTX.lengths);
 
@@ -523,9 +524,12 @@ start:
 		 * _context.huffman and _context.huffmanTree, thus no need to
 		 * set them.
 		 */
-		ctx->state = stateHuffmanBlock;
-		ctx->ctx.huffman.state = huffmanStateAwaitCode;
 		ctx->ctx.huffman.treeIter = CTX.litLenTree;
+		ctx->ctx.huffman.state = huffmanStateAwaitCode;
+		ctx->ctx.huffman.value = 0;
+		ctx->ctx.huffman.length = 0;
+		ctx->ctx.huffman.distance = ctx->ctx.huffman.extraBits = 0;
+		ctx->state = stateHuffmanBlock;
 
 		goto start;
 #undef CTX
@@ -639,6 +643,7 @@ start:
 				if (CTX.distTree != fixedDistTree)
 					_OFHuffmanTreeFree(CTX.distTree);
 
+				OFFillMemory(&CTX, 0, sizeof(CTX));
 				ctx->state = stateBlockHeader;
 				goto start;
 			}

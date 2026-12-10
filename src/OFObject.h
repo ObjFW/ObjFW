@@ -56,19 +56,10 @@ OF_ASSUME_NONNULL_BEGIN
 /**
  * @brief A special not found index.
  */
-static const size_t OFNotFound = SIZE_MAX;
-
-/**
- * @brief A result of a comparison.
- */
-typedef enum {
-	/** The left object is smaller than the right */
-	OFOrderedAscending = -1,
-	/** Both objects are equal */
-	OFOrderedSame = 0,
-	/** The left object is bigger than the right */
-	OFOrderedDescending = 1
-} OFComparisonResult;
+#ifndef DOXYGEN
+static
+#endif
+const size_t OFNotFound = SIZE_MAX;
 
 /**
  * @brief A function to compare two objects.
@@ -154,6 +145,14 @@ OFEqualRanges(OFRange range1, OFRange range2)
 	return true;
 }
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+extern void OF_NO_RETURN_FUNC _OFThrowOutOfRangeException(void);
+#ifdef __cplusplus
+}
+#endif
+
 /**
  * @brief Returns the end of the range, which is its location + its length.
  *
@@ -163,10 +162,8 @@ OFEqualRanges(OFRange range1, OFRange range2)
 static OF_INLINE size_t
 OFEndOfRange(OFRange range)
 {
-	if (range.length > SIZE_MAX - range.location) {
-		extern void OF_NO_RETURN_FUNC _OFThrowOutOfRangeException(void);
+	if (range.length > SIZE_MAX - range.location)
 		_OFThrowOutOfRangeException();
-	}
 
 	return range.location + range.length;
 }
@@ -1698,6 +1695,30 @@ extern void *_Nullable OFAllocMemory(size_t count, size_t size)
  */
 extern void *_Nullable OFAllocZeroedMemory(size_t count, size_t size)
     OF_MALLOC_FUNC OF_WARN_UNUSED_RESULT;
+
+/**
+ * @brief Allocates memory for the specified number of items of the specified
+ *	  size and alignment.
+ *
+ * To free the allocated memory, use @ref OFFreeMemory. Do not resize memory
+ * returned from an aligned allocation.
+ *
+ * On systems that do not support aligned allocations, this is equivalent to
+ * @ref OFAllocMemory.
+ *
+ * @param size The size of each item to allocate
+ * @param count The number of items to allocate
+ * @param alignment The alignment of the items to allocate. The alignment must
+ *		    be a power of two.
+ * @return A pointer to the allocated memory. May return NULL if the specified
+ *	   size or count is 0.
+ * @throw OFOutOfMemoryException The allocation failed due to not enough memory
+ * @throw OFOutOfRangeException The requested `count * size` exceeds the
+ *				address space
+ * @throw OFInvalidArgumentException The specified alignment is invalid
+ */
+extern void *_Nullable OFAllocAlignedMemory(size_t count, size_t size,
+    size_t alignment) OF_MALLOC_FUNC OF_WARN_UNUSED_RESULT;
 
 /**
  * @brief Resizes memory to the specified number of items of the specified size.

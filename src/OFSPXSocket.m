@@ -21,6 +21,10 @@
 
 #include <errno.h>
 
+#ifdef HAVE_FCNTL_H
+# include <fcntl.h>
+#endif
+
 #import "OFSPXSocket.h"
 #import "OFRunLoop.h"
 #import "OFRunLoop+Private.h"
@@ -31,6 +35,7 @@
 #import "OFBindIPXSocketFailedException.h"
 #import "OFConnectSPXSocketFailedException.h"
 #import "OFNotOpenException.h"
+#import "OFOutOfRangeException.h"
 
 #ifndef NSPROTO_SPX
 # define NSPROTO_SPX 0
@@ -84,7 +89,7 @@ OF_DIRECT_MEMBERS
 	@try {
 		_socket = objc_retain(sock);
 		_network = network;
-		memcpy(_node, node, IPX_NODE_LEN);
+		OFCopyMemory(_node, node, IPX_NODE_LEN);
 		_port = port;
 #ifdef OF_HAVE_BLOCKS
 		_handler = [handler copy];
@@ -226,6 +231,21 @@ inform_delegate:
 {
 	closesocket(_socket);
 	_socket = OFInvalidSocketHandle;
+}
+
+- (int)fileDescriptorForConnecting
+{
+#ifndef OF_WINDOWS
+	return _socket;
+#else
+	if (_socket == OFInvalidSocketHandle)
+		return -1;
+
+	if (_socket > INT_MAX)
+		@throw [OFOutOfRangeException exception];
+
+	return (int)_socket;
+#endif
 }
 
 - (void)connectToNetwork: (uint32_t)network
@@ -403,7 +423,7 @@ inform_delegate:
 				   errNo: errNo];
 	}
 
-	memset(&address, 0, sizeof(address));
+	OFFillMemory(&address, 0, sizeof(address));
 	address.family = OFSocketAddressFamilyIPX;
 	address.length = (socklen_t)sizeof(address.sockaddr);
 

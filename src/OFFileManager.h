@@ -54,9 +54,11 @@ OF_ASSUME_NONNULL_BEGIN
 @class OFString;
 
 /**
- * @brief Amiga file protection. This is a bit mask and the values are ORed.
+ * @brief Amiga file protection.
+ *
+ * This is a bit mask.
  */
-typedef enum {
+OF_OPTIONS(OFFileAmigaProtectionMask) {
 	/** @brief The file cannot be deleted. */
 	OFFileAmigaDeleteProtected  = 0x0001,
 	/** @brief The file cannot be executed. */
@@ -89,12 +91,14 @@ typedef enum {
 	OFFileAmigaOtherWritable    = 0x4000,
 	/** @brief The file can be read by others. */
 	OFFileAmigaOtherReadable    = 0x8000
-} OFFileAmigaProtectionMask;
+};
 
 /**
- * @brief MS-DOS attributes. This is a bit mask and the values are ORed.
+ * @brief MS-DOS attributes.
+ *
+ * This is a bit mask.
  */
-typedef enum {
+OF_OPTIONS(OFFileMSDOSAttributesMask) {
 	/** @brief The file is read-only. */
 	OFFileMSDOSAttributeReadOnly    = 0x01,
 	/** @brief The file is hidden. */
@@ -107,7 +111,7 @@ typedef enum {
 	OFFileMSDOSAttributeDirectory   = 0x10,
 	/** @brief The file should be archived. */
 	OFFileMSDOSAttributeArchive     = 0x20,
-} OFFileMSDOSAttributesMask;
+};
 
 /**
  * @brief A key for a file attribute in the file attributes dictionary.
@@ -169,6 +173,7 @@ typedef OFMutableDictionary OF_GENERIC(OFFileAttributeKey, id)
 #ifdef __cplusplus
 extern "C" {
 #endif
+#ifndef OF_AMIGAOS
 /**
  * @brief The size of the file as an @ref OFNumber.
  *
@@ -338,6 +343,58 @@ extern const OFFileAttributeType OFFileTypeSocket;
  * unknown.
  */
 extern const OFFileAttributeType OFFileTypeUnknown;
+#else
+extern const OFFileAttributeKey *_Nonnull OFFileSizeRef(void);
+extern const OFFileAttributeKey *_Nonnull OFFileTypeRef(void);
+extern const OFFileAttributeKey *_Nonnull OFFilePOSIXPermissionsRef(void);
+extern const OFFileAttributeKey *_Nonnull OFFileOwnerAccountIDRef(void);
+extern const OFFileAttributeKey *_Nonnull OFFileGroupOwnerAccountIDRef(void);
+extern const OFFileAttributeKey *_Nonnull OFFileOwnerAccountNameRef(void);
+extern const OFFileAttributeKey *_Nonnull OFFileGroupOwnerAccountNameRef(void);
+extern const OFFileAttributeKey *_Nonnull OFFileLastAccessDateRef(void);
+extern const OFFileAttributeKey *_Nonnull OFFileModificationDateRef(void);
+extern const OFFileAttributeKey *_Nonnull OFFileStatusChangeDateRef(void);
+extern const OFFileAttributeKey *_Nonnull OFFileCreationDateRef(void);
+extern const OFFileAttributeKey *_Nonnull
+    OFFileSymbolicLinkDestinationRef(void);
+extern const OFFileAttributeKey *_Nonnull
+    OFFileExtendedAttributesNamesRef(void);
+extern const OFFileAttributeKey *_Nonnull OFFileAmigaProtectionRef(void);
+extern const OFFileAttributeKey *_Nonnull OFFileAmigaCommentRef(void);
+extern const OFFileAttributeKey *_Nonnull OFFileMSDOSAttributesRef(void);
+extern const OFFileAttributeType *_Nonnull OFFileTypeRegularRef(void);
+extern const OFFileAttributeType *_Nonnull OFFileTypeDirectoryRef(void);
+extern const OFFileAttributeType *_Nonnull OFFileTypeSymbolicLinkRef(void);
+extern const OFFileAttributeType *_Nonnull OFFileTypeFIFORef(void);
+extern const OFFileAttributeType *_Nonnull OFFileTypeCharacterSpecialRef(void);
+extern const OFFileAttributeType *_Nonnull OFFileTypeBlockSpecialRef(void);
+extern const OFFileAttributeType *_Nonnull OFFileTypeSocketRef(void);
+extern const OFFileAttributeType *_Nonnull OFFileTypeUnknownRef(void);
+# define OFFileSize (*OFFileSizeRef())
+# define OFFileType (*OFFileTypeRef())
+# define OFFilePOSIXPermissions (*OFFilePOSIXPermissionsRef())
+# define OFFileOwnerAccountID (*OFFileOwnerAccountIDRef())
+# define OFFileGroupOwnerAccountID (*OFFileGroupOwnerAccountIDRef())
+# define OFFileOwnerAccountName (*OFFileOwnerAccountNameRef())
+# define OFFileGroupOwnerAccountName (*OFFileGroupOwnerAccountNameRef())
+# define OFFileLastAccessDate (*OFFileLastAccessDateRef())
+# define OFFileModificationDate (*OFFileModificationDateRef())
+# define OFFileStatusChangeDate (*OFFileStatusChangeDateRef())
+# define OFFileCreationDate (*OFFileCreationDateRef())
+# define OFFileSymbolicLinkDestination (*OFFileSymbolicLinkDestinationRef())
+# define OFFileExtendedAttributesNames (*OFFileExtendedAttributesNamesRef())
+# define OFFileAmigaProtection (*OFFileAmigaProtectionRef())
+# define OFFileAmigaComment (*OFFileAmigaCommentRef())
+# define OFFileMSDOSAttributes (*OFFileMSDOSAttributesRef())
+# define OFFileTypeRegular (*OFFileTypeRegularRef())
+# define OFFileTypeDirectory (*OFFileTypeDirectoryRef())
+# define OFFileTypeSymbolicLink (*OFFileTypeSymbolicLinkRef())
+# define OFFileTypeFIFO (*OFFileTypeFIFORef())
+# define OFFileTypeCharacterSpecial (*OFFileTypeCharacterSpecialRef())
+# define OFFileTypeBlockSpecial (*OFFileTypeBlockSpecialRef())
+# define OFFileTypeSocket (*OFFileTypeSocketRef())
+# define OFFileTypeUnknown (*OFFileTypeUnknownRef())
+#endif
 #ifdef __cplusplus
 }
 #endif
@@ -593,8 +650,6 @@ OF_SUBCLASSING_RESTRICTED
  * @param source The file, directory or symbolic link to copy
  * @param destination The destination path
  * @throw OFCopyItemFailedException Copying failed
- * @throw OFCreateDirectoryFailedException Creating a destination directory
- *					   failed
  */
 - (void)copyItemAtPath: (OFString *)source toPath: (OFString *)destination;
 #endif
@@ -612,8 +667,6 @@ OF_SUBCLASSING_RESTRICTED
  * @param source The file, directory or symbolic link to copy
  * @param destination The destination IRI
  * @throw OFCopyItemFailedException Copying failed
- * @throw OFCreateDirectoryFailedException Creating a destination directory
- *					   failed
  * @throw OFUnsupportedProtocolException No handler is registered for either of
  *					 the IRI's scheme
  */
@@ -633,13 +686,6 @@ OF_SUBCLASSING_RESTRICTED
  * @param source The item to rename
  * @param destination The new name for the item
  * @throw OFMoveItemFailedException Moving failed
- * @throw OFCopyItemFailedException Copying (to move between different devices)
- *				    failed
- * @throw OFRemoveItemFailedException Removing the source after copying to the
- *				      destination (to move between different
- *				      devices) failed
- * @throw OFCreateDirectoryFailedException Creating a destination directory
- *					   failed
  */
 - (void)moveItemAtPath: (OFString *)source toPath: (OFString *)destination;
 #endif
@@ -657,17 +703,53 @@ OF_SUBCLASSING_RESTRICTED
  * @param source The item to rename
  * @param destination The new name for the item
  * @throw OFMoveItemFailedException Moving failed
- * @throw OFCopyItemFailedException Copying (to move between different devices)
- *				    failed
- * @throw OFRemoveItemFailedException Removing the source after copying to the
- *				      destination (to move between different
- *				      devices) failed
- * @throw OFCreateDirectoryFailedException Creating a destination directory
- *					   failed
  * @throw OFUnsupportedProtocolException No handler is registered for either of
  *					 the IRI's scheme
  */
 - (void)moveItemAtIRI: (OFIRI *)source toIRI: (OFIRI *)destination;
+
+#ifdef OF_HAVE_FILES
+/**
+ * @brief Atomically replaces an item.
+ *
+ * The destination path must be a full path, which means it must include the
+ * name of the item.
+ *
+ * Directories cannot be atomically replaced.
+ *
+ * If the destination is on a different logical device or atomically replacing
+ * an item is unsupported, the destination will be removed using
+ * @ref removeItemAtPath: and the source moved to the destination using
+ * @ref moveItemAtIRI:toIRI:.
+ *
+ * @param destination The item to replace
+ * @param source The item to replace the item with
+ * @throw OFReplaceItemFailedException Replacing failed
+ */
+- (void)replaceItemAtPath: (OFString *)destination
+	   withItemAtPath: (OFString *)source;
+#endif
+
+/**
+ * @brief Atomically replaces an item.
+ *
+ * The destination IRI must have a full path, which means it must include the
+ * name of the item.
+ *
+ * Directories cannot be atomically replaced.
+ *
+ * If the destination is on a different logical device, uses a different scheme
+ * or atomically replacing an item is unsupported, the destination will be
+ * removed using @ref removeItemAtPath: and the source moved to the destination
+ * using @ref moveItemAtIRI:toIRI:.
+ *
+ * @param destination The item to replace
+ * @param source The item to replace the item with
+ * @throw OFReplaceItemFailedException Replacing failed
+ * @throw OFUnsupportedProtocolException No handler is registered for either of
+ *					 the IRI's scheme
+ */
+- (void)replaceItemAtIRI: (OFIRI *)destination withItemAtIRI: (OFIRI *)source;
 
 #ifdef OF_HAVE_FILES
 /**

@@ -29,6 +29,7 @@
 #import "OFArray.h"
 #import "OFData.h"
 #import "OFNull.h"
+#import "OFSet.h"
 #import "OFSocket.h"
 #import "OFSocket+Private.h"
 
@@ -133,9 +134,20 @@ removeObject(OFPollKernelEventObserver *self, id object, int fd, short events)
 
 - (void)addObjectForWriting: (id <OFReadyForWritingObserving>)object
 {
-	addObject(self, object, object.fileDescriptorForWriting, POLLOUT);
+	if (![_connectObjects containsObject: (id)object])
+		addObject(self, object, object.fileDescriptorForWriting,
+		    POLLOUT);
 
 	[super addObjectForWriting: object];
+}
+
+- (void)addObjectForConnecting: (id <OFReadyForConnectingObserving>)object
+{
+	if (![_writeObjects containsObject: (id)object])
+		addObject(self, object, object.fileDescriptorForConnecting,
+		    POLLOUT);
+
+	[super addObjectForConnecting: object];
 }
 
 - (void)removeObjectForReading: (id <OFReadyForReadingObserving>)object
@@ -147,26 +159,38 @@ removeObject(OFPollKernelEventObserver *self, id object, int fd, short events)
 
 - (void)removeObjectForWriting: (id <OFReadyForWritingObserving>)object
 {
-	removeObject(self, object, object.fileDescriptorForWriting, POLLOUT);
+	if (![_connectObjects containsObject: (id)object])
+		removeObject(self, object, object.fileDescriptorForWriting,
+		    POLLOUT);
 
 	[super removeObjectForWriting: object];
 }
 
+- (void)removeObjectForConnecting: (id <OFReadyForConnectingObserving>)object
+{
+	if (![_writeObjects containsObject: (id)object])
+		removeObject(self, object, object.fileDescriptorForConnecting,
+		    POLLOUT);
+
+	[super removeObjectForConnecting: object];
+}
+
 - (void)observeForTimeInterval: (OFTimeInterval)timeInterval
 {
-	void *pool;
-	struct pollfd *FDs;
-	OFArray *objects;
-	size_t nFDs;
-
 	if ([self processReadBuffers])
 		return;
 
-	pool = objc_autoreleasePoolPush();
+	if (timeInterval < 0.0)
+		timeInterval = 0.0;
+	if (timeInterval * 1000.0 > INT_MAX &&  timeInterval != 64060588800.0)
+		timeInterval = INT_MAX / 1000.0;
 
-	FDs = [objc_autorelease([_FDs mutableCopy]) mutableItems];
-	objects = objc_autorelease([_objects copy]);
-	nFDs = _FDs.count;
+	void *pool = objc_autoreleasePoolPush();
+
+	struct pollfd *FDs =
+	    [objc_autorelease([_FDs mutableCopy]) mutableItems];
+	OFArray *objects = objc_autorelease([_objects copy]);
+	size_t nFDs = _FDs.count;
 
 	OFAssert(objects.count == nFDs);
 
@@ -176,7 +200,8 @@ removeObject(OFPollKernelEventObserver *self, id object, int fd, short events)
 #endif
 
 	while (poll(FDs, (nfds_t)nFDs,
-	    (int)(timeInterval != -1 ? timeInterval * 1000 : -1)) < 0) {
+	    (timeInterval != 64060588800.0 ? (int)(timeInterval * 1000.0) :
+	    -1)) < 0) {
 		int errNo = _OFSocketErrNo();
 
 		if (errNo != EINTR)
@@ -186,12 +211,35 @@ removeObject(OFPollKernelEventObserver *self, id object, int fd, short events)
 	}
 
 	for (size_t i = 0; i < nFDs; i++) {
-		if (FDs[i].revents & POLLIN) {
-			void *pool2;
+		if (FDs[i].revents & (POLLERR | POLLHUP)) {
+			void *pool2 = objc_autoreleasePoolPush();
+			id object = [objects objectAtIndex: i];
 
+			if ([_readObjects containsObject: object] &&
+			    [_delegate respondsToSelector:
+			    @selector(objectIsReadyForReading:)])
+				[_delegate objectIsReadyForReading: object];
+
+			if ([_connectObjects containsObject: object]) {
+				if ([_delegate respondsToSelector:
+				    @selector(objectIsReadyForWriting:)])
+					[_delegate
+					    objectIsReadyForConnecting: object];
+			} else {
+				if ([_delegate respondsToSelector:
+				    @selector(objectIsReadyForWriting:)])
+					[_delegate
+					    objectIsReadyForWriting: object];
+			}
+
+			objc_autoreleasePoolPop(pool2);
+
+			continue;
+		}
+
+		if (FDs[i].revents & POLLIN) {
 			if (FDs[i].fd == _cancelFD[0]) {
 				char buffer;
-
 #ifdef OF_HAVE_PIPE
 				OFEnsure(read(_cancelFD[0], &buffer, 1) == 1);
 #else
@@ -203,7 +251,7 @@ removeObject(OFPollKernelEventObserver *self, id object, int fd, short events)
 				continue;
 			}
 
-			pool2 = objc_autoreleasePoolPush();
+			void *pool2 = objc_autoreleasePoolPush();
 
 			if ([_delegate respondsToSelector:
 			    @selector(objectIsReadyForReading:)])
@@ -213,13 +261,21 @@ removeObject(OFPollKernelEventObserver *self, id object, int fd, short events)
 			objc_autoreleasePoolPop(pool2);
 		}
 
-		if (FDs[i].revents & (POLLOUT | POLLHUP)) {
+		if (FDs[i].revents & POLLOUT) {
 			void *pool2 = objc_autoreleasePoolPush();
+			id object = [objects objectAtIndex: i];
 
-			if ([_delegate respondsToSelector:
-			    @selector(objectIsReadyForWriting:)])
-				[_delegate objectIsReadyForWriting:
-				    [objects objectAtIndex: i]];
+			if ([_connectObjects containsObject: object]) {
+				if ([_delegate respondsToSelector:
+				    @selector(objectIsReadyForWriting:)])
+					[_delegate
+					    objectIsReadyForConnecting: object];
+			} else {
+				if ([_delegate respondsToSelector:
+				    @selector(objectIsReadyForWriting:)])
+					[_delegate
+					    objectIsReadyForWriting: object];
+			}
 
 			objc_autoreleasePoolPop(pool2);
 		}

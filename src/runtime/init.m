@@ -22,29 +22,39 @@
 #import "ObjFWRT.h"
 #import "private.h"
 
+#ifdef OF_WINDOWS
+# include <windows.h>
+const PIMAGE_TLS_CALLBACK __dyn_tls_init_callback __attribute__((__common__));
+#endif
+
 void
 __objc_exec_class(struct objc_module *module)
 {
 	_objc_globalMutex_lock();
+	@try {
+		_objc_registerAllSelectors(module->symtab);
+		_objc_registerAllClasses(module->symtab);
+		_objc_registerAllCategories(module->symtab);
+		_objc_initStaticInstances(module->symtab);
 
-	_objc_registerAllSelectors(module->symtab);
-	_objc_registerAllClasses(module->symtab);
-	_objc_registerAllCategories(module->symtab);
-	_objc_initStaticInstances(module->symtab);
-
-	_objc_globalMutex_unlock();
+		_objc_processClassLoadQueue();
+		_objc_processCategoryLoadQueue();
+	} @finally {
+		_objc_globalMutex_unlock();
+	}
 }
 
 void
 objc_deinit(void)
 {
 	_objc_globalMutex_lock();
-
-	_objc_unregisterAllCategories();
-	_objc_unregisterAllClasses();
-	_objc_unregisterAllSelectors();
-	_objc_forgetPendingStaticInstances();
-	_objc_dtable_cleanup();
-
-	_objc_globalMutex_unlock();
+	@try {
+		_objc_unregisterAllCategories();
+		_objc_unregisterAllClasses();
+		_objc_unregisterAllSelectors();
+		_objc_forgetPendingStaticInstances();
+		_objc_dtable_cleanup();
+	} @finally {
+		_objc_globalMutex_unlock();
+	}
 }

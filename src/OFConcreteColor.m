@@ -19,7 +19,11 @@
 
 #include "config.h"
 
+#include <math.h>
+
 #import "OFConcreteColor.h"
+
+#import "OFInvalidArgumentException.h"
 
 @implementation OFConcreteColor
 - (instancetype)initWithRed: (float)red
@@ -31,6 +35,11 @@
 	self = [super init];
 
 	@try {
+		if (isnan(red) || isinf(red) || isnan(green) || isinf(green) ||
+		    isnan(blue) || isinf(blue) || isnan(alpha) ||
+		    isinf(alpha) || colorSpace == nil)
+			@throw [OFInvalidArgumentException exception];
+
 		_red = red;
 		_green = green;
 		_blue = blue;

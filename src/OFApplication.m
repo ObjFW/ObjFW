@@ -52,9 +52,15 @@
 #import "OFThread.h"
 
 #import "OFActivateSandboxFailedException.h"
+#import "OFInitializationFailedException.h"
 #import "OFInvalidArgumentException.h"
 #import "OFOutOfMemoryException.h"
 #import "OFOutOfRangeException.h"
+
+#ifdef OF_COMPILING_AMIGA_LIBRARY
+# import "amiga-library.h"
+extern struct Library *ObjFWBase;
+#endif
 
 #if defined(OF_MACOS)
 # include <crt_externs.h>
@@ -100,6 +106,9 @@ const OFNotificationName OFApplicationWillTerminateNotification =
 static OFApplication *app = nil;
 
 static void
+#ifdef OF_COMPILING_AMIGA_LIBRARY
+__saveds
+#endif
 atexitHandler(void)
 {
 	id <OFApplicationDelegate> delegate = app.delegate;
@@ -128,22 +137,48 @@ OFApplicationMain(int *argc, char **argv[], id <OFApplicationDelegate> delegate)
 	app = [[OFApplication alloc] of_init];
 
 #ifdef OF_WINDOWS
-	if ([OFSystemInfo isWindowsNT]) {
-		extern void __wgetmainargs(int *, wchar_t ***, wchar_t ***, int,
-		    int *);
-		extern int _CRT_glob;
-		wchar_t **wargv, **wenvp;
-		int wargc, si = 0;
+# ifndef _UCRT
+	HMODULE msvcrt = LoadLibraryA("msvcrt.dll");
+	@try {
+# endif
+		void (*__wgetmainargsFuncPtr)(int *, wchar_t ***, wchar_t ***,
+		    int, int *) = NULL;
 
-		__wgetmainargs(&wargc, &wargv, &wenvp, _CRT_glob, &si);
+# ifndef _UCRT
+		if (msvcrt != NULL)
+			__wgetmainargsFuncPtr = (void (*)(int *, wchar_t ***,
+			    wchar_t ***, int, int *))
+			    GetProcAddress(msvcrt, "__wgetmainargs");
+# else
+		extern void __wgetmainargs(int *, wchar_t ***, wchar_t ***,
+		    int, int *);
+		__wgetmainargsFuncPtr = &__wgetmainargs;
+# endif
 
-		[app of_setArgumentCount: argc
-		       andArgumentValues: argv
-		    andWideArgumentCount: wargc
-		   andWideArgumentValues: wargv];
-	} else
+		if (__wgetmainargsFuncPtr != NULL &&
+		    [OFSystemInfo isWindowsNT]) {
+			extern int _CRT_glob;
+			wchar_t **wargv, **wenvp;
+			int wargc, si = 0;
+
+			__wgetmainargsFuncPtr(&wargc, &wargv, &wenvp, _CRT_glob,
+			    &si);
+
+			[app of_setArgumentCount: argc
+			       andArgumentValues: argv
+			    andWideArgumentCount: wargc
+			   andWideArgumentValues: wargv];
+		} else
+			[app of_setArgumentCount: argc andArgumentValues: argv];
+# ifndef _UCRT
+	} @finally {
+		if (msvcrt != NULL)
+			FreeLibrary(msvcrt);
+	}
+# endif
+#else
+	[app of_setArgumentCount: argc andArgumentValues: argv];
 #endif
-		[app of_setArgumentCount: argc andArgumentValues: argv];
 
 	app.delegate = delegate;
 
@@ -252,7 +287,24 @@ SIGNAL_HANDLER(SIGUSR2)
 	@try {
 		_environment = [[OFMutableDictionary alloc] init];
 
+#ifdef OF_COMPILING_AMIGA_LIBRARY
+		size_t trampolineSize = objc_libraryTrampolineSize();
+		uint32_t *trampoline = malloc(
+		    trampolineSize * sizeof(uint32_t));
+
+		if (trampoline == NULL)
+			@throw [OFInitializationFailedException
+			    exceptionWithClass: self.class];
+
+		objc_createLibraryTrampoline(trampoline, (IMP)atexitHandler,
+		    ObjFWBase);
+		CacheFlushDataInstArea(trampoline,
+		    trampolineSize * sizeof(uint32_t));
+
+		atexit((void (*)(void))(uintptr_t)trampoline);
+#else
 		atexit(atexitHandler);
+#endif
 
 #if defined(OF_WINDOWS)
 		if ([OFSystemInfo isWindowsNT]) {
@@ -283,6 +335,7 @@ SIGNAL_HANDLER(SIGUSR2)
 				if (pos == OFNotFound) {
 					OFLog(@"Warning: Invalid environment "
 					    "variable: %@", tmp);
+					objc_autoreleasePoolPop(pool);
 					continue;
 				}
 
@@ -324,6 +377,7 @@ SIGNAL_HANDLER(SIGUSR2)
 				if (pos == OFNotFound) {
 					OFLog(@"Warning: Invalid environment "
 					    "variable: %@", tmp);
+					objc_autoreleasePoolPop(pool);
 					continue;
 				}
 
@@ -417,6 +471,7 @@ SIGNAL_HANDLER(SIGUSR2)
 				if ((sep = strchr(*env, '=')) == NULL) {
 					OFLog(@"Warning: Invalid environment "
 					    "variable: %s", *env);
+					objc_autoreleasePoolPop(pool);
 					continue;
 				}
 
@@ -664,17 +719,17 @@ SIGNAL_HANDLER(SIGUSR2)
 	void *pool = objc_autoreleasePoolPush();
 	OFStringEncoding encoding = [OFLocale encoding];
 	OFArray OF_GENERIC(OFSandboxUnveilPath) *unveiledPaths;
-	size_t unveiledPathsCount;
+	size_t unveiledPathCount;
 	const char *promises;
 
 	if (_activeSandbox != nil && sandbox != _activeSandbox)
 		@throw [OFInvalidArgumentException exception];
 
 	unveiledPaths = sandbox.unveiledPaths;
-	unveiledPathsCount = unveiledPaths.count;
+	unveiledPathCount = unveiledPaths.count;
 
 	for (size_t i = sandbox->_unveiledPathsIndex;
-	    i < unveiledPathsCount; i++) {
+	    i < unveiledPathCount; i++) {
 		OFSandboxUnveilPath unveiledPath =
 		    [unveiledPaths objectAtIndex: i];
 		OFString *path = unveiledPath.firstObject;
@@ -683,11 +738,14 @@ SIGNAL_HANDLER(SIGUSR2)
 		if (path == nil || permissions == nil)
 			@throw [OFInvalidArgumentException exception];
 
-		unveil([path cStringWithEncoding: encoding],
-		    [permissions cStringWithEncoding: encoding]);
+		if (unveil([path cStringWithEncoding: encoding],
+		    [permissions cStringWithEncoding: encoding]) != 0)
+			@throw [OFActivateSandboxFailedException
+				exceptionWithSandbox: sandbox
+					       errNo: errno];
 	}
 
-	sandbox->_unveiledPathsIndex = unveiledPathsCount;
+	sandbox->_unveiledPathsIndex = unveiledPathCount;
 
 	promises = [sandbox.pledgeString cStringWithEncoding: encoding];
 

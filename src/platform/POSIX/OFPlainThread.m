@@ -38,7 +38,7 @@ static int minPrio = 0, maxPrio = 0, normalPrio = 0;
 struct ThreadContext {
 	void (*function)(id object);
 	id object;
-	const char *name;
+	char *name;
 };
 
 /*
@@ -52,20 +52,26 @@ OF_CONSTRUCTOR()
 	if (pthread_attr_init(&attr) == 0) {
 #ifdef HAVE_PTHREAD_ATTR_GETSCHEDPOLICY
 		int policy;
-#endif
-		struct sched_param param;
-
-#ifdef HAVE_PTHREAD_ATTR_GETSCHEDPOLICY
 		if (pthread_attr_getschedpolicy(&attr, &policy) == 0) {
-			minPrio = sched_get_priority_min(policy);
-			maxPrio = sched_get_priority_max(policy);
+			bool error = false;
 
-			if (minPrio == -1 || maxPrio == -1)
+			errno = 0;
+			minPrio = sched_get_priority_min(policy);
+			if (minPrio == -1 && errno != 0)
+				error = true;
+
+			errno = 0;
+			maxPrio = sched_get_priority_max(policy);
+			if (maxPrio == -1 && errno != 0)
+				error = true;
+
+			if (error)
 				minPrio = maxPrio = 0;
 		}
 #endif
 
-		if (pthread_attr_getschedparam(&attr, &param) != 0)
+		struct sched_param param;
+		if (pthread_attr_getschedparam(&attr, &param) == 0)
 			normalPrio = param.sched_priority;
 		else
 			minPrio = maxPrio = 0;
@@ -79,8 +85,10 @@ functionWrapper(void *data)
 {
 	struct ThreadContext *ctx = data;
 
-	if (ctx->name != NULL)
+	if (ctx->name != NULL) {
 		OFSetThreadName(ctx->name);
+		free(ctx->name);
+	}
 
 	pthread_cleanup_push(free, data);
 
@@ -118,9 +126,9 @@ OFPlainThreadNew(OFPlainThread *thread, const char *name, void (*function)(id),
     id object, const OFPlainThreadAttributes *attr)
 {
 	int error = 0;
-	pthread_attr_t POSIXAttr;
-	bool POSIXAttrAvailable = true;
 
+	bool POSIXAttrAvailable = true;
+	pthread_attr_t POSIXAttr;
 	if ((error = pthread_attr_init(&POSIXAttr)) != 0) {
 		if (error == ENOSYS)
 			POSIXAttrAvailable = false;
@@ -129,13 +137,8 @@ OFPlainThreadNew(OFPlainThread *thread, const char *name, void (*function)(id),
 	}
 
 	@try {
-		struct ThreadContext *ctx;
 
 		if (attr != NULL && POSIXAttrAvailable) {
-#ifndef OF_HPUX
-			struct sched_param param;
-#endif
-
 			if (attr->priority < -1 || attr->priority > 1)
 				return EINVAL;
 
@@ -146,6 +149,7 @@ OFPlainThreadNew(OFPlainThread *thread, const char *name, void (*function)(id),
 				return error;
 # endif
 
+			struct sched_param param;
 			if ((error = pthread_attr_getschedparam(&POSIXAttr,
 			    &param)) != 0)
 				return error;
@@ -170,16 +174,26 @@ OFPlainThreadNew(OFPlainThread *thread, const char *name, void (*function)(id),
 			}
 		}
 
-		if ((ctx = malloc(sizeof(*ctx))) == NULL)
+		struct ThreadContext *ctx = malloc(sizeof(*ctx));
+		if (ctx == NULL)
 			return ENOMEM;
 
 		ctx->function = function;
 		ctx->object = object;
-		ctx->name = name;
 
-		error = pthread_create(thread,
+		if (name != NULL) {
+			size_t length = strlen(name) + 1;
+			if ((ctx->name = malloc(length)) != NULL)
+				OFCopyMemory(ctx->name, name, length);
+		} else
+			ctx->name = NULL;
+
+		if ((error = pthread_create(thread,
 		    (POSIXAttrAvailable ? &POSIXAttr : NULL), functionWrapper,
-		    ctx);
+		    ctx)) != 0) {
+			free(ctx->name);
+			free(ctx);
+		}
 	} @finally {
 		if (POSIXAttrAvailable)
 			pthread_attr_destroy(&POSIXAttr);

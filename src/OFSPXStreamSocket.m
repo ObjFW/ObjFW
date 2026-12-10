@@ -21,16 +21,23 @@
 
 #include <errno.h>
 
+#ifdef HAVE_FCNTL_H
+# include <fcntl.h>
+#endif
+
 #import "OFSPXStreamSocket.h"
 #import "OFRunLoop.h"
 #import "OFRunLoop+Private.h"
 #import "OFSocket.h"
 #import "OFSocket+Private.h"
+#import "OFSystemInfo.h"
 
 #import "OFAlreadyOpenException.h"
 #import "OFBindIPXSocketFailedException.h"
 #import "OFConnectSPXSocketFailedException.h"
 #import "OFNotOpenException.h"
+#import "OFOutOfRangeException.h"
+#import "OFReadFailedException.h"
 
 #ifndef NSPROTO_SPX
 # define NSPROTO_SPX 0
@@ -85,7 +92,7 @@ OF_DIRECT_MEMBERS
 	@try {
 		_socket = objc_retain(sock);
 		_network = network;
-		memcpy(_node, node, IPX_NODE_LEN);
+		OFCopyMemory(_node, node, IPX_NODE_LEN);
 		_port = port;
 #ifdef OF_HAVE_BLOCKS
 		_handler = [handler copy];
@@ -228,6 +235,45 @@ inform_delegate:
 {
 	closesocket(_socket);
 	_socket = OFInvalidSocketHandle;
+}
+
+#ifdef OF_WINDOWS
+- (size_t)lowlevelReadIntoBuffer: (void *)buffer length: (size_t)length
+{
+	size_t ret;
+	@try {
+		ret = [super lowlevelReadIntoBuffer: buffer length: length];
+	} @catch (OFReadFailedException *e) {
+		if (![OFSystemInfo isWindowsNT] && e.errNo == ECONNRESET) {
+			/*
+			 * Windows 9x reports a cleanly closed SPX connection
+			 * as a read error with ECONNRESET instead of a
+			 * zero-length read.
+			 */
+			_atEndOfStream = true;
+			return 0;
+		}
+
+		@throw e;
+	}
+
+	return ret;
+}
+#endif
+
+- (int)fileDescriptorForConnecting
+{
+#ifndef OF_WINDOWS
+	return _socket;
+#else
+	if (_socket == OFInvalidSocketHandle)
+		return -1;
+
+	if (_socket > INT_MAX)
+		@throw [OFOutOfRangeException exception];
+
+	return (int)_socket;
+#endif
 }
 
 - (void)connectToNetwork: (uint32_t)network
@@ -406,7 +452,7 @@ inform_delegate:
 				   errNo: errNo];
 	}
 
-	memset(&address, 0, sizeof(address));
+	OFFillMemory(&address, 0, sizeof(address));
 	address.family = OFSocketAddressFamilyIPX;
 	address.length = (socklen_t)sizeof(address.sockaddr);
 

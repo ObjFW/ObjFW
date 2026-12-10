@@ -129,6 +129,18 @@ _OFReadPixelInt8(const void *pixels, OFPixelFormat format, size_t x, size_t y,
 }
 
 static OF_INLINE void
+_OFReadRGB565Pixel(const uint16_t *pixels, size_t x, size_t y, size_t width,
+    float *red, float *green, float *blue, float *alpha)
+{
+	uint16_t value = pixels[x + y * width];
+
+	*red   = ((value & 0xF800) >> 11) / 31.0f;
+	*green = ((value & 0x07E0) >>  5) / 63.0f;
+	*blue  = (value & 0x001F) / 31.0f;
+	*alpha = 1.0f;
+}
+
+static OF_INLINE void
 _OFReadRGBA16161616FPPixel(const OFFloat16 *pixels, size_t x, size_t y,
     size_t width, float *red, float *green, float *blue, float *alpha)
 {
@@ -155,6 +167,10 @@ _OFReadPixel(const void *pixels, OFPixelFormat format, size_t x, size_t y,
 	uint8_t redInt8 = 0, greenInt8 = 0, blueInt8 = 0, alphaInt8 = 0;
 
 	switch (format) {
+	case OFPixelFormatRGB565:
+		_OFReadRGB565Pixel(pixels, x, y, width, red, green, blue,
+		    alpha);
+		return true;
 	case OFPixelFormatRGBA16161616FP:
 		_OFReadRGBA16161616FPPixel(pixels, x, y, width, red, green,
 		    blue, alpha);
@@ -264,28 +280,32 @@ static OF_INLINE void
 _OFWriteRGBA8888Pixel(uint32_t *pixels, size_t x, size_t y, size_t width,
     uint8_t red, uint8_t green, uint8_t blue, uint8_t alpha)
 {
-	pixels[x + y * width] = red << 24 | green << 16 | blue << 8 | alpha;
+	pixels[x + y * width] = (uint32_t)red << 24 | (uint32_t)green << 16 |
+	    (uint32_t)blue << 8 | alpha;
 }
 
 static OF_INLINE void
 _OFWriteARGB8888Pixel(uint32_t *pixels, size_t x, size_t y, size_t width,
     uint8_t red, uint8_t green, uint8_t blue, uint8_t alpha)
 {
-	pixels[x + y * width] = alpha << 24 | red << 16 | green << 8 | blue;
+	pixels[x + y * width] = (uint32_t)alpha << 24 | (uint32_t)red << 16 |
+	    (uint32_t)green << 8 | blue;
 }
 
 static OF_INLINE void
 _OFWriteABGR8888Pixel(uint32_t *pixels, size_t x, size_t y, size_t width,
     uint8_t red, uint8_t green, uint8_t blue, uint8_t alpha)
 {
-	pixels[x + y * width] = alpha << 24 | blue << 16 | green << 8 | red;
+	pixels[x + y * width] = (uint32_t)alpha << 24 | (uint32_t)blue << 16 |
+	    (uint32_t)green << 8 | red;
 }
 
 static OF_INLINE void
 _OFWriteBGRA8888Pixel(uint32_t *pixels, size_t x, size_t y, size_t width,
     uint8_t red, uint8_t green, uint8_t blue, uint8_t alpha)
 {
-	pixels[x + y * width] = blue << 24 | green << 16 | red << 8 | alpha;
+	pixels[x + y * width] = (uint32_t)blue << 24 | (uint32_t)green << 16 |
+	    (uint32_t)red << 8 | alpha;
 }
 
 static OF_INLINE bool
@@ -323,6 +343,35 @@ _OFWritePixelInt8(void *pixels, OFPixelFormat format, size_t x, size_t y,
 }
 
 static OF_INLINE void
+_OFWriteRGB565Pixel(uint16_t *pixels, size_t x, size_t y, size_t width,
+    float red, float green, float blue, float alpha)
+{
+	uint8_t redInt, greenInt, blueInt;
+
+	if OF_UNLIKELY (red > 1.0f)
+		red = 1.0f;
+	else if OF_UNLIKELY (red < 0.0f)
+		red = 0.0f;
+	if OF_UNLIKELY (green > 1.0f)
+		green = 1.0f;
+	else if OF_UNLIKELY (green < 0.0f)
+		green = 0.0f;
+	if OF_UNLIKELY (blue > 1.0f)
+		blue = 1.0f;
+	else if OF_UNLIKELY (blue < 0.0f)
+		blue = 0.0f;
+	if OF_UNLIKELY (alpha > 1.0f)
+		alpha = 1.0f;
+
+	redInt = roundf(red * 31.0f);
+	greenInt = roundf(green * 63.0f);
+	blueInt = roundf(blue * 31.0f);
+
+	pixels[x + y * width] = (uint16_t)redInt << 11 |
+	    (uint16_t)greenInt << 5 | blueInt;
+}
+
+static OF_INLINE void
 _OFWriteRGBA16161616FPPixel(OFFloat16 *pixels, size_t x, size_t y, size_t width,
     float red, float green, float blue, float alpha)
 {
@@ -347,6 +396,10 @@ _OFWritePixel(void *pixels, OFPixelFormat format, size_t x, size_t y,
     size_t width, float red, float green, float blue, float alpha)
 {
 	switch (format) {
+	case OFPixelFormatRGB565:
+		_OFWriteRGB565Pixel(pixels, x, y, width, red, green, blue,
+		    alpha);
+		return true;
 	case OFPixelFormatRGBA16161616FP:
 		_OFWriteRGBA16161616FPPixel(pixels, x, y, width, red, green,
 		    blue, alpha);

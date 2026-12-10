@@ -122,22 +122,21 @@ isSubclassOfClass(Class class, Class superclass)
 - (OFMutableSet OF_GENERIC(Class) *)testClasses
 {
 	Class *classes;
-	int classesCount;
+	int classCount;
 	OFMutableSet *testClasses;
 
-	classesCount = objc_getClassList(NULL, 0);
-	if (classesCount < 1)
+	classCount = objc_getClassList(NULL, 0);
+	if (classCount < 1)
 		return nil;
 
-	classes = OFAllocMemory(classesCount, sizeof(Class));
+	classes = OFAllocMemory(classCount, sizeof(Class));
 	@try {
-		if ((int)objc_getClassList(classes, classesCount) !=
-		    classesCount)
+		if ((int)objc_getClassList(classes, classCount) != classCount)
 			return nil;
 
 		testClasses = [OFMutableSet set];
 
-		for (int i = 0; i < classesCount; i++) {
+		for (int i = 0; i < classCount; i++) {
 			/*
 			 * Make sure the class is initialized.
 			 * Required for the ObjFW runtime, as otherwise
@@ -169,8 +168,12 @@ isSubclassOfClass(Class class, Class superclass)
 	Method *methods = class_copyMethodList(class, NULL);
 	OFMutableSet *tests;
 
-	if (methods == NULL)
+	if (methods == NULL) {
+		if (class_getSuperclass(class) != Nil)
+			return [self testsInClass: class_getSuperclass(class)];
+
 		return nil;
+	}
 
 	@try {
 		tests = [OFMutableSet set];
@@ -406,7 +409,7 @@ isSubclassOfClass(Class class, Class superclass)
 		OFArray *summary;
 
 		OFStdOut.foregroundColor = [OFColor teal];
-		[OFStdOut writeFormat: @"Running ", class];
+		[OFStdOut writeString: @"Running "];
 		OFStdOut.bold = true;
 		OFStdOut.foregroundColor = [OFColor aqua];
 		[OFStdOut writeFormat: @"%@\n", class];
@@ -597,6 +600,6 @@ isSubclassOfClass(Class class, Class superclass)
 	consoleExit(NULL);
 #endif
 
-	[OFApplication terminateWithStatus: (int)numFailed];
+	[OFApplication terminateWithStatus: (numFailed > 0)];
 }
 @end

@@ -1,17 +1,20 @@
-AC_INIT(ObjFW, 1.5-dev, js@nil.im, objfw, https://objfw.nil.im/)
+AC_INIT(ObjFW, 1.6-dev, js@nil.im, objfw, https://objfw.nil.im)
 AC_CONFIG_SRCDIR(src)
 AC_CONFIG_AUX_DIR(build-aux)
 AC_CONFIG_MACRO_DIR(build-aux/m4)
 
 objfw_version_major=1
-objfw_version_minor=5
+objfw_version_minor=6
+objfw_version_revision=0
 AC_DEFINE_UNQUOTED(OBJFW_VERSION_MAJOR, $objfw_version_major,
 	[The major version of ObjFW])
 AC_DEFINE_UNQUOTED(OBJFW_VERSION_MINOR, $objfw_version_minor,
 	[The minor version of ObjFW])
-dnl This may only be set to 1.5 once 1.5 is released
-AC_SUBST(BUNDLE_VERSION, 1.4.0)
-AC_SUBST(BUNDLE_SHORT_VERSION, 1.4)
+AC_DEFINE_UNQUOTED(OBJFW_VERSION_REVISION, $objfw_version_revision,
+	[The version revision of ObjFW])
+dnl This may only be set to 1.6 once 1.6 is released
+AC_SUBST(BUNDLE_VERSION, 1.5.0)
+AC_SUBST(BUNDLE_SHORT_VERSION, 1.5)
 
 for i in configure.ac build-aux/m4/*; do
 	AS_IF([test $i -nt configure], [
@@ -84,12 +87,15 @@ powerpc-*-amigaos*)
 	supports_amiga_lib="yes"
 
 	AS_IF([test x"$enable_amiga_lib" != x"no"], [
+		AC_SUBST(OBJFW_AMIGA_LIB, objfw.library)
 		AC_SUBST(OBJFWRT_AMIGA_LIB, objfwrt.library)
+		AC_SUBST(OBJFWHID_AMIGA_LIB, objfwhid.library)
 		t="-mresident32 -ffreestanding -noixemul"
-		AC_SUBST(AMIGA_LIB_CFLAGS, $t)
+		AC_SUBST(AMIGA_LIB_CFLAGS, "$AMIGA_LIB_CFLAGS $t")
 		t="-mresident32 -nostartfiles -nodefaultlibs -noixemul"
-		t="$t -laboxstubs -labox -lmath -ldebug -lc"
-		AC_SUBST(AMIGA_LIB_LDFLAGS, $t)
+		AC_SUBST(AMIGA_LIB_LDFLAGS, "$AMIGA_LIB_LDFLAGS $t")
+		t="-laboxstubs -labox -lgcc -ldebug -lc"
+		AC_SUBST(AMIGA_LIB_LIBS, "$AMIGA_LIB_LIBS $t")
 	])
 
 	AC_SUBST(LIBBASES_M, libbases.m)
@@ -380,16 +386,12 @@ case "$OBJC" in
 	;;
 esac
 
-AX_CHECK_COMPILER_FLAGS(-std=gnu11, [
-	OBJCFLAGS="$OBJCFLAGS -std=gnu11"
-], [
-	AX_CHECK_COMPILER_FLAGS(-std=gnu1x, [
-		OBJCFLAGS="$OBJCFLAGS -std=gnu1x"
-	], [
-		AX_CHECK_COMPILER_FLAGS(-std=gnu99,
-			[OBJCFLAGS="$OBJCFLAGS -std=gnu99"])
+for std in gnu23 gnu2x gnu17 gnu11 gnu1x gnu99; do
+	AX_CHECK_COMPILER_FLAGS(-std=$std, [
+		OBJCFLAGS="$OBJCFLAGS -std=$std"
+		break
 	])
-])
+done
 
 AX_CHECK_COMPILER_FLAGS(-pipe, [OBJCFLAGS="$OBJCFLAGS -pipe"])
 AX_CHECK_COMPILER_FLAGS(-fno-common, [OBJCFLAGS="$OBJCFLAGS -fno-common"])
@@ -501,7 +503,6 @@ AS_IF([test x"$enable_shared" != x"no"], [
 	AC_SUBST(OBJFW_SHARED_LIB, '${LIB_PREFIX}objfw${LIB_SUFFIX}')
 	AC_SUBST(EXCEPTIONS_LIB_A, "exceptions.lib.a")
 	AC_SUBST(FORWARDING_LIB_A, "forwarding.lib.a")
-	AC_SUBST(LOOKUP_ASM_LIB_A, "lookup-asm.lib.a")
 
 	AC_SUBST(OBJFWHID_SHARED_LIB, '${LIB_PREFIX}objfwhid${LIB_SUFFIX}')
 
@@ -516,12 +517,30 @@ AS_IF([test x"$enable_shared" != x"no"], [
 	], [
 		AC_SUBST(TESTPLUGIN_PLUGIN, 'TestPlugin${PLUGIN_SUFFIX}')
 	])
+
+	AC_SUBST(OBJFW_LIB, "-lobjfw")
+	AC_SUBST(OBJFW_HID_LIB, "-lobjfwhid")
 ], [
-	AC_DEFINE(OF_NO_SHARED, 1, [Whether no shared library was built])
-	AC_SUBST(LIBOBJFW_DEP, "../src/libobjfw.a")
-	AC_SUBST(LIBOBJFW_DEP_LVL2, "../../src/libobjfw.a")
-	AC_SUBST(LIBOBJFWHID_DEP, "../src/hid/libobjfwhid.a")
-	AC_SUBST(LIBOBJFWHID_DEP_LVL2, "../../src/hid/libobjfwhid.a")
+	AS_IF([test x"$enable_amiga_lib" != x"no"], [
+		AC_SUBST(OBJFW_LIB, "-lobjfw.library")
+		AC_SUBST(OBJFW_HID_LIB, "-lobjfwhid.library")
+		AC_SUBST(LIBOBJFW_DEP, "../src/linklib/libobjfw.library.a")
+		AC_SUBST(LIBOBJFW_DEP_LVL2,
+			"../../src/linklib/libobjfw.library.a")
+		AC_SUBST(LIBOBJFWHID_DEP,
+			"../src/hid/linklib/libobjfwhid.library.a")
+		AC_SUBST(LIBOBJFWHID_DEP_LVL2,
+			"../../src/hid/libobjfwhid.library.a")
+	], [
+		AC_SUBST(OBJFW_LIB, "-lobjfw")
+		AC_SUBST(OBJFW_HID_LIB, "-lobjfwhid")
+		AC_SUBST(LIBOBJFW_DEP, "../src/libobjfw.a")
+		AC_SUBST(LIBOBJFW_DEP_LVL2, "../../src/libobjfw.a")
+		AC_SUBST(LIBOBJFWHID_DEP, "../src/hid/libobjfwhid.a")
+		AC_SUBST(LIBOBJFWHID_DEP_LVL2, "../../src/hid/libobjfwhid.a")
+
+		AC_DEFINE(OF_NO_SHARED, 1, [Whether no shared library is built])
+	])
 ])
 
 AS_IF([test x"$build_framework" = x"yes"], [
@@ -530,9 +549,14 @@ AS_IF([test x"$build_framework" = x"yes"], [
 	TESTS_LIBS="-F../src/hid -F../src/bridge $TESTS_LIBS"
 	TESTS_LIBS="-F../src -F../src/runtime $TESTS_LIBS"
 ], [
-	TESTS_LIBS="-lobjfw \${RUNTIME_LIBS} $TESTS_LIBS"
-	TESTS_LIBS="-lobjfwhid \${HID_LIBS} $TESTS_LIBS"
-	TESTS_LIBS="-L../src/hid -L../src/bridge $TESTS_LIBS"
+	TESTS_LIBS="\${OBJFW_LIB} \${RUNTIME_LIBS} $TESTS_LIBS"
+	AS_IF([test x"$enable_amiga_lib" != x"no"], [
+		TESTS_LIBS="-lobjfwhid.library \${HID_LIBS} $TESTS_LIBS"
+	], [
+		TESTS_LIBS="-lobjfwhid \${HID_LIBS} $TESTS_LIBS"
+	])
+	TESTS_LIBS="-L../src/hid -L../src/hid/linklib $TESTS_LIBS"
+	TESTS_LIBS="-L../src/bridge $TESTS_LIBS"
 	TESTS_LIBS="-L../src/runtime -L../src/runtime/linklib $TESTS_LIBS"
 	TESTS_LIBS="-L../src $TESTS_LIBS"
 ])
@@ -540,17 +564,18 @@ AS_IF([test x"$build_framework" = x"yes"], [
 AC_ARG_ENABLE(static, AS_HELP_STRING([--enable-static], [build static library]))
 AS_IF([test x"$enable_shared" = x"no" -a x"$enable_amiga_lib" = x"no"], [
 	enable_static="yes"
-])
-AS_IF([test x"$enable_static" = x"yes" -o x"$enable_amiga_lib" != x"no"], [
+
 	AC_SUBST(OBJFW_STATIC_LIB, "libobjfw.a")
+	AC_SUBST(OBJFWHID_STATIC_LIB, "libobjfwhid.a")
+
 	AC_SUBST(EXCEPTIONS_A, "exceptions.a")
 	AC_SUBST(FORWARDING_A, "forwarding.a")
-
-	AC_SUBST(OBJFWHID_STATIC_LIB, "libobjfwhid.a")
 ])
 
 AS_IF([test x"$enable_amiga_lib" != x"no"], [
-       AC_SUBST(LOOKUP_ASM_AMIGALIB_A, "lookup-asm.amigalib.a")
+	AC_SUBST(EXCEPTIONS_AMIGALIB_A, "exceptions.amigalib.a")
+	AC_SUBST(FORWARDING_AMIGALIB_A, "forwarding.amigalib.a")
+	AC_SUBST(LOOKUP_ASM_AMIGALIB_A, "lookup-asm.amigalib.a")
 ])
 
 AC_DEFINE_UNQUOTED(PLUGIN_SUFFIX, "$PLUGIN_SUFFIX", [Suffix for plugins])
@@ -681,6 +706,10 @@ case "$objc_runtime" in
 	AC_CONFIG_FILES(src/runtime/Info.plist)
 
 	AS_IF([test x"$enable_shared" != x"no"], [
+		AC_SUBST(LOOKUP_ASM_LIB_A, "lookup-asm.lib.a")
+	])
+
+	AS_IF([test x"$enable_shared" != x"no"], [
 		AC_SUBST(OBJFWRT_SHARED_LIB,
 			'${LIB_PREFIX}objfwrt${LIB_SUFFIX}')
 	])
@@ -698,6 +727,7 @@ case "$objc_runtime" in
 	AS_IF([test x"$enable_amiga_lib" != x"no"], [
 		AC_SUBST(RUNTIME_LIBS, "-lobjfwrt.library")
 		tmp="../src/runtime/linklib/libobjfwrt.library.a"
+		AC_SUBST(LOOKUP_ASM_AMIGALIB_A, "lookup-asm.amigalib.a")
 		AC_SUBST(LIBOBJFWRT_DEP, "$tmp")
 		AC_SUBST(LIBOBJFWRT_DEP_LVL2, "../$tmp")
 	], [
@@ -763,8 +793,8 @@ case "$objc_runtime" in
 		AC_MSG_ERROR([libobjc not found!])
 	])
 
-	old_OBJCFLAGS="$OBJCFLAGS"
-	OBJCFLAGS="$OBJCFLAGS -lobjc"
+	old_LIBS="$LIBS"
+	LIBS="$LIBS -lobjc"
 
 	AC_CHECK_FUNC(objc_autoreleasePoolPush, [], [
 		dnl If we're using the Apple runtime and it doesn't have
@@ -773,8 +803,8 @@ case "$objc_runtime" in
 		dnl ObjFWRT implementation as that would result in two parallel
 		dnl autorelease pool chains.
 		AC_SUBST(AUTORELEASE_FOUNDATION_M, "autorelease-foundation.m")
-		LIBS="-framework Foundation"
-		FRAMEWORK_LIBS="-framework Foundation"
+		old_LIBS="-framework Foundation $old_LIBS"
+		FRAMEWORK_LIBS="-framework Foundation $FRAMEWORK_LIBS"
 	])
 	AC_CHECK_FUNC(objc_constructInstance, [], [
 		AC_SUBST(RUNTIME_INSTANCE_M, "runtime/instance.m")
@@ -790,7 +820,7 @@ case "$objc_runtime" in
 		AC_SUBST(RUNTIME_ARC_M, "runtime/arc.m")
 	])
 
-	OBJCFLAGS="$old_OBJCFLAGS"
+	LIBS="$old_LIBS"
 	;;
 esac
 
@@ -1108,7 +1138,10 @@ AC_SUBST(ENCODINGS_SRCS)
 AS_IF([test x"$enable_shared" != x"no"], [
 	AC_SUBST(ENCODINGS_LIB_A, "encodings.lib.a")
 ])
-AS_IF([test x"$enable_static" = x"yes" -o x"$enable_shared" = x"no"], [
+AS_IF([test x"$enable_amiga_lib" != x"no"], [
+	AC_SUBST(ENCODINGS_AMIGALIB_A, "encodings.amigalib.a")
+])
+AS_IF([test x"$enable_static" = x"yes"], [
 	AC_SUBST(ENCODINGS_A, "encodings.a")
 ])
 
@@ -1138,10 +1171,12 @@ morphos*)
 esac
 
 AC_CHECK_HEADERS(sys/mman.h)
-AC_CHECK_FUNCS(mmap mlock)
+AC_CHECK_FUNCS(posix_memalign mmap mlock)
 
 AC_ARG_ENABLE(threads,
 	AS_HELP_STRING([--disable-threads], [disable thread support]))
+AC_ARG_ENABLE(atomics,
+	AS_HELP_STRING([--disable-atomics], [do not support or use atomics]))
 AS_IF([test x"$enable_threads" != x"no"], [
 	AC_MSG_CHECKING(for threads)
 
@@ -1306,7 +1341,8 @@ AS_IF([test x"$enable_threads" != x"no"], [
 				AC_LANG_PROGRAM([
 					/*
 					 * It seems __thread is buggy with
-					 * GCC 4.1 */
+					 * GCC 4.1
+					 */
 					#if __GNUC__ == 4 && __GNUC_MINOR__ < 2
 					# error buggy
 					#endif
@@ -1347,68 +1383,74 @@ AS_IF([test x"$enable_threads" != x"no"], [
 
 	atomic_ops="none"
 
-	AC_MSG_CHECKING(whether we have an atomic ops assembly implementation)
-	AC_EGREP_CPP(egrep_cpp_yes, [
-		#if defined(__GNUC__) && (defined(__i386__) || \
-			defined(__x86_64__) || defined(__amd64__)) || \
-			((defined(__ppc__) || defined(__PPC__) || \
-			defined(__powerpc__)) && !defined(__APPLE_CC__))
-		egrep_cpp_yes
-		#endif
-	], [
-		AC_MSG_RESULT(yes)
-		atomic_ops="assembly implementation"
-	], [
-		AC_MSG_RESULT(no)
-	])
-
-	AC_MSG_CHECKING(whether __atomic_* works)
-	AC_LINK_IFELSE([
-		AC_LANG_PROGRAM([
-			#include <stdbool.h>
-			#include <stdint.h>
+	AS_IF([test x"$enable_atomics" != x"no"], [
+		AC_MSG_CHECKING(
+			[whether we have an atomic ops assembly implementation])
+		AC_EGREP_CPP(egrep_cpp_yes, [
+			#if defined(__GNUC__) && (defined(__i386__) || \
+				defined(__x86_64__) || defined(__amd64__)) || \
+				((defined(__ppc__) || defined(__PPC__) || \
+				defined(__powerpc__)) && !defined(__APPLE_CC__))
+			egrep_cpp_yes
+			#endif
 		], [
-			int32_t i, j;
-			if (__atomic_add_fetch(&i, 1, __ATOMIC_RELAXED))
-				j = __atomic_sub_fetch(&i, 1, __ATOMIC_RELAXED);
-			while (!__atomic_compare_exchange_n(&i, &j, 1, false,
-			    __ATOMIC_RELAXED, __ATOMIC_RELAXED));
-			__atomic_thread_fence(__ATOMIC_SEQ_CST);
-		])
-	], [
-		AC_MSG_RESULT(yes)
-		test x"$atomic_ops" = x"none" && \
-			atomic_ops="__atomic_* builtins"
-		AC_DEFINE(OF_HAVE_ATOMIC_BUILTINS, 1,
-			[Whether __atomic_* builtins are available])
-	], [
-		AC_MSG_RESULT(no)
-	])
-
-	AC_MSG_CHECKING(whether __sync_* works)
-	AC_LINK_IFELSE([
-		AC_LANG_PROGRAM([
-			#include <stdint.h>
+			AC_MSG_RESULT(yes)
+			atomic_ops="assembly implementation"
 		], [
-			int32_t i, j;
-			if (__sync_add_and_fetch(&i, 1))
-				j = __sync_sub_and_fetch(&i, 1);
-			while (!__sync_bool_compare_and_swap(&i, 0, 1));
+			AC_MSG_RESULT(no)
 		])
-	], [
-		AC_MSG_RESULT(yes)
-		test x"$atomic_ops" = x"none" && \
-			atomic_ops="__sync_* builtins"
-		AC_DEFINE(OF_HAVE_SYNC_BUILTINS, 1,
-			[Whether __sync_* builtins are available])
-	], [
-		AC_MSG_RESULT(no)
-	])
 
-	AC_CHECK_HEADER(libkern/OSAtomic.h, [
-		test x"$atomic_ops" = x"none" && atomic_ops="libkern/OSAtomic.h"
-		AC_DEFINE(OF_HAVE_OSATOMIC, 1,
-			[Whether we have libkern/OSAtomic.h])
+		AC_MSG_CHECKING(whether __atomic_* works)
+		AC_LINK_IFELSE([
+			AC_LANG_PROGRAM([
+				#include <stdbool.h>
+				#include <stdint.h>
+			], [
+				int32_t i, j;
+				if (__atomic_add_fetch(&i, 1, __ATOMIC_RELAXED))
+					j = __atomic_sub_fetch(&i, 1,
+					    __ATOMIC_RELAXED);
+				while (!__atomic_compare_exchange_n(&i, &j, 1,
+				    false, __ATOMIC_RELAXED, __ATOMIC_RELAXED));
+				__atomic_thread_fence(__ATOMIC_SEQ_CST);
+			])
+		], [
+			AC_MSG_RESULT(yes)
+			test x"$atomic_ops" = x"none" && \
+				atomic_ops="__atomic_* builtins"
+			AC_DEFINE(OF_HAVE_ATOMIC_BUILTINS, 1,
+				[Whether __atomic_* builtins are available])
+		], [
+			AC_MSG_RESULT(no)
+		])
+
+		AC_MSG_CHECKING(whether __sync_* works)
+		AC_LINK_IFELSE([
+			AC_LANG_PROGRAM([
+				#include <stdint.h>
+			], [
+				int32_t i, j;
+				if (__sync_add_and_fetch(&i, 1))
+					j = __sync_sub_and_fetch(&i, 1);
+				while (!__sync_bool_compare_and_swap(&i, 0, 1));
+			])
+		], [
+			AC_MSG_RESULT(yes)
+			test x"$atomic_ops" = x"none" && \
+				atomic_ops="__sync_* builtins"
+			AC_DEFINE(OF_HAVE_SYNC_BUILTINS, 1,
+				[Whether __sync_* builtins are available])
+		], [
+			AC_MSG_RESULT(no)
+		])
+
+		AC_CHECK_HEADER(libkern/OSAtomic.h, [
+			AS_IF([test x"$atomic_ops" = x"none"], [
+				atomic_ops="libkern/OSAtomic.h"
+			])
+			AC_DEFINE(OF_HAVE_OSATOMIC, 1,
+				[Whether we have libkern/OSAtomic.h])
+		])
 	])
 ], [
 	dnl We can only have one thread - therefore everything is atomic
@@ -1429,7 +1471,9 @@ AS_IF([test x"$enable_files" != x"no"], [
 	AC_SUBST(USE_SRCS_FILES, '${SRCS_FILES}')
 	AC_SUBST(OBJFW_NEW, "objfw-new")
 	AC_SUBST(OFARC, "ofarc")
+	AC_SUBST(OFARC_LIBS)
 	AC_SUBST(OFHASH, "ofhash")
+	AC_SUBST(OFHASH_LIBS)
 
 	case "$host_os" in
 	msdosdjgpp*)
@@ -1456,7 +1500,7 @@ AS_IF([test x"$enable_files" != x"no"], [
 	AC_CHECK_FUNC(symlink, [
 		AC_DEFINE(OF_HAVE_SYMLINK, 1, [Whether we have symlink()])
 	])
-	AC_CHECK_FUNCS([lstat lutimes utimensat])
+	AC_CHECK_FUNCS([lstat lutimes utimensat renameat2])
 	AC_CHECK_MEMBERS([struct stat.st_atim, struct stat.st_mtim,
 	    struct stat.st_ctim, struct stat.st_birthtime,
 	    struct stat.st_atimespec, struct stat.st_mtimespec,
@@ -1558,8 +1602,8 @@ AS_IF([test x"$enable_sockets" != x"no"], [
 		OBJFW_LIBS="-lnetwork $OBJFW_LIBS"
 		;;
 	mingw*)
-		LIBS="-lws2_32 -liphlpapi $LIBS"
-		OBJFW_LIBS="-lws2_32 -liphlpapi $OBJFW_LIBS"
+		LIBS="-lwsock32 $LIBS"
+		OBJFW_LIBS="-lwsock32 $OBJFW_LIBS"
 		;;
 	*)
 		AC_CHECK_LIB(socket, socket, [
@@ -1962,7 +2006,7 @@ AS_IF([test x"$enable_sockets" != x"no"], [
 			#endif
 		], [
 			AC_DEFINE(OF_HAVE_APPLETALK, 1,
-			    [Whether we have AppleTalk])
+				[Whether we have AppleTalk])
 			AC_SUBST(USE_SRCS_APPLETALK, '${SRCS_APPLETALK}')
 		])
 	])
@@ -1974,6 +2018,16 @@ AS_IF([test x"$enable_sockets" != x"no"], [
 		AC_SUBST(OF_KQUEUE_KERNEL_EVENT_OBSERVER_M,
 			"OFKqueueKernelEventObserver.m")
 		break
+	])
+	AS_IF([test x"$ac_cv_func_kqueue1" != x"yes" -a \
+	    x"$ac_cv_func_kqueue" != x"yes"], [
+		AC_CHECK_LIB(bsd, kqueue, [
+			AC_DEFINE(HAVE_KQUEUE, 1, [Whether we have kqueue])
+			AC_SUBST(OF_KQUEUE_KERNEL_EVENT_OBSERVER_M,
+				"OFKqueueKernelEventObserver.m")
+			LIBS="$LIBS -lbsd"
+			OBJFW_LIBS="$OBJFW_LIBS -lbsd"
+		])
 	])
 	AC_CHECK_FUNCS(epoll_create1 epoll_create, [
 		AC_DEFINE(HAVE_EPOLL, 1, [Whether we have epoll])
@@ -2106,16 +2160,29 @@ AS_IF([test x"$enable_sockets" != x"no"], [
 			[Whether we have an implementation for TLS])
 		AC_CONFIG_FILES([src/tls/ObjFWTLS.oc src/tls/Info.plist])
 
-		OFARC_LIBS="-lobjfwtls $TLS_LIBS $OFARC_LIBS"
-		OFHASH_LIBS="-lobjfwtls $TLS_LIBS $OFHASH_LIBS"
-		OFHTTP_LIBS="-lobjfwtls $TLS_LIBS $OFHTTP_LIBS"
+		AS_IF([test x"$enable_amiga_lib" != x"no"], [
+			case "$host_os" in
+			morphos*)
+				AC_SUBST(OBJFWTLS_AMIGA_LIB, objfwtls.library)
+				;;
+			esac
+
+			AC_SUBST(OBJFW_TLS_LIB, "-lobjfwtls.library")
+			OFARC_LIBS="-lobjfwtls.library $OFARC_LIBS"
+			OFHASH_LIBS="-lobjfwtls.library $OFHASH_LIBS"
+			OFHTTP_LIBS="-lobjfwtls.library $OFHTTP_LIBS"
+		], [
+			AC_SUBST(OBJFW_TLS_LIB, "-lobjfwtls")
+			OFARC_LIBS="-lobjfwtls $TLS_LIBS $OFARC_LIBS"
+			OFHASH_LIBS="-lobjfwtls $TLS_LIBS $OFHASH_LIBS"
+			OFHTTP_LIBS="-lobjfwtls $TLS_LIBS $OFHTTP_LIBS"
+		])
 
 		AS_IF([test x"$enable_shared" != x"no"], [
 			AC_SUBST(OBJFWTLS_SHARED_LIB,
 				'${LIB_PREFIX}objfwtls${LIB_SUFFIX}')
 		])
-		AS_IF([test x"$enable_static" = x"yes" \
-		    -o x"$enable_shared" = x"no"], [
+		AS_IF([test x"$enable_static" = x"yes"], [
 			AC_SUBST(OBJFWTLS_STATIC_LIB, "libobjfwtls.a")
 		])
 		AS_IF([test x"$build_framework" = x"yes"], [
@@ -2309,7 +2376,7 @@ AS_IF([test x"$GOBJC" = x"yes"], [
 	old_OBJCFLAGS="$OBJCFLAGS"
 	OBJCFLAGS="$OBJCFLAGS -Werror"
 	AC_MSG_CHECKING(
-	    whether we need -Wno-unused-property-ivar due to Clang bugs)
+		whether we need -Wno-unused-property-ivar due to Clang bugs)
 	AC_COMPILE_IFELSE([
 		AC_LANG_SOURCE([
 			#ifdef __has_attribute
@@ -2343,6 +2410,35 @@ AS_IF([test x"$GOBJC" = x"yes"], [
 	], [
 		AC_MSG_RESULT(yes)
 		OBJCFLAGS="$old_OBJCFLAGS -Wno-unused-property-ivar"
+	])
+
+	old_OBJCFLAGS="$OBJCFLAGS"
+	OBJCFLAGS="$OBJCFLAGS -Werror"
+	AC_MSG_CHECKING(whether we need -Wno-unused-value due to Clang bugs)
+	AC_COMPILE_IFELSE([
+		AC_LANG_SOURCE([
+			#ifdef __has_attribute
+			# if __has_attribute(objc_root_class)
+			__attribute__((__objc_root_class__))
+			# endif
+			#endif
+			@interface Foo
+			{
+				struct objc_class *_isa;
+			}
+
+			@property (readonly, nonatomic) Foo *foo;
+			@end
+		], [[
+			Foo *f = (Foo *)0;
+			[f foo];
+		]])
+	], [
+		AC_MSG_RESULT(no)
+		OBJCFLAGS="$old_OBJCFLAGS"
+	], [
+		AC_MSG_RESULT(yes)
+		OBJCFLAGS="$old_OBJCFLAGS -Wno-unused-value"
 	])
 
 	old_OBJCFLAGS="$OBJCFLAGS"
@@ -2571,24 +2667,28 @@ linux*)
 	AS_IF([test x"$enable_files" != x"no"], [
 		AC_SUBST(USE_SRCS_EVDEV, '${SRCS_EVDEV}')
 		AC_SUBST(OFGCTESTER, ofgctester)
+		OFGCTESTER_LIBS="-lobjfwhid $HID_LIBS $OFGCTESTER_LIBS"
+		AC_SUBST(OFGCTESTER_LIBS)
 	])
 	;;
 mingw*)
 	AC_SUBST(USE_SRCS_XINPUT, '${SRCS_XINPUT}')
 	AC_SUBST(OFGCTESTER, ofgctester)
+	OFGCTESTER_LIBS="-lobjfwhid $HID_LIBS $OFGCTESTER_LIBS"
+	AC_SUBST(OFGCTESTER_LIBS)
 	;;
 darwin*)
-	AC_MSG_CHECKING(new enough GameController.framework)
+	AC_MSG_CHECKING(for new enough GameController.framework)
 	AC_COMPILE_IFELSE([
 		AC_LANG_PROGRAM([
 			#import <GameController/GameController.h>
-		], [
+		], [[
 			if (@available(macOS 14.0, iOS 17.0, *)) {
 				GCController *controller =
-				    GCController.controllers[[0]];
+				    GCController.controllers[0];
 				(void)controller.input;
 			}
-		])
+		]])
 	], [
 		AC_MSG_RESULT(yes)
 		AC_SUBST(USE_SRCS_GCF, '${SRCS_GCF}')
@@ -2600,9 +2700,21 @@ darwin*)
 		HID_LIBS="$tmp -lobjfwbridge $HID_LIBS"
 		tmp="$tmp -framework ObjFWBridge"
 		HID_FRAMEWORK_LIBS="$tmp $HID_FRAMEWORK_LIBS"
+		OFGCTESTER_LIBS="-lobjfwhid $HID_LIBS $OFGCTESTER_LIBS"
+		AC_SUBST(OFGCTESTER_LIBS)
 	], [
 		AC_MSG_RESULT(no)
 	])
+	;;
+morphos*)
+	AC_SUBST(USE_SRCS_SENSORS_LIBRARY, '${SRCS_SENSORS_LIBRARY}')
+	AC_SUBST(OFGCTESTER, ofgctester)
+	AS_IF([test x"$enable_amiga_lib" != x"no"], [
+		OFGCTESTER_LIBS="-lobjfwhid.library $OFGCTESTER_LIBS"
+	], [
+		OFGCTESTER_LIBS="-lobjfwhid $HID_LIBS $OFGCTESTER_LIBS"
+	])
+	AC_SUBST(OFGCTESTER_LIBS)
 	;;
 esac
 
@@ -2653,6 +2765,8 @@ AC_SUBST(TESTS_LIBS)
 AC_CONFIG_FILES([
 	buildsys.mk
 	extra.mk
+	misc/ObjFWConfig.cmake
+	misc/ObjFWConfigVersion.cmake
 	src/Info.plist
 	src/hid/Info.plist
 	src/hid/ObjFWHID.oc

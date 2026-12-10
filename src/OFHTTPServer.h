@@ -29,6 +29,7 @@ OF_ASSUME_NONNULL_BEGIN
 @class OFHTTPRequest;
 @class OFHTTPResponse;
 @class OFHTTPServer;
+@class OFPKCS8PrivateKey;
 @class OFStream;
 @class OFTCPSocket;
 @class OFX509Certificate;
@@ -44,7 +45,9 @@ OF_ASSUME_NONNULL_BEGIN
  *	  client.
  *
  * @param server The HTTP server which received the request
- * @param request The request the HTTP server received
+ * @param request The request the HTTP server received. The request will always
+ *		  have its @ref OFHTTPRequest#body set to `nil` and instead the
+ *		  body is provided as a stream in `requestBody`.
  * @param requestBody A stream to read the body of the request from, if any
  * @param response The response the server will send to the client
  */
@@ -67,9 +70,7 @@ OF_ASSUME_NONNULL_BEGIN
  * `request` and `response` will both be `nil`, as the connection never even
  * progressed far enough to create those.
  *
- * Another possibility is that the server failed to accept a socket. In this
- * case, the server will no longer accept incoming connections and you need to
- * call @ref OFHTTPServer#start again.
+ * Another possibility is that the server failed to accept a socket.
  *
  * @param server The HTTP server which encountered an exception
  * @param exception The exception which occurred
@@ -140,6 +141,7 @@ OF_SUBCLASSING_RESTRICTED
 	OFTCPSocket *_Nullable _listeningSocket;
 	bool _usesTLS;
 	OFArray OF_GENERIC(OFX509Certificate *) *_Nullable _certificateChain;
+	OFPKCS8PrivateKey *_Nullable _privateKey;
 #ifdef OF_HAVE_THREADS
 	size_t _numberOfThreads, _nextThreadIndex;
 	OFArray *_threadPool;
@@ -150,7 +152,7 @@ OF_SUBCLASSING_RESTRICTED
  * @brief The host on which the HTTP server will listen.
  *
  * @throw OFAlreadyOpenException The host could not be set because @ref start
- *				  had already been called
+ *				 had already been called
  */
 @property OF_NULLABLE_PROPERTY (copy, nonatomic) OFString *host;
 
@@ -166,7 +168,7 @@ OF_SUBCLASSING_RESTRICTED
  * @brief Whether the HTTP server uses TLS.
  *
  * If the server uses TLS, a certificate chain (see @ref certificateChain)
- * needs to be set.
+ * and private key (see @ref privateKey) needs to be set.
  */
 @property (nonatomic) bool usesTLS;
 
@@ -175,6 +177,12 @@ OF_SUBCLASSING_RESTRICTED
  */
 @property OF_NULLABLE_PROPERTY (copy, nonatomic)
     OFArray OF_GENERIC(OFX509Certificate *) *certificateChain;
+
+/**
+ * @brief The private key to use.
+ */
+@property OF_NULLABLE_PROPERTY (retain, nonatomic)
+    OFPKCS8PrivateKey *privateKey;
 
 /**
  * @brief The delegate for the HTTP server.
@@ -187,7 +195,8 @@ OF_SUBCLASSING_RESTRICTED
  * @brief The number of threads the OFHTTPServer should use.
  *
  * If this is larger than 1 (the default), one thread will be used to accept
- * incoming connections and all others will be used to handle connections.
+ * incoming connections and all others will be used to handle connections
+ * (including TLS handshake).
  *
  * For maximum CPU utilization, set this to `[OFSystemInfo numberOfCPUs] + 1`.
  *

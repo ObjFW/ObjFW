@@ -13,6 +13,7 @@ CLEAN = EBOOT.PBP			\
 	${PROG_NOINST}.nro		\
 	${PROG_NOINST}.rpx		\
 	big_dictionary_msgpack_gz.m	\
+	testfile565_bmp.m		\
 	testfile_bin.m			\
 	testfile_bmp.m			\
 	testfile_ini.m			\
@@ -36,6 +37,8 @@ SRCS = ForwardingTests.m			\
        OFConcreteMutableSetTests.m		\
        OFConcreteSetTests.m			\
        OFCryptographicHashTests.m		\
+       OFDERRepresentationTests.m		\
+       OFDataDERParsingTests.m			\
        OFDataTests.m				\
        OFDateTests.m				\
        OFDictionaryTests.m			\
@@ -90,6 +93,7 @@ SRCS = ForwardingTests.m			\
        ${USE_SRCS_THREADS}			\
        ${USE_SRCS_WINDOWS}			\
        big_dictionary_msgpack_gz.m		\
+       testfile565_bmp.m			\
        testfile_bin.m				\
        testfile_bmp.m				\
        testfile_ini.m				\
@@ -103,6 +107,7 @@ SRCS_SOCKETS = OFDNSResolverTests.m		\
 	       OFKernelEventObserverTests.m	\
 	       OFSocketTests.m			\
 	       OFTCPSocketTests.m		\
+	       OFTitanRequestTests.m		\
 	       OFUDPSocketTests.m		\
 	       ${USE_SRCS_APPLETALK}		\
 	       ${USE_SRCS_IPX}			\
@@ -123,6 +128,8 @@ SRCS_WINDOWS = OFWindowsRegistryKeyTests.m
 include ../buildsys.mk
 
 big_dictionary_msgpack_gz.m: big_dictionary.msgpack.gz
+	../utils/objfw-embed $? $? $@
+testfile565_bmp.m: testfile565.bmp
 	../utils/objfw-embed $? $? $@
 testfile_bin.m: testfile.bin
 	../utils/objfw-embed $? $? $@
@@ -182,6 +189,12 @@ run:
 	if test -f ../src/runtime/libobjfwrt.dylib; then \
 		${LN_S} ../src/runtime/libobjfwrt.dylib \
 		    libobjfwrt.${OBJFWRT_LIB_MAJOR}.dylib; \
+	fi
+	if test -f ../src/runtime/${OBJFWRT_AMIGA_LIB}; then \
+		cp ../src/runtime/${OBJFWRT_AMIGA_LIB} ${OBJFWRT_AMIGA_LIB}; \
+	fi
+	if test -f ../src/${OBJFW_AMIGA_LIB}; then \
+		cp ../src/${OBJFW_AMIGA_LIB} ${OBJFW_AMIGA_LIB}; \
 	fi
 	if test -f ../src/runtime/${OBJFWRT_AMIGA_LIB}; then \
 		cp ../src/runtime/${OBJFWRT_AMIGA_LIB} ${OBJFWRT_AMIGA_LIB}; \
@@ -302,7 +315,8 @@ OBJCFLAGS_RuntimeARCTests.m = -fobjc-arc -fobjc-arc-exceptions
 # cannot find ObjFW symbols. So the only solution is to list everything twice,
 # but hide it behind a variable because listing it twice causes a warning on
 # macOS.
-LIBS := -L../src/test		\
+LIBS := -L../src/linklib	\
+	-L../src/test		\
 	-lobjfwtest		\
 	${TESTS_LIBS}		\
 	${LIBS}			\

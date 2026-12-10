@@ -60,7 +60,8 @@ stringToBuffer(unsigned char *buffer, OFString *string, size_t length,
 			@throw [OFOutOfRangeException exception];
 	}
 
-	memcpy(buffer, [string cStringWithEncoding: encoding], cStringLength);
+	OFCopyMemory(buffer, [string cStringWithEncoding: encoding],
+	    cStringLength);
 
 	for (size_t i = cStringLength; i < length; i++)
 		buffer[i] = '\0';
@@ -80,9 +81,15 @@ octalValueFromBuffer(const unsigned char *buffer, size_t length,
 	if (buffer[0] == 0x80) {
 		for (size_t i = 1; i < length; i++)
 			value = (value << 8) | buffer[i];
-	} else
-		value = [stringFromBuffer(buffer, length,
-		    OFStringEncodingASCII) unsignedLongLongValueWithBase: 8];
+	} else {
+		OFString *string = stringFromBuffer(buffer, length,
+		    OFStringEncodingASCII);
+
+		if (string.length == 0)
+			return 0;
+
+		value = [string unsignedLongLongValueWithBase: 8];
+	}
 
 	if (value > max)
 		@throw [OFOutOfRangeException exception];
@@ -129,7 +136,6 @@ octalValueFromBuffer(const unsigned char *buffer, size_t length,
 		void *pool = objc_autoreleasePoolPush();
 		OFString *targetFileName;
 		OFData *value;
-		OFMutableDictionary *mutableExtendedHeader;
 
 		_fileName = [stringFromBuffer(header, 100, encoding) copy];
 		_POSIXPermissions = [[OFNumber alloc] initWithUnsignedLongLong:
@@ -142,8 +148,13 @@ octalValueFromBuffer(const unsigned char *buffer, size_t length,
 		_uncompressedSize = (unsigned long long)octalValueFromBuffer(
 		    header + 124, 12, ULLONG_MAX);
 		_compressedSize = _uncompressedSize;
-		if (_compressedSize % 512 != 0)
+		if (_compressedSize % 512 != 0) {
+			if (ULLONG_MAX - _compressedSize <
+			    512 - _compressedSize % 512)
+				@throw [OFOutOfRangeException exception];
+
 			_compressedSize += 512 - _compressedSize % 512;
+		}
 		_modificationDate = [[OFDate alloc]
 		    initWithTimeIntervalSince1970:
 		    (OFTimeInterval)octalValueFromBuffer(
@@ -157,7 +168,8 @@ octalValueFromBuffer(const unsigned char *buffer, size_t length,
 		if (_fileType == '\0')
 			_fileType = OFArchiveEntryFileTypeRegular;
 
-		if (memcmp(header + 257, "ustar\0" "00", 8) == 0) {
+		if (OFCompareMemory(header + 257, "ustar\0" "00", 8) ==
+		    OFOrderedSame) {
 			OFString *prefix;
 
 			_ownerAccountName =
@@ -180,8 +192,7 @@ octalValueFromBuffer(const unsigned char *buffer, size_t length,
 			}
 		}
 
-		mutableExtendedHeader = [extendedHeader mutableCopy];
-		_extendedHeader = mutableExtendedHeader;
+		_extendedHeader = [extendedHeader mutableCopy];
 
 		if ((value = [_extendedHeader objectForKey: @"size"]) != nil) {
 			const char *items = value.items;
@@ -207,7 +218,7 @@ octalValueFromBuffer(const unsigned char *buffer, size_t length,
 			if (_compressedSize % 512 != 0)
 				_compressedSize += 512 - _compressedSize % 512;
 
-			[mutableExtendedHeader removeObjectForKey: @"size"];
+			[_extendedHeader removeObjectForKey: @"size"];
 		}
 
 		if ((value = [_extendedHeader objectForKey: @"path"]) != nil) {
@@ -221,7 +232,7 @@ octalValueFromBuffer(const unsigned char *buffer, size_t length,
 			    initWithUTF8String: items
 					length: count];
 
-			[mutableExtendedHeader removeObjectForKey: @"path"];
+			[_extendedHeader removeObjectForKey: @"path"];
 		}
 
 		if ((value =
@@ -236,10 +247,8 @@ octalValueFromBuffer(const unsigned char *buffer, size_t length,
 			    initWithUTF8String: items
 					length: count];
 
-			[mutableExtendedHeader removeObjectForKey: @"linkpath"];
+			[_extendedHeader removeObjectForKey: @"linkpath"];
 		}
-
-		[mutableExtendedHeader makeImmutable];
 
 		objc_autoreleasePoolPop(pool);
 	} @catch (id e) {
@@ -375,7 +384,34 @@ octalValueFromBuffer(const unsigned char *buffer, size_t length,
 
 - (OFDictionary OF_GENERIC(OFString *, OFData *) *)extendedHeader
 {
-	return _extendedHeader;
+	return objc_autoreleaseReturnValue([_extendedHeader copy]);
+}
+
+- (OFNumber *)amigaProtection
+{
+	OFData *amigaProtection = [_extendedHeader
+	    objectForKey: @"SCHILY.xattr.user.amiga.mode"];
+	uint32_t tmp;
+
+	if (amigaProtection.count != 4)
+		return nil;
+
+	OFCopyMemory(&tmp, amigaProtection.items, sizeof(tmp));
+
+	return [OFNumber numberWithUnsignedLong: OFFromBigEndian32(tmp)];
+}
+
+- (OFString *)amigaComment
+{
+	OFData *amigaComment = [_extendedHeader
+	    objectForKey: @"SCHILY.xattr.user.amiga.comment"];
+
+	if (amigaComment.count < 1)
+		return nil;
+
+	return [OFString stringWithCString: amigaComment.items
+				  encoding: OFStringEncodingISO8859_1
+				    length: amigaComment.count - 1];
 }
 
 - (OFString *)description
@@ -430,9 +466,8 @@ octalValueFromBuffer(const unsigned char *buffer, size_t length,
 		extendedHeader = [OFMutableDictionary dictionary];
 
 	if (!stringToBuffer(buffer, _fileName, 100, encoding, true)) {
-		OFData *data = [OFData
-		    dataWithItems: _fileName.UTF8String
-			    count: _fileName.UTF8StringLength];
+		OFData *data =
+		    [_fileName dataWithEncoding: OFStringEncodingUTF8];
 		[extendedHeader setObject: data forKey: @"path"];
 	}
 	stringToBuffer(buffer + 100,
@@ -441,17 +476,16 @@ octalValueFromBuffer(const unsigned char *buffer, size_t length,
 	    false);
 	stringToBuffer(buffer + 108,
 	    [OFString stringWithFormat: @"%06o ",
-	    _ownerAccountID.unsignedShortValue], 8, OFStringEncodingASCII,
+	    _ownerAccountID.unsignedIntValue], 8, OFStringEncodingASCII,
 	    false);
 	stringToBuffer(buffer + 116,
 	    [OFString stringWithFormat: @"%06o ",
-	    _groupOwnerAccountID.unsignedShortValue], 8, OFStringEncodingASCII,
+	    _groupOwnerAccountID.unsignedIntValue], 8, OFStringEncodingASCII,
 	    false);
 	if (_uncompressedSize > 077777777777) {
 		OFString *string = [OFString
-		    stringWithFormat: @"%zu", _uncompressedSize];
-		OFData *data = [OFData dataWithItems: string.UTF8String
-					       count: string.UTF8StringLength];
+		    stringWithFormat: @"%llu", _uncompressedSize];
+		OFData *data = [string dataWithEncoding: OFStringEncodingUTF8];
 		[extendedHeader setObject: data forKey: @"size"];
 
 		stringToBuffer(buffer + 124, @"77777777777 ", 12,
@@ -469,7 +503,7 @@ octalValueFromBuffer(const unsigned char *buffer, size_t length,
 	 * During checksumming, the checksum field is expected to be set to 8
 	 * spaces.
 	 */
-	memset(buffer + 148, ' ', 8);
+	OFFillMemory(buffer + 148, ' ', 8);
 
 	if (_fileType > 0xFF)
 		@throw [OFInvalidArgumentException exception];
@@ -477,24 +511,23 @@ octalValueFromBuffer(const unsigned char *buffer, size_t length,
 	buffer[156] = _fileType;
 	if (!stringToBuffer(buffer + 157, _targetFileName, 100, encoding,
 	    true)) {
-		OFData *data = [OFData
-		    dataWithItems: _targetFileName.UTF8String
-			    count: _targetFileName.UTF8StringLength];
+		OFData *data =
+		    [_targetFileName dataWithEncoding: OFStringEncodingUTF8];
 		[extendedHeader setObject: data forKey: @"linkpath"];
 	}
 
 	/* ustar */
-	memcpy(buffer + 257, "ustar\0" "00", 8);
+	OFCopyMemory(buffer + 257, "ustar\0" "00", 8);
 	stringToBuffer(buffer + 265, _ownerAccountName, 32, encoding, false);
 	stringToBuffer(buffer + 297, _groupOwnerAccountName, 32, encoding,
 	    false);
 	stringToBuffer(buffer + 329,
-	    [OFString stringWithFormat: @"%06" PRIo32 " ", _deviceMajor], 8,
+	    [OFString stringWithFormat: @"%06lo", _deviceMajor], 8,
 	    OFStringEncodingASCII, false);
 	stringToBuffer(buffer + 337,
-	    [OFString stringWithFormat: @"%06" PRIo32 " ", _deviceMinor], 8,
+	    [OFString stringWithFormat: @"%06lo ", _deviceMinor], 8,
 	    OFStringEncodingASCII, false);
-	memset(buffer + 345, '\0', 155 + 12);
+	OFFillMemory(buffer + 345, '\0', 155 + 12);
 
 	/* Fill in the checksum */
 	for (size_t i = 0; i < 500; i++)

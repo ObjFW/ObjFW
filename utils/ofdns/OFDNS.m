@@ -42,7 +42,7 @@ const char *VER = "$VER: ofdns " OF_PREPROCESSOR_STRINGIFY(OBJFW_VERSION_MAJOR)
 @interface OFDNS: OFObject <OFApplicationDelegate, OFDNSResolverQueryDelegate>
 {
 	size_t _inFlight;
-	int _errors;
+	int _exitStatus;
 }
 @end
 
@@ -51,7 +51,7 @@ OF_APPLICATION_DELEGATE(OFDNS)
 static void
 help(OFStream *stream, bool full, int status)
 {
-	[OFStdErr writeLine: OF_LOCALIZED(@"usage",
+	[stream writeLine: OF_LOCALIZED(@"usage",
 	    @"Usage: %[prog] -[chst] domain1 [domain2 ...]",
 	    @"prog", [OFApplication programName])];
 
@@ -80,14 +80,13 @@ help(OFStream *stream, bool full, int status)
 static void
 version(void)
 {
-	[OFStdOut writeFormat: @"ofdns %@ (ObjFW %@) "
-			       @"<https://objfw.nil.im/>\n"
-			       @"Copyright (c) 2008-2026 Jonathan Schleifer "
-			       @"<js@nil.im>\n"
-			       @"Licensed under the LGPL 3.0 "
-			       @"<https://www.gnu.org/licenses/lgpl-3.0.html>"
-			       @"\n",
-			       @PACKAGE_VERSION, [OFSystemInfo ObjFWVersion]];
+	[OFStdOut writeFormat:
+	    @"ofdns %@ (ObjFW %@) "
+	    @"<https://objfw.nil.im> <gemini://objfw.nil.im>\n"
+	    @"Copyright (c) 2008-2026 Jonathan Schleifer <js@nil.im>\n"
+	    @"Licensed under the LGPL 3.0 "
+	    @"<https://www.gnu.org/licenses/lgpl-3.0.html>\n",
+	    @PACKAGE_VERSION, [OFSystemInfo ObjFWVersion]];
 	[OFApplication terminate];
 }
 
@@ -105,11 +104,11 @@ version(void)
 		[OFStdErr writeLine: OF_LOCALIZED(@"failed_to_resolve",
 		    @"Failed to resolve: %[exception]",
 		    @"exception", exception)];
-		_errors++;
+		_exitStatus = 1;
 	}
 
 	if (_inFlight == 0)
-		[OFApplication terminateWithStatus: _errors];
+		[OFApplication terminateWithStatus: _exitStatus];
 }
 
 - (void)applicationDidFinishLaunching: (OFNotification *)notification
@@ -138,7 +137,7 @@ version(void)
 	    [OFIRI fileIRIWithPath: @LOCALIZATION_DIR]];
 # else
 	[OFLocale addLocalizationDirectoryIRI:
-	    [OFIRI fileIRIWithPath: @"PROGDIR:/Data/ofdns/localization"]];
+	    [OFIRI fileIRIWithPath: @"PROGDIR:/Data/OFDNS/localization"]];
 # endif
 #endif
 
@@ -172,7 +171,7 @@ version(void)
 		case ':':
 			if (optionsParser.lastLongOption != nil)
 				[OFStdErr writeLine: OF_LOCALIZED(
-				    @"long_option_required_argument",
+				    @"long_option_requires_argument",
 				    @"%[prog]: Option --%[opt] requires an "
 				    @"argument",
 				    @"prog", [OFApplication programName],
@@ -203,7 +202,7 @@ version(void)
 				    stringWithFormat: @"%C",
 				    optionsParser.lastOption];
 				[OFStdErr writeLine: OF_LOCALIZED(
-				    @"Unknown_option",
+				    @"unknown_option",
 				    @"%[prog]: Unknown option: -%[opt]",
 				    @"prog", [OFApplication programName],
 				    @"opt", optStr)];

@@ -37,7 +37,7 @@ static const OFTimeInterval updateInterval = 0.1;
 
 #ifdef OF_MINT
 /* freemint-gcc does not have trunc() */
-# define trunc(x) ((int64_t)(x))
+# define trunc(x) ((double)(int64_t)(x))
 #endif
 
 #ifndef HAVE_TRUNCF
@@ -192,7 +192,7 @@ static const OFTimeInterval updateInterval = 0.1;
 		_ETA = timeInterval;
 	}
 
-	if (isinf(_ETA))
+	if (isinf(_ETA) || isnan(_ETA))
 		[OFStdErr writeString: @"--:--:-- "];
 	else if (_ETA >= 99 * 3600) {
 		OFString *num = [OFString stringWithFormat:
@@ -201,9 +201,9 @@ static const OFTimeInterval updateInterval = 0.1;
 		    @"%[num] d ",
 		    @"num", num)];
 	} else
-		[OFStdErr writeFormat: @"%2u:%02u:%02u ",
-		    (uint8_t)(_ETA / 3600), (uint8_t)(_ETA / 60) % 60,
-		    (uint8_t)_ETA % 60];
+		[OFStdErr writeFormat: @"%2.0f:%02.0f:%02.0f ",
+		    trunc(_ETA / 3600), trunc(fmod(_ETA / 60, 60)),
+		    trunc(fmod(_ETA, 60))];
 
 	if (_BPS >= oneGibibyte) {
 		OFString *num = [OFString stringWithFormat:
@@ -256,7 +256,7 @@ static const OFTimeInterval updateInterval = 0.1;
 		    @"num", num)];
 	} else {
 		OFString *num = [OFString stringWithFormat:
-		    @"%jd", _resumedFrom + _received];
+		    @"%llu", _resumedFrom + _received];
 		[OFStdErr writeString: OF_LOCALIZED(@"progress_bytes",
 		    @"["
 		    @"    ["
