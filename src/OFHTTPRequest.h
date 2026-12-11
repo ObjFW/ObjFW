@@ -35,22 +35,22 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief The type of an HTTP request.
  */
 typedef enum {
-	/** OPTIONS */
-	OFHTTPRequestMethodOptions,
-	/** GET */
-	OFHTTPRequestMethodGet,
-	/** HEAD */
-	OFHTTPRequestMethodHead,
-	/** POST */
-	OFHTTPRequestMethodPost,
-	/** PUT */
-	OFHTTPRequestMethodPut,
-	/** DELETE */
-	OFHTTPRequestMethodDelete,
-	/** TRACE */
-	OFHTTPRequestMethodTrace,
-	/** CONNECT */
-	OFHTTPRequestMethodConnect
+    /** OPTIONS */
+    OFHTTPRequestMethodOptions,
+    /** GET */
+    OFHTTPRequestMethodGet,
+    /** HEAD */
+    OFHTTPRequestMethodHead,
+    /** POST */
+    OFHTTPRequestMethodPost,
+    /** PUT */
+    OFHTTPRequestMethodPut,
+    /** DELETE */
+    OFHTTPRequestMethodDelete,
+    /** TRACE */
+    OFHTTPRequestMethodTrace,
+    /** CONNECT */
+    OFHTTPRequestMethodConnect
 } OFHTTPRequestMethod;
 
 /**
@@ -59,10 +59,10 @@ typedef enum {
  * @brief The HTTP version of the HTTP request.
  */
 typedef struct OF_BOXABLE OFHTTPRequestProtocolVersion {
-	/** The major of the HTTP version */
-	unsigned char major;
-	/** The minor of the HTTP version */
-	unsigned char minor;
+    /** The major of the HTTP version */
+    unsigned char major;
+    /** The minor of the HTTP version */
+    unsigned char minor;
 } OFHTTPRequestProtocolVersion;
 
 /**
@@ -73,15 +73,15 @@ typedef struct OF_BOXABLE OFHTTPRequestProtocolVersion {
 OF_SUBCLASSING_RESTRICTED
 @interface OFHTTPRequest: OFObject <OFCopying>
 {
-	OFIRI *_IRI;
-	OFHTTPRequestMethod _method;
-	OFHTTPRequestProtocolVersion _protocolVersion;
-	OFDictionary OF_GENERIC(OFString *, OFString *) *_Nullable _headers;
-	OFData *_Nullable _body;
-	OFSocketAddress _remoteAddress;
-	bool _hasRemoteAddress;
-	OFArray OF_GENERIC(OFX509Certificate *) *_Nullable _certificateChain;
-	OFPKCS8PrivateKey *_Nullable _privateKey;
+    OFIRI *_IRI;
+    OFHTTPRequestMethod _method;
+    OFHTTPRequestProtocolVersion _protocolVersion;
+    OFDictionary OF_GENERIC(OFString *, OFString *) *_Nullable _headers;
+    OFData *_Nullable _body;
+    OFSocketAddress _remoteAddress;
+    bool _hasRemoteAddress;
+    OFArray OF_GENERIC(OFX509Certificate *) *_Nullable _certificateChain;
+    OFPKCS8PrivateKey *_Nullable _privateKey;
 }
 
 /**
@@ -93,7 +93,7 @@ OF_SUBCLASSING_RESTRICTED
  * @brief The protocol version of the HTTP request.
  *
  * @throw OFUnsupportedVersionException The specified version cannot be set
- *					because it is not supported
+ *                                      because it is not supported
  */
 @property (nonatomic) OFHTTPRequestProtocolVersion protocolVersion;
 
@@ -101,9 +101,9 @@ OF_SUBCLASSING_RESTRICTED
  * @brief The protocol version of the HTTP request as a string.
  *
  * @throw OFUnsupportedVersionException The specified version cannot be set
- *					because it is not supported
+ *                                      because it is not supported
  * @throw OFInvalidFormatException The specified version cannot be set because
- *				   it is not in a valid format
+ *                                 it is not in a valid format
  */
 @property (copy, nonatomic) OFString *protocolVersionString;
 
@@ -116,7 +116,7 @@ OF_SUBCLASSING_RESTRICTED
  * @brief The headers for the HTTP request.
  */
 @property OF_NULLABLE_PROPERTY (copy, nonatomic)
-    OFDictionary OF_GENERIC(OFString *, OFString *) *headers;
+  OFDictionary OF_GENERIC(OFString *, OFString *) *headers;
 
 /**
  * @brief The body for the HTTP request.
@@ -143,13 +143,13 @@ OF_SUBCLASSING_RESTRICTED
  * @brief The certificate chain for the request.
  */
 @property OF_NULLABLE_PROPERTY (copy, nonatomic)
-    OFArray OF_GENERIC(OFX509Certificate *) *certificateChain;
+  OFArray OF_GENERIC(OFX509Certificate *) *certificateChain;
 
 /**
  * @brief The private key for the request.
  */
 @property OF_NULLABLE_PROPERTY (retain, nonatomic)
-    OFPKCS8PrivateKey *privateKey;
+  OFPKCS8PrivateKey *privateKey;
 
 /**
  * @brief Creates a new OFHTTPRequest with the specified IRI.
@@ -180,7 +180,7 @@ extern "C" {
  * @return A string describing the specified request method
  */
 extern OFString *_Nullable OFHTTPRequestMethodString(
-    OFHTTPRequestMethod method);
+  OFHTTPRequestMethod method);
 
 /**
  * @brief Returns the request method for the specified string.
@@ -188,7 +188,7 @@ extern OFString *_Nullable OFHTTPRequestMethodString(
  * @param string The string for which the request method should be returned
  * @return The request method for the specified string
  * @throw OFInvalidArgumentException The specified string is not a valid HTTP
- *				     request method
+ *                                   request method
  */
 extern OFHTTPRequestMethod OFHTTPRequestMethodParseString(OFString *string);
 
@@ -201,7 +201,7 @@ extern OFHTTPRequestMethod OFHTTPRequestMethodParseString(OFString *string);
  * @return A C string describing the specified request method
  */
 extern const char *_Nullable OFHTTPRequestMethodName(OFHTTPRequestMethod method)
-    OF_DEPRECATED(ObjFW, 1, 1, "Use OFHTTPRequestMethodString instead");
+  OF_DEPRECATED(ObjFW, 1, 1, "Use OFHTTPRequestMethodString instead");
 
 /**
  * @brief Returns the request method for the specified string.
@@ -211,10 +211,10 @@ extern const char *_Nullable OFHTTPRequestMethodName(OFHTTPRequestMethod method)
  * @param string The string for which the request method should be returned
  * @return The request method for the specified string
  * @throw OFInvalidFormatException The specified string is not a valid HTTP
- *				   request method
+ *                                 request method
  */
 extern OFHTTPRequestMethod OFHTTPRequestMethodParseName(OFString *string)
-    OF_DEPRECATED(ObjFW, 1, 1, "Use OFHTTPRequestMethodParseString instead");
+  OF_DEPRECATED(ObjFW, 1, 1, "Use OFHTTPRequestMethodParseString instead");
 #ifdef __cplusplus
 }
 #endif

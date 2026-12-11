@@ -42,19 +42,19 @@ OF_ASSUME_NONNULL_BEGIN
 @protocol OFHTTPServerDelegate <OFObject>
 /**
  * @brief This method is called when the HTTP server received a request from a
- *	  client.
+ *        client.
  *
  * @param server The HTTP server which received the request
  * @param request The request the HTTP server received. The request will always
- *		  have its @ref OFHTTPRequest#body set to `nil` and instead the
- *		  body is provided as a stream in `requestBody`.
+ *                have its @ref OFHTTPRequest#body set to `nil` and instead the
+ *                body is provided as a stream in `requestBody`.
  * @param requestBody A stream to read the body of the request from, if any
  * @param response The response the server will send to the client
  */
 -      (void)server: (OFHTTPServer *)server
   didReceiveRequest: (OFHTTPRequest *)request
-	requestBody: (nullable OFStream *)requestBody
-	   response: (OFHTTPResponse *)response;
+        requestBody: (nullable OFStream *)requestBody
+           response: (OFHTTPResponse *)response;
 
 @optional
 /**
@@ -75,35 +75,35 @@ OF_ASSUME_NONNULL_BEGIN
  * @param server The HTTP server which encountered an exception
  * @param exception The exception which occurred
  * @param request The request for the response for which the exception
- *		  occurred, if any
+ *                occurred, if any
  * @param response The response for which the exception occurred, if any
  */
--	   (void)server: (OFHTTPServer *)server
+-          (void)server: (OFHTTPServer *)server
   didEncounterException: (id)exception
-		request: (nullable OFHTTPRequest *)request
-	       response: (nullable OFHTTPResponse *)response;
+                request: (nullable OFHTTPRequest *)request
+               response: (nullable OFHTTPResponse *)response;
 
 /**
  * @brief This method is called when the HTTP server's listening socket
- *	  encountered an exception.
+ *        encountered an exception.
  *
  * @deprecated Use @ref server:didEncounterException:request:response: instead.
  *
  * @param server The HTTP server which encountered an exception
  * @param exception The exception which occurred on the HTTP server's listening
- *		    socket
+ *                  socket
  * @return Whether to continue listening. If you return false, existing
- *	   connections will still be handled and you can start accepting new
- *	   connections again by calling @ref OFHTTPServer#start again.
+ *         connections will still be handled and you can start accepting new
+ *         connections again by calling @ref OFHTTPServer#start again.
  */
--			  (bool)server: (OFHTTPServer *)server
+-                         (bool)server: (OFHTTPServer *)server
   didReceiveExceptionOnListeningSocket: (id)exception
-    OF_DEPRECATED(ObjFW, 1, 3,
-	"Use -[server:didEncounterException:request:response:] instead");
+  OF_DEPRECATED(ObjFW, 1, 3,
+    "Use -[server:didEncounterException:request:response:] instead");
 
 /**
  * @brief This method is called when a socket for a client encountered an
- *	  exception.
+ *        exception.
  *
  * @deprecated Use @ref server:didEncounterException:request:response: instead.
  *
@@ -118,12 +118,12 @@ OF_ASSUME_NONNULL_BEGIN
  * @param request The request for the response for which the exception occurred
  * @param exception The exception which occurred
  */
--		    (void)server: (OFHTTPServer *)server
+-                   (void)server: (OFHTTPServer *)server
   didReceiveExceptionForResponse: (OFHTTPResponse *)response
-			 request: (OFHTTPRequest *)request
-		       exception: (id)exception
-    OF_DEPRECATED(ObjFW, 1, 3,
-	"Use -[server:didEncounterException:request:response:] instead");
+                         request: (OFHTTPRequest *)request
+                       exception: (id)exception
+  OF_DEPRECATED(ObjFW, 1, 3,
+    "Use -[server:didEncounterException:request:response:] instead");
 @end
 
 /**
@@ -134,17 +134,17 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OFHTTPServer: OFObject
 {
-	OFString *_Nullable _host;
-	uint16_t _port;
-	OFObject <OFHTTPServerDelegate> *_Nullable _delegate;
-	OFString *_Nullable _name;
-	OFTCPSocket *_Nullable _listeningSocket;
-	bool _usesTLS;
-	OFArray OF_GENERIC(OFX509Certificate *) *_Nullable _certificateChain;
-	OFPKCS8PrivateKey *_Nullable _privateKey;
+    OFString *_Nullable _host;
+    uint16_t _port;
+    OFObject <OFHTTPServerDelegate> *_Nullable _delegate;
+    OFString *_Nullable _name;
+    OFTCPSocket *_Nullable _listeningSocket;
+    bool _usesTLS;
+    OFArray OF_GENERIC(OFX509Certificate *) *_Nullable _certificateChain;
+    OFPKCS8PrivateKey *_Nullable _privateKey;
 #ifdef OF_HAVE_THREADS
-	size_t _numberOfThreads, _nextThreadIndex;
-	OFArray *_threadPool;
+    size_t _numberOfThreads, _nextThreadIndex;
+    OFArray *_threadPool;
 #endif
 }
 
@@ -152,7 +152,7 @@ OF_SUBCLASSING_RESTRICTED
  * @brief The host on which the HTTP server will listen.
  *
  * @throw OFAlreadyOpenException The host could not be set because @ref start
- *				 had already been called
+ *                               had already been called
  */
 @property OF_NULLABLE_PROPERTY (copy, nonatomic) OFString *host;
 
@@ -160,7 +160,7 @@ OF_SUBCLASSING_RESTRICTED
  * @brief The port on which the HTTP server will listen.
  *
  * @throw OFAlreadyOpenException The port could not be set because @ref start
- *				 had already been called
+ *                               had already been called
  */
 @property (nonatomic) uint16_t port;
 
@@ -176,19 +176,19 @@ OF_SUBCLASSING_RESTRICTED
  * @brief The certificate chain to use.
  */
 @property OF_NULLABLE_PROPERTY (copy, nonatomic)
-    OFArray OF_GENERIC(OFX509Certificate *) *certificateChain;
+  OFArray OF_GENERIC(OFX509Certificate *) *certificateChain;
 
 /**
  * @brief The private key to use.
  */
 @property OF_NULLABLE_PROPERTY (retain, nonatomic)
-    OFPKCS8PrivateKey *privateKey;
+  OFPKCS8PrivateKey *privateKey;
 
 /**
  * @brief The delegate for the HTTP server.
  */
 @property OF_NULLABLE_PROPERTY (assign, nonatomic)
-    OFObject <OFHTTPServerDelegate> *delegate;
+  OFObject <OFHTTPServerDelegate> *delegate;
 
 #ifdef OF_HAVE_THREADS
 /**
@@ -201,7 +201,7 @@ OF_SUBCLASSING_RESTRICTED
  * For maximum CPU utilization, set this to `[OFSystemInfo numberOfCPUs] + 1`.
  *
  * @throw OFAlreadyOpenException The number of threads could not be set because
- *				 @ref start had already been called
+ *                               @ref start had already been called
  */
 @property (nonatomic) size_t numberOfThreads;
 #endif
@@ -230,8 +230,8 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief Stops the HTTP server, meaning it will not accept any new incoming
- *	  connections, but still handle existing connections until they are
- *	  finished or timed out.
+ *        connections, but still handle existing connections until they are
+ *        finished or timed out.
  */
 - (void)stop;
 @end

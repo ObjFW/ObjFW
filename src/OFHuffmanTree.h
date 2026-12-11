@@ -27,44 +27,44 @@
 OF_ASSUME_NONNULL_BEGIN
 
 typedef struct _OFHuffmanTree {
-	struct _OFHuffmanTree *_Nullable leaves[2];
-	uint16_t value;
+    struct _OFHuffmanTree *_Nullable leaves[2];
+    uint16_t value;
 } *OFHuffmanTree;
 
 /* Inlined for performance. */
 static OF_INLINE bool
 _OFHuffmanTreeWalk(id _Nullable stream,
-    bool (*bitReader)(id _Nullable, uint16_t *_Nonnull, uint8_t),
-    OFHuffmanTree _Nonnull *_Nonnull tree, uint16_t *_Nonnull value)
+  bool (*bitReader)(id _Nullable, uint16_t *_Nonnull, uint8_t),
+  OFHuffmanTree _Nonnull *_Nonnull tree, uint16_t *_Nonnull value)
 {
-	OFHuffmanTree iter = *tree;
-	uint16_t bits;
+    OFHuffmanTree iter = *tree;
+    uint16_t bits;
 
-	while (iter->value == 0xFFFF) {
-		if OF_UNLIKELY (!bitReader(stream, &bits, 1)) {
-			*tree = iter;
-			return false;
-		}
+    while (iter->value == 0xFFFF) {
+        if OF_UNLIKELY (!bitReader(stream, &bits, 1)) {
+            *tree = iter;
+            return false;
+        }
 
-		if OF_UNLIKELY (iter->leaves[bits] == NULL)
-			@throw [OFInvalidFormatException exception];
+        if OF_UNLIKELY (iter->leaves[bits] == NULL)
+            @throw [OFInvalidFormatException exception];
 
-		iter = iter->leaves[bits];
-	}
+        iter = iter->leaves[bits];
+    }
 
-	*value = iter->value;
-	return true;
+    *value = iter->value;
+    return true;
 }
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 extern OFHuffmanTree _Nonnull _OFHuffmanTreeNew(uint8_t lengths[_Nonnull],
-    uint16_t count) OF_VISIBILITY_HIDDEN;
+  uint16_t count) OF_VISIBILITY_HIDDEN;
 extern OFHuffmanTree _Nonnull _OFHuffmanTreeNewSingle(uint16_t value)
-    OF_VISIBILITY_HIDDEN;
+  OF_VISIBILITY_HIDDEN;
 extern void _OFHuffmanTreeFree(OFHuffmanTree _Nonnull tree)
-    OF_VISIBILITY_HIDDEN;
+  OF_VISIBILITY_HIDDEN;
 #ifdef __cplusplus
 }
 #endif

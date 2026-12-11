@@ -34,7 +34,7 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OFHTTPCookieManager: OFObject
 {
-	OFMutableArray OF_GENERIC(OFHTTPCookie *) *_cookies;
+    OFMutableArray OF_GENERIC(OFHTTPCookie *) *_cookies;
 }
 
 /**
@@ -53,7 +53,7 @@ OF_SUBCLASSING_RESTRICTED
  * @brief Adds the specified cookie for the specified IRI.
  *
  * @warning This modifies the cookie (e.g. it sets the domain if it is unset)!
- *	    If you do not want this, pass a copy!
+ *          If you do not want this, pass a copy!
  *
  * @param cookie The cookie to add to the manager
  * @param IRI The IRI for which the cookie should be added
@@ -64,13 +64,13 @@ OF_SUBCLASSING_RESTRICTED
  * @brief Adds the specified cookies for the specified IRI.
  *
  * @warning This modifies the cookies (e.g. it sets the domain if it is unset)!
- *	    If you do not want this, pass copies!
+ *          If you do not want this, pass copies!
  *
  * @param cookies An array of cookies to add to the manager
  * @param IRI The IRI for which the cookies should be added
  */
 - (void)addCookies: (OFArray OF_GENERIC(OFHTTPCookie *) *)cookies
-	    forIRI: (OFIRI *)IRI;
+            forIRI: (OFIRI *)IRI;
 
 /**
  * @brief Returns the cookies for the specified IRI.

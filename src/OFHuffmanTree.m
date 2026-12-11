@@ -30,114 +30,112 @@
 static OFHuffmanTree
 newTree(void)
 {
-	OFHuffmanTree tree;
+    OFHuffmanTree tree = OFAllocMemory(1, sizeof(*tree));
 
-	tree = OFAllocMemory(1, sizeof(*tree));
-	tree->leaves[0] = tree->leaves[1] = NULL;
-	tree->value = 0xFFFF;
+    tree->leaves[0] = tree->leaves[1] = NULL;
+    tree->value = 0xFFFF;
 
-	return tree;
+    return tree;
 }
 
 static void
 treeInsert(OFHuffmanTree tree, uint16_t code, uint8_t length, uint16_t value)
 {
-	if (length >= 16)
-		@throw [OFInvalidArgumentException exception];
+    if (length >= 16)
+        @throw [OFInvalidArgumentException exception];
 
-	while (length > 0) {
-		uint8_t bit;
+    while (length > 0) {
+        length--;
+        uint8_t bit = (code & (1u << length)) >> length;
 
-		length--;
-		bit = (code & (1u << length)) >> length;
+        if (tree->leaves[bit] == NULL)
+            tree->leaves[bit] = newTree();
 
-		if (tree->leaves[bit] == NULL)
-			tree->leaves[bit] = newTree();
+        tree = tree->leaves[bit];
+    }
 
-		tree = tree->leaves[bit];
-	}
-
-	tree->value = value;
+    tree->value = value;
 }
 
 OFHuffmanTree
 _OFHuffmanTreeNew(uint8_t lengths[], uint16_t count)
 {
-	OFHuffmanTree tree;
-	uint16_t *lengthCount = NULL;
-	uint16_t code, maxCode = 0, *nextCode = NULL;
-	uint_fast8_t maxBit = 0;
+    OFHuffmanTree tree;
+    uint16_t *lengthCount = NULL;
+    uint16_t *nextCode = NULL;
 
-	@try {
-		for (uint16_t i = 0; i < count; i++) {
-			uint_fast8_t length = lengths[i];
+    @try {
+        uint16_t maxCode = 0;
+        uint_fast8_t maxBit = 0;
 
-			if OF_UNLIKELY (length > maxBit) {
-				lengthCount = OFResizeMemory(lengthCount,
-				    length + 1, sizeof(uint16_t));
-				nextCode = OFResizeMemory(nextCode,
-				    length + 1, sizeof(uint16_t));
+        for (uint16_t i = 0; i < count; i++) {
+            uint_fast8_t length = lengths[i];
 
-				for (uint_fast8_t j = maxBit + 1; j <= length;
-				    j++) {
-					lengthCount[j] = 0;
-					nextCode[j] = 0;
-				}
+            if OF_UNLIKELY (length > maxBit) {
+                lengthCount = OFResizeMemory(lengthCount, length + 1,
+                  sizeof(uint16_t));
+                nextCode = OFResizeMemory(nextCode, length + 1,
+                  sizeof(uint16_t));
 
-				maxBit = length;
-			}
+                for (uint_fast8_t j = maxBit + 1; j <= length; j++) {
+                    lengthCount[j] = 0;
+                    nextCode[j] = 0;
+                }
 
-			if (length > 0) {
-				lengthCount[length]++;
-				maxCode = i;
-			}
-		}
+                maxBit = length;
+            }
 
-		if (maxBit == 0)
-			@throw [OFInvalidArgumentException exception];
+            if (length > 0) {
+                lengthCount[length]++;
+                maxCode = i;
+            }
+        }
 
-		code = 0;
-		lengthCount[0] = 0;
-		for (size_t i = 1; i <= maxBit; i++) {
-			code = (code + lengthCount[i - 1]) << 1;
-			nextCode[i] = code;
-		}
+        if (maxBit == 0)
+            @throw [OFInvalidArgumentException exception];
 
-		tree = newTree();
+        uint16_t code = 0;
+        lengthCount[0] = 0;
+        for (size_t i = 1; i <= maxBit; i++) {
+            code = (code + lengthCount[i - 1]) << 1;
+            nextCode[i] = code;
+        }
 
-		for (uint16_t i = 0; i <= maxCode; i++) {
-			uint8_t length = lengths[i];
+        tree = newTree();
 
-			if (length > 0)
-				treeInsert(tree, nextCode[length]++, length, i);
-		}
-	} @finally {
-		OFFreeMemory(lengthCount);
-		OFFreeMemory(nextCode);
-	}
+        for (uint16_t i = 0; i <= maxCode; i++) {
+            uint8_t length = lengths[i];
 
-	return tree;
+            if (length > 0)
+                treeInsert(tree, nextCode[length]++, length, i);
+        }
+    } @finally {
+        OFFreeMemory(lengthCount);
+        OFFreeMemory(nextCode);
+    }
+
+    return tree;
 }
 
 OFHuffmanTree
 _OFHuffmanTreeNewSingle(uint16_t value)
 {
-	OFHuffmanTree tree = newTree();
+    OFHuffmanTree tree = newTree();
 
-	tree->value = value;
+    tree->value = value;
 
-	return tree;
+    return tree;
 }
 
 void
 _OFHuffmanTreeFree(OFHuffmanTree tree)
 {
-	if (tree == NULL)
-		return;
+    if (tree == NULL)
+        return;
 
-	for (uint_fast8_t i = 0; i < 2; i++)
-		if OF_LIKELY (tree->leaves[i] != NULL)
-			_OFHuffmanTreeFree(tree->leaves[i]);
+    for (uint_fast8_t i = 0; i < 2; i++)
+        if OF_LIKELY (tree->leaves[i] != NULL)
+            _OFHuffmanTreeFree(tree->leaves[i]);
 
-	OFFreeMemory(tree);
+    OFFreeMemory(tree);
 }

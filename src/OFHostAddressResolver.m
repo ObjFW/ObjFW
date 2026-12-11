@@ -290,8 +290,8 @@ callDelegateInMode(OFRunLoopMode runLoopMode,
     OFArray OF_GENERIC(OFString *) *aliases =
       [_settings->_staticHosts objectForKey: _host.lowercaseString];
     if (aliases != nil) {
-        OFMutableData *addresses = [OFMutableData
-          dataWithItemSize: sizeof(OFSocketAddress)];
+        OFMutableData *addresses =
+          [OFMutableData dataWithItemSize: sizeof(OFSocketAddress)];
         for (OFString *alias in aliases) {
             OFSocketAddress address;
             @try {

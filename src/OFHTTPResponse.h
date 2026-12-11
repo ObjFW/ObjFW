@@ -35,16 +35,16 @@ OF_SUBCLASSING_RESTRICTED
 #endif
 @interface OFHTTPResponse: OFStream
 {
-	OFHTTPRequestProtocolVersion _protocolVersion;
-	unsigned short _statusCode;
-	OFDictionary OF_GENERIC(OFString *, OFString *) *_headers;
+    OFHTTPRequestProtocolVersion _protocolVersion;
+    unsigned short _statusCode;
+    OFDictionary OF_GENERIC(OFString *, OFString *) *_headers;
 }
 
 /**
  * @brief The protocol version of the HTTP request response.
  *
  * @throw OFUnsupportedVersionException The specified version cannot be set
- *					because it is not supported
+ *                                      because it is not supported
  */
 @property (nonatomic) OFHTTPRequestProtocolVersion protocolVersion;
 
@@ -52,9 +52,9 @@ OF_SUBCLASSING_RESTRICTED
  * @brief The protocol version of the HTTP request response as a string.
  *
  * @throw OFUnsupportedVersionException The specified version cannot be set
- *					because it is not supported
+ *                                      because it is not supported
  * @throw OFInvalidFormatException The specified version cannot be set because
- *				   it is not in a valid format
+ *                                 it is not in a valid format
  */
 @property (copy, nonatomic) OFString *protocolVersionString;
 
@@ -66,12 +66,12 @@ OF_SUBCLASSING_RESTRICTED
 /**
  * @brief The headers of the response to the HTTP request.
  */
-@property (copy, nonatomic) OFDictionary OF_GENERIC(OFString *, OFString *)
-    *headers;
+@property (copy, nonatomic)
+  OFDictionary OF_GENERIC(OFString *, OFString *) *headers;
 
 /**
  * @brief Read the response as a string, trying to detect the encoding and
- *	  falling back to the specified encoding if not detectable.
+ *        falling back to the specified encoding if not detectable.
  *
  * @return The response as a string
  */
@@ -79,7 +79,7 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief Read the response as a string, trying to detect the encoding and
- *	  falling back to the specified encoding if not detectable.
+ *        falling back to the specified encoding if not detectable.
  *
  * @return The response as a string
  */
