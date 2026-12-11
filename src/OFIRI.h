@@ -32,21 +32,21 @@ OF_ASSUME_NONNULL_BEGIN
  * @class OFIRI OFIRI.h ObjFW/ObjFW.h
  *
  * @brief A class for representing IRIs, URIs, URLs and URNs, for parsing them
- *	  as well as accessing parts of them.
+ *        as well as accessing parts of them.
  *
  * This class follows RFC 3976 and RFC 3987.
  */
 @interface OFIRI: OFObject <OFCopying, OFMutableCopying>
 {
-	OFString *_scheme;
-	OFString *_Nullable _percentEncodedHost;
-	OFNumber *_Nullable _port;
-	OFString *_Nullable _percentEncodedUser;
-	OFString *_Nullable _percentEncodedPassword;
-	OFString *_percentEncodedPath;
-	OFString *_Nullable _percentEncodedQuery;
-	OFString *_Nullable _percentEncodedFragment;
-	OF_RESERVE_IVARS(OFIRI, 4)
+    OFString *_scheme;
+    OFString *_Nullable _percentEncodedHost;
+    OFNumber *_Nullable _port;
+    OFString *_Nullable _percentEncodedUser;
+    OFString *_Nullable _percentEncodedPassword;
+    OFString *_percentEncodedPath;
+    OFString *_Nullable _percentEncodedQuery;
+    OFString *_Nullable _percentEncodedFragment;
+    OF_RESERVE_IVARS(OFIRI, 4)
 }
 
 /**
@@ -59,7 +59,7 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * @throw OFInvalidFormatException The host is not properly percent-encoded
  * @throw OFInvalidEncodingException The host is not valid UTF-8 after
- *				     percent-decoding
+ *                                   percent-decoding
  */
 @property OF_NULLABLE_PROPERTY (readonly, copy, nonatomic) OFString *host;
 
@@ -67,7 +67,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief The host part of the IRI in percent-encoded form.
  */
 @property OF_NULLABLE_PROPERTY (readonly, copy, nonatomic)
-    OFString *percentEncodedHost;
+  OFString *percentEncodedHost;
 
 /**
  * @brief The port part of the IRI.
@@ -79,7 +79,7 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * @throw OFInvalidFormatException The user is not properly percent-encoded
  * @throw OFInvalidEncodingException The user is not valid UTF-8 after
- *				     percent-decoding
+ *                                   percent-decoding
  */
 @property OF_NULLABLE_PROPERTY (readonly, copy, nonatomic) OFString *user;
 
@@ -87,14 +87,14 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief The user part of the IRI in percent-encoded form.
  */
 @property OF_NULLABLE_PROPERTY (readonly, copy, nonatomic)
-    OFString *percentEncodedUser;
+  OFString *percentEncodedUser;
 
 /**
  * @brief The password part of the IRI.
  *
  * @throw OFInvalidFormatException The password is not properly percent-encoded
  * @throw OFInvalidEncodingException The password is not valid UTF-8 after
- *				     percent-decoding
+ *                                   percent-decoding
  */
 @property OF_NULLABLE_PROPERTY (readonly, copy, nonatomic) OFString *password;
 
@@ -102,14 +102,14 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief The password part of the IRI in percent-encoded form.
  */
 @property OF_NULLABLE_PROPERTY (readonly, copy, nonatomic)
-    OFString *percentEncodedPassword;
+  OFString *percentEncodedPassword;
 
 /**
  * @brief The path part of the IRI.
  *
  * @throw OFInvalidFormatException The path is not properly percent-encoded
  * @throw OFInvalidEncodingException The path is not valid UTF-8 after
- *				     percent-decoding
+ *                                   percent-decoding
  */
 @property (readonly, copy, nonatomic) OFString *path;
 
@@ -125,10 +125,10 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * @throw OFInvalidFormatException The path is not properly percent-encoded
  * @throw OFInvalidEncodingException The path is not valid UTF-8 after
- *				     percent-decoding
+ *                                   percent-decoding
  */
 @property (readonly, copy, nonatomic)
-    OFArray OF_GENERIC(OFString *) *pathComponents;
+  OFArray OF_GENERIC(OFString *) *pathComponents;
 
 /**
  * @brief The last path component of the IRI.
@@ -137,7 +137,7 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * @throw OFInvalidFormatException The path is not properly percent-encoded
  * @throw OFInvalidEncodingException The path is not valid UTF-8 after
- *				     percent-decoding
+ *                                   percent-decoding
  */
 @property (readonly, copy, nonatomic) OFString *lastPathComponent;
 
@@ -146,7 +146,7 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * @throw OFInvalidFormatException The path is not properly percent-encoded
  * @throw OFInvalidEncodingException The path is not valid UTF-8 after
- *				     percent-decoding
+ *                                   percent-decoding
  */
 @property (readonly, copy, nonatomic) OFString *pathExtension;
 
@@ -155,7 +155,7 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * @throw OFInvalidFormatException The query is not properly percent-encoded
  * @throw OFInvalidEncodingException The query is not valid UTF-8 after
- *				     percent-decoding
+ *                                   percent-decoding
  */
 @property OF_NULLABLE_PROPERTY (readonly, copy, nonatomic) OFString *query;
 
@@ -163,7 +163,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief The query part of the IRI in percent-encoded form.
  */
 @property OF_NULLABLE_PROPERTY (readonly, copy, nonatomic)
-    OFString *percentEncodedQuery;
+  OFString *percentEncodedQuery;
 
 /**
  * @brief The query part of the IRI as an array.
@@ -178,17 +178,17 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * @throw OFInvalidFormatException The query is not properly percent-encoded
  * @throw OFInvalidEncodingException The query is not valid UTF-8 after
- *				     percent-decoding
+ *                                   percent-decoding
  */
 @property OF_NULLABLE_PROPERTY (readonly, copy, nonatomic)
-    OFArray OF_GENERIC(OFPair OF_GENERIC(OFString *, OFString *) *) *queryItems;
+  OFArray OF_GENERIC(OFPair OF_GENERIC(OFString *, OFString *) *) *queryItems;
 
 /**
  * @brief The fragment part of the IRI.
  *
  * @throw OFInvalidFormatException The fragment is not properly percent-encoded
  * @throw OFInvalidEncodingException The fragment is not valid UTF-8 after
- *				     percent-decoding
+ *                                   percent-decoding
  */
 @property OF_NULLABLE_PROPERTY (readonly, copy, nonatomic) OFString *fragment;
 
@@ -196,7 +196,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief The fragment part of the IRI in percent-encoded form.
  */
 @property OF_NULLABLE_PROPERTY (readonly, copy, nonatomic)
-    OFString *percentEncodedFragment;
+  OFString *percentEncodedFragment;
 
 /**
  * @brief The IRI as a string.
@@ -222,17 +222,17 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief The IRI with percent-encoding added for all Unicode characters.
  */
 @property (readonly, nonatomic)
-    OFIRI *IRIByAddingPercentEncodingForUnicodeCharacters;
+  OFIRI *IRIByAddingPercentEncodingForUnicodeCharacters;
 
 #ifdef OF_HAVE_FILES
 /**
  * @brief The local file system representation for a file IRI.
  *
- * @note This only exists for IRIs with the file scheme and throws an exception
- *	 otherwise.
+ * @note This only exists for IRIs with the file scheme and throws an
+ *       @ref OFInvalidArgumentException otherwise.
  */
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic)
-    OFString *fileSystemRepresentation;
+  OFString *fileSystemRepresentation;
 #endif
 
 /**
@@ -241,19 +241,19 @@ OF_ASSUME_NONNULL_BEGIN
  * @param string A string describing an IRI
  * @return A new, autoreleased OFIRI
  * @throw OFInvalidFormatException The specified string is not a valid IRI
- *				   string
+ *                                 string
  */
 + (instancetype)IRIWithString: (OFString *)string;
 
 /**
- * @brief Creates a new IRI with the specified string relative to the
- *	  specified IRI.
+ * @brief Creates a new IRI with the specified string relative to the specified
+ *        IRI.
  *
  * @param string A string describing a relative or absolute IRI
  * @param IRI An IRI to which the string is relative
  * @return A new, autoreleased OFIRI
  * @throw OFInvalidFormatException The specified string is not a valid IRI
- *				   string
+ *                                 string
  */
 + (instancetype)IRIWithString: (OFString *)string relativeToIRI: (OFIRI *)IRI;
 
@@ -275,11 +275,11 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * @param path The local file path
  * @param isDirectory Whether the path is a directory, in which case a slash is
- *		      appended if there is no slash yet
+ *                    appended if there is no slash yet
  * @return An initialized OFIRI
  */
 + (instancetype)fileIRIWithPath: (OFString *)path
-		    isDirectory: (bool)isDirectory;
+                    isDirectory: (bool)isDirectory;
 #endif
 
 /**
@@ -288,26 +288,26 @@ OF_ASSUME_NONNULL_BEGIN
  * @param string A string describing an IRI
  * @return An initialized OFIRI
  * @throw OFInvalidFormatException The specified string is not a valid IRI
- *				   string
+ *                                 string
  */
 - (instancetype)initWithString: (OFString *)string;
 
 /**
  * @brief Initializes an already allocated OFIRI with the specified string and
- *	  relative IRI.
+ *        relative IRI.
  *
  * @param string A string describing a relative or absolute IRI
  * @param IRI An IRI to which the string is relative
  * @return An initialized OFIRI
  * @throw OFInvalidFormatException The specified string is not a valid IRI
- *				   string
+ *                                 string
  */
 - (instancetype)initWithString: (OFString *)string relativeToIRI: (OFIRI *)IRI;
 
 #ifdef OF_HAVE_FILES
 /**
  * @brief Initializes an already allocated OFIRI with the specified local file
- *	  path.
+ *        path.
  *
  * If a directory exists at the specified path, a slash is appended if there is
  * no slash yet.
@@ -320,15 +320,15 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated OFIRI with the specified local file
- *	  path.
+ *        path.
  *
  * @param path The local file path
  * @param isDirectory Whether the path is a directory, in which case a slash is
- *		      appended if there is no slash yet
+ *                    appended if there is no slash yet
  * @return An initialized OFIRI
  */
 - (instancetype)initFileIRIWithPath: (OFString *)path
-			isDirectory: (bool)isDirectory;
+                        isDirectory: (bool)isDirectory;
 #endif
 
 - (instancetype)init OF_UNAVAILABLE;
@@ -340,8 +340,8 @@ OF_ASSUME_NONNULL_BEGIN
  * component is a directory.
  *
  * @param component The path component to append. If it starts with the slash,
- *		    the component is not appended, but replaces the path
- *		    instead.
+ *                  the component is not appended, but replaces the path
+ *                  instead.
  * @return A new IRI with the specified path component appended
  */
 - (OFIRI *)IRIByAppendingPathComponent: (OFString *)component;
@@ -350,14 +350,14 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief Returns a new IRI with the specified path component appended.
  *
  * @param component The path component to append. If it starts with the slash,
- *		    the component is not appended, but replaces the path
- *		    instead.
+ *                  the component is not appended, but replaces the path
+ *                  instead.
  * @param isDirectory Whether the appended component is a directory, meaning
- *		      that the IRI path should have a trailing slash
+ *                    that the IRI path should have a trailing slash
  * @return A new IRI with the specified path component appended
  */
 - (OFIRI *)IRIByAppendingPathComponent: (OFString *)component
-			   isDirectory: (bool)isDirectory;
+                           isDirectory: (bool)isDirectory;
 
 /**
  * @brief Returns a new IRI with the specified path extension appended.
@@ -371,21 +371,21 @@ OF_ASSUME_NONNULL_BEGIN
 @interface OFCharacterSet (IRICharacterSets)
 #ifdef OF_HAVE_CLASS_PROPERTIES
 @property (class, readonly, nonatomic)
-    OFCharacterSet *IRISchemeAllowedCharacterSet;
+  OFCharacterSet *IRISchemeAllowedCharacterSet;
 @property (class, readonly, nonatomic)
-    OFCharacterSet *IRIHostAllowedCharacterSet;
+  OFCharacterSet *IRIHostAllowedCharacterSet;
 @property (class, readonly, nonatomic)
-    OFCharacterSet *IRIUserAllowedCharacterSet;
+  OFCharacterSet *IRIUserAllowedCharacterSet;
 @property (class, readonly, nonatomic)
-    OFCharacterSet *IRIPasswordAllowedCharacterSet;
+  OFCharacterSet *IRIPasswordAllowedCharacterSet;
 @property (class, readonly, nonatomic)
-    OFCharacterSet *IRIPathAllowedCharacterSet;
+  OFCharacterSet *IRIPathAllowedCharacterSet;
 @property (class, readonly, nonatomic)
-    OFCharacterSet *IRIQueryAllowedCharacterSet;
+  OFCharacterSet *IRIQueryAllowedCharacterSet;
 @property (class, readonly, nonatomic)
-    OFCharacterSet *IRIQueryKeyValueAllowedCharacterSet;
+  OFCharacterSet *IRIQueryKeyValueAllowedCharacterSet;
 @property (class, readonly, nonatomic)
-    OFCharacterSet *IRIFragmentAllowedCharacterSet;
+  OFCharacterSet *IRIFragmentAllowedCharacterSet;
 #endif
 
 /**
@@ -432,7 +432,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Returns the characters allowed in a key/value in the query part of a
- *	  IRI.
+ *        IRI.
  *
  * @return The characters allowed in a key/value in the query part of an IRI.
  */

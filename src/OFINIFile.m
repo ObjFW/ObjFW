@@ -42,14 +42,14 @@ OF_DIRECT_MEMBERS
 static bool
 isWhitespaceLine(OFString *line)
 {
-	const char *cString = line.UTF8String;
-	size_t length = line.UTF8StringLength;
+    const char *cString = line.UTF8String;
+    size_t length = line.UTF8StringLength;
 
-	for (size_t i = 0; i < length; i++)
-		if (!OFASCIIIsSpace(cString[i]))
-			return false;
+    for (size_t i = 0; i < length; i++)
+        if (!OFASCIIIsSpace(cString[i]))
+            return false;
 
-	return true;
+    return true;
 }
 
 @implementation OFINIFile
@@ -57,159 +57,151 @@ isWhitespaceLine(OFString *line)
 
 + (instancetype)fileWithIRI: (OFIRI *)IRI
 {
-	return objc_autoreleaseReturnValue([[self alloc] initWithIRI: IRI]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithIRI: IRI]);
 }
 
 + (instancetype)fileWithIRI: (OFIRI *)IRI encoding: (OFStringEncoding)encoding
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithIRI: IRI
-			     encoding: encoding]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithIRI: IRI
+                                                        encoding: encoding]);
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)initWithIRI: (OFIRI *)IRI
 {
-	return [self initWithIRI: IRI encoding: OFStringEncodingAutodetect];
+    return [self initWithIRI: IRI encoding: OFStringEncodingAutodetect];
 }
 
 - (instancetype)initWithIRI: (OFIRI *)IRI encoding: (OFStringEncoding)encoding
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_sections = [[OFMutableArray alloc] init];
-		_sectionsMap = [[OFMutableDictionary alloc] init];
+    @try {
+        _sections = [[OFMutableArray alloc] init];
+        _sectionsMap = [[OFMutableDictionary alloc] init];
 
-		[self of_parseIRI: IRI encoding: encoding];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        [self of_parseIRI: IRI encoding: encoding];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_sections);
-	objc_release(_sectionsMap);
+    objc_release(_sections);
+    objc_release(_sectionsMap);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFArray OF_GENERIC(OFINISection *) *)categories
 {
-	return self.sections;
+    return self.sections;
 }
 
 - (OFINISection *)sectionForName: (OFString *)name
 {
-	OFINISection *section;
-	void *pool;
+    OFINISection *section = [_sectionsMap objectForKey: name];
+    if (section != nil)
+        return section;
 
-	if ((section = [_sectionsMap objectForKey: name]) != nil)
-		return section;
+    void *pool = objc_autoreleasePoolPush();
 
-	pool = objc_autoreleasePoolPush();
+    if ([name rangeOfCharacterFromSet: [OFCharacterSet whitespaceCharacterSet]]
+      .location != OFNotFound)
+        @throw [OFInvalidArgumentException exception];
 
-	if ([name rangeOfCharacterFromSet:
-	    [OFCharacterSet whitespaceCharacterSet]].location != OFNotFound)
-		@throw [OFInvalidArgumentException exception];
+    section = objc_autorelease([[OFINISection alloc] of_initWithName: name]);
+    [_sections addObject: section];
+    [_sectionsMap setObject: section forKey: name];
 
-	section = objc_autorelease(
-	    [[OFINISection alloc] of_initWithName: name]);
-	[_sections addObject: section];
-	[_sectionsMap setObject: section forKey: name];
+    objc_autoreleasePoolPop(pool);
 
-	objc_autoreleasePoolPop(pool);
-
-	return section;
+    return section;
 }
 
 - (OFINISection *)categoryForName: (OFString *)name
 {
-	return [self sectionForName: name];
+    return [self sectionForName: name];
 }
 
 - (void)of_parseIRI: (OFIRI *)IRI encoding: (OFStringEncoding)encoding
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFStream *file;
-	OFINISection *section = nil;
-	OFString *line;
+    void *pool = objc_autoreleasePoolPush();
 
-	if (encoding == OFStringEncodingAutodetect)
-		encoding = OFStringEncodingUTF8;
+    if (encoding == OFStringEncodingAutodetect)
+        encoding = OFStringEncodingUTF8;
 
-	@try {
-		file = [OFIRIHandler openItemAtIRI: IRI mode: @"r"];
-	} @catch (OFOpenItemFailedException *e) {
-		/* Handle missing file like an empty file */
-		if (e.errNo == ENOENT) {
-			objc_autoreleasePoolPop(pool);
-			return;
-		}
+    OFStream *file;
+    @try {
+        file = [OFIRIHandler openItemAtIRI: IRI mode: @"r"];
+    } @catch (OFOpenItemFailedException *e) {
+        /* Handle missing file like an empty file */
+        if (e.errNo == ENOENT) {
+            objc_autoreleasePoolPop(pool);
+            return;
+        }
 
-		@throw e;
-	}
+        @throw e;
+    }
+    file.encoding = encoding;
 
-	file.encoding = encoding;
+    OFINISection *section = nil;
+    OFString *line;
+    while ((line = [file readLine]) != nil) {
+        if (isWhitespaceLine(line))
+            continue;
 
-	while ((line = [file readLine]) != nil) {
-		if (isWhitespaceLine(line))
-			continue;
+        if ([line hasPrefix: @"["]) {
+            if (![line hasSuffix: @"]"])
+                @throw [OFInvalidFormatException exception];
 
-		if ([line hasPrefix: @"["]) {
-			OFString *sectionName;
+            OFString *sectionName =
+              [line substringWithRange: OFMakeRange(1, line.length - 2)];
+            if (sectionName.length == 0)
+                @throw [OFInvalidFormatException exception];
 
-			if (![line hasSuffix: @"]"])
-				@throw [OFInvalidFormatException exception];
+            section = [self sectionForName: sectionName];
+        } else {
+            if (section == nil)
+                section = [self sectionForName: @""];
 
-			sectionName = [line substringWithRange:
-			    OFMakeRange(1, line.length - 2)];
-			if (sectionName.length == 0)
-				@throw [OFInvalidFormatException exception];
+            [section of_parseLine: line];
+        }
+    }
 
-			section = [self sectionForName: sectionName];
-		} else {
-			if (section == nil)
-				section = [self sectionForName: @""];
-
-			[section of_parseLine: line];
-		}
-	}
-
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)writeToIRI: (OFIRI *)IRI
 {
-	[self writeToIRI: IRI encoding: OFStringEncodingUTF8];
+    [self writeToIRI: IRI encoding: OFStringEncodingUTF8];
 }
 
 - (void)writeToIRI: (OFIRI *)IRI encoding: (OFStringEncoding)encoding
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFStream *file = [OFIRIHandler openItemAtIRI: IRI mode: @"w"];
-	bool first = true;
+    void *pool = objc_autoreleasePoolPush();
 
-	file.encoding = encoding;
+    OFStream *file = [OFIRIHandler openItemAtIRI: IRI mode: @"w"];
+    file.encoding = encoding;
 
-	for (OFINISection *section in _sections)
-		if ([section of_writeToStream: file first: first])
-			first = false;
+    bool first = true;
+    for (OFINISection *section in _sections)
+        if ([section of_writeToStream: file first: first])
+            first = false;
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat: @"<%@: %@>",
-					   self.class, _sections];
+    return [OFString stringWithFormat: @"<%@: %@>", self.class, _sections];
 }
 @end

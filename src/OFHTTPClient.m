@@ -206,7 +206,7 @@ constructRequestString(OFHTTPRequest *request)
     if (request.protocolVersion.major == 1 &&
       request.protocolVersion.minor == 0 &&
       [headers objectForKey: @"Connection"] == nil)
-         [headers setObject: @"keep-alive" forKey: @"Connection"];
+	[headers setObject: @"keep-alive" forKey: @"Connection"];
 
     OFData *requestBody = request.body;
     if (requestBody != nil) {
@@ -1223,9 +1223,7 @@ defaultShouldFollow(OFHTTPRequestMethod method, unsigned short statusCode)
 {
     if ([_delegate respondsToSelector:
       @selector(client:wantsRequestBody:request:)])
-        [_delegate  client: client
-          wantsRequestBody: body
-                   request: request];
+        [_delegate client: client wantsRequestBody: body request: request];
 }
 
 -      (void)client: (OFHTTPClient *)client

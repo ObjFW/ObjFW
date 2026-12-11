@@ -28,9 +28,9 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFIndexSet: OFObject <OFCopying, OFMutableCopying>
 {
-	OFMutableData *_ranges;
-	size_t _count;
-	OF_RESERVE_IVARS(OFIndexSet, 4)
+    OFMutableData *_ranges;
+    size_t _count;
+    OF_RESERVE_IVARS(OFIndexSet, 4)
 }
 
 /**
@@ -104,11 +104,11 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an index set to contain the indexes in the specified
- *	  range.
+ *        range.
  *
  * @param range The range of indexes the index set should contain
  * @return An initialized index set containing the indexes in the specified
- *	   range
+ *         range
  */
 - (instancetype)initWithIndexesInRange: (OFRange)range;
 
@@ -130,7 +130,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Returns the closest index greater than the specified index or
- *	  @ref OFNotFound.
+ *        @ref OFNotFound.
  *
  * @param idx The index for which to find an index that is greater
  * @return The closest index greater than the specified index or @ref OFNotFound
@@ -139,17 +139,17 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Returns the closest index greater than or equal to the specified
- *	  index or @ref OFNotFound.
+ *        index or @ref OFNotFound.
  *
  * @param idx The index for which to find an index that is greater or equal
  * @return The closest index greater than or equal to the specified index or
- *	   @ref OFNotFound
+ *         @ref OFNotFound
  */
 - (size_t)indexGreaterThanOrEqualToIndex: (size_t)idx;
 
 /**
  * @brief Returns the closest index less than the specified index or
- *	  @ref OFNotFound.
+ *        @ref OFNotFound.
  *
  * @param idx The index for which to find an index that is less
  * @return The closest index less than the specified index or @ref OFNotFound
@@ -158,11 +158,11 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Returns the closest index less than or equal to the specified index
- *	  or @ref OFNotFound.
+ *        or @ref OFNotFound.
  *
  * @param idx The index for which to find an index that is less or equal
  * @return The closest index less than or equal to the specified index or
- *	   @ref OFNotFound
+ *         @ref OFNotFound
  */
 - (size_t)indexLessThanOrEqualToIndex: (size_t)idx;
 
@@ -175,8 +175,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @return The number of indexes copied
  */
 - (size_t)getIndexes: (size_t *)indexes
-	    maxCount: (size_t)maxCount
-	inIndexRange: (nullable OFRange *)range;
+            maxCount: (size_t)maxCount
+        inIndexRange: (nullable OFRange *)range;
 
 /**
  * @brief Returns the number of indexes in the specified range.

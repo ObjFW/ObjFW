@@ -43,291 +43,279 @@ static OFMutableDictionary OF_GENERIC(OFString *, OFIRIHandler *) *handlers;
 
 + (void)initialize
 {
-	if (self != [OFIRIHandler class])
-		return;
+    if (self != [OFIRIHandler class])
+        return;
 
-	handlers = [[OFMutableDictionary alloc] init];
+    handlers = [[OFMutableDictionary alloc] init];
 
-	[self registerClass: [OFEmbeddedIRIHandler class]
-		  forScheme: @"embedded"];
+    [self registerClass: [OFEmbeddedIRIHandler class] forScheme: @"embedded"];
 #ifdef OF_HAVE_FILES
-	[self registerClass: [OFFileIRIHandler class] forScheme: @"file"];
+    [self registerClass: [OFFileIRIHandler class] forScheme: @"file"];
 #endif
 #if defined(OF_HAVE_SOCKETS) && defined(OF_HAVE_THREADS)
-	[self registerClass: [OFGeminiIRIHandler class] forScheme: @"gemini"];
-	[self registerClass: [OFHTTPIRIHandler class] forScheme: @"http"];
-	[self registerClass: [OFHTTPIRIHandler class] forScheme: @"https"];
+    [self registerClass: [OFGeminiIRIHandler class] forScheme: @"gemini"];
+    [self registerClass: [OFHTTPIRIHandler class] forScheme: @"http"];
+    [self registerClass: [OFHTTPIRIHandler class] forScheme: @"https"];
 #endif
-	[self registerClass: [OFArchiveIRIHandler class] forScheme: @"gzip"];
-	[self registerClass: [OFArchiveIRIHandler class] forScheme: @"lha"];
-	[self registerClass: [OFArchiveIRIHandler class] forScheme: @"tar"];
-	[self registerClass: [OFArchiveIRIHandler class] forScheme: @"zip"];
-	[self registerClass: [OFArchiveIRIHandler class] forScheme: @"zoo"];
+    [self registerClass: [OFArchiveIRIHandler class] forScheme: @"gzip"];
+    [self registerClass: [OFArchiveIRIHandler class] forScheme: @"lha"];
+    [self registerClass: [OFArchiveIRIHandler class] forScheme: @"tar"];
+    [self registerClass: [OFArchiveIRIHandler class] forScheme: @"zip"];
+    [self registerClass: [OFArchiveIRIHandler class] forScheme: @"zoo"];
 }
 
 + (bool)registerClass: (Class)class forScheme: (OFString *)scheme
 {
-	@synchronized (handlers) {
-		OFIRIHandler *handler;
+    @synchronized (handlers) {
+        if ([handlers objectForKey: scheme] != nil)
+            return false;
 
-		if ([handlers objectForKey: scheme] != nil)
-			return false;
+        OFIRIHandler *handler = [[class alloc] initWithScheme: scheme];
+        @try {
+            [handlers setObject: handler forKey: scheme];
+        } @finally {
+            objc_release(handler);
+        }
+    }
 
-		handler = [[class alloc] initWithScheme: scheme];
-		@try {
-			[handlers setObject: handler forKey: scheme];
-		} @finally {
-			objc_release(handler);
-		}
-	}
-
-	return true;
+    return true;
 }
 
 + (OFIRIHandler *)handlerForIRI: (OFIRI *)IRI
 {
-	OFIRIHandler *handler;
+    OFIRIHandler *handler;
+    @synchronized (handlers) {
+        handler = [handlers objectForKey: IRI.scheme];
+    }
 
-	@synchronized (handlers) {
-		handler = [handlers objectForKey: IRI.scheme];
-	}
+    if (handler == nil)
+        @throw [OFUnsupportedProtocolException exceptionWithIRI: IRI];
 
-	if (handler == nil)
-		@throw [OFUnsupportedProtocolException exceptionWithIRI: IRI];
-
-	return handler;
+    return handler;
 }
 
 + (OF_KINDOF(OFStream *))openItemAtIRI: (OFIRI *)IRI mode: (OFString *)mode
 {
-	return [[self handlerForIRI: IRI] openItemAtIRI: IRI mode: mode];
+    return [[self handlerForIRI: IRI] openItemAtIRI: IRI mode: mode];
 }
 
 + (void)asyncOpenItemAtIRI: (OFIRI *)IRI
-		      mode: (OFString *)mode
-		  delegate: (id <OFIRIHandlerDelegate>)delegate
+                      mode: (OFString *)mode
+                  delegate: (id <OFIRIHandlerDelegate>)delegate
 {
-	[[self handlerForIRI: IRI] asyncOpenItemAtIRI: IRI
-						 mode: mode
-					     delegate: delegate];
+    [[self handlerForIRI: IRI] asyncOpenItemAtIRI: IRI
+                                             mode: mode
+                                         delegate: delegate];
 }
 
 + (void)asyncOpenItemAtIRI: (OFIRI *)IRI
-		      mode: (OFString *)mode
-		  delegate: (id <OFIRIHandlerDelegate>)delegate
-	       runLoopMode: (OFRunLoopMode)runLoopMode
+                      mode: (OFString *)mode
+                  delegate: (id <OFIRIHandlerDelegate>)delegate
+               runLoopMode: (OFRunLoopMode)runLoopMode
 {
-	[[self handlerForIRI: IRI] asyncOpenItemAtIRI: IRI
-						 mode: mode
-					     delegate: delegate
-					  runLoopMode: runLoopMode];
+    [[self handlerForIRI: IRI] asyncOpenItemAtIRI: IRI
+                                             mode: mode
+                                         delegate: delegate
+                                      runLoopMode: runLoopMode];
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)initWithScheme: (OFString *)scheme
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_scheme = [scheme copy];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _scheme = [scheme copy];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_scheme);
+    objc_release(_scheme);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OF_KINDOF(OFStream *))openItemAtIRI: (OFIRI *)IRI mode: (OFString *)mode
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (void)asyncOpenItemAtIRI: (OFIRI *)IRI
-		      mode: (OFString *)mode
-		  delegate: (id <OFIRIHandlerDelegate>)delegate
+                      mode: (OFString *)mode
+                  delegate: (id <OFIRIHandlerDelegate>)delegate
 {
-	[self asyncOpenItemAtIRI: IRI
-			    mode: mode
-			delegate: delegate
-		     runLoopMode: OFDefaultRunLoopMode];
+    [self asyncOpenItemAtIRI: IRI
+                        mode: mode
+                    delegate: delegate
+                 runLoopMode: OFDefaultRunLoopMode];
 }
 
 - (void)asyncOpenItemAtIRI: (OFIRI *)IRI
-		      mode: (OFString *)mode
-		  delegate: (id <OFIRIHandlerDelegate>)delegate
-	       runLoopMode: (OFRunLoopMode)runLoopMode
+                      mode: (OFString *)mode
+                  delegate: (id <OFIRIHandlerDelegate>)delegate
+               runLoopMode: (OFRunLoopMode)runLoopMode
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (OFFileAttributes)attributesOfItemAtIRI: (OFIRI *)IRI
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (void)setAttributes: (OFFileAttributes)attributes ofItemAtIRI: (OFIRI *)IRI
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (bool)fileExistsAtIRI: (OFIRI *)IRI
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (bool)directoryExistsAtIRI: (OFIRI *)IRI
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (void)createDirectoryAtIRI: (OFIRI *)IRI
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (OFArray OF_GENERIC(OFIRI *) *)contentsOfDirectoryAtIRI: (OFIRI *)IRI
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (void)removeItemAtIRI: (OFIRI *)IRI
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (void)linkItemAtIRI: (OFIRI *)source toIRI: (OFIRI *)destination
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (void)createSymbolicLinkAtIRI: (OFIRI *)destination
-	    withDestinationPath: (OFString *)source
+            withDestinationPath: (OFString *)source
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (bool)copyItemAtIRI: (OFIRI *)source toIRI: (OFIRI *)destination
 {
-	return false;
+    return false;
 }
 
 - (bool)moveItemAtIRI: (OFIRI *)source toIRI: (OFIRI *)destination
 {
-	return false;
+    return false;
 }
 
 - (bool)replaceItemAtIRI: (OFIRI *)destination withItemAtIRI: (OFIRI *)source
 {
-	return false;
+    return false;
 }
 
 - (OFData *)extendedAttributeDataForName: (OFString *)name
-			     ofItemAtIRI: (OFIRI *)IRI
+                             ofItemAtIRI: (OFIRI *)IRI
 {
-	OFData *data;
+    OFData *data;
+    [self getExtendedAttributeData: &data
+                           andType: NULL
+                           forName: name
+                       ofItemAtIRI: IRI];
 
-	[self getExtendedAttributeData: &data
-			       andType: NULL
-			       forName: name
-			   ofItemAtIRI: IRI];
-
-	return data;
+    return data;
 }
 
 - (void)getExtendedAttributeData: (OFData **)data
-			 andType: (id *)type
-			 forName: (OFString *)name
-		     ofItemAtIRI: (OFIRI *)IRI
+                         andType: (id *)type
+                         forName: (OFString *)name
+                     ofItemAtIRI: (OFIRI *)IRI
 {
-	/*
-	 * Only call into -[extendedAttributeDataForName:ofItemAtIRI:] if it
-	 * has been overridden. This is to be backwards-compatible with
-	 * subclasses that predate the introduction of
-	 * -[getExtendedAttributeData:andType:forName:ofItemAtIRI:].
-	 * Without this check, this would result in an infinite loop.
-	 */
-	SEL selector = @selector(extendedAttributeDataForName:ofItemAtIRI:);
+    /*
+     * Only call into -[extendedAttributeDataForName:ofItemAtIRI:] if it has
+     * been overridden. This is to be backwards-compatible with subclasses that
+     * predate the introduction of
+     * -[getExtendedAttributeData:andType:forName:ofItemAtIRI:].
+     * Without this check, this would result in an infinite loop.
+     */
+    SEL selector = @selector(extendedAttributeDataForName:ofItemAtIRI:);
 
-	if (class_getMethodImplementation(object_getClass(self), selector) !=
-	    class_getMethodImplementation([OFIRIHandler class], selector)) {
-		/* Use -[methodForSelector:] to avoid deprecation warning. */
-		OFData *(*imp)(id, SEL, OFString *, OFIRI *) =
-		    (OFData *(*)(id, SEL, OFString *, OFIRI *))
-		    [self methodForSelector: selector];
+    if (class_getMethodImplementation(object_getClass(self), selector) !=
+      class_getMethodImplementation([OFIRIHandler class], selector)) {
+        /* Use -[methodForSelector:] to avoid deprecation warning. */
+        OFData *(*imp)(id, SEL, OFString *, OFIRI *) = (OFData *(*)(id, SEL,
+            OFString *, OFIRI *))[self methodForSelector: selector];
 
-		*data = imp(self, selector, name, IRI);
+        *data = imp(self, selector, name, IRI);
 
-		if (type != NULL)
-			*type = nil;
+        if (type != NULL)
+            *type = nil;
 
-		return;
-	}
+        return;
+    }
 
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (void)setExtendedAttributeData: (OFData *)data
-			 forName: (OFString *)name
-		     ofItemAtIRI: (OFIRI *)IRI
+                         forName: (OFString *)name
+                     ofItemAtIRI: (OFIRI *)IRI
 {
-	[self setExtendedAttributeData: data
-			       andType: nil
-			       forName: name
-			   ofItemAtIRI: IRI];
+    [self setExtendedAttributeData: data
+                           andType: nil
+                           forName: name
+                       ofItemAtIRI: IRI];
 }
 
 - (void)setExtendedAttributeData: (OFData *)data
-			 andType: (id)type
-			 forName: (OFString *)name
-		     ofItemAtIRI: (OFIRI *)IRI
+                         andType: (id)type
+                         forName: (OFString *)name
+                     ofItemAtIRI: (OFIRI *)IRI
 {
-	if (type == nil) {
-		/*
-		 * Only call into
-		 * -[setExtendedAttributeData:forName:ofItemAtIRI:] if it has
-		 * been overridden. This is to be backwards-compatible with
-		 * subclasses that predate the introduction of
-		 * -[setExtendedAttributeData:andType:forName:ofItemAtIRI:].
-		 * Without this check, this would result in an infinite loop.
-		 */
-		SEL selector =
-		    @selector(setExtendedAttributeData:forName:ofItemAtIRI:);
+    if (type == nil) {
+        /*
+         * Only call into
+         * -[setExtendedAttributeData:forName:ofItemAtIRI:] if it has been
+         * overridden. This is to be backwards-compatible with subclasses that
+         * predate the introduction of
+         * -[setExtendedAttributeData:andType:forName:ofItemAtIRI:].
+         * Without this check, this would result in an infinite loop.
+         */
+        SEL selector = @selector(setExtendedAttributeData:forName:ofItemAtIRI:);
 
-		if (class_getMethodImplementation(object_getClass(self),
-		    selector) !=
-		    class_getMethodImplementation([OFIRIHandler class],
-		    selector)) {
-			/*
-			 * Use -[methodForSelector:] to avoid deprecation
-			 * warning.
-			 */
-			void (*imp)(id, SEL, OFData *, OFString *, OFIRI *) =
-			    (void (*)(id, SEL, OFData *, OFString *, OFIRI *))
-			    [self methodForSelector: selector];
+        if (class_getMethodImplementation(object_getClass(self), selector) !=
+          class_getMethodImplementation([OFIRIHandler class], selector)) {
+            /* Use -[methodForSelector:] to avoid deprecation warning. */
+            void (*imp)(id, SEL, OFData *, OFString *, OFIRI *) =
+              (void (*)(id, SEL, OFData *, OFString *, OFIRI *))
+              [self methodForSelector: selector];
 
-			imp(self, selector, data, name, IRI);
-			return;
-		}
-	}
+            imp(self, selector, data, name, IRI);
+            return;
+        }
+    }
 
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (void)removeExtendedAttributeForName: (OFString *)name
-			   ofItemAtIRI: (OFIRI *)IRI
+                           ofItemAtIRI: (OFIRI *)IRI
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 @end

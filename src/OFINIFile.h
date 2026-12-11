@@ -35,9 +35,8 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OFINIFile: OFObject
 {
-	OFMutableArray OF_GENERIC(OFINISection *) *_sections;
-	OFMutableDictionary OF_GENERIC(OFString *, OFINISection *)
-	    *_sectionsMap;
+    OFMutableArray OF_GENERIC(OFINISection *) *_sections;
+    OFMutableDictionary OF_GENERIC(OFString *, OFINISection *) *_sectionsMap;
 }
 
 /**
@@ -51,7 +50,7 @@ OF_SUBCLASSING_RESTRICTED
  * @deprecated Use @ref sections instead.
  */
 @property (readonly, nonatomic) OFArray OF_GENERIC(OFINISection *) *categories
-    OF_DEPRECATED(ObjFW, 1, 2, "Use -[sections] instead");
+  OF_DEPRECATED(ObjFW, 1, 2, "Use -[sections] instead");
 
 /**
  * @brief Creates a new OFINIFile with the contents of the specified file.
@@ -60,23 +59,23 @@ OF_SUBCLASSING_RESTRICTED
  *
  * @return A new, autoreleased OFINIFile with the contents of the specified file
  * @throw OFInvalidFormatException The format of the specified INI file is
- *				   invalid
+ *                                 invalid
  * @throw OFInvalidEncodingException The INI file is not in the specified
- *				     encoding
+ *                                   encoding
  */
 + (instancetype)fileWithIRI: (OFIRI *)IRI;
 
 /**
  * @brief Creates a new OFINIFile with the contents of the specified file in
- *	  the specified encoding.
+ *        the specified encoding.
  *
  * @param IRI The IRI to the file whose contents the OFINIFile should contain
  * @param encoding The encoding of the specified file
  * @return A new, autoreleased OFINIFile with the contents of the specified file
  * @throw OFInvalidFormatException The format of the specified INI file is
- *				   invalid
+ *                                 invalid
  * @throw OFInvalidEncodingException The INI file is not in the specified
- *				     encoding
+ *                                   encoding
  */
 + (instancetype)fileWithIRI: (OFIRI *)IRI encoding: (OFStringEncoding)encoding;
 
@@ -84,39 +83,39 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief Initializes an already allocated OFINIFile with the contents of the
- *	  specified file.
+ *        specified file.
  *
  * @param IRI The IRI to the file whose contents the OFINIFile should contain
  *
  * @return An initialized OFINIFile with the contents of the specified file
  * @throw OFInvalidFormatException The format of the specified INI file is
- *				   invalid
+ *                                 invalid
  * @throw OFInvalidEncodingException The INI file is not in the specified
- *				     encoding
+ *                                   encoding
  */
 - (instancetype)initWithIRI: (OFIRI *)IRI;
 
 /**
  * @brief Initializes an already allocated OFINIFile with the contents of the
- *	  specified file in the specified encoding.
+ *        specified file in the specified encoding.
  *
  * @param IRI The IRI to the file whose contents the OFINIFile should contain
  * @param encoding The encoding of the specified file
  * @return An initialized OFINIFile with the contents of the specified file
  * @throw OFInvalidFormatException The format of the specified INI file is
- *				   invalid
+ *                                 invalid
  * @throw OFInvalidEncodingException The INI file is not in the specified
- *				     encoding
+ *                                   encoding
  */
 - (instancetype)initWithIRI: (OFIRI *)IRI
-		   encoding: (OFStringEncoding)encoding
-    OF_DESIGNATED_INITIALIZER;
+                   encoding: (OFStringEncoding)encoding
+  OF_DESIGNATED_INITIALIZER;
 
 /**
  * @brief Returns an @ref OFINISection for the section with the specified name.
  *
  * @param name The name of the section for which an @ref OFINISection should be
- *	       returned
+ *             returned
  *
  * @return An @ref OFINISection for the section with the specified name
  */
@@ -128,12 +127,12 @@ OF_SUBCLASSING_RESTRICTED
  * @deprecated Use @ref sectionForName: instead.
  *
  * @param name The name of the section for which an @ref OFINISection should be
- *	       returned
+ *             returned
  *
  * @return An @ref OFINISection for the section with the specified name
  */
 - (OFINISection *)categoryForName: (OFString *)name
-    OF_DEPRECATED(ObjFW, 1, 2, "Use -[sectionForName:] instead");
+  OF_DEPRECATED(ObjFW, 1, 2, "Use -[sectionForName:] instead");
 
 /**
  * @brief Writes the contents of the OFINIFile to a file.
@@ -144,7 +143,7 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief Writes the contents of the OFINIFile to a file in the specified
- *	  encoding.
+ *        encoding.
  *
  * @param IRI The IRI of the file to write to
  * @param encoding The encoding to use

@@ -180,8 +180,7 @@ handleAttribute(OFHTTPCookie *cookie, OFString *name, OFString *value)
 
                 state = stateAttrValue;
                 last = i + 1;
-            } else if (characters[i] == ';' ||
-              characters[i] == ',') {
+            } else if (characters[i] == ';' || characters[i] == ',') {
                 name = [string substringWithRange: OFMakeRange(last, i - last)];
 
                 handleAttribute(ret.lastObject, name, nil);
@@ -461,7 +460,7 @@ handleAttribute(OFHTTPCookie *cookie, OFString *name, OFString *value)
 - (OFString *)description
 {
     OFMutableString *ret = [OFMutableString stringWithFormat: @"%@=%@",
-      _name, _value];
+                                                              _name, _value];
     void *pool = objc_autoreleasePoolPush();
 
     [ret appendFormat: @"; Domain=%@; Path=%@", _domain, _path];

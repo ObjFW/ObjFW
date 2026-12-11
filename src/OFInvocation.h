@@ -33,9 +33,9 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OFInvocation: OFObject
 {
-	OFMethodSignature *_methodSignature;
-	OFMutableArray OF_GENERIC(OFMutableData *) *_arguments;
-	OFMutableData *_returnValue;
+    OFMethodSignature *_methodSignature;
+    OFMutableArray OF_GENERIC(OFMutableData *) *_arguments;
+    OFMutableData *_returnValue;
 }
 
 /**
@@ -53,7 +53,7 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief Initializes an already allocated invocation with the specified method
- *	  signature.
+ *        signature.
  *
  * @param signature The method signature for the invocation
  * @return An initialized OFInvocation

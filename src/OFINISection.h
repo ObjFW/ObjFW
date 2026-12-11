@@ -32,9 +32,9 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFINISection: OFObject
 {
-	OFString *_name;
-	OFMutableArray *_lines;
-	OF_RESERVE_IVARS(OFINISection, 4)
+    OFString *_name;
+    OFMutableArray *_lines;
+    OF_RESERVE_IVARS(OFINISection, 4)
 }
 
 /**
@@ -46,7 +46,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief All keys in the dictionary.
  *
  * @note The same key can be contained multiple times - this means it is an
- *	 array.
+ *       array.
  */
 @property (readonly, copy, nonatomic) OFArray OF_GENERIC(OFString *) *allKeys;
 
@@ -54,7 +54,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Returns the string for the specified key, or `nil` if it does not
- *	  exist.
+ *        exist.
  *
  * If the specified key is a multi-key (see @ref arrayValueForKey:), the value
  * of the first key/value pair found is returned.
@@ -66,7 +66,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Returns the string for the specified key or the specified default
- *	  value if it does not exist.
+ *        value if it does not exist.
  *
  * If the specified key is a multi-key (see @ref arrayValueForKey:), the value
  * of the first key/value pair found is returned.
@@ -74,14 +74,14 @@ OF_ASSUME_NONNULL_BEGIN
  * @param key The key for which the string should be returned
  * @param defaultValue The value to return if the key does not exist
  * @return The string for the specified key or the specified default value if
- *	   it does not exist
+ *         it does not exist
  */
 - (nullable OFString *)stringValueForKey: (OFString *)key
-			    defaultValue: (nullable OFString *)defaultValue;
+                            defaultValue: (nullable OFString *)defaultValue;
 
 /**
  * @brief Returns the `long long` value for the specified key or the specified
- *	  default value if it does not exist.
+ *        default value if it does not exist.
  *
  * If the specified key is a multi-key (see @ref arrayValueForKey:), the value
  * of the first key/value pair found is returned.
@@ -89,16 +89,16 @@ OF_ASSUME_NONNULL_BEGIN
  * @param key The key for which the long long should be returned
  * @param defaultValue The value to return if the key does not exist
  * @return The long long for the specified key or the specified default value
- *	   if it does not exist
+ *         if it does not exist
  * @throw OFInvalidFormatException The specified key is not in the correct
- *				   format for a long long
+ *                                 format for a long long
  */
 - (long long)longLongValueForKey: (OFString *)key
-		    defaultValue: (long long)defaultValue;
+                    defaultValue: (long long)defaultValue;
 
 /**
  * @brief Returns the `unsigned long long` value for the specified key or the
- *	  specified default value if it does not exist.
+ *        specified default value if it does not exist.
  *
  * If the specified key is a multi-key (see @ref arrayValueForKey:), the value
  * of the first key/value pair found is returned.
@@ -106,17 +106,17 @@ OF_ASSUME_NONNULL_BEGIN
  * @param key The key for which the long long should be returned
  * @param defaultValue The value to return if the key does not exist
  * @return The long long for the specified key or the specified default value
- *	   if it does not exist
+ *         if it does not exist
  * @throw OFInvalidFormatException The specified key is not in the correct
- *				   format for a long long
+ *                                 format for a long long
  */
 - (unsigned long long)
-    unsignedLongLongValueForKey: (OFString *)key
-		   defaultValue: (unsigned long long)defaultValue;
+  unsignedLongLongValueForKey: (OFString *)key
+                 defaultValue: (unsigned long long)defaultValue;
 
 /**
  * @brief Returns the bool value for the specified key or the specified default
- *	  value if it does not exist.
+ *        value if it does not exist.
  *
  * If the specified key is a multi-key (see @ref arrayValueForKey:), the value
  * of the first key/value pair found is returned.
@@ -124,15 +124,15 @@ OF_ASSUME_NONNULL_BEGIN
  * @param key The key for which the bool should be returned
  * @param defaultValue The value to return if the key does not exist
  * @return The bool for the specified key or the specified default value if it
- *	   does not exist
+ *         does not exist
  * @throw OFInvalidFormatException The specified key is not in the correct
- *				   format for a bool
+ *                                 format for a bool
  */
 - (bool)boolValueForKey: (OFString *)key defaultValue: (bool)defaultValue;
 
 /**
- * @brief Returns the float value for the specified key or the specified default
- *	  value if it does not exist.
+ * @brief Returns the float value for the specified key or the specified
+ *        default value if it does not exist.
  *
  * If the specified key is a multi-key (see @ref arrayValueForKey:), the value
  * of the first key/value pair found is returned.
@@ -140,15 +140,15 @@ OF_ASSUME_NONNULL_BEGIN
  * @param key The key for which the float should be returned
  * @param defaultValue The value to return if the key does not exist
  * @return The float for the specified key or the specified default value if it
- *	   does not exist
+ *         does not exist
  * @throw OFInvalidFormatException The specified key is not in the correct
- *				   format for a float
+ *                                 format for a float
  */
 - (float)floatValueForKey: (OFString *)key defaultValue: (float)defaultValue;
 
 /**
  * @brief Returns the double value for the specified key or the specified
- *	  default value if it does not exist.
+ *        default value if it does not exist.
  *
  * If the specified key is a multi-key (see @ref arrayValueForKey:), the value
  * of the first key/value pair found is returned.
@@ -156,22 +156,22 @@ OF_ASSUME_NONNULL_BEGIN
  * @param key The key for which the double should be returned
  * @param defaultValue The value to return if the key does not exist
  * @return The double for the specified key or the specified default value if
- *	   it does not exist
+ *         it does not exist
  * @throw OFInvalidFormatException The specified key is not in the correct
- *				   format for a double
+ *                                 format for a double
  */
 - (double)doubleValueForKey: (OFString *)key defaultValue: (double)defaultValue;
 
 /**
  * @brief Returns an array of strings for the specified multi-key, or an empty
- *	  array if the key does not exist.
+ *        array if the key does not exist.
  *
  * A multi-key is a key which exists several times in the same section. Each
  * occurrence of the key/value pair adds the respective value to the array.
  *
  * @param key The multi-key for which the array should be returned
  * @return The array for the specified key, or an empty array if it does not
- *	   exist
+ *         exist
  */
 - (OFArray OF_GENERIC(OFString *) *)arrayValueForKey: (OFString *)key;
 
@@ -199,17 +199,17 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Sets the value of the specified key to the specified
- *	  `unsigned long long`.
+ *        `unsigned long long`.
  *
  * If the specified key is a multi-key (see @ref arrayValueForKey:), the value
  * of the first key/value pair found is changed.
  *
  * @param unsignedLongLongValue The `unsigned long long` to which the key
- *				should be set
+ *                              should be set
  * @param key The key for which the new value should be set
  */
 - (void)setUnsignedLongLongValue: (unsigned long long)unsignedLongLongValue
-			  forKey: (OFString *)key;
+                          forKey: (OFString *)key;
 
 /**
  * @brief Sets the value of the specified key to the specified bool.
@@ -257,7 +257,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @param key The multi-key for which the new values should be set
  */
 - (void)setArrayValue: (OFArray OF_GENERIC(OFString *) *)arrayValue
-	       forKey: (OFString *)key;
+               forKey: (OFString *)key;
 
 /**
  * @brief Removes the value for the specified key

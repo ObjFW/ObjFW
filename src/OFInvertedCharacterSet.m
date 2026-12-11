@@ -27,41 +27,40 @@
 @implementation OFInvertedCharacterSet
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)initWithCharacterSet: (OFCharacterSet *)characterSet
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_characterSet = objc_retain(characterSet);
-		_characterIsMember = (bool (*)(id, SEL, OFUnichar))
-		    [_characterSet methodForSelector:
-		    @selector(characterIsMember:)];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _characterSet = objc_retain(characterSet);
+        _characterIsMember = (bool (*)(id, SEL, OFUnichar))
+          [_characterSet methodForSelector: @selector(characterIsMember:)];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_characterSet);
+    objc_release(_characterSet);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (bool)characterIsMember: (OFUnichar)character
 {
-	return !_characterIsMember(_characterSet, @selector(characterIsMember:),
-	    character);
+    return !_characterIsMember(_characterSet, @selector(characterIsMember:),
+      character);
 }
 
 - (OFCharacterSet *)invertedSet
 {
-	return _characterSet;
+    return _characterSet;
 }
 @end

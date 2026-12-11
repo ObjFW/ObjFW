@@ -47,8 +47,8 @@ OF_ASSUME_NONNULL_BEGIN
  */
 - (void)IRIHandler: (OFIRIHandler *)IRIHandler
   didOpenItemAtIRI: (OFIRI *)IRI
-	    stream: (nullable OF_KINDOF(OFStream *))stream
-	 exception: (nullable id)exception;
+            stream: (nullable OF_KINDOF(OFStream *))stream
+         exception: (nullable id)exception;
 @end
 
 /**
@@ -58,8 +58,8 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFIRIHandler: OFObject
 {
-	OFString *_scheme;
-	OF_RESERVE_IVARS(OFIRIHandler, 4)
+    OFString *_scheme;
+    OF_RESERVE_IVARS(OFIRIHandler, 4)
 }
 
 /**
@@ -76,7 +76,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @param class_ The class to register as the handler for the specified scheme
  * @param scheme The scheme for which to register the handler
  * @return Whether the class was successfully registered. If a handler for the
- *	   same scheme is already registered, registration fails.
+ *         same scheme is already registered, registration fails.
  */
 + (bool)registerClass: (Class)class_ forScheme: (OFString *)scheme;
 
@@ -93,21 +93,21 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * @param IRI The IRI of the item which should be opened
  * @param mode The mode in which the file should be opened.@n
- *	       Possible modes are:
- *	       @n
- *	       Mode           | Description
- *	       ---------------|-------------------------------------
- *	       `r`            | Read-only
- *	       `r+`           | Read-write
- *	       `w`            | Write-only, create or truncate
- *	       `wx`           | Write-only, create or fail, exclusive
- *	       `w+`           | Read-write, create or truncate
- *	       `w+x`          | Read-write, create or fail, exclusive
- *	       `a`            | Write-only, create or append
- *	       `a+`           | Read-write, create or append
- *	       @n
- *	       The handler is allowed to not implement all modes and is also
- *	       allowed to implement additional, scheme-specific modes.
+ *             Possible modes are:
+ *             @n
+ *             Mode           | Description
+ *             ---------------|-------------------------------------
+ *             `r`            | Read-only
+ *             `r+`           | Read-write
+ *             `w`            | Write-only, create or truncate
+ *             `wx`           | Write-only, create or fail, exclusive
+ *             `w+`           | Read-write, create or truncate
+ *             `w+x`          | Read-write, create or fail, exclusive
+ *             `a`            | Write-only, create or append
+ *             `a+`           | Read-write, create or append
+ *             @n
+ *             The handler is allowed to not implement all modes and is also
+ *             allowed to implement additional, scheme-specific modes.
  * @return The opened stream if it was successfully opened
  * @throw OFOpenItemFailedException Opening the item failed
  * @throw OFUnsupportedProtocolException The specified IRI is not supported
@@ -119,58 +119,56 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * @param IRI The IRI of the item which should be opened
  * @param mode The mode in which the file should be opened.@n
- *	       Possible modes are:
- *	       @n
- *	       Mode           | Description
- *	       ---------------|-------------------------------------
- *	       `r`            | Read-only
- *	       `r+`           | Read-write
- *	       `w`            | Write-only, create or truncate
- *	       `wx`           | Write-only, create or fail, exclusive
- *	       `w+`           | Read-write, create or truncate
- *	       `w+x`          | Read-write, create or fail, exclusive
- *	       `a`            | Write-only, create or append
- *	       `a+`           | Read-write, create or append
- *	       @n
- *	       The handler is allowed to not implement all modes and is also
- *	       allowed to implement additional, scheme-specific modes.
+ *             Possible modes are:
+ *             @n
+ *             Mode           | Description
+ *             ---------------|-------------------------------------
+ *             `r`            | Read-only
+ *             `r+`           | Read-write
+ *             `w`            | Write-only, create or truncate
+ *             `wx`           | Write-only, create or fail, exclusive
+ *             `w+`           | Read-write, create or truncate
+ *             `w+x`          | Read-write, create or fail, exclusive
+ *             `a`            | Write-only, create or append
+ *             `a+`           | Read-write, create or append
+ *             @n
+ *             The handler is allowed to not implement all modes and is also
+ *             allowed to implement additional, scheme-specific modes.
  * @param delegate The delegate to use for callbacks
- * @throw OFUnsupportedProtocolException The specified IRI is not supported by
- *					 the handler
+ * @throw OFUnsupportedProtocolException The specified IRI is not supported
  */
 + (void)asyncOpenItemAtIRI: (OFIRI *)IRI
-		      mode: (OFString *)mode
-		  delegate: (id <OFIRIHandlerDelegate>)delegate;
+                      mode: (OFString *)mode
+                  delegate: (id <OFIRIHandlerDelegate>)delegate;
 
 /**
  * @brief Asynchronously opens the item at the specified IRI.
  *
  * @param IRI The IRI of the item which should be opened
  * @param mode The mode in which the file should be opened.@n
- *	       Possible modes are:
- *	       @n
- *	       Mode           | Description
- *	       ---------------|-------------------------------------
- *	       `r`            | Read-only
- *	       `r+`           | Read-write
- *	       `w`            | Write-only, create or truncate
- *	       `wx`           | Write-only, create or fail, exclusive
- *	       `w+`           | Read-write, create or truncate
- *	       `w+x`          | Read-write, create or fail, exclusive
- *	       `a`            | Write-only, create or append
- *	       `a+`           | Read-write, create or append
- *	       @n
- *	       The handler is allowed to not implement all modes and is also
- *	       allowed to implement additional, scheme-specific modes.
+ *             Possible modes are:
+ *             @n
+ *             Mode           | Description
+ *             ---------------|-------------------------------------
+ *             `r`            | Read-only
+ *             `r+`           | Read-write
+ *             `w`            | Write-only, create or truncate
+ *             `wx`           | Write-only, create or fail, exclusive
+ *             `w+`           | Read-write, create or truncate
+ *             `w+x`          | Read-write, create or fail, exclusive
+ *             `a`            | Write-only, create or append
+ *             `a+`           | Read-write, create or append
+ *             @n
+ *             The handler is allowed to not implement all modes and is also
+ *             allowed to implement additional, scheme-specific modes.
  * @param delegate The delegate to use for callbacks
  * @param runLoopMode The run loop mode in which to open the item
- * @throw OFUnsupportedProtocolException The specified IRI is not supported by
- *					 the handler
+ * @throw OFUnsupportedProtocolException The specified IRI is not supported
  */
 + (void)asyncOpenItemAtIRI: (OFIRI *)IRI
-		      mode: (OFString *)mode
-		  delegate: (id <OFIRIHandlerDelegate>)delegate
-	       runLoopMode: (OFRunLoopMode)runLoopMode;
+                      mode: (OFString *)mode
+                  delegate: (id <OFIRIHandlerDelegate>)delegate
+               runLoopMode: (OFRunLoopMode)runLoopMode;
 
 - (instancetype)init OF_UNAVAILABLE;
 
@@ -187,25 +185,25 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * @param IRI The IRI of the item which should be opened
  * @param mode The mode in which the file should be opened.@n
- *	       Possible modes are:
- *	       @n
- *	       Mode           | Description
- *	       ---------------|-------------------------------------
- *	       `r`            | Read-only
- *	       `r+`           | Read-write
- *	       `w`            | Write-only, create or truncate
- *	       `wx`           | Write-only, create or fail, exclusive
- *	       `w+`           | Read-write, create or truncate
- *	       `w+x`          | Read-write, create or fail, exclusive
- *	       `a`            | Write-only, create or append
- *	       `a+`           | Read-write, create or append
- *	       @n
- *	       The handler is allowed to not implement all modes and is also
- *	       allowed to implement additional, scheme-specific modes.
+ *             Possible modes are:
+ *             @n
+ *             Mode           | Description
+ *             ---------------|-------------------------------------
+ *             `r`            | Read-only
+ *             `r+`           | Read-write
+ *             `w`            | Write-only, create or truncate
+ *             `wx`           | Write-only, create or fail, exclusive
+ *             `w+`           | Read-write, create or truncate
+ *             `w+x`          | Read-write, create or fail, exclusive
+ *             `a`            | Write-only, create or append
+ *             `a+`           | Read-write, create or append
+ *             @n
+ *             The handler is allowed to not implement all modes and is also
+ *             allowed to implement additional, scheme-specific modes.
  * @return The opened stream if it was successfully opened
  * @throw OFOpenItemFailedException Opening the item failed
  * @throw OFUnsupportedProtocolException The specified IRI is not supported by
- *					 the handler
+ *                                       the handler
  */
 - (OF_KINDOF(OFStream *))openItemAtIRI: (OFIRI *)IRI mode: (OFString *)mode;
 
@@ -214,69 +212,69 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * @param IRI The IRI of the item which should be opened
  * @param mode The mode in which the file should be opened.@n
- *	       Possible modes are:
- *	       @n
- *	       Mode           | Description
- *	       ---------------|-------------------------------------
- *	       `r`            | Read-only
- *	       `r+`           | Read-write
- *	       `w`            | Write-only, create or truncate
- *	       `wx`           | Write-only, create or fail, exclusive
- *	       `w+`           | Read-write, create or truncate
- *	       `w+x`          | Read-write, create or fail, exclusive
- *	       `a`            | Write-only, create or append
- *	       `a+`           | Read-write, create or append
- *	       @n
- *	       The handler is allowed to not implement all modes and is also
- *	       allowed to implement additional, scheme-specific modes.
+ *             Possible modes are:
+ *             @n
+ *             Mode           | Description
+ *             ---------------|-------------------------------------
+ *             `r`            | Read-only
+ *             `r+`           | Read-write
+ *             `w`            | Write-only, create or truncate
+ *             `wx`           | Write-only, create or fail, exclusive
+ *             `w+`           | Read-write, create or truncate
+ *             `w+x`          | Read-write, create or fail, exclusive
+ *             `a`            | Write-only, create or append
+ *             `a+`           | Read-write, create or append
+ *             @n
+ *             The handler is allowed to not implement all modes and is also
+ *             allowed to implement additional, scheme-specific modes.
  * @param delegate The delegate to use for callbacks
  * @throw OFUnsupportedProtocolException The specified IRI is not supported by
- *					 the handler
+ *                                       the handler
  */
 - (void)asyncOpenItemAtIRI: (OFIRI *)IRI
-		      mode: (OFString *)mode
-		  delegate: (id <OFIRIHandlerDelegate>)delegate;
+                      mode: (OFString *)mode
+                  delegate: (id <OFIRIHandlerDelegate>)delegate;
 
 /**
  * @brief Asynchronously opens the item at the specified IRI.
  *
  * @param IRI The IRI of the item which should be opened
  * @param mode The mode in which the file should be opened.@n
- *	       Possible modes are:
- *	       @n
- *	       Mode           | Description
- *	       ---------------|-------------------------------------
- *	       `r`            | Read-only
- *	       `r+`           | Read-write
- *	       `w`            | Write-only, create or truncate
- *	       `wx`           | Write-only, create or fail, exclusive
- *	       `w+`           | Read-write, create or truncate
- *	       `w+x`          | Read-write, create or fail, exclusive
- *	       `a`            | Write-only, create or append
- *	       `a+`           | Read-write, create or append
- *	       @n
- *	       The handler is allowed to not implement all modes and is also
- *	       allowed to implement additional, scheme-specific modes.
+ *             Possible modes are:
+ *             @n
+ *             Mode           | Description
+ *             ---------------|-------------------------------------
+ *             `r`            | Read-only
+ *             `r+`           | Read-write
+ *             `w`            | Write-only, create or truncate
+ *             `wx`           | Write-only, create or fail, exclusive
+ *             `w+`           | Read-write, create or truncate
+ *             `w+x`          | Read-write, create or fail, exclusive
+ *             `a`            | Write-only, create or append
+ *             `a+`           | Read-write, create or append
+ *             @n
+ *             The handler is allowed to not implement all modes and is also
+ *             allowed to implement additional, scheme-specific modes.
  * @param delegate The delegate to use for callbacks
  * @param runLoopMode The run loop mode in which to open the item
  * @throw OFUnsupportedProtocolException The specified IRI is not supported by
- *					 the handler
+ *                                       the handler
  */
 - (void)asyncOpenItemAtIRI: (OFIRI *)IRI
-		      mode: (OFString *)mode
-		  delegate: (id <OFIRIHandlerDelegate>)delegate
-	       runLoopMode: (OFRunLoopMode)runLoopMode;
+                      mode: (OFString *)mode
+                  delegate: (id <OFIRIHandlerDelegate>)delegate
+               runLoopMode: (OFRunLoopMode)runLoopMode;
 
 /**
  * @brief Returns the attributes for the item at the specified IRI.
  *
  * @param IRI The IRI to return the attributes for
  * @return A dictionary of attributes for the specified IRI, with the keys of
- *	   type @ref OFFileAttributeKey
+ *         type @ref OFFileAttributeKey
  * @throw OFGetItemAttributesFailedException Failed to get the attributes of
- *					     the item
+ *                                           the item
  * @throw OFUnsupportedProtocolException The handler cannot handle the IRI's
- *					 scheme
+ *                                       scheme
  */
 - (OFFileAttributes)attributesOfItemAtIRI: (OFIRI *)IRI;
 
@@ -288,12 +286,12 @@ OF_ASSUME_NONNULL_BEGIN
  * @param attributes The attributes to set for the specified IRI
  * @param IRI The IRI of the item to set the attributes for
  * @@throw OFSetItemAttributesFailedException Failed to set the attributes of
- *					      the item
+ *                                            the item
  * @throw OFUnsupportedProtocolException The handler cannot handle the IRI's
- *					 scheme
+ *                                       scheme
  * @throw OFNotImplementedException Setting one or more of the specified
- *				    attributes is not implemented for the
- *				    specified item
+ *                                  attributes is not implemented for the
+ *                                  specified item
  */
 - (void)setAttributes: (OFFileAttributes)attributes ofItemAtIRI: (OFIRI *)IRI;
 
@@ -303,7 +301,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @param IRI The IRI to check
  * @return A boolean whether there is a file at the specified IRI
  * @throw OFUnsupportedProtocolException The handler cannot handle the IRI's
- *					 scheme
+ *                                       scheme
  */
 - (bool)fileExistsAtIRI: (OFIRI *)IRI;
 
@@ -313,7 +311,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @param IRI The IRI to check
  * @return A boolean whether there is a directory at the specified IRI
  * @throw OFUnsupportedProtocolException The handler cannot handle the IRI's
- *					 scheme
+ *                                       scheme
  */
 - (bool)directoryExistsAtIRI: (OFIRI *)IRI;
 
@@ -323,13 +321,13 @@ OF_ASSUME_NONNULL_BEGIN
  * @param IRI The IRI of the directory to create
  * @throw OFCreateDirectoryFailedException Creating the directory failed
  * @throw OFUnsupportedProtocolException The handler cannot handle the IRI's
- *					 scheme
+ *                                       scheme
  */
 - (void)createDirectoryAtIRI: (OFIRI *)IRI;
 
 /**
  * @brief Returns an array with the IRIs of the items in the specified
- *	  directory.
+ *        directory.
  *
  * @note `.` and `..` are not part of the returned array.
  *
@@ -338,7 +336,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @throw OFOpenItemFailedException Opening the directory failed
  * @throw OFReadFailedException Reading from the directory failed
  * @throw OFUnsupportedProtocolException The handler cannot handle the IRI's
- *					 scheme
+ *                                       scheme
  */
 - (OFArray OF_GENERIC(OFIRI *) *)contentsOfDirectoryAtIRI: (OFIRI *)IRI;
 
@@ -350,7 +348,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @param IRI The IRI to the item which should be removed
  * @throw OFRemoveItemFailedException Removing the item failed
  * @throw OFUnsupportedProtocolException The handler cannot handle the IRI's
- *					 scheme
+ *                                       scheme
  */
 - (void)removeItemAtIRI: (OFIRI *)IRI;
 
@@ -366,9 +364,9 @@ OF_ASSUME_NONNULL_BEGIN
  * @param destination The IRI to the item which should link to the source
  * @throw OFLinkItemFailedException Linking the item failed
  * @throw OFUnsupportedProtocolException The handler cannot handle the scheme
- *					 of one of the IRIs
+ *                                       of one of the IRIs
  * @throw OFNotImplementedException Hardlinks are not implemented for the
- *				    specified IRI
+ *                                  specified IRI
  */
 - (void)linkItemAtIRI: (OFIRI *)source toIRI: (OFIRI *)destination;
 
@@ -381,20 +379,20 @@ OF_ASSUME_NONNULL_BEGIN
  * This method is not available for all IRIs.
  *
  * @note On Windows, this requires at least Windows Vista and administrator
- *	 privileges!
+ *       privileges!
  *
  * @param IRI The IRI to the item which should symbolically link to the target
  * @param target The target of the symbolic link
  * @throw OFCreateSymbolicLinkFailed Creating a symbolic link failed
  * @throw OFUnsupportedProtocolException The handler cannot handle the IRI's
- *					 scheme
+ *                                       scheme
  */
 - (void)createSymbolicLinkAtIRI: (OFIRI *)IRI
-	    withDestinationPath: (OFString *)target;
+            withDestinationPath: (OFString *)target;
 
 /**
  * @brief Tries to efficiently copy an item. If a copy would only be possible
- *	  by reading the entire item and then writing it, it returns false.
+ *        by reading the entire item and then writing it, it returns false.
  *
  * The destination IRI must have a full path, which means it must include the
  * name of the item.
@@ -406,17 +404,17 @@ OF_ASSUME_NONNULL_BEGIN
  * @param source The file, directory or symbolic link to copy
  * @param destination The destination IRI
  * @return True if an efficient copy was performed, false if an efficient copy
- *	   was not possible. Note that errors while performing a copy are
- *	   reported via exceptions and not by returning false!
+ *         was not possible. Note that errors while performing a copy are
+ *         reported via exceptions and not by returning false!
  * @throw OFCopyItemFailedException Copying failed
  * @throw OFUnsupportedProtocolException The handler cannot handle the IRI's
- *					 scheme
+ *                                       scheme
  */
 - (bool)copyItemAtIRI: (OFIRI *)source toIRI: (OFIRI *)destination;
 
 /**
  * @brief Tries to efficiently move an item. If a move would only be possible
- *	  by copying the source and deleting it, it returns false.
+ *        by copying the source and deleting it, it returns false.
  *
  * The destination IRI must have a full path, which means it must include the
  * name of the item.
@@ -427,18 +425,18 @@ OF_ASSUME_NONNULL_BEGIN
  * @param source The item to rename
  * @param destination The new name for the item
  * @return True if an efficient move was performed, false if an efficient move
- *	   was not possible. Note that errors while performing a move are
- *	   reported via exceptions and not by returning false!
+ *         was not possible. Note that errors while performing a move are
+ *         reported via exceptions and not by returning false!
  * @throw OFMoveItemFailedException Moving failed
  * @throw OFUnsupportedProtocolException The handler cannot handle the IRI's
- *					 scheme
+ *                                       scheme
  */
 - (bool)moveItemAtIRI: (OFIRI *)source toIRI: (OFIRI *)destination;
 
 /**
  * @brief Tries to atomically replace an item. If a replace would only be
- *	  possible by deleting the destination and renaming the source, it
- *	  returns false.
+ *        possible by deleting the destination and renaming the source, it
+ *        returns false.
  *
  * The destination IRI must have a full path, which means it must include the
  * name of the item.
@@ -449,71 +447,71 @@ OF_ASSUME_NONNULL_BEGIN
  * @param destination The item to replace
  * @param source The item to replace the destination with
  * @return True if an atomic replace was performed, false if an atomic replace
- *	   was not possible. Note that errors while performing a replace are
- *	   reported via exceptions and not by returning false!
+ *         was not possible. Note that errors while performing a replace are
+ *         reported via exceptions and not by returning false!
  * @throw OFReplaceItemFailedException Replacing failed
  * @throw OFUnsupportedProtocolException The handler cannot handle the IRI's
- *					 scheme
+ *                                       scheme
  */
 - (bool)replaceItemAtIRI: (OFIRI *)destination withItemAtIRI: (OFIRI *)source;
 
 /**
  * @brief Returns the extended attribute data for the specified name of the
- *	  item at the specified IRI.
+ *        item at the specified IRI.
  *
  * @deprecated Use @ref getExtendedAttributeData:andType:forName:ofItemAtIRI:
- *	       instead.
+ *             instead.
  *
  * This method is not available for all IRIs.
  *
  * @param name The name of the extended attribute
  * @param IRI The IRI of the item to return the extended attribute from
  * @return The extended attribute data for the specified name of the item at
- *	   the specified IRI
+ *         the specified IRI
  * @throw OFGetItemAttributesFailedException Getting the extended attribute
- *					     failed
+ *                                           failed
  * @throw OFUnsupportedProtocolException The handler cannot handle the IRI's
- *					 scheme
+ *                                       scheme
  * @throw OFNotImplementedException Getting extended attributes is not
- *				    implemented for the specified item
+ *                                  implemented for the specified item
  */
 - (OFData *)extendedAttributeDataForName: (OFString *)name
-			     ofItemAtIRI: (OFIRI *)IRI
-    OF_DEPRECATED(ObjFW, 1, 1,
-	"Use -[getExtendedAttributeData:andType:forName:ofItemAtIRI:] instead");
+                             ofItemAtIRI: (OFIRI *)IRI
+  OF_DEPRECATED(ObjFW, 1, 1,
+    "Use -[getExtendedAttributeData:andType:forName:ofItemAtIRI:] instead");
 
 /**
- * @brief Gets the extended attribute data and type for the specified name
- *	  of the item at the specified IRI.
+ * @brief Gets the extended attribute data and type for the specified name of
+ *        the item at the specified IRI.
  *
  * This method is not available for all IRIs.
  *
  * @param data A pointer to `OFData *` that gets set to the data of the
- *	       extended attribute
+ *             extended attribute
  * @param type A pointer to `id` that gets set to the type of the extended
- *	       attribute, if not `NULL`. Gets set to `nil` if the extended
- *	       attribute has no type. The type of the type depends on the IRI
- *	       handler.
+ *             attribute, if not `NULL`. Gets set to `nil` if the extended
+ *             attribute has no type. The type of the type depends on the IRI
+ *             handler.
  * @param name The name of the extended attribute
  * @param IRI The IRI of the item to return the extended attribute from
  * @throw OFGetItemAttributesFailedException Getting the extended attribute
- *					     failed
+ *                                           failed
  * @throw OFUnsupportedProtocolException The handler cannot handle the IRI's
- *					 scheme
+ *                                       scheme
  * @throw OFNotImplementedException Getting extended attributes is not
- *				    implemented for the specified item
+ *                                  implemented for the specified item
  */
 - (void)getExtendedAttributeData: (OFData *_Nonnull *_Nonnull)data
-			 andType: (id _Nullable *_Nullable)type
-			 forName: (OFString *)name
-		     ofItemAtIRI: (OFIRI *)IRI;
+                         andType: (id _Nullable *_Nullable)type
+                         forName: (OFString *)name
+                     ofItemAtIRI: (OFIRI *)IRI;
 
 /**
  * @brief Sets the extended attribute data for the specified name of the item
- *	  at the specified IRI.
+ *        at the specified IRI.
  *
  * @deprecated Use @ref setExtendedAttributeData:andType:forName:ofItemAtIRI:
- *	       instead.
+ *             instead.
  *
  * This method is not available for all IRIs.
  *
@@ -521,62 +519,62 @@ OF_ASSUME_NONNULL_BEGIN
  * @param name The name of the extended attribute
  * @param IRI The IRI of the item to set the extended attribute on
  * @throw OFSetItemAttributesFailedException Setting the extended attribute
- *					     failed
+ *                                           failed
  * @throw OFUnsupportedProtocolException The handler cannot handle the IRI's
- *					 scheme
+ *                                       scheme
  * @throw OFNotImplementedException Setting extended attributes is not
- *				    implemented for the specified item
+ *                                  implemented for the specified item
  */
 - (void)setExtendedAttributeData: (OFData *)data
-			 forName: (OFString *)name
-		     ofItemAtIRI: (OFIRI *)IRI
-    OF_DEPRECATED(ObjFW, 1, 1,
-	"Use -[setExtendedAttributeData:andType:forName:ofItemAtIRI:] instead");
+                         forName: (OFString *)name
+                     ofItemAtIRI: (OFIRI *)IRI
+  OF_DEPRECATED(ObjFW, 1, 1,
+    "Use -[setExtendedAttributeData:andType:forName:ofItemAtIRI:] instead");
 
 /**
  * @brief Sets the extended attribute data and type for the specified name of
- *	  the item at the specified IRI.
+ *        the item at the specified IRI.
  *
  * This method is not available for all IRIs.
  * Not all IRIs support a non-nil type.
  *
  * @param data The data for the extended attribute
  * @param type The type for the extended attribute. `nil` does not mean to keep
- *	       the existing type, but to set it to no type. The type of the
- *	       type depends on the IRI handler.
+ *             the existing type, but to set it to no type. The type of the
+ *             type depends on the IRI handler.
  * @param name The name of the extended attribute
  * @param IRI The IRI of the item to set the extended attribute on
  * @throw OFSetItemAttributesFailedException Setting the extended attribute
- *					     failed
+ *                                           failed
  * @throw OFUnsupportedProtocolException The handler cannot handle the IRI's
- *					 scheme
+ *                                       scheme
  * @throw OFNotImplementedException Setting extended attributes is not
- *				    implemented for the specified item or a
- *				    type was specified and typed extended
- *				    attributes are not supported
+ *                                  implemented for the specified item or a
+ *                                  type was specified and typed extended
+ *                                  attributes are not supported
  */
 - (void)setExtendedAttributeData: (OFData *)data
-			 andType: (nullable id)type
-			 forName: (OFString *)name
-		     ofItemAtIRI: (OFIRI *)IRI;
+                         andType: (nullable id)type
+                         forName: (OFString *)name
+                     ofItemAtIRI: (OFIRI *)IRI;
 
 /**
  * @brief Removes the extended attribute for the specified name of the item at
- *	  the specified IRI.
+ *        the specified IRI.
  *
  * This method is not available for all IRIs.
  *
  * @param name The name of the extended attribute to remove
  * @param IRI The IRI of the item to remove the extended attribute from
  * @throw OFSetItemAttributesFailedException Removing the extended attribute
- *					     failed
+ *                                           failed
  * @throw OFUnsupportedProtocolException The handler cannot handle the IRI's
- *					 scheme
+ *                                       scheme
  * @throw OFNotImplementedException Removing extended attributes is not
- *				    implemented for the specified item
+ *                                  implemented for the specified item
  */
 - (void)removeExtendedAttributeForName: (OFString *)name
-			   ofItemAtIRI: (OFIRI *)IRI;
+                           ofItemAtIRI: (OFIRI *)IRI;
 @end
 
 OF_ASSUME_NONNULL_END

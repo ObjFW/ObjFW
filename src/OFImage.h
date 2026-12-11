@@ -34,33 +34,33 @@ OF_ASSUME_NONNULL_BEGIN
  * All pixel formats are in native endianness unless otherwise specified.
  */
 typedef enum {
-	/* Private */
-	_OFPixelFormatInt8  = 0x10000,
-	_OFPixelFormatInt16 = 0x20000,
-	_OFPixelFormatInt32 = 0x30000,
-	_OFPixelFormatFP16  = 0x50000,
-	_OFPixelFormatFP32  = 0x60000,
+    /* Private */
+    _OFPixelFormatInt8  = 0x10000,
+    _OFPixelFormatInt16 = 0x20000,
+    _OFPixelFormatInt32 = 0x30000,
+    _OFPixelFormatFP16  = 0x50000,
+    _OFPixelFormatFP32  = 0x60000,
 
-	/** Unknown pixel format. */
-	OFPixelFormatUnknown = 0,
-	/** RGB with 8 bits per channel as 3 consecutive bytes. */
-	OFPixelFormatRGB888 = _OFPixelFormatInt8,
-	/** BGR with 8 bits per channel as 3 consecutive bytes. */
-	OFPixelFormatBGR888,
-	/** RGB with 5/6/5 bits per channel in 16 bit integers. */
-	OFPixelFormatRGB565 = _OFPixelFormatInt16,
-	/** RGBA with 8 bits per channel in 32 bit integers. */
-	OFPixelFormatRGBA8888 = _OFPixelFormatInt32,
-	/** ARGB with 8 bits per channel in 32 bit integers. */
-	OFPixelFormatARGB8888,
-	/** ABGR with 8 bits per channel in 32 bit integers. */
-	OFPixelFormatABGR8888,
-	/** BGRA with 8 bits per channel in 32 bit integers. */
-	OFPixelFormatBGRA8888,
-	/** RGBA with 16 bit per channel as 4 consecutive `_Float16`s. */
-	OFPixelFormatRGBA16161616FP = _OFPixelFormatFP16 + 2,
-	/** RGBA with 32 bit per channel as 4 consecutive `float`s. */
-	OFPixelFormatRGBA32323232FP = _OFPixelFormatFP32 + 2
+    /** Unknown pixel format. */
+    OFPixelFormatUnknown = 0,
+    /** RGB with 8 bits per channel as 3 consecutive bytes. */
+    OFPixelFormatRGB888 = _OFPixelFormatInt8,
+    /** BGR with 8 bits per channel as 3 consecutive bytes. */
+    OFPixelFormatBGR888,
+    /** RGB with 5/6/5 bits per channel in 16 bit integers. */
+    OFPixelFormatRGB565 = _OFPixelFormatInt16,
+    /** RGBA with 8 bits per channel in 32 bit integers. */
+    OFPixelFormatRGBA8888 = _OFPixelFormatInt32,
+    /** ARGB with 8 bits per channel in 32 bit integers. */
+    OFPixelFormatARGB8888,
+    /** ABGR with 8 bits per channel in 32 bit integers. */
+    OFPixelFormatABGR8888,
+    /** BGRA with 8 bits per channel in 32 bit integers. */
+    OFPixelFormatBGRA8888,
+    /** RGBA with 16 bit per channel as 4 consecutive `_Float16`s. */
+    OFPixelFormatRGBA16161616FP = _OFPixelFormatFP16 + 2,
+    /** RGBA with 32 bit per channel as 4 consecutive `float`s. */
+    OFPixelFormatRGBA32323232FP = _OFPixelFormatFP32 + 2
 } OFPixelFormat;
 
 /**
@@ -127,13 +127,13 @@ extern const OFImageFormat *_Nonnull OFImageFormatQOIRef(void);
  */
 @interface OFImage: OFObject <OFCopying, OFMutableCopying>
 {
-	void *_pixels;
-	OFPixelFormat _pixelFormat;
-	OFSize _size;
-	OFColorSpace *_colorSpace;
-	bool _freeWhenDone;
-	OFSize _dotsPerInch;
-	OF_RESERVE_IVARS(OFImage, 4)
+    void *_pixels;
+    OFPixelFormat _pixelFormat;
+    OFSize _size;
+    OFColorSpace *_colorSpace;
+    bool _freeWhenDone;
+    OFSize _dotsPerInch;
+    OF_RESERVE_IVARS(OFImage, 4)
 }
 
 /**
@@ -177,20 +177,20 @@ extern const OFImageFormat *_Nonnull OFImageFormatQOIRef(void);
  * @return A new image
  * @throw OFInvalidFormatExcepetion The stream's format was invalid
  * @throw OFTruncatedDataException The stream ended before all required data
- *				   was read
+ *                                 was read
  * @throw OFOutOfRangeException The image read from the stream is too big for
- *				an OFImage
+ *                              an OFImage
  * @throw OFReadFailedException Reading from the stream failed
  * @throw OFSeekFailedException Seeking the stream failed
  * @throw OFNotImplementedException There is no implementation for the
- *				    specified format
+ *                                  specified format
  */
 + (OFMutableImage *)imageWithStream: (OFSeekableStream *)stream
 			imageFormat: (OFImageFormat)format;
 
 /**
  * @brief Creates a new image with the specified pixels in the specified pixel
- *	  format and the specified size.
+ *        format and the specified size.
  *
  * @param pixels The pixels for the new image
  * @param pixelFormat The pixel format of the pixels for the new image
@@ -199,12 +199,12 @@ extern const OFImageFormat *_Nonnull OFImageFormatQOIRef(void);
  * @throw OFInvalidArgumentException The specified size is not integral
  */
 + (instancetype)imageWithPixels: (const void *)pixels
-		    pixelFormat: (OFPixelFormat)pixelFormat
-			   size: (OFSize)size;
+                    pixelFormat: (OFPixelFormat)pixelFormat
+                           size: (OFSize)size;
 
 /**
  * @brief Creates a new image with the specified pixels in the specified pixel
- *	  format and the specified size in the specified color space.
+ *        format and the specified size in the specified color space.
  *
  * @param pixels The pixels for the new image
  * @param pixelFormat The pixel format of the pixels for the new image
@@ -214,53 +214,53 @@ extern const OFImageFormat *_Nonnull OFImageFormatQOIRef(void);
  * @throw OFInvalidArgumentException The specified size is not integral
  */
 + (instancetype)imageWithPixels: (const void *)pixels
-		    pixelFormat: (OFPixelFormat)pixelFormat
-			   size: (OFSize)size
-		     colorSpace: (OFColorSpace *)colorSpace;
+                    pixelFormat: (OFPixelFormat)pixelFormat
+                           size: (OFSize)size
+                     colorSpace: (OFColorSpace *)colorSpace;
 
 /**
  * @brief Creates a new image with the specified pixels in the specified pixel
- *	  format and the specified size by taking over ownership of the
- *	  specified pixels pointer.
+ *        format and the specified size by taking over ownership of the
+ *        specified pixels pointer.
  *
  * @param pixels The pixels for the new image
  * @param pixelFormat The pixel format of the pixels for the new image
  * @param size The size for the new image in pixels
  * @param freeWhenDone Whether to free the pointer when it is no longer needed
- *		       by the OFImage
+ *                     by the OFImage
  * @return A new image
  * @throw OFInvalidArgumentException The specified size is not integral
  */
 + (instancetype)imageWithPixelsNoCopy: (const void *)pixels
-			  pixelFormat: (OFPixelFormat)pixelFormat
-				 size: (OFSize)size
-			 freeWhenDone: (bool)freeWhenDone;
+                          pixelFormat: (OFPixelFormat)pixelFormat
+                                 size: (OFSize)size
+                         freeWhenDone: (bool)freeWhenDone;
 
 /**
  * @brief Creates a new image with the specified pixels in the specified pixel
- *	  format and the specified size by taking over ownership of the
- *	  specified pixels pointer in the specified color space.
+ *        format and the specified size by taking over ownership of the
+ *        specified pixels pointer in the specified color space.
  *
  * @param pixels The pixels for the new image
  * @param pixelFormat The pixel format of the pixels for the new image
  * @param size The size for the new image in pixels
  * @param colorSpace The color space of the image
  * @param freeWhenDone Whether to free the pointer when it is no onger needed
- *		       by the OFImage
+ *                     by the OFImage
  * @return A new image
  * @throw OFInvalidArgumentException The specified size is not integral
  */
 + (instancetype)imageWithPixelsNoCopy: (const void *)pixels
-			  pixelFormat: (OFPixelFormat)pixelFormat
-				 size: (OFSize)size
-			   colorSpace: (OFColorSpace *)colorSpace
-			 freeWhenDone: (bool)freeWhenDone;
+                          pixelFormat: (OFPixelFormat)pixelFormat
+                                 size: (OFSize)size
+                           colorSpace: (OFColorSpace *)colorSpace
+                         freeWhenDone: (bool)freeWhenDone;
 
 - (instancetype)init OF_UNAVAILABLE;
 
 /**
  * @brief Initializes an already allocated image with the specified pixels in
- *	  the specified pixel format and the specified size.
+ *        the specified pixel format and the specified size.
  *
  * @param pixels The pixels for the new image
  * @param pixelFormat The pixel format of the pixels for the new image
@@ -269,13 +269,13 @@ extern const OFImageFormat *_Nonnull OFImageFormatQOIRef(void);
  * @throw OFInvalidArgumentException The specified size is not integral
  */
 - (instancetype)initWithPixels: (const void *)pixels
-		   pixelFormat: (OFPixelFormat)pixelFormat
-			  size: (OFSize)size;
+                   pixelFormat: (OFPixelFormat)pixelFormat
+                          size: (OFSize)size;
 
 /**
  * @brief Initializes an already allocated image with the specified pixels in
- *	  the specified pixel format and the specified size in the specified
- *	  color space.
+ *        the specified pixel format and the specified size in the specified
+ *        color space.
  *
  * @param pixels The pixels for the new image
  * @param pixelFormat The pixel format of the pixels for the new image
@@ -285,48 +285,48 @@ extern const OFImageFormat *_Nonnull OFImageFormatQOIRef(void);
  * @throw OFInvalidArgumentException The specified size is not integral
  */
 - (instancetype)initWithPixels: (const void *)pixels
-		   pixelFormat: (OFPixelFormat)pixelFormat
-			  size: (OFSize)size
-		    colorSpace: (OFColorSpace *)colorSpace;
+                   pixelFormat: (OFPixelFormat)pixelFormat
+                          size: (OFSize)size
+                    colorSpace: (OFColorSpace *)colorSpace;
 
 /**
  * @brief Initializes an already allocated image with the specified pixels in
- *	  the specified pixel format and the specified size by taking over
- *	  ownership of the specified pixels pointer.
+ *        the specified pixel format and the specified size by taking over
+ *        ownership of the specified pixels pointer.
  *
  * @param pixels The pixels for the new image
  * @param pixelFormat The pixel format of the pixels for the new image
  * @param size The size for the new image in pixels
  * @param freeWhenDone Whether to free the pointer when it is no onger needed
- *		       by the OFImage
+ *                     by the OFImage
  * @return An initialized image
  * @throw OFInvalidArgumentException The specified size is not integral
  */
 - (instancetype)initWithPixelsNoCopy: (const void *)pixels
-			 pixelFormat: (OFPixelFormat)pixelFormat
-				size: (OFSize)size
-			freeWhenDone: (bool)freeWhenDone;
+                         pixelFormat: (OFPixelFormat)pixelFormat
+                                size: (OFSize)size
+                        freeWhenDone: (bool)freeWhenDone;
 
 /**
  * @brief Initializes an already allocated image with the specified pixels in
- *	  the specified pixel format and the specified size by taking over
- *	  ownership of the specified pixels pointer in the specified color
- *	  space.
+ *        the specified pixel format and the specified size by taking over
+ *        ownership of the specified pixels pointer in the specified color
+ *        space.
  *
  * @param pixels The pixels for the new image
  * @param pixelFormat The pixel format of the pixels for the new image
  * @param size The size for the new image in pixels
  * @param colorSpace The color space of the image
  * @param freeWhenDone Whether to free the pointer when it is no onger needed
- *		       by the OFImage
+ *                     by the OFImage
  * @return An initialized image
  * @throw OFInvalidArgumentException The specified size is not integral
  */
 - (instancetype)initWithPixelsNoCopy: (const void *)pixels
-			 pixelFormat: (OFPixelFormat)pixelFormat
-				size: (OFSize)size
-			  colorSpace: (OFColorSpace *)colorSpace
-			freeWhenDone: (bool)freeWhenDone;
+                         pixelFormat: (OFPixelFormat)pixelFormat
+                                size: (OFSize)size
+                          colorSpace: (OFColorSpace *)colorSpace
+                        freeWhenDone: (bool)freeWhenDone;
 
 /**
  * @brief Returns the color at the specified point.
@@ -335,43 +335,43 @@ extern const OFImageFormat *_Nonnull OFImageFormatQOIRef(void);
  * is returned.
  *
  * @warning This method is expensive! You should use @ref pixels instead to get
- *	    a buffer and use that instead.
+ *          a buffer and use that instead.
  *
  * @param point The point whose color to return
  * @return The color for the specified point
  * @throw OFOutOfRangeException The specified point is outside of the image's
- *				bounds
+ *                              bounds
  */
 - (OFColor *)colorAtPoint: (OFPoint)point;
 
 /**
  * @brief Returns the image as a new image in the specified pixel format and
- *	  color space.
+ *        color space.
  *
  * @param pixelFormat The pixel format for the new image
  * @param colorSpace The color space for the new image
  * @return The image as a new image in the specified pixel format and color
- *	   space
+ *         space
  */
 - (OFImage *)imageUsingPixelFormat: (OFPixelFormat)pixelFormat
-			colorSpace: (OFColorSpace *)colorSpace;
+                        colorSpace: (OFColorSpace *)colorSpace;
 
 /**
  * @brief Writes the image to the specified stream in the specified format.
  *
  * @param stream The stream to write the image to
  * @param format The image format to use to write the image to the stream
- * @param options Additional format-specific options to write the image to
- *		  the stream
+ * @param options Additional format-specific options to write the image to the
+ *                stream
  * @throw OFWriteFailedException Writing to the stream failed
  * @throw OFSeekFailedException Seeking the stream failed
  * @throw OFNotImplementedException There is no implementation for the
- *				    specified format
+ *                                  specified format
  */
 - (void)
-    writeToStream: (OFSeekableStream *)stream
-      imageFormat: (OFImageFormat)format
-	  options: (nullable OFDictionary OF_GENERIC(OFString *, id) *)options;
+  writeToStream: (OFSeekableStream *)stream
+    imageFormat: (OFImageFormat)format
+        options: (nullable OFDictionary OF_GENERIC(OFString *, id) *)options;
 @end
 
 OF_ASSUME_NONNULL_END

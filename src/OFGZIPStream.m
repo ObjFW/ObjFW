@@ -265,9 +265,9 @@
               _buffer[0];
             if (~_CRC32 != CRC32) {
                 OFString *actual = [OFString stringWithFormat: @"%08" PRIX32,
-                  ~_CRC32];
+                                                               ~_CRC32];
                 OFString *expected = [OFString stringWithFormat: @"%08" PRIX32,
-                  CRC32];
+                                                                 CRC32];
 
                 @throw [OFChecksumMismatchException
                   exceptionWithActualChecksum: actual

@@ -33,14 +33,14 @@
 @interface OFINISectionPair: OFObject
 {
 @public
-	OFString *_key, *_value;
+    OFString *_key, *_value;
 }
 @end
 
 @interface OFINISectionComment: OFObject
 {
 @public
-	OFString *_comment;
+    OFString *_comment;
 }
 @end
 
@@ -49,56 +49,54 @@ static OFCharacterSet *needsEscapeCharacterSet;
 static OFString *
 escapeString(OFString *string)
 {
-	OFMutableString *mutableString;
+    if (![string hasPrefix: @" "] && ![string hasSuffix: @" "] &&
+      ![string hasPrefix: @"\t"] && ![string hasSuffix: @"\t"] &&
+      [string rangeOfCharacterFromSet: needsEscapeCharacterSet].location ==
+      OFNotFound)
+        return string;
 
-	if (![string hasPrefix: @" "] && ![string hasSuffix: @" "] &&
-	    ![string hasPrefix: @"\t"] && ![string hasSuffix: @"\t"] &&
-	    [string rangeOfCharacterFromSet: needsEscapeCharacterSet]
-	    .location == OFNotFound)
-		return string;
+    OFMutableString *mutableString = objc_autorelease([string mutableCopy]);
 
-	mutableString = objc_autorelease([string mutableCopy]);
+    [mutableString replaceOccurrencesOfString: @"\\" withString: @"\\\\"];
+    [mutableString replaceOccurrencesOfString: @"\f" withString: @"\\f"];
+    [mutableString replaceOccurrencesOfString: @"\r" withString: @"\\r"];
+    [mutableString replaceOccurrencesOfString: @"\n" withString: @"\\n"];
+    [mutableString replaceOccurrencesOfString: @"\"" withString: @"\\\""];
 
-	[mutableString replaceOccurrencesOfString: @"\\" withString: @"\\\\"];
-	[mutableString replaceOccurrencesOfString: @"\f" withString: @"\\f"];
-	[mutableString replaceOccurrencesOfString: @"\r" withString: @"\\r"];
-	[mutableString replaceOccurrencesOfString: @"\n" withString: @"\\n"];
-	[mutableString replaceOccurrencesOfString: @"\"" withString: @"\\\""];
+    [mutableString insertString: @"\"" atIndex: 0];
+    [mutableString appendString: @"\""];
 
-	[mutableString insertString: @"\"" atIndex: 0];
-	[mutableString appendString: @"\""];
+    [mutableString makeImmutable];
 
-	[mutableString makeImmutable];
-
-	return mutableString;
+    return mutableString;
 }
 
 @implementation OFINISectionPair
 - (void)dealloc
 {
-	objc_release(_key);
-	objc_release(_value);
+    objc_release(_key);
+    objc_release(_value);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat: @"%@ = %@", _key, _value];
+    return [OFString stringWithFormat: @"%@ = %@", _key, _value];
 }
 @end
 
 @implementation OFINISectionComment
 - (void)dealloc
 {
-	objc_release(_comment);
+    objc_release(_comment);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	return objc_autoreleaseReturnValue([_comment copy]);
+    return objc_autoreleaseReturnValue([_comment copy]);
 }
 @end
 
@@ -107,570 +105,547 @@ escapeString(OFString *string)
 
 + (void)initialize
 {
-	if (self != [OFINISection class])
-		return;
+    if (self != [OFINISection class])
+        return;
 
-	needsEscapeCharacterSet = [[OFCharacterSet alloc]
-	    initWithCharactersInString: @"\r\n\f\"\\=;#"];
+    needsEscapeCharacterSet = [[OFCharacterSet alloc]
+      initWithCharactersInString: @"\r\n\f\"\\=;#"];
 }
 
 - (instancetype)of_initWithName: (OFString *)name
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_name = [name copy];
-		_lines = [[OFMutableArray alloc] init];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _name = [name copy];
+        _lines = [[OFMutableArray alloc] init];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (void)dealloc
 {
-	objc_release(_name);
-	objc_release(_lines);
+    objc_release(_name);
+    objc_release(_lines);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 static void
 parseQuoted(const char **cString, const char **start, size_t *length)
 {
-	bool inEscape = false;
+    (*cString)++;
+    *start = *cString;
 
-	(*cString)++;
-	*start = *cString;
+    bool inEscape = false;
+    while (**cString != '\0') {
+        if (inEscape)
+            inEscape = false;
+        else {
+            if (**cString == '\\')
+                inEscape = true;
+            else if (**cString == '"')
+                break;
+        }
+        (*cString)++;
+    }
+    if (**cString == '\0')
+        @throw [OFInvalidFormatException exception];
 
-	while (**cString != '\0') {
-		if (inEscape)
-			inEscape = false;
-		else {
-			if (**cString == '\\')
-				inEscape = true;
-			else if (**cString == '"')
-				break;
-		}
-		(*cString)++;
-	}
-	if (**cString == '\0')
-		@throw [OFInvalidFormatException exception];
+    *length = *cString - *start;
 
-	*length = *cString - *start;
+    (*cString)++;
 
-	(*cString)++;
-
-	while (OFASCIIIsSpace(**cString))
-		(*cString)++;
+    while (OFASCIIIsSpace(**cString))
+        (*cString)++;
 }
 
 static void
 unescapeMutableString(OFMutableString *string)
 {
-	OFMutableData *data = [OFMutableData data];
-	const char *UTF8String = string.UTF8String;
-	size_t UTF8StringLength = string.UTF8StringLength;
-	bool inEscape = false;
+    OFMutableData *data = [OFMutableData data];
+    const char *UTF8String = string.UTF8String;
+    size_t UTF8StringLength = string.UTF8StringLength;
 
-	for (size_t i = 0; i < UTF8StringLength; i++) {
-		if (inEscape) {
-			switch (UTF8String[i]) {
-			case 'f':
-				[data addItem: "\f"];
-				break;
-			case 'r':
-				[data addItem: "\r"];
-				break;
-			case 'n':
-				[data addItem: "\n"];
-				break;
-			default:
-				[data addItem: &UTF8String[i]];
-				break;
-			}
+    bool inEscape = false;
+    for (size_t i = 0; i < UTF8StringLength; i++) {
+        if (inEscape) {
+            switch (UTF8String[i]) {
+            case 'f':
+                [data addItem: "\f"];
+                break;
+            case 'r':
+                [data addItem: "\r"];
+                break;
+            case 'n':
+                [data addItem: "\n"];
+                break;
+            default:
+                [data addItem: &UTF8String[i]];
+                break;
+            }
 
-			inEscape = false;
-		} else {
-			if (UTF8String[i] == '\\')
-				inEscape = true;
-			else
-				[data addItem: &UTF8String[i]];
-		}
-	}
-	[data addItem: ""];
+            inEscape = false;
+        } else {
+            if (UTF8String[i] == '\\')
+                inEscape = true;
+            else
+                [data addItem: &UTF8String[i]];
+        }
+    }
+    [data addItem: ""];
 
-	[string deleteCharactersInRange: OFMakeRange(0, string.length)];
-	[string appendUTF8String: data.items];
+    [string deleteCharactersInRange: OFMakeRange(0, string.length)];
+    [string appendUTF8String: data.items];
 }
 
 - (void)of_parseLine: (OFString *)line
 {
-	void *pool = objc_autoreleasePoolPush();
-	const char *cString = line.UTF8String;
-	bool keyIsQuoted = false, valueIsQuoted = false;
-	const char *keyStart, *valueStart;
-	size_t keyLength, valueLength;
-	OFMutableString *key, *value;
-	OFINISectionPair *pair;
+    void *pool = objc_autoreleasePoolPush();
+    const char *cString = line.UTF8String;
 
-	while (OFASCIIIsSpace(*cString))
-		cString++;
+    while (OFASCIIIsSpace(*cString))
+        cString++;
 
-	if (*cString == ';' || *cString == '#') {
-		OFINISectionComment *comment =
-		    objc_autorelease([[OFINISectionComment alloc] init]);
-		comment->_comment = [line copy];
-		[_lines addObject: comment];
+    if (*cString == ';' || *cString == '#') {
+        OFINISectionComment *comment =
+          objc_autorelease([[OFINISectionComment alloc] init]);
+        comment->_comment = [line copy];
+        [_lines addObject: comment];
 
-		objc_autoreleasePoolPop(pool);
+        objc_autoreleasePoolPop(pool);
 
-		return;
-	}
+        return;
+    }
 
-	if (*cString == '"') {
-		keyIsQuoted = true;
-		parseQuoted(&cString, &keyStart, &keyLength);
-	} else {
-		keyStart = cString;
+    const char *keyStart;
+    size_t keyLength;
+    bool keyIsQuoted = false;
+    if (*cString == '"') {
+        keyIsQuoted = true;
+        parseQuoted(&cString, &keyStart, &keyLength);
+    } else {
+        keyStart = cString;
 
-		while (*cString != '=' && *cString != '\0')
-			cString++;
+        while (*cString != '=' && *cString != '\0')
+            cString++;
 
-		keyLength = cString - keyStart;
-	}
+        keyLength = cString - keyStart;
+    }
 
-	if (*cString != '=')
-		@throw [OFInvalidFormatException exception];
-	cString++;
+    if (*cString != '=')
+        @throw [OFInvalidFormatException exception];
+    cString++;
 
-	while (OFASCIIIsSpace(*cString))
-		cString++;
+    while (OFASCIIIsSpace(*cString))
+        cString++;
 
-	if (*cString == '"') {
-		valueIsQuoted = true;
-		parseQuoted(&cString, &valueStart, &valueLength);
-	} else {
-		valueStart = cString;
+    const char *valueStart;
+    size_t valueLength;
+    bool valueIsQuoted = false;
+    if (*cString == '"') {
+        valueIsQuoted = true;
+        parseQuoted(&cString, &valueStart, &valueLength);
+    } else {
+        valueStart = cString;
 
-		while (*cString != '\0')
-			cString++;
+        while (*cString != '\0')
+            cString++;
 
-		valueLength = cString - valueStart;
-	}
+        valueLength = cString - valueStart;
+    }
 
-	while (*cString != '\0') {
-		if (!OFASCIIIsSpace(*cString))
-			@throw [OFInvalidFormatException exception];
+    while (*cString != '\0') {
+        if (!OFASCIIIsSpace(*cString))
+            @throw [OFInvalidFormatException exception];
 
-		cString++;
-	}
+        cString++;
+    }
 
-	key = [OFMutableString stringWithUTF8String: keyStart
-					     length: keyLength];
-	value = [OFMutableString stringWithUTF8String: valueStart
-					       length: valueLength];
+    OFMutableString *key =
+      [OFMutableString stringWithUTF8String: keyStart length: keyLength];
+    OFMutableString *value =
+      [OFMutableString stringWithUTF8String: valueStart length: valueLength];
 
-	if (keyIsQuoted)
-		unescapeMutableString(key);
-	else
-		[key deleteEnclosingWhitespaces];
-	if (valueIsQuoted)
-		unescapeMutableString(value);
-	else
-		[value deleteEnclosingWhitespaces];
+    if (keyIsQuoted)
+        unescapeMutableString(key);
+    else
+        [key deleteEnclosingWhitespaces];
 
-	[key makeImmutable];
-	[value makeImmutable];
+    if (valueIsQuoted)
+        unescapeMutableString(value);
+    else
+        [value deleteEnclosingWhitespaces];
 
-	pair = objc_autorelease([[OFINISectionPair alloc] init]);
-	pair->_key = [key copy];
-	pair->_value = [value copy];
-	[_lines addObject: pair];
+    [key makeImmutable];
+    [value makeImmutable];
 
-	objc_autoreleasePoolPop(pool);
+    OFINISectionPair *pair = objc_autorelease([[OFINISectionPair alloc] init]);
+    pair->_key = [key copy];
+    pair->_value = [value copy];
+    [_lines addObject: pair];
+
+    objc_autoreleasePoolPop(pool);
 }
 
 - (OFArray OF_GENERIC(OFString *) *)allKeys
 {
-	OFMutableArray *ret = [OFMutableArray arrayWithCapacity: _lines.count];
+    OFMutableArray *ret = [OFMutableArray arrayWithCapacity: _lines.count];
 
-	for (id line in _lines) {
-		OFINISectionPair *pair;
+    for (id line in _lines) {
+        if (![line isKindOfClass: [OFINISectionPair class]])
+            continue;
 
-		if (![line isKindOfClass: [OFINISectionPair class]])
-			continue;
+        [ret addObject: ((OFINISectionPair *)line)->_key];
+    }
 
-		pair = line;
+    [ret makeImmutable];
 
-		[ret addObject: pair->_key];
-	}
-
-	[ret makeImmutable];
-
-	return ret;
+    return ret;
 }
 
 - (OFString *)stringValueForKey: (OFString *)key
 {
-	return [self stringValueForKey: key defaultValue: nil];
+    return [self stringValueForKey: key defaultValue: nil];
 }
 
 - (OFString *)stringValueForKey: (OFString *)key
-		   defaultValue: (OFString *)defaultValue
+                   defaultValue: (OFString *)defaultValue
 {
-	for (id line in _lines) {
-		OFINISectionPair *pair;
+    for (id line in _lines) {
+        if (![line isKindOfClass: [OFINISectionPair class]])
+            continue;
 
-		if (![line isKindOfClass: [OFINISectionPair class]])
-			continue;
+        OFINISectionPair *pair = line;
 
-		pair = line;
+        if ([pair->_key isEqual: key])
+            return objc_autoreleaseReturnValue([pair->_value copy]);
+    }
 
-		if ([pair->_key isEqual: key])
-			return objc_autoreleaseReturnValue([pair->_value copy]);
-	}
-
-	return defaultValue;
+    return defaultValue;
 }
 
 - (long long)longLongValueForKey: (OFString *)key
-		    defaultValue: (long long)defaultValue
+                    defaultValue: (long long)defaultValue
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFString *value = [self stringValueForKey: key defaultValue: nil];
-	long long ret;
+    void *pool = objc_autoreleasePoolPush();
+    OFString *value = [self stringValueForKey: key defaultValue: nil];
 
-	if (value != nil)
-		ret = [value longLongValueWithBase: 0];
-	else
-		ret = defaultValue;
+    long long ret;
+    if (value != nil)
+        ret = [value longLongValueWithBase: 0];
+    else
+        ret = defaultValue;
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return ret;
+    return ret;
 }
 
 - (unsigned long long)
-    unsignedLongLongValueForKey: (OFString *)key
-		   defaultValue: (unsigned long long)defaultValue
+  unsignedLongLongValueForKey: (OFString *)key
+                 defaultValue: (unsigned long long)defaultValue
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFString *value = [self stringValueForKey: key defaultValue: nil];
-	unsigned long long ret;
+    void *pool = objc_autoreleasePoolPush();
+    OFString *value = [self stringValueForKey: key defaultValue: nil];
 
-	if (value != nil)
-		ret = [value unsignedLongLongValueWithBase: 0];
-	else
-		ret = defaultValue;
+    unsigned long long ret;
+    if (value != nil)
+        ret = [value unsignedLongLongValueWithBase: 0];
+    else
+        ret = defaultValue;
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return ret;
+    return ret;
 }
 
 - (bool)boolValueForKey: (OFString *)key defaultValue: (bool)defaultValue
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFString *value = [self stringValueForKey: key defaultValue: nil];
-	bool ret;
+    void *pool = objc_autoreleasePoolPush();
+    OFString *value = [self stringValueForKey: key defaultValue: nil];
 
-	if (value != nil) {
-		if ([value isEqual: @"true"])
-			ret = true;
-		else if ([value isEqual: @"false"])
-			ret = false;
-		else
-			@throw [OFInvalidFormatException exception];
-	} else
-		ret = defaultValue;
+    bool ret;
+    if (value != nil) {
+        if ([value isEqual: @"true"])
+            ret = true;
+        else if ([value isEqual: @"false"])
+            ret = false;
+        else
+            @throw [OFInvalidFormatException exception];
+    } else
+        ret = defaultValue;
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return ret;
+    return ret;
 }
 
 - (float)floatValueForKey: (OFString *)key defaultValue: (float)defaultValue
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFString *value = [self stringValueForKey: key defaultValue: nil];
-	float ret;
+    void *pool = objc_autoreleasePoolPush();
+    OFString *value = [self stringValueForKey: key defaultValue: nil];
 
-	if (value != nil)
-		ret = value.floatValue;
-	else
-		ret = defaultValue;
+    float ret;
+    if (value != nil)
+        ret = value.floatValue;
+    else
+        ret = defaultValue;
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return ret;
+    return ret;
 }
 
 - (double)doubleValueForKey: (OFString *)key defaultValue: (double)defaultValue
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFString *value = [self stringValueForKey: key defaultValue: nil];
-	double ret;
+    void *pool = objc_autoreleasePoolPush();
+    OFString *value = [self stringValueForKey: key defaultValue: nil];
 
-	if (value != nil)
-		ret = value.doubleValue;
-	else
-		ret = defaultValue;
+    double ret;
+    if (value != nil)
+        ret = value.doubleValue;
+    else
+        ret = defaultValue;
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return ret;
+    return ret;
 }
 
 - (OFArray OF_GENERIC(OFString *) *)arrayValueForKey: (OFString *)key
 {
-	OFMutableArray *ret = [OFMutableArray array];
-	void *pool = objc_autoreleasePoolPush();
+    OFMutableArray *ret = [OFMutableArray array];
+    void *pool = objc_autoreleasePoolPush();
 
-	for (id line in _lines) {
-		OFINISectionPair *pair;
+    for (id line in _lines) {
+        if (![line isKindOfClass: [OFINISectionPair class]])
+            continue;
 
-		if (![line isKindOfClass: [OFINISectionPair class]])
-			continue;
+        OFINISectionPair *pair = line;
 
-		pair = line;
+        if ([pair->_key isEqual: key])
+            [ret addObject: objc_autorelease([pair->_value copy])];
+    }
 
-		if ([pair->_key isEqual: key])
-			[ret addObject: objc_autorelease([pair->_value copy])];
-	}
+    objc_autoreleasePoolPop(pool);
 
-	objc_autoreleasePoolPop(pool);
+    [ret makeImmutable];
 
-	[ret makeImmutable];
-
-	return ret;
+    return ret;
 }
 
 - (void)setStringValue: (OFString *)string forKey: (OFString *)key
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFINISectionPair *pair;
+    void *pool = objc_autoreleasePoolPush();
 
-	for (id line in _lines) {
-		if (![line isKindOfClass: [OFINISectionPair class]])
-			continue;
+    for (id line in _lines) {
+        if (![line isKindOfClass: [OFINISectionPair class]])
+            continue;
 
-		pair = line;
+        OFINISectionPair *pair = line;
 
-		if ([pair->_key isEqual: key]) {
-			OFString *old = pair->_value;
-			pair->_value = [string copy];
-			objc_release(old);
+        if ([pair->_key isEqual: key]) {
+            OFString *old = pair->_value;
+            pair->_value = [string copy];
+            objc_release(old);
 
-			objc_autoreleasePoolPop(pool);
+            objc_autoreleasePoolPop(pool);
 
-			return;
-		}
-	}
+            return;
+        }
+    }
 
-	pair = objc_autorelease([[OFINISectionPair alloc] init]);
-	pair->_key = nil;
-	pair->_value = nil;
+    OFINISectionPair *pair = objc_autorelease([[OFINISectionPair alloc] init]);
+    pair->_key = nil;
+    pair->_value = nil;
 
-	@try {
-		pair->_key = [key copy];
-		pair->_value = [string copy];
-		[_lines addObject: pair];
-	} @catch (id e) {
-		objc_release(pair->_key);
-		objc_release(pair->_value);
+    @try {
+        pair->_key = [key copy];
+        pair->_value = [string copy];
+        [_lines addObject: pair];
+    } @catch (id e) {
+        objc_release(pair->_key);
+        objc_release(pair->_value);
 
-		@throw e;
-	}
+        @throw e;
+    }
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)setLongLongValue: (long long)longLongValue forKey: (OFString *)key
 {
-	void *pool = objc_autoreleasePoolPush();
+    void *pool = objc_autoreleasePoolPush();
 
-	[self setStringValue: [OFString stringWithFormat:
-				  @"%lld", longLongValue]
-		      forKey: key];
+    [self setStringValue: [OFString stringWithFormat: @"%lld", longLongValue]
+                  forKey: key];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)setUnsignedLongLongValue: (unsigned long long)unsignedLongLongValue
-			  forKey: (OFString *)key
+                          forKey: (OFString *)key
 {
-	void *pool = objc_autoreleasePoolPush();
+    void *pool = objc_autoreleasePoolPush();
 
-	[self setStringValue: [OFString stringWithFormat:
-				  @"%llu", unsignedLongLongValue]
-		      forKey: key];
+    [self setStringValue: [OFString stringWithFormat: @"%llu",
+                                                      unsignedLongLongValue]
+                  forKey: key];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)setBoolValue: (bool)boolValue forKey: (OFString *)key
 {
-	[self setStringValue: (boolValue ? @"true" : @"false") forKey: key];
+    [self setStringValue: (boolValue ? @"true" : @"false") forKey: key];
 }
 
 - (void)setFloatValue: (float)floatValue forKey: (OFString *)key
 {
-	void *pool = objc_autoreleasePoolPush();
+    void *pool = objc_autoreleasePoolPush();
 
-	[self setStringValue: [OFString stringWithFormat: @"%g", floatValue]
-		      forKey: key];
+    [self setStringValue: [OFString stringWithFormat: @"%g", floatValue]
+                  forKey: key];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)setDoubleValue: (double)doubleValue forKey: (OFString *)key
 {
-	void *pool = objc_autoreleasePoolPush();
+    void *pool = objc_autoreleasePoolPush();
 
-	[self setStringValue: [OFString stringWithFormat: @"%g", doubleValue]
-		      forKey: key];
+    [self setStringValue: [OFString stringWithFormat: @"%g", doubleValue]
+                  forKey: key];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)setArrayValue: (OFArray OF_GENERIC(OFString *) *)arrayValue
-	       forKey: (OFString *)key
+               forKey: (OFString *)key
 {
-	void *pool;
-	OFMutableArray *pairs;
-	id const *lines;
-	size_t count;
-	bool replaced;
+    if (arrayValue.count == 0) {
+        [self removeValueForKey: key];
+        return;
+    }
 
-	if (arrayValue.count == 0) {
-		[self removeValueForKey: key];
-		return;
-	}
+    void *pool = objc_autoreleasePoolPush();
+    OFMutableArray *pairs =
+      [OFMutableArray arrayWithCapacity: arrayValue.count];
 
-	pool = objc_autoreleasePoolPush();
+    for (OFString *string in arrayValue) {
+        if (![string isKindOfClass: [OFString class]])
+            @throw [OFInvalidArgumentException exception];
 
-	pairs = [OFMutableArray arrayWithCapacity: arrayValue.count];
+        OFINISectionPair *pair =
+          objc_autorelease([[OFINISectionPair alloc] init]);
+        pair->_key = [key copy];
+        pair->_value = [string copy];
 
-	for (OFString *string in arrayValue) {
-		OFINISectionPair *pair;
+        [pairs addObject: pair];
+    }
 
-		if (![string isKindOfClass: [OFString class]])
-			@throw [OFInvalidArgumentException exception];
+    id const *lines = _lines.objects;
+    size_t count = _lines.count;
+    bool replaced = false;
 
-		pair = objc_autorelease([[OFINISectionPair alloc] init]);
-		pair->_key = [key copy];
-		pair->_value = [string copy];
+    for (size_t i = 0; i < count; i++) {
+        if (![lines[i] isKindOfClass: [OFINISectionPair class]])
+            continue;
 
-		[pairs addObject: pair];
-	}
+        OFINISectionPair *pair = lines[i];
 
-	lines = _lines.objects;
-	count = _lines.count;
-	replaced = false;
+        if ([pair->_key isEqual: key]) {
+            if (!replaced) {
+                [_lines replaceObjectsInRange: OFMakeRange(i, 1)
+                         withObjectsFromArray: pairs];
 
-	for (size_t i = 0; i < count; i++) {
-		OFINISectionPair *pair;
+                replaced = true;
+                /* Continue after inserted pairs */
+                i += arrayValue.count - 1;
+            } else {
+                [_lines removeObjectAtIndex: i];
+                i--; /* Continue at same position */
+            }
 
-		if (![lines[i] isKindOfClass: [OFINISectionPair class]])
-			continue;
+            lines = _lines.objects;
+            count = _lines.count;
 
-		pair = lines[i];
+            continue;
+        }
+    }
 
-		if ([pair->_key isEqual: key]) {
+    if (!replaced)
+        [_lines addObjectsFromArray: pairs];
 
-			if (!replaced) {
-				[_lines replaceObjectsInRange: OFMakeRange(i, 1)
-					 withObjectsFromArray: pairs];
-
-				replaced = true;
-				/* Continue after inserted pairs */
-				i += arrayValue.count - 1;
-			} else {
-				[_lines removeObjectAtIndex: i];
-				i--;	/* Continue at same position */
-			}
-
-			lines = _lines.objects;
-			count = _lines.count;
-
-			continue;
-		}
-	}
-
-	if (!replaced)
-		[_lines addObjectsFromArray: pairs];
-
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)removeValueForKey: (OFString *)key
 {
-	void *pool = objc_autoreleasePoolPush();
-	id const *lines = _lines.objects;
-	size_t count = _lines.count;
+    void *pool = objc_autoreleasePoolPush();
+    id const *lines = _lines.objects;
+    size_t count = _lines.count;
 
-	for (size_t i = 0; i < count; i++) {
-		OFINISectionPair *pair;
+    for (size_t i = 0; i < count; i++) {
+        if (![lines[i] isKindOfClass: [OFINISectionPair class]])
+            continue;
 
-		if (![lines[i] isKindOfClass: [OFINISectionPair class]])
-			continue;
+        OFINISectionPair *pair = lines[i];
 
-		pair = lines[i];
+        if ([pair->_key isEqual: key]) {
+            [_lines removeObjectAtIndex: i];
 
-		if ([pair->_key isEqual: key]) {
-			[_lines removeObjectAtIndex: i];
+            lines = _lines.objects;
+            count = _lines.count;
 
-			lines = _lines.objects;
-			count = _lines.count;
+            i--; /* Continue at same position */
+            continue;
+        }
+    }
 
-			i--;	/* Continue at same position */
-			continue;
-		}
-	}
-
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
-- (bool)of_writeToStream: (OFStream *)stream
-		   first: (bool)first
+- (bool)of_writeToStream: (OFStream *)stream first: (bool)first
 {
-	if (_lines.count == 0)
-		return false;
+    if (_lines.count == 0)
+        return false;
 
-	if (_name.length > 0) {
-		if (first)
-			[stream writeFormat: @"[%@]\r\n", _name];
-		else
-			[stream writeFormat: @"\r\n[%@]\r\n", _name];
-	}
+    if (_name.length > 0) {
+        if (first)
+            [stream writeFormat: @"[%@]\r\n", _name];
+        else
+            [stream writeFormat: @"\r\n[%@]\r\n", _name];
+    }
 
-	for (id line in _lines) {
-		if ([line isKindOfClass: [OFINISectionComment class]]) {
-			OFINISectionComment *comment = line;
-			[stream writeFormat: @"%@\r\n", comment->_comment];
-		} else if ([line isKindOfClass: [OFINISectionPair class]]) {
-			OFINISectionPair *pair = line;
-			[stream writeFormat: @"%@=%@\r\n",
-					     escapeString(pair->_key),
-					     escapeString(pair->_value)];
-		} else
-			@throw [OFInvalidArgumentException exception];
-	}
+    for (id line in _lines) {
+        if ([line isKindOfClass: [OFINISectionComment class]]) {
+            OFINISectionComment *comment = line;
+            [stream writeFormat: @"%@\r\n", comment->_comment];
+        } else if ([line isKindOfClass: [OFINISectionPair class]]) {
+            OFINISectionPair *pair = line;
+            [stream writeFormat: @"%@=%@\r\n",
+              escapeString(pair->_key), escapeString(pair->_value)];
+        } else
+            @throw [OFInvalidArgumentException exception];
+    }
 
-	return true;
+    return true;
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat: @"<%@ \"%@\": %@>",
-					   self.class, _name, _lines];
+    return [OFString stringWithFormat: @"<%@ \"%@\": %@>",
+                                       self.class, _name, _lines];
 }
 @end

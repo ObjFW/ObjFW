@@ -29,8 +29,8 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFImageFormatHandler: OFObject
 {
-	OFImageFormat _imageFormat;
-	OF_RESERVE_IVARS(OFImageFormatHandler, 4)
+    OFImageFormat _imageFormat;
+    OF_RESERVE_IVARS(OFImageFormatHandler, 4)
 }
 
 /**
@@ -40,16 +40,16 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Registers the specified class as the handler for the specified image
- *	  format.
+ *        format.
  *
  * If the same class is specified for multiple image formats, one instance of
  * it is created per image format.
  *
  * @param class_ The class to register as the handler for the specified image
- *		 format
+ *               format
  * @param imageFormat The image format for which to register the handler
  * @return Whether the class was successfully registered. If a handler for the
- *	   same image format is already registered, registration fails.
+ *         same image format is already registered, registration fails.
  */
 + (bool)registerClass: (Class)class_ forImageFormat: (OFImageFormat)imageFormat;
 
@@ -78,9 +78,9 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new image
  * @throw OFInvalidFormatException The stream's format was invalid
  * @throw OFTruncatedDataException The stream ended before all required data
- *				   was read
+ *                                 was read
  * @throw OFOutOfRangeException The image read from the stream is too big for
- *				an OFImage
+ *                              an OFImage
  * @throw OFReadFailedException Reading from the stream failed
  * @throw OFSeekFailedException Seeking the stream failed
  */
@@ -88,18 +88,18 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Writes the specified image to the specified stream with the specified
- *	  options.
+ *        options.
  *
  * @param image The image to write to the stream
  * @param stream The stream to write the image to
- * @param options Additional format-specific options to write the image to
- *		  the stream
+ * @param options Additional format-specific options to write the image to the
+ *                stream
  * @throw OFWriteFailedException Writing to the stream failed
  * @throw OFSeekFailedException Seeking the stream failed
  */
 - (void)writeImage: (OFImage *)image
-	  toStream: (OFSeekableStream *)stream
-	   options: (nullable OFDictionary OF_GENERIC(OFString *, id) *)options;
+          toStream: (OFSeekableStream *)stream
+           options: (nullable OFDictionary OF_GENERIC(OFString *, id) *)options;
 @end
 
 OF_ASSUME_NONNULL_END

@@ -23,8 +23,8 @@ OF_ASSUME_NONNULL_BEGIN
 
 @interface OFInvertedCharacterSet: OFCharacterSet
 {
-	OFCharacterSet *_characterSet;
-	bool (*_characterIsMember)(id, SEL, OFUnichar);
+    OFCharacterSet *_characterSet;
+    bool (*_characterIsMember)(id, SEL, OFUnichar);
 }
 
 - (instancetype)initWithCharacterSet: (OFCharacterSet *)characterSet;

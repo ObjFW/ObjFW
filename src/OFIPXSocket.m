@@ -40,110 +40,103 @@
 @dynamic delegate;
 
 - (OFSocketAddress)bindToNetwork: (uint32_t)network
-			    node: (const unsigned char [IPX_NODE_LEN])node
-			    port: (uint16_t)port
-		      packetType: (uint8_t)packetType
+                            node: (const unsigned char [IPX_NODE_LEN])node
+                            port: (uint16_t)port
+                      packetType: (uint8_t)packetType
 {
-	OFSocketAddress address;
-	int protocol = 0;
-#if SOCK_CLOEXEC == 0 && defined(HAVE_FCNTL_H) && defined(FD_CLOEXEC)
-	int flags;
-#endif
+    if (_socket != OFInvalidSocketHandle)
+        @throw [OFAlreadyOpenException exceptionWithObject: self];
 
-	if (_socket != OFInvalidSocketHandle)
-		@throw [OFAlreadyOpenException exceptionWithObject: self];
+    OFSocketAddress address = OFSocketAddressMakeIPX(network, node, port);
 
-	address = OFSocketAddressMakeIPX(network, node, port);
-
+    int protocol = 0;
 #if defined(OF_WINDOWS) || defined(OF_FREEBSD)
-	protocol = NSPROTO_IPX + packetType;
+    protocol = NSPROTO_IPX + packetType;
 #else
-	_packetType = address.sockaddr.ipx.sipx_type = packetType;
+    _packetType = address.sockaddr.ipx.sipx_type = packetType;
 #endif
 
-	if ((_socket = socket(address.sockaddr.ipx.sipx_family,
-	    SOCK_DGRAM | SOCK_CLOEXEC, protocol)) == OFInvalidSocketHandle)
-		@throw [OFBindIPXSocketFailedException
-		    exceptionWithNetwork: network
-				    node: node
-				    port: port
-			      packetType: packetType
-				  socket: self
-				   errNo: _OFSocketErrNo()];
+    if ((_socket = socket(address.sockaddr.ipx.sipx_family, SOCK_DGRAM |
+      SOCK_CLOEXEC, protocol)) == OFInvalidSocketHandle)
+        @throw [OFBindIPXSocketFailedException
+          exceptionWithNetwork: network
+                          node: node
+                          port: port
+                    packetType: packetType
+                        socket: self
+                         errNo: _OFSocketErrNo()];
 
-	_canBlock = true;
+    _canBlock = true;
 
 #if SOCK_CLOEXEC == 0 && defined(HAVE_FCNTL_H) && defined(FD_CLOEXEC)
-	if ((flags = fcntl(_socket, F_GETFD, 0)) != -1)
-		fcntl(_socket, F_SETFD, flags | FD_CLOEXEC);
+    int flags;
+    if ((flags = fcntl(_socket, F_GETFD, 0)) != -1)
+        fcntl(_socket, F_SETFD, flags | FD_CLOEXEC);
 #endif
 
-	if (bind(_socket, (struct sockaddr *)&address.sockaddr,
-	    address.length) != 0) {
-		int errNo = _OFSocketErrNo();
+    if (bind(_socket, (struct sockaddr *)&address.sockaddr, address.length) !=
+      0) {
+        int errNo = _OFSocketErrNo();
 
-		closesocket(_socket);
-		_socket = OFInvalidSocketHandle;
+        closesocket(_socket);
+        _socket = OFInvalidSocketHandle;
 
-		@throw [OFBindIPXSocketFailedException
-		    exceptionWithNetwork: network
-				    node: node
-				    port: port
-			      packetType: packetType
-				  socket: self
-				   errNo: errNo];
-	}
+        @throw [OFBindIPXSocketFailedException exceptionWithNetwork: network
+                                                               node: node
+                                                               port: port
+                                                         packetType: packetType
+                                                             socket: self
+                                                              errNo: errNo];
+    }
 
-	OFFillMemory(&address, 0, sizeof(address));
-	address.family = OFSocketAddressFamilyIPX;
-	address.length = (socklen_t)sizeof(address.sockaddr);
+    OFFillMemory(&address, 0, sizeof(address));
+    address.family = OFSocketAddressFamilyIPX;
+    address.length = (socklen_t)sizeof(address.sockaddr);
 
-	if (_OFGetSockName(_socket, (struct sockaddr *)&address.sockaddr,
-	    &address.length) != 0) {
-		int errNo = _OFSocketErrNo();
+    if (_OFGetSockName(_socket, (struct sockaddr *)&address.sockaddr,
+      &address.length) != 0) {
+        int errNo = _OFSocketErrNo();
 
-		closesocket(_socket);
-		_socket = OFInvalidSocketHandle;
+        closesocket(_socket);
+        _socket = OFInvalidSocketHandle;
 
-		@throw [OFBindIPXSocketFailedException
-		    exceptionWithNetwork: network
-				    node: node
-				    port: port
-			      packetType: packetType
-				  socket: self
-				   errNo: errNo];
-	}
+        @throw [OFBindIPXSocketFailedException exceptionWithNetwork: network
+                                                               node: node
+                                                               port: port
+                                                         packetType: packetType
+                                                             socket: self
+                                                              errNo: errNo];
+    }
 
-	if (address.sockaddr.ipx.sipx_family != AF_IPX) {
-		closesocket(_socket);
-		_socket = OFInvalidSocketHandle;
+    if (address.sockaddr.ipx.sipx_family != AF_IPX) {
+        closesocket(_socket);
+        _socket = OFInvalidSocketHandle;
 
-		@throw [OFBindIPXSocketFailedException
-		    exceptionWithNetwork: network
-				    node: node
-				    port: port
-			      packetType: packetType
-				  socket: self
-				   errNo: EAFNOSUPPORT];
-	}
+        @throw [OFBindIPXSocketFailedException
+          exceptionWithNetwork: network
+                          node: node
+                          port: port
+                    packetType: packetType
+                        socket: self
+                         errNo: EAFNOSUPPORT];
+    }
 
-	return address;
+    return address;
 }
 
 #if !defined(OF_WINDOWS) && !defined(OF_FREEBSD)
 - (void)sendBuffer: (const void *)buffer
-	    length: (size_t)length
-	  receiver: (const OFSocketAddress *)receiver
+            length: (size_t)length
+          receiver: (const OFSocketAddress *)receiver
 {
-	OFSocketAddress fixedReceiver;
+    OFSocketAddress fixedReceiver;
+    OFCopyMemory(&fixedReceiver, receiver, sizeof(fixedReceiver));
 
-	OFCopyMemory(&fixedReceiver, receiver, sizeof(fixedReceiver));
+    /* If it's not IPX, no fix-up needed - it will fail anyway. */
+    if (fixedReceiver.family == OFSocketAddressFamilyIPX)
+        fixedReceiver.sockaddr.ipx.sipx_type = _packetType;
 
-	/* If it's not IPX, no fix-up needed - it will fail anyway. */
-	if (fixedReceiver.family == OFSocketAddressFamilyIPX)
-		fixedReceiver.sockaddr.ipx.sipx_type = _packetType;
-
-	[super sendBuffer: buffer length: length receiver: &fixedReceiver];
+    [super sendBuffer: buffer length: length receiver: &fixedReceiver];
 }
 #endif
 @end

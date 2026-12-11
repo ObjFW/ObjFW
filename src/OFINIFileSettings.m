@@ -29,259 +29,259 @@
 @implementation OFINIFileSettings
 - (instancetype)initWithApplicationName: (OFString *)applicationName
 {
-	self = [super initWithApplicationName: applicationName];
+    self = [super initWithApplicationName: applicationName];
 
-	@try {
-		void *pool = objc_autoreleasePoolPush();
-		OFString *fileName;
+    @try {
+        void *pool = objc_autoreleasePoolPush();
 
-		fileName = [applicationName stringByAppendingString: @".ini"];
-		_fileIRI = [[[OFSystemInfo userConfigIRI]
-		    IRIByAppendingPathComponent: fileName] copy];
-		_INIFile = [[OFINIFile alloc] initWithIRI: _fileIRI];
+        OFString *fileName = [applicationName stringByAppendingString: @".ini"];
+        _fileIRI = [[[OFSystemInfo userConfigIRI]
+          IRIByAppendingPathComponent: fileName] copy];
+        _INIFile = [[OFINIFile alloc] initWithIRI: _fileIRI];
 
-		objc_autoreleasePoolPop(pool);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        objc_autoreleasePoolPop(pool);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_fileIRI);
-	objc_release(_INIFile);
+    objc_release(_fileIRI);
+    objc_release(_INIFile);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (void)of_getSection: (OFString **)section
-	       andKey: (OFString **)key
-	      forPath: (OFString *)path OF_DIRECT
+               andKey: (OFString **)key
+              forPath: (OFString *)path OF_DIRECT
 {
-	size_t pos = [path rangeOfString: @"."
-				 options: OFStringSearchBackwards].location;
+    size_t pos = [path rangeOfString: @"."
+                             options: OFStringSearchBackwards].location;
 
-	if (pos == OFNotFound) {
-		*section = @"";
-		*key = path;
-		return;
-	}
+    if (pos == OFNotFound) {
+        *section = @"";
+        *key = path;
+        return;
+    }
 
-	*section = [path substringToIndex: pos];
-	*key = [path substringFromIndex: pos + 1];
+    *section = [path substringToIndex: pos];
+    *key = [path substringFromIndex: pos + 1];
 }
 
 - (void)setString: (OFString *)string forPath: (OFString *)path
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFString *section, *key;
+    void *pool = objc_autoreleasePoolPush();
 
-	[self of_getSection: &section andKey: &key forPath: path];
-	[[_INIFile sectionForName: section] setStringValue: string forKey: key];
+    OFString *section, *key;
+    [self of_getSection: &section andKey: &key forPath: path];
 
-	objc_autoreleasePoolPop(pool);
+    [[_INIFile sectionForName: section] setStringValue: string forKey: key];
+
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)setLongLong: (long long)longLong forPath: (OFString *)path
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFString *section, *key;
+    void *pool = objc_autoreleasePoolPush();
 
-	[self of_getSection: &section andKey: &key forPath: path];
-	[[_INIFile sectionForName: section] setLongLongValue: longLong
-						      forKey: key];
+    OFString *section, *key;
+    [self of_getSection: &section andKey: &key forPath: path];
 
-	objc_autoreleasePoolPop(pool);
+    [[_INIFile sectionForName: section] setLongLongValue: longLong
+                       forKey: key];
+
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)setUnsignedLongLong: (unsigned long long)unsignedLongLong
-		    forPath: (OFString *)path
+                    forPath: (OFString *)path
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFString *section, *key;
+    void *pool = objc_autoreleasePoolPush();
 
-	[self of_getSection: &section andKey: &key forPath: path];
-	[[_INIFile sectionForName: section]
-	    setUnsignedLongLongValue: unsignedLongLong
-			      forKey: key];
+    OFString *section, *key;
+    [self of_getSection: &section andKey: &key forPath: path];
 
-	objc_autoreleasePoolPop(pool);
+    [[_INIFile sectionForName: section]
+      setUnsignedLongLongValue: unsignedLongLong forKey: key];
+
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)setBool: (bool)bool_ forPath: (OFString *)path
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFString *section, *key;
+    void *pool = objc_autoreleasePoolPush();
 
-	[self of_getSection: &section andKey: &key forPath: path];
-	[[_INIFile sectionForName: section] setBoolValue: bool_ forKey: key];
+    OFString *section, *key;
+    [self of_getSection: &section andKey: &key forPath: path];
 
-	objc_autoreleasePoolPop(pool);
+    [[_INIFile sectionForName: section] setBoolValue: bool_ forKey: key];
+
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)setFloat: (float)float_ forPath: (OFString *)path
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFString *section, *key;
+    void *pool = objc_autoreleasePoolPush();
 
-	[self of_getSection: &section andKey: &key forPath: path];
-	[[_INIFile sectionForName: section] setFloatValue: float_ forKey: key];
+    OFString *section, *key;
+    [self of_getSection: &section andKey: &key forPath: path];
 
-	objc_autoreleasePoolPop(pool);
+    [[_INIFile sectionForName: section] setFloatValue: float_ forKey: key];
+
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)setDouble: (double)double_ forPath: (OFString *)path
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFString *section, *key;
+    void *pool = objc_autoreleasePoolPush();
 
-	[self of_getSection: &section andKey: &key forPath: path];
-	[[_INIFile sectionForName: section] setDoubleValue: double_
-						    forKey: key];
+    OFString *section, *key;
+    [self of_getSection: &section andKey: &key forPath: path];
 
-	objc_autoreleasePoolPop(pool);
+    [[_INIFile sectionForName: section] setDoubleValue: double_ forKey: key];
+
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)setStringArray: (OFArray OF_GENERIC(OFString *) *)array
-	       forPath: (OFString *)path
+               forPath: (OFString *)path
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFString *section, *key;
+    void *pool = objc_autoreleasePoolPush();
 
-	[self of_getSection: &section andKey: &key forPath: path];
-	[[_INIFile sectionForName: section] setArrayValue: array forKey: key];
+    OFString *section, *key;
+    [self of_getSection: &section andKey: &key forPath: path];
 
-	objc_autoreleasePoolPop(pool);
+    [[_INIFile sectionForName: section] setArrayValue: array forKey: key];
+
+    objc_autoreleasePoolPop(pool);
 }
 
 - (OFString *)stringForPath: (OFString *)path
-	       defaultValue: (OFString *)defaultValue
+               defaultValue: (OFString *)defaultValue
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFString *section, *key, *ret;
+    void *pool = objc_autoreleasePoolPush();
 
-	[self of_getSection: &section andKey: &key forPath: path];
-	ret = [[_INIFile sectionForName: section]
-	    stringValueForKey: key
-		 defaultValue: defaultValue];
+    OFString *section, *key;
+    [self of_getSection: &section andKey: &key forPath: path];
 
-	objc_retain(ret);
-	objc_autoreleasePoolPop(pool);
-	return objc_autoreleaseReturnValue(ret);
+    OFString *ret = objc_retain([[_INIFile sectionForName: section]
+      stringValueForKey: key defaultValue: defaultValue]);
+
+    objc_autoreleasePoolPop(pool);
+
+    return objc_autoreleaseReturnValue(ret);
 }
 
 - (long long)longLongForPath: (OFString *)path
-		defaultValue: (long long)defaultValue
+                defaultValue: (long long)defaultValue
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFString *section, *key;
-	long long ret;
+    void *pool = objc_autoreleasePoolPush();
 
-	[self of_getSection: &section andKey: &key forPath: path];
-	ret = [[_INIFile sectionForName: section]
-	    longLongValueForKey: key
-		   defaultValue: defaultValue];
+    OFString *section, *key;
+    [self of_getSection: &section andKey: &key forPath: path];
 
-	objc_autoreleasePoolPop(pool);
+    long long ret = [[_INIFile sectionForName: section]
+      longLongValueForKey: key defaultValue: defaultValue];
 
-	return ret;
+    objc_autoreleasePoolPop(pool);
+
+    return ret;
 }
 
 - (unsigned long long)unsignedLongLongForPath: (OFString *)path
-				 defaultValue: (unsigned long long)defaultValue
+                                 defaultValue: (unsigned long long)defaultValue
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFString *section, *key;
-	unsigned long long ret;
+    void *pool = objc_autoreleasePoolPush();
 
-	[self of_getSection: &section andKey: &key forPath: path];
-	ret = [[_INIFile sectionForName: section]
-	    unsignedLongLongValueForKey: key
-			   defaultValue: defaultValue];
+    OFString *section, *key;
+    [self of_getSection: &section andKey: &key forPath: path];
 
-	objc_autoreleasePoolPop(pool);
+    unsigned long long ret = [[_INIFile sectionForName: section]
+      unsignedLongLongValueForKey: key defaultValue: defaultValue];
 
-	return ret;
+    objc_autoreleasePoolPop(pool);
+
+    return ret;
 }
 
 - (bool)boolForPath: (OFString *)path defaultValue: (bool)defaultValue
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFString *section, *key;
-	bool ret;
+    void *pool = objc_autoreleasePoolPush();
 
-	[self of_getSection: &section andKey: &key forPath: path];
-	ret = [[_INIFile sectionForName: section]
-	    boolValueForKey: key
-	       defaultValue: defaultValue];
+    OFString *section, *key;
+    [self of_getSection: &section andKey: &key forPath: path];
+    bool ret = [[_INIFile sectionForName: section]
+      boolValueForKey: key defaultValue: defaultValue];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return ret;
+    return ret;
 }
 
 - (float)floatForPath: (OFString *)path defaultValue: (float)defaultValue
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFString *section, *key;
-	float ret;
+    void *pool = objc_autoreleasePoolPush();
 
-	[self of_getSection: &section andKey: &key forPath: path];
-	ret = [[_INIFile sectionForName: section]
-	    floatValueForKey: key
-		defaultValue: defaultValue];
+    OFString *section, *key;
+    [self of_getSection: &section andKey: &key forPath: path];
 
-	objc_autoreleasePoolPop(pool);
+    float ret = [[_INIFile sectionForName: section]
+      floatValueForKey: key defaultValue: defaultValue];
 
-	return ret;
+    objc_autoreleasePoolPop(pool);
+
+    return ret;
 }
 
 - (double)doubleForPath: (OFString *)path defaultValue: (double)defaultValue
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFString *section, *key;
-	double ret;
+    void *pool = objc_autoreleasePoolPush();
 
-	[self of_getSection: &section andKey: &key forPath: path];
-	ret = [[_INIFile sectionForName: section]
-	    doubleValueForKey: key
-		 defaultValue: defaultValue];
+    OFString *section, *key;
+    [self of_getSection: &section andKey: &key forPath: path];
 
-	objc_autoreleasePoolPop(pool);
+    double ret = [[_INIFile sectionForName: section]
+      doubleValueForKey: key defaultValue: defaultValue];
 
-	return ret;
+    objc_autoreleasePoolPop(pool);
+
+    return ret;
 }
 
 - (OFArray OF_GENERIC(OFString *) *)stringArrayForPath: (OFString *)path
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFString *section, *key;
-	OFArray *ret;
+    void *pool = objc_autoreleasePoolPush();
 
-	[self of_getSection: &section andKey: &key forPath: path];
-	ret = [[_INIFile sectionForName: section] arrayValueForKey: key];
+    OFString *section, *key;
+    [self of_getSection: &section andKey: &key forPath: path];
 
-	objc_retain(ret);
-	objc_autoreleasePoolPop(pool);
-	return objc_autoreleaseReturnValue(ret);
+    OFArray *ret = objc_retain(
+      [[_INIFile sectionForName: section] arrayValueForKey: key]);
+
+    objc_autoreleasePoolPop(pool);
+
+    return objc_autoreleaseReturnValue(ret);
 }
 
 - (void)removeValueForPath: (OFString *)path
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFString *section, *key;
+    void *pool = objc_autoreleasePoolPush();
 
-	[self of_getSection: &section andKey: &key forPath: path];
-	[[_INIFile sectionForName: section] removeValueForKey: key];
+    OFString *section, *key;
+    [self of_getSection: &section andKey: &key forPath: path];
 
-	objc_autoreleasePoolPop(pool);
+    [[_INIFile sectionForName: section] removeValueForKey: key];
+
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)save
 {
-	[_INIFile writeToIRI: _fileIRI];
+    [_INIFile writeToIRI: _fileIRI];
 }
 @end

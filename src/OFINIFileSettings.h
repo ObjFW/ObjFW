@@ -27,8 +27,8 @@ OF_ASSUME_NONNULL_BEGIN
 
 @interface OFINIFileSettings: OFSettings
 {
-	OFIRI *_fileIRI;
-	OFINIFile *_INIFile;
+    OFIRI *_fileIRI;
+    OFINIFile *_INIFile;
 }
 @end
 
