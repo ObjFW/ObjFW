@@ -236,7 +236,7 @@ parseMSDOSAttributesExtension(OFLHAArchiveEntry *entry, OFData *extension,
     uint16_t tmp;
     OFCopyMemory(&tmp, (char *)extension.items + 1, 2);
     entry->_MSDOSAttributes =
-      [OFNumber numberWithUnsignedShort: OFFromLittleEndian16(tmp)];
+      [[OFNumber alloc] initWithUnsignedShort: OFFromLittleEndian16(tmp)];
 }
 
 static void
