@@ -26,7 +26,7 @@
 #import "OFString.h"
 
 static struct {
-	Class isa;
+    Class isa;
 } placeholder;
 
 @interface OFPlaceholderMutableDictionary: OFDictionary
@@ -35,59 +35,57 @@ static struct {
 @implementation OFPlaceholderMutableDictionary
 - (instancetype)init
 {
-	return (id)[[OFConcreteMutableDictionary alloc] init];
+    return (id)[[OFConcreteMutableDictionary alloc] init];
 }
 
 - (instancetype)initWithDictionary: (OFDictionary *)dictionary
 {
-	return (id)[[OFConcreteMutableDictionary alloc]
-	    initWithDictionary: dictionary];
+    return (id)[[OFConcreteMutableDictionary alloc]
+      initWithDictionary: dictionary];
 }
 
 - (instancetype)initWithObject: (id)object forKey: (id)key
 {
-	return (id)[[OFConcreteMutableDictionary alloc] initWithObject: object
-								forKey: key];
+    return (id)[[OFConcreteMutableDictionary alloc] initWithObject: object
+                                                            forKey: key];
 }
 
 - (instancetype)initWithObjects: (OFArray *)objects forKeys: (OFArray *)keys
 {
-	return (id)[[OFConcreteMutableDictionary alloc] initWithObjects: objects
-								forKeys: keys];
+    return (id)[[OFConcreteMutableDictionary alloc] initWithObjects: objects
+                                                            forKeys: keys];
 }
 
 - (instancetype)initWithObjects: (id const *)objects
-			forKeys: (id const *)keys
-			  count: (size_t)count
+                        forKeys: (id const *)keys
+                          count: (size_t)count
 {
-	return (id)[[OFConcreteMutableDictionary alloc] initWithObjects: objects
-								forKeys: keys
-								  count: count];
+    return (id)[[OFConcreteMutableDictionary alloc] initWithObjects: objects
+                                                            forKeys: keys
+                                                              count: count];
 }
 
 - (instancetype)initWithKeysAndObjects: (id)firstKey, ...
 {
-	id ret;
-	va_list arguments;
+    va_list arguments;
 
-	va_start(arguments, firstKey);
-	ret = (id)[[OFConcreteMutableDictionary alloc] initWithKey: firstKey
-							 arguments: arguments];
-	va_end(arguments);
+    va_start(arguments, firstKey);
+    id ret = (id)[[OFConcreteMutableDictionary alloc] initWithKey: firstKey
+                                                        arguments: arguments];
+    va_end(arguments);
 
-	return ret;
+    return ret;
 }
 
 - (instancetype)initWithKey: (id)firstKey arguments: (va_list)arguments
 {
-	return (id)[[OFConcreteMutableDictionary alloc] initWithKey: firstKey
-							  arguments: arguments];
+    return (id)[[OFConcreteMutableDictionary alloc] initWithKey: firstKey
+                                                      arguments: arguments];
 }
 
 - (instancetype)initWithCapacity: (size_t)capacity
 {
-	return (id)[[OFConcreteMutableDictionary alloc]
-	    initWithCapacity: capacity];
+    return (id)[[OFConcreteMutableDictionary alloc] initWithCapacity: capacity];
 }
 
 OF_SINGLETON_METHODS
@@ -96,28 +94,28 @@ OF_SINGLETON_METHODS
 @implementation OFMutableDictionary
 + (void)initialize
 {
-	if (self == [OFMutableDictionary class])
-		object_setClass((id)&placeholder,
-		    [OFPlaceholderMutableDictionary class]);
+    if (self == [OFMutableDictionary class])
+        object_setClass((id)&placeholder,
+          [OFPlaceholderMutableDictionary class]);
 }
 
 + (instancetype)alloc
 {
-	if (self == [OFMutableDictionary class])
-		return (id)&placeholder;
+    if (self == [OFMutableDictionary class])
+        return (id)&placeholder;
 
-	return [super alloc];
+    return [super alloc];
 }
 
 + (instancetype)dictionaryWithCapacity: (size_t)capacity
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithCapacity: capacity]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithCapacity: capacity]);
 }
 
 - (instancetype)init
 {
-	return [super init];
+    return [super init];
 }
 
 #ifdef __clang__
@@ -127,15 +125,15 @@ OF_SINGLETON_METHODS
 # pragma clang diagnostic ignored "-Wobjc-designated-initializers"
 #endif
 - (instancetype)initWithObjects: (id const *)objects
-			forKeys: (id const *)keys
-			  count: (size_t)count
+                        forKeys: (id const *)keys
+                          count: (size_t)count
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)initWithCapacity: (size_t)capacity
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 #ifdef __clang__
 # pragma clang diagnostic pop
@@ -143,61 +141,59 @@ OF_SINGLETON_METHODS
 
 - (void)setObject: (id)object forKey: (id)key
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (void)setObject: (id)object forKeyedSubscript: (id)key
 {
-	if (object != nil)
-		[self setObject: object forKey: key];
-	else
-		[self removeObjectForKey: key];
+    if (object != nil)
+        [self setObject: object forKey: key];
+    else
+        [self removeObjectForKey: key];
 }
 
 - (void)removeObjectForKey: (id)key
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (void)removeAllObjects
 {
-	void *pool = objc_autoreleasePoolPush();
+    void *pool = objc_autoreleasePoolPush();
 
-	for (id key in self.allKeys)
-		[self removeObjectForKey: key];
+    for (id key in self.allKeys)
+        [self removeObjectForKey: key];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (id)copy
 {
-	return [[OFDictionary alloc] initWithDictionary: self];
+    return [[OFDictionary alloc] initWithDictionary: self];
 }
 
 - (void)addEntriesFromDictionary: (OFDictionary *)dictionary
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFEnumerator *keyEnumerator = [dictionary keyEnumerator];
-	OFEnumerator *objectEnumerator = [dictionary objectEnumerator];
-	id key, object;
+    void *pool = objc_autoreleasePoolPush();
 
-	while ((key = [keyEnumerator nextObject]) != nil &&
-	    (object = [objectEnumerator nextObject]) != nil)
-		[self setObject: object forKey: key];
+    OFEnumerator *keyEnumerator = [dictionary keyEnumerator];
+    OFEnumerator *objectEnumerator = [dictionary objectEnumerator];
+    id key, object;
+    while ((key = [keyEnumerator nextObject]) != nil &&
+      (object = [objectEnumerator nextObject]) != nil)
+        [self setObject: object forKey: key];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 #ifdef OF_HAVE_BLOCKS
 - (void)replaceObjectsUsingBlock: (OFDictionaryReplaceBlock)block
 {
-	[self enumerateKeysAndObjectsUsingBlock: ^ (id key, id object,
-	    bool *stop) {
-		id new = block(key, object);
-
-		if (new != object)
-			[self setObject: new forKey: key];
-	}];
+    [self enumerateKeysAndObjectsUsingBlock: ^ (id key, id object, bool *stop) {
+        id new = block(key, object);
+        if (new != object)
+            [self setObject: new forKey: key];
+    }];
 }
 #endif
 

@@ -26,27 +26,27 @@
 
 - (void)setFirstObject: (id)firstObject
 {
-	id old = _firstObject;
-	_firstObject = objc_retain(firstObject);
-	objc_release(old);
+    id old = _firstObject;
+    _firstObject = objc_retain(firstObject);
+    objc_release(old);
 }
 
 - (void)setSecondObject: (id)secondObject
 {
-	id old = _secondObject;
-	_secondObject = objc_retain(secondObject);
-	objc_release(old);
+    id old = _secondObject;
+    _secondObject = objc_retain(secondObject);
+    objc_release(old);
 }
 
 - (id)copy
 {
-	OFMutablePair *copy = [self mutableCopy];
-	[copy makeImmutable];
-	return copy;
+    OFMutablePair *copy = [self mutableCopy];
+    [copy makeImmutable];
+    return copy;
 }
 
 - (void)makeImmutable
 {
-	object_setClass(self, [OFPair class]);
+    object_setClass(self, [OFPair class]);
 }
 @end

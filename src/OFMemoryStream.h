@@ -29,16 +29,16 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OFMemoryStream: OFSeekableStream
 {
-	char *_address;
-	size_t _size, _position;
-	bool _writable;
+    char *_address;
+    size_t _size, _position;
+    bool _writable;
 }
 
 /**
  * @brief Creates a new OFMemoryStream with the specified memory.
  *
  * @warning The memory is not copied, so it is your responsibility that the
- *	    specified memory stays alive for as long as the OFMemoryStream does!
+ *          specified memory stays alive for as long as the OFMemoryStream does!
  *
  * @param address The memory address for the stream
  * @param size The size of the memory at the specified address
@@ -46,17 +46,17 @@ OF_SUBCLASSING_RESTRICTED
  * @return A new autoreleased OFMemoryStream
  */
 + (instancetype)streamWithMemoryAddress: (void *)address
-				   size: (size_t)size
-			       writable: (bool)writable;
+                                   size: (size_t)size
+                               writable: (bool)writable;
 
 - (instancetype)init OF_UNAVAILABLE;
 
 /**
  * @brief Initializes an already allocated OFMemoryStream with the specified
- *	  memory.
+ *        memory.
  *
  * @warning The memory is not copied, so it is your responsibility that the
- *	    specified memory stays alive for as long as the OFMemoryStream does!
+ *          specified memory stays alive for as long as the OFMemoryStream does!
  *
  * @param address The memory address for the stream
  * @param size The size of the memory at the specified address
@@ -64,8 +64,8 @@ OF_SUBCLASSING_RESTRICTED
  * @return An initialized OFMemoryStream
  */
 - (instancetype)initWithMemoryAddress: (void *)address
-				 size: (size_t)size
-			     writable: (bool)writable;
+                                 size: (size_t)size
+                             writable: (bool)writable;
 @end
 
 OF_ASSUME_NONNULL_END

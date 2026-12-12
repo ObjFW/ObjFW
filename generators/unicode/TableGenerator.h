@@ -23,25 +23,25 @@
 @class OFString;
 
 @interface TableGenerator: OFObject <OFApplicationDelegate,
-    OFHTTPClientDelegate>
+  OFHTTPClientDelegate>
 {
-	OFHTTPClient *_HTTPClient;
-	OFUnichar _uppercaseTable[0x110000];
-	OFUnichar _lowercaseTable[0x110000];
-	OFUnichar _titlecaseTable[0x110000];
-	OFUnichar _caseFoldingTable[0x110000];
-	char _uppercaseTableUsed[0x1100];
-	char _lowercaseTableUsed[0x1100];
-	char _titlecaseTableUsed[0x1100];
-	char _caseFoldingTableUsed[0x1100];
-	size_t _uppercaseTableSize;
-	size_t _lowercaseTableSize;
-	size_t _titlecaseTableSize;
-	size_t _caseFoldingTableSize;
-	enum {
-		stateUnicodeData,
-		stateCaseFolding
-	} _state;
+    OFHTTPClient *_HTTPClient;
+    OFUnichar _uppercaseTable[0x110000];
+    OFUnichar _lowercaseTable[0x110000];
+    OFUnichar _titlecaseTable[0x110000];
+    OFUnichar _caseFoldingTable[0x110000];
+    char _uppercaseTableUsed[0x1100];
+    char _lowercaseTableUsed[0x1100];
+    char _titlecaseTableUsed[0x1100];
+    char _caseFoldingTableUsed[0x1100];
+    size_t _uppercaseTableSize;
+    size_t _lowercaseTableSize;
+    size_t _titlecaseTableSize;
+    size_t _caseFoldingTableSize;
+    enum {
+        stateUnicodeData,
+        stateCaseFolding
+    } _state;
 }
 
 - (void)parseUnicodeData: (OFHTTPResponse *)response;

@@ -30,107 +30,106 @@
 
 @implementation OFMemoryStream
 + (instancetype)streamWithMemoryAddress: (void *)address
-				   size: (size_t)size
-			       writable: (bool)writable
+                                   size: (size_t)size
+                               writable: (bool)writable
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithMemoryAddress: address
-					   size: size
-				       writable: writable]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithMemoryAddress: address
+                                     size: size
+                                 writable: writable]);
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)initWithMemoryAddress: (void *)address
-				 size: (size_t)size
-			     writable: (bool)writable
+                                 size: (size_t)size
+                             writable: (bool)writable
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		if (size > SSIZE_MAX || (ssize_t)size != (OFStreamOffset)size)
-			@throw [OFOutOfRangeException exception];
+    @try {
+        if (size > SSIZE_MAX || (ssize_t)size != (OFStreamOffset)size)
+            @throw [OFOutOfRangeException exception];
 
-		_address = address;
-		_size = size;
-		_writable = writable;
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        _address = address;
+        _size = size;
+        _writable = writable;
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (size_t)lowlevelReadIntoBuffer: (void *)buffer length: (size_t)length
 {
-	if (SIZE_MAX - _position < length || _position + length > _size)
-		length = _size - _position;
+    if (SIZE_MAX - _position < length || _position + length > _size)
+        length = _size - _position;
 
-	OFCopyMemory(buffer, _address + _position, length);
-	_position += length;
+    OFCopyMemory(buffer, _address + _position, length);
+    _position += length;
 
-	return length;
+    return length;
 }
 
 - (size_t)lowlevelWriteBuffer: (const void *)buffer length: (size_t)length
 {
-	size_t bytesWritten = length;
+    size_t bytesWritten = length;
 
-	if (!_writable)
-		@throw [OFWriteFailedException exceptionWithObject: self
-						   requestedLength: length
-						      bytesWritten: 0
-							     errNo: EBADF];
+    if (!_writable)
+        @throw [OFWriteFailedException exceptionWithObject: self
+                                           requestedLength: length
+                                              bytesWritten: 0
+                                                     errNo: EBADF];
 
-	if (SIZE_MAX - _position < length || _position + length > _size)
-		bytesWritten = _size - _position;
+    if (SIZE_MAX - _position < length || _position + length > _size)
+        bytesWritten = _size - _position;
 
-	OFCopyMemory(_address + _position, buffer, bytesWritten);
-	_position += bytesWritten;
+    OFCopyMemory(_address + _position, buffer, bytesWritten);
+    _position += bytesWritten;
 
-	if (bytesWritten != length)
-		@throw [OFWriteFailedException exceptionWithObject: self
-						   requestedLength: length
-						      bytesWritten: bytesWritten
-							     errNo: EFBIG];
+    if (bytesWritten != length)
+        @throw [OFWriteFailedException exceptionWithObject: self
+                                           requestedLength: length
+                                              bytesWritten: bytesWritten
+                                                     errNo: EFBIG];
 
-	return bytesWritten;
+    return bytesWritten;
 }
 
 - (bool)lowlevelIsAtEndOfStream
 {
-	return (_position == _size);
+    return (_position == _size);
 }
 
 - (OFStreamOffset)lowlevelSeekToOffset: (OFStreamOffset)offset
-				whence: (OFSeekWhence)whence
+                                whence: (OFSeekWhence)whence
 {
-	OFStreamOffset new;
+    OFStreamOffset new;
+    switch (whence) {
+    case OFSeekSet:
+        new = offset;
+        break;
+    case OFSeekCurrent:
+        new = (OFStreamOffset)_position + offset;
+        break;
+    case OFSeekEnd:
+        new = (OFStreamOffset)_size + offset;
+        break;
+    default:
+        @throw [OFInvalidArgumentException exception];
+    }
 
-	switch (whence) {
-	case OFSeekSet:
-		new = offset;
-		break;
-	case OFSeekCurrent:
-		new = (OFStreamOffset)_position + offset;
-		break;
-	case OFSeekEnd:
-		new = (OFStreamOffset)_size + offset;
-		break;
-	default:
-		@throw [OFInvalidArgumentException exception];
-	}
+    if (new < 0 || new > (OFStreamOffset)_size)
+        @throw [OFSeekFailedException exceptionWithStream: self
+                                                   offset: offset
+                                                   whence: whence
+                                                    errNo: EINVAL];
 
-	if (new < 0 || new > (OFStreamOffset)_size)
-		@throw [OFSeekFailedException exceptionWithStream: self
-							   offset: offset
-							   whence: whence
-							    errNo: EINVAL];
-
-	return (_position = (size_t)new);
+    return (_position = (size_t)new);
 }
 @end

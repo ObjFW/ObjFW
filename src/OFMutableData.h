@@ -38,23 +38,23 @@ OF_ASSUME_NONNULL_BEGIN
  * of the data.
  */
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic) void *mutableItems
-    OF_RETURNS_INNER_POINTER;
+  OF_RETURNS_INNER_POINTER;
 
 /**
  * @brief The first item of the OFMutableData or `NULL`.
  */
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic) void *mutableFirstItem
-    OF_RETURNS_INNER_POINTER;
+  OF_RETURNS_INNER_POINTER;
 
 /**
  * @brief The last item of the OFMutableData or `NULL`.
  */
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic) void *mutableLastItem
-    OF_RETURNS_INNER_POINTER;
+  OF_RETURNS_INNER_POINTER;
 
 /**
  * @brief Creates a new OFMutableData with enough memory to hold the specified
- *	  number of items which all have an item size of 1.
+ *        number of items which all have an item size of 1.
  *
  * @param capacity The initial capacity for the OFMutableData
  * @return A new autoreleased OFMutableData
@@ -63,7 +63,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Creates a new OFMutableData with enough memory to hold the specified
- *	  number of items which all have the same specified size.
+ *        number of items which all have the same specified size.
  *
  * @param itemSize The size of a single element in the OFMutableData
  * @param capacity The initial capacity for the OFMutableData
@@ -73,8 +73,8 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated OFMutableData with enough memory to
- *	  hold the the specified number of items which all have an item size of
- *	  1.
+ *        hold the the specified number of items which all have an item size of
+ *        1.
  *
  * @param capacity The initial capacity for the OFMutableData
  * @return An initialized OFMutableData
@@ -83,8 +83,8 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated OFMutableData with enough memory to
- *	  hold the the specified number of items which all have the same
- *	  specified size.
+ *        hold the the specified number of items which all have the same
+ *        specified size.
  *
  * @param itemSize The size of a single element in the OFMutableData
  * @param capacity The initial capacity for the OFMutableData
@@ -134,12 +134,12 @@ OF_ASSUME_NONNULL_BEGIN
  * @param count The number of items to add
  */
 - (void)insertItems: (const void *)items
-	    atIndex: (size_t)index
-	      count: (size_t)count;
+            atIndex: (size_t)index
+              count: (size_t)count;
 
 /**
  * @brief Adds items from a C array to the OFMutableData at the specified
- *	  indexes.
+ *        indexes.
  *
  * @param items A C array containing the items to add
  * @param indexes The indexes where the items should be added
@@ -148,7 +148,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Increases the count by the specified number. The new items are all
- *	  filled with null bytes.
+ *        filled with null bytes.
  *
  * @param count The count by which to increase the count
  */

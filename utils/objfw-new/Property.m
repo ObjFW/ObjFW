@@ -37,98 +37,93 @@ OF_DIRECT_MEMBERS
 
 + (instancetype)propertyWithString: (OFString *)string
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithString: string]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithString: string]);
 }
 
 - (instancetype)initWithString: (OFString *)string
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		[self parseString: string];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        [self parseString: string];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)parseString: (OFString *)string
 {
-	void *pool = objc_autoreleasePoolPush();
-	const char *UTF8String = string.UTF8String;
-	size_t length = string.UTF8StringLength;
-	ssize_t nameIdx = -1;
-	OFMutableArray *attributes = nil;
+    void *pool = objc_autoreleasePoolPush();
+    const char *UTF8String = string.UTF8String;
+    size_t length = string.UTF8StringLength;
 
-	if (length > SSIZE_MAX)
-		@throw [OFOutOfRangeException exception];
+    if (length > SSIZE_MAX)
+        @throw [OFOutOfRangeException exception];
 
-	if (UTF8String[0] == '(') {
-		for (size_t i = 0, level = 0; i < length; i++) {
-			if (UTF8String[i] == '(')
-				level++;
-			else if (UTF8String[i] == ')') {
-				if (--level == 0) {
-					OFString *attributesString = [OFString
-					    stringWithUTF8String: UTF8String + 1
-							  length: i - 1];
-					attributes = objc_autorelease(
-					    [[attributesString
-					    componentsSeparatedByString: @","]
-					    mutableCopy]);
+    OFMutableArray *attributes = nil;
 
-					UTF8String += i + 1;
-					length -= i + 1;
+    if (UTF8String[0] == '(') {
+        for (size_t i = 0, level = 0; i < length; i++) {
+            if (UTF8String[i] == '(')
+                level++;
+            else if (UTF8String[i] == ')') {
+                if (--level == 0) {
+                    OFString *attributesString =
+                      [OFString stringWithUTF8String: UTF8String + 1
+                                              length: i - 1];
+                    attributes = objc_autorelease([[attributesString
+                      componentsSeparatedByString: @","] mutableCopy]);
 
-					while (*UTF8String == ' ' ||
-					    *UTF8String == '\t') {
-						UTF8String++;
-						length--;
-					}
+                    UTF8String += i + 1;
+                    length -= i + 1;
 
-					break;
-				}
-			}
-		}
-	}
+                    while (*UTF8String == ' ' || *UTF8String == '\t') {
+                        UTF8String++;
+                        length--;
+                    }
 
-	for (size_t i = 0; i < attributes.count; i++) {
-		OFString *attribute = [[attributes objectAtIndex: i]
-		    stringByDeletingEnclosingWhitespaces];
+                    break;
+                }
+            }
+        }
+    }
 
-		[attributes replaceObjectAtIndex: i
-				      withObject: attribute];
-	}
+    for (size_t i = 0; i < attributes.count; i++) {
+        OFString *attribute =
+          [[attributes objectAtIndex: i] stringByDeletingEnclosingWhitespaces];
+        [attributes replaceObjectAtIndex: i withObject: attribute];
+    }
 
-	[attributes makeImmutable];
-	_attributes = [attributes copy];
+    [attributes makeImmutable];
+    _attributes = [attributes copy];
 
-	for (ssize_t i = (ssize_t)length - 1; i > 0; i--) {
-		if (UTF8String[i] == '*' || UTF8String[i] == ' ' ||
-		    UTF8String[i] == '\t') {
-			nameIdx = i + 1;
-			break;
-		}
-	}
+    ssize_t nameIdx = -1;
+    for (ssize_t i = (ssize_t)length - 1; i > 0; i--) {
+        if (UTF8String[i] == '*' || UTF8String[i] == ' ' ||
+          UTF8String[i] == '\t') {
+            nameIdx = i + 1;
+            break;
+        }
+    }
 
-	if (nameIdx < 0)
-		@throw [OFInvalidArgumentException exception];
+    if (nameIdx < 0)
+        @throw [OFInvalidArgumentException exception];
 
-	_name = [[OFString alloc] initWithUTF8String: UTF8String + nameIdx];
-	_type = [[OFString alloc] initWithUTF8String: UTF8String
-					      length: (size_t)nameIdx];
+    _name = [[OFString alloc] initWithUTF8String: UTF8String + nameIdx];
+    _type = [[OFString alloc] initWithUTF8String: UTF8String
+                                          length: (size_t)nameIdx];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)dealloc
 {
-	objc_release(_name);
-	objc_release(_type);
+    objc_release(_name);
+    objc_release(_type);
 
-	[super dealloc];
+    [super dealloc];
 }
 @end

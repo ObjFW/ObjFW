@@ -30,15 +30,14 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief A struct describing the functions to be used by the map table.
  */
 typedef struct {
-	/** The function to retain keys / objects */
-	void *_Nullable (*_Nullable retain)(void *_Nullable object);
-	/** The function to release keys / objects */
-	void (*_Nullable release)(void *_Nullable object);
-	/** The function to hash keys */
-	unsigned long (*_Nullable hash)(void *_Nullable object);
-	/** The function to compare keys / objects */
-	bool (*_Nullable equal)(void *_Nullable object1,
-	    void *_Nullable object2);
+    /** The function to retain keys / objects */
+    void *_Nullable (*_Nullable retain)(void *_Nullable object);
+    /** The function to release keys / objects */
+    void (*_Nullable release)(void *_Nullable object);
+    /** The function to hash keys */
+    unsigned long (*_Nullable hash)(void *_Nullable object);
+    /** The function to compare keys / objects */
+    bool (*_Nullable equal)(void *_Nullable object1, void *_Nullable object2);
 } OFMapTableFunctions;
 
 #ifdef OF_HAVE_BLOCKS
@@ -48,10 +47,10 @@ typedef struct {
  * @param key The current key
  * @param object The current object
  * @param stop A pointer to a variable that can be set to true to stop the
- *	       enumeration
+ *             enumeration
  */
 typedef void (^OFMapTableEnumerationBlock)(void *_Nullable key,
-    void *_Nullable object, bool *stop);
+  void *_Nullable object, bool *stop);
 
 /**
  * @brief A block for replacing objects in an OFMapTable.
@@ -61,7 +60,7 @@ typedef void (^OFMapTableEnumerationBlock)(void *_Nullable key,
  * @return The object to replace the object with
  */
 typedef void *_Nullable (^OFMapTableReplaceBlock)(void *_Nullable key,
-    void *_Nullable object);
+  void *_Nullable object);
 #endif
 
 @class OFMapTableEnumerator;
@@ -70,16 +69,16 @@ typedef void *_Nullable (^OFMapTableReplaceBlock)(void *_Nullable key,
  * @class OFMapTable OFMapTable.h ObjFW/ObjFW.h
  *
  * @brief A class similar to OFDictionary, but providing more options how keys
- *	  and objects should be retained, released, compared and hashed.
+ *        and objects should be retained, released, compared and hashed.
  */
 OF_SUBCLASSING_RESTRICTED
 @interface OFMapTable: OFObject <OFCopying, OFFastEnumeration>
 {
-	OFMapTableFunctions _keyFunctions, _objectFunctions;
-	struct OFMapTableBucket *_Nonnull *_Nullable _buckets;
-	uint32_t _count, _capacity, _tombstones;
-	unsigned char _rotation;
-	unsigned long _mutations;
+    OFMapTableFunctions _keyFunctions, _objectFunctions;
+    struct OFMapTableBucket *_Nonnull *_Nullable _buckets;
+    uint32_t _count, _capacity, _tombstones;
+    unsigned char _rotation;
+    unsigned long _mutations;
 }
 
 /**
@@ -105,49 +104,49 @@ OF_SUBCLASSING_RESTRICTED
  * @return A new autoreleased OFMapTable
  */
 + (instancetype)mapTableWithKeyFunctions: (OFMapTableFunctions)keyFunctions
-			 objectFunctions: (OFMapTableFunctions)objectFunctions;
+                         objectFunctions: (OFMapTableFunctions)objectFunctions;
 
 /**
  * @brief Creates a new OFMapTable with the specified key functions, object
- *	  functions and capacity.
+ *        functions and capacity.
  *
  * @param keyFunctions A structure of functions for handling keys
  * @param objectFunctions A structure of functions for handling objects
  * @param capacity A hint about the count of elements expected to be in the map
- *	  table
+ *                 table
  * @return A new autoreleased OFMapTable
  */
 + (instancetype)mapTableWithKeyFunctions: (OFMapTableFunctions)keyFunctions
-			 objectFunctions: (OFMapTableFunctions)objectFunctions
-				capacity: (size_t)capacity;
+                         objectFunctions: (OFMapTableFunctions)objectFunctions
+                                capacity: (size_t)capacity;
 
 - (instancetype)init OF_UNAVAILABLE;
 
 /**
  * @brief Initializes an already allocated OFMapTable with the specified key
- *	  and object functions.
+ *        and object functions.
  *
  * @param keyFunctions A structure of functions for handling keys
  * @param objectFunctions A structure of functions for handling objects
  * @return An initialized OFMapTable
  */
 - (instancetype)initWithKeyFunctions: (OFMapTableFunctions)keyFunctions
-		     objectFunctions: (OFMapTableFunctions)objectFunctions;
+                     objectFunctions: (OFMapTableFunctions)objectFunctions;
 
 /**
  * @brief Initializes an already allocated OFMapTable with the specified key
- *	  functions, object functions and capacity.
+ *        functions, object functions and capacity.
  *
  * @param keyFunctions A structure of functions for handling keys
  * @param objectFunctions A structure of functions for handling objects
  * @param capacity A hint about the count of elements expected to be in the map
- *	  table
+ *                 table
  * @return An initialized OFMapTable
  */
 - (instancetype)initWithKeyFunctions: (OFMapTableFunctions)keyFunctions
-		     objectFunctions: (OFMapTableFunctions)objectFunctions
-			    capacity: (size_t)capacity
-    OF_DESIGNATED_INITIALIZER;
+                     objectFunctions: (OFMapTableFunctions)objectFunctions
+                            capacity: (size_t)capacity
+  OF_DESIGNATED_INITIALIZER;
 
 /**
  * @brief Returns the object for the given key or NULL if the key was not found.
@@ -179,7 +178,7 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief Checks whether the map table contains an object equal to the
- *	  specified object.
+ *        specified object.
  *
  * @param object The object which is checked for being in the map table
  * @return A boolean whether the map table contains the specified object
@@ -192,13 +191,13 @@ OF_SUBCLASSING_RESTRICTED
  *
  * @param object The object which is checked for being in the map table
  * @return A boolean whether the map table contains an object with the
- *	   specified address.
+ *         specified address.
  */
 - (bool)containsObjectIdenticalTo: (nullable void *)object;
 
 /**
  * @brief Returns an OFMapTableEnumerator to enumerate through the map table's
- *	  keys.
+ *        keys.
  *
  * @return An OFMapTableEnumerator to enumerate through the map table's keys
  */
@@ -206,7 +205,7 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief Returns an OFMapTableEnumerator to enumerate through the map table's
- *	  objects.
+ *        objects.
  *
  * @return An OFMapTableEnumerator to enumerate through the map table's objects
  */
@@ -233,24 +232,24 @@ OF_SUBCLASSING_RESTRICTED
  * @class OFMapTableEnumerator OFMapTable.h ObjFW/ObjFW.h
  *
  * @brief A class which provides methods to enumerate through an OFMapTable's
- *	  keys or objects.
+ *        keys or objects.
  */
 #ifndef OF_MAP_TABLE_M
 OF_SUBCLASSING_RESTRICTED
 #endif
 @interface OFMapTableEnumerator: OFObject
 {
-	OFMapTable *_mapTable;
-	struct OFMapTableBucket *_Nonnull *_Nullable _buckets;
-	uint32_t _capacity;
-	unsigned long _mutations, *_Nullable _mutationsPtr, _position;
+    OFMapTable *_mapTable;
+    struct OFMapTableBucket *_Nonnull *_Nullable _buckets;
+    uint32_t _capacity;
+    unsigned long _mutations, *_Nullable _mutationsPtr, _position;
 }
 
 - (instancetype)init OF_UNAVAILABLE;
 
 /**
  * @brief Returns a pointer to the next object, or NULL if the enumeration
- *	  finished.
+ *        finished.
  *
  * @return The next object
  */

@@ -259,7 +259,7 @@ static OFMutableDictionary OF_GENERIC(OFString *, OFIRIHandler *) *handlers;
       class_getMethodImplementation([OFIRIHandler class], selector)) {
         /* Use -[methodForSelector:] to avoid deprecation warning. */
         OFData *(*imp)(id, SEL, OFString *, OFIRI *) = (OFData *(*)(id, SEL,
-            OFString *, OFIRI *))[self methodForSelector: selector];
+          OFString *, OFIRI *))[self methodForSelector: selector];
 
         *data = imp(self, selector, name, IRI);
 

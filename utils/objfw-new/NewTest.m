@@ -31,28 +31,28 @@
 void
 newTest(OFString *name)
 {
-	OFString *path = [name stringByAppendingPathExtension: @"m"];
-	OFFile *file = nil;
-	@try {
-		file = [OFFile fileWithPath: path mode: @"wx"];
-	} @catch (OFOpenItemFailedException *e) {
-		if (e.errNo != EEXIST)
-			@throw e;
+    OFString *path = [name stringByAppendingPathExtension: @"m"];
+    OFFile *file = nil;
+    @try {
+        file = [OFFile fileWithPath: path mode: @"wx"];
+    } @catch (OFOpenItemFailedException *e) {
+        if (e.errNo != EEXIST)
+            @throw e;
 
-		[OFStdErr writeFormat: @"File %@ already exists! Aborting...\n",
-				       e.path];
-		[OFApplication terminateWithStatus: 1];
-	}
+        [OFStdErr writeFormat: @"File %@ already exists! Aborting...\n",
+                               e.path];
+        [OFApplication terminateWithStatus: 1];
+    }
 
-	[file writeFormat: @"#import <ObjFW/ObjFW.h>\n"
-			   @"#import <ObjFWTest/ObjFWTest.h>\n"
-			   @"\n"
-			   @"@interface %@: OTTestCase\n"
-			   @"@end\n"
-			   @"\n"
-			   @"@implementation %@\n"
-			   @"@end\n",
-			   name, name];
+    [file writeFormat: @"#import <ObjFW/ObjFW.h>\n"
+                       @"#import <ObjFWTest/ObjFWTest.h>\n"
+                       @"\n"
+                       @"@interface %@: OTTestCase\n"
+                       @"@end\n"
+                       @"\n"
+                       @"@implementation %@\n"
+                       @"@end\n",
+                       name, name];
 
-	[file close];
+    [file close];
 }

@@ -27,7 +27,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief An abstract class for a mutable unordered set of unique objects.
  *
  * @note Subclasses must implement @ref addObject:, @ref removeObject: as well
- *	 as all methods of @ref OFSet that need to be implemented.
+ *       as all methods of @ref OFSet that need to be implemented.
  */
 @interface OFMutableSet OF_GENERIC(ObjectType): OFSet OF_GENERIC(ObjectType)
 #if !defined(OF_HAVE_GENERICS) && !defined(DOXYGEN)
@@ -35,7 +35,7 @@ OF_ASSUME_NONNULL_BEGIN
 #endif
 /**
  * @brief Creates a new OFMutableSet with enough memory to hold the specified
- *	  number of objects.
+ *        number of objects.
  *
  * @param capacity The initial capacity for the OFMutableSet
  * @return A new autoreleased OFMutableSet
@@ -51,7 +51,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated OFMutableSet with enough memory to
- *	  hold the specified number of objects.
+ *        hold the specified number of objects.
  *
  * @param capacity The initial capacity for the OFMutableSet
  * @return An initialized OFMutableSet
@@ -81,7 +81,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Removes all objects from the receiver which are not in the specified
- *	  set.
+ *        set.
  *
  * @param set The set to intersect with
  */

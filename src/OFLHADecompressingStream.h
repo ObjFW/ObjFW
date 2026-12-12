@@ -27,34 +27,34 @@ OF_ASSUME_NONNULL_BEGIN
 OF_DIRECT_MEMBERS
 @interface OFLHADecompressingStream: OFStream
 {
-	OFStream *_stream;
-	uint8_t _distanceBits, _dictionaryBits;
-	unsigned char _buffer[OFLHADecompressingStreamBufferSize];
-	uint32_t _bytesConsumed;
-	uint16_t _bufferIndex, _bufferLength;
-	uint8_t _byte;
-	uint8_t _bitIndex, _savedBitsLength;
-	uint16_t _savedBits;
-	unsigned char *_slidingWindow;
-	uint32_t _slidingWindowIndex, _slidingWindowMask;
-	int _state;
-	uint16_t _symbolsLeft;
-	OFHuffmanTree _Nullable _codeLenTree;
-	OFHuffmanTree _Nullable _litLenTree;
-	OFHuffmanTree _Nullable _distTree;
-	OFHuffmanTree _Nullable _treeIter;
-	uint16_t _codeCount, _codesReceived;
-	bool _currentIsExtendedLength, _skip;
-	uint8_t *_Nullable _codesLengths;
-	uint16_t _length;
-	uint32_t _distance;
+    OFStream *_stream;
+    uint8_t _distanceBits, _dictionaryBits;
+    unsigned char _buffer[OFLHADecompressingStreamBufferSize];
+    uint32_t _bytesConsumed;
+    uint16_t _bufferIndex, _bufferLength;
+    uint8_t _byte;
+    uint8_t _bitIndex, _savedBitsLength;
+    uint16_t _savedBits;
+    unsigned char *_slidingWindow;
+    uint32_t _slidingWindowIndex, _slidingWindowMask;
+    int _state;
+    uint16_t _symbolsLeft;
+    OFHuffmanTree _Nullable _codeLenTree;
+    OFHuffmanTree _Nullable _litLenTree;
+    OFHuffmanTree _Nullable _distTree;
+    OFHuffmanTree _Nullable _treeIter;
+    uint16_t _codeCount, _codesReceived;
+    bool _currentIsExtendedLength, _skip;
+    uint8_t *_Nullable _codesLengths;
+    uint16_t _length;
+    uint32_t _distance;
 }
 
 @property (readonly, nonatomic) uint32_t bytesConsumed;
 
 - (instancetype)of_initWithStream: (OFStream *)stream
-		     distanceBits: (uint8_t)distanceBits
-		   dictionaryBits: (uint8_t)dictionaryBits;
+                     distanceBits: (uint8_t)distanceBits
+                   dictionaryBits: (uint8_t)dictionaryBits;
 @end
 
 OF_ASSUME_NONNULL_END

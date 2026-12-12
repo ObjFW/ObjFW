@@ -25,20 +25,20 @@ OF_ASSUME_NONNULL_BEGIN
  * @class OFMutableIRI OFMutableIRI.h ObjFW/ObjFW.h
  *
  * @brief A class for representing IRIs, URIs, URLs and URNs, for parsing them,
- *	  accessing parts of them as well as modifying them.
+ *        accessing parts of them as well as modifying them.
  *
  * This class follows RFC 3976 and RFC 3987.
  */
 @interface OFMutableIRI: OFIRI
 {
-	OF_RESERVE_IVARS(OFMutableIRI, 4)
+    OF_RESERVE_IVARS(OFMutableIRI, 4)
 }
 
 /**
  * @brief The scheme part of the IRI.
  *
  * @throw OFInvalidFormatException The scheme being set is not in the correct
- *				   format
+ *                                 format
  */
 @property (readwrite, copy, nonatomic) OFString *scheme;
 
@@ -54,16 +54,16 @@ OF_ASSUME_NONNULL_BEGIN
  * than necessary are percent-encoded, it is kept this way.
  *
  * @throw OFInvalidFormatException The host being set is not in the correct
- *				   format
+ *                                 format
  */
 @property OF_NULLABLE_PROPERTY (readwrite, copy, nonatomic)
-    OFString *percentEncodedHost;
+  OFString *percentEncodedHost;
 
 /**
  * @brief The port part of the IRI.
  *
  * @throw OFInvalidArgumentException The port is not valid (e.g. negative or
- *				     too big)
+ *                                   too big)
  */
 @property OF_NULLABLE_PROPERTY (readwrite, copy, nonatomic) OFNumber *port;
 
@@ -79,10 +79,10 @@ OF_ASSUME_NONNULL_BEGIN
  * than necessary are percent-encoded, it is kept this way.
  *
  * @throw OFInvalidFormatException The user being set is not in the correct
- *				   format
+ *                                 format
  */
 @property OF_NULLABLE_PROPERTY (readwrite, copy, nonatomic)
-    OFString *percentEncodedUser;
+  OFString *percentEncodedUser;
 
 /**
  * @brief The password part of the IRI.
@@ -96,10 +96,10 @@ OF_ASSUME_NONNULL_BEGIN
  * than necessary are percent-encoded, it is kept this way.
  *
  * @throw OFInvalidFormatException The password being set is not in the correct
- *				   format
+ *                                 format
  */
 @property OF_NULLABLE_PROPERTY (readwrite, copy, nonatomic)
-    OFString *percentEncodedPassword;
+  OFString *percentEncodedPassword;
 
 /**
  * @brief The path part of the IRI.
@@ -113,7 +113,7 @@ OF_ASSUME_NONNULL_BEGIN
  * than necessary are percent-encoded, it is kept this way.
  *
  * @throw OFInvalidFormatException The path being set is not in the correct
- *				   format
+ *                                 format
  */
 @property (readwrite, copy, nonatomic) OFString *percentEncodedPath;
 
@@ -123,10 +123,10 @@ OF_ASSUME_NONNULL_BEGIN
  * The first component must always be empty to designate the root.
  *
  * @throw OFInvalidFormatException The path components being set are not in the
- *				   correct format
+ *                                 correct format
  */
 @property (readwrite, copy, nonatomic)
-    OFArray OF_GENERIC(OFString *) *pathComponents;
+  OFArray OF_GENERIC(OFString *) *pathComponents;
 
 /**
  * @brief The query part of the IRI.
@@ -140,10 +140,10 @@ OF_ASSUME_NONNULL_BEGIN
  * than necessary are percent-encoded, it is kept this way.
  *
  * @throw OFInvalidFormatException The query being set is not in the correct
- *				   format
+ *                                 format
  */
 @property OF_NULLABLE_PROPERTY (readwrite, copy, nonatomic)
-    OFString *percentEncodedQuery;
+  OFString *percentEncodedQuery;
 
 /**
  * @brief The query part of the IRI as an array.
@@ -159,7 +159,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @throw OFInvalidFormatException The query is not in the correct format
  */
 @property OF_NULLABLE_PROPERTY (readwrite, copy, nonatomic)
-    OFArray OF_GENERIC(OFPair OF_GENERIC(OFString *, OFString *) *) *queryItems;
+  OFArray OF_GENERIC(OFPair OF_GENERIC(OFString *, OFString *) *) *queryItems;
 
 /**
  * @brief The fragment part of the IRI.
@@ -173,10 +173,10 @@ OF_ASSUME_NONNULL_BEGIN
  * than necessary are percent-encoded, it is kept this way.
  *
  * @throw OFInvalidFormatException The fragment being set is not in the correct
- *				   format
+ *                                 format
  */
 @property OF_NULLABLE_PROPERTY (readwrite, copy, nonatomic)
-    OFString *percentEncodedFragment;
+  OFString *percentEncodedFragment;
 
 /**
  * @brief Creates a new mutable IRI with the specified schemed.
@@ -188,7 +188,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated mutable IRI with the specified
- *	  schemed.
+ *        schemed.
  *
  * @param scheme The scheme for the IRI
  * @return An initialized OFMutableIRI
@@ -207,10 +207,10 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * @param component The component to append
  * @param isDirectory Whether the path is a directory, in which case a slash is
- *		      appended if there is no slash yet
+ *                    appended if there is no slash yet
  */
 - (void)appendPathComponent: (OFString *)component
-		isDirectory: (bool)isDirectory;
+                isDirectory: (bool)isDirectory;
 
 /**
  * @brief Appends the specified path extension

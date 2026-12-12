@@ -29,38 +29,38 @@
 #import "OFInvalidArgumentException.h"
 
 struct _OFListItem {
-	struct _OFListItem *previous, *next;
-	id object;
+    struct _OFListItem *previous, *next;
+    id object;
 };
 
 OF_DIRECT_MEMBERS
 @interface OFListEnumerator: OFEnumerator
 {
-	OFList *_list;
-	OFListItem _current;
-	unsigned long _mutations, *_mutationsPtr;
+    OFList *_list;
+    OFListItem _current;
+    unsigned long _mutations, *_mutationsPtr;
 }
 
 - (instancetype)initWithList: (OFList *)list
-	    mutationsPointer: (unsigned long *)mutationsPtr;
+            mutationsPointer: (unsigned long *)mutationsPtr;
 @end
 
 OFListItem
 OFListItemNext(OFListItem listItem)
 {
-	return listItem->next;
+    return listItem->next;
 }
 
 OFListItem
 OFListItemPrevious(OFListItem listItem)
 {
-	return listItem->previous;
+    return listItem->previous;
 }
 
 id
 OFListItemObject(OFListItem listItem)
 {
-	return listItem->object;
+    return listItem->object;
 }
 
 @implementation OFList
@@ -68,356 +68,340 @@ OFListItemObject(OFListItem listItem)
 
 + (instancetype)list
 {
-	return objc_autoreleaseReturnValue([[self alloc] init]);
+    return objc_autoreleaseReturnValue([[self alloc] init]);
 }
 
 - (void)dealloc
 {
-	OFListItem next;
+    OFListItem next;
+    for (OFListItem iter = _firstListItem; iter != NULL; iter = next) {
+        objc_release(iter->object);
+        next = iter->next;
+        OFFreeMemory(iter);
+    }
 
-	for (OFListItem iter = _firstListItem; iter != NULL; iter = next) {
-		objc_release(iter->object);
-		next = iter->next;
-		OFFreeMemory(iter);
-	}
-
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFListItem)appendObject: (id)object
 {
-	OFListItem listItem = OFAllocMemory(1, sizeof(*listItem));
+    OFListItem listItem = OFAllocMemory(1, sizeof(*listItem));
+    listItem->object = objc_retain(object);
+    listItem->next = NULL;
+    listItem->previous = _lastListItem;
 
-	listItem->object = objc_retain(object);
-	listItem->next = NULL;
-	listItem->previous = _lastListItem;
+    if (_lastListItem != NULL)
+        _lastListItem->next = listItem;
 
-	if (_lastListItem != NULL)
-		_lastListItem->next = listItem;
+    _lastListItem = listItem;
 
-	_lastListItem = listItem;
+    if (_firstListItem == NULL)
+        _firstListItem = listItem;
 
-	if (_firstListItem == NULL)
-		_firstListItem = listItem;
+    _count++;
+    _mutations++;
 
-	_count++;
-	_mutations++;
-
-	return listItem;
+    return listItem;
 }
 
 - (OFListItem)prependObject: (id)object
 {
-	OFListItem listItem = OFAllocMemory(1, sizeof(*listItem));
+    OFListItem listItem = OFAllocMemory(1, sizeof(*listItem));
+    listItem->object = objc_retain(object);
+    listItem->next = _firstListItem;
+    listItem->previous = NULL;
 
-	listItem->object = objc_retain(object);
-	listItem->next = _firstListItem;
-	listItem->previous = NULL;
+    if (_firstListItem != NULL)
+        _firstListItem->previous = listItem;
 
-	if (_firstListItem != NULL)
-		_firstListItem->previous = listItem;
+    _firstListItem = listItem;
+    if (_lastListItem == NULL)
+        _lastListItem = listItem;
 
-	_firstListItem = listItem;
-	if (_lastListItem == NULL)
-		_lastListItem = listItem;
+    _count++;
+    _mutations++;
 
-	_count++;
-	_mutations++;
-
-	return listItem;
+    return listItem;
 }
 
 - (OFListItem)insertObject: (id)object beforeListItem: (OFListItem)listItem
 {
-	OFListItem newListItem = OFAllocMemory(1, sizeof(*newListItem));
+    OFListItem newListItem = OFAllocMemory(1, sizeof(*newListItem));
+    newListItem->object = objc_retain(object);
+    newListItem->next = listItem;
+    newListItem->previous = listItem->previous;
 
-	newListItem->object = objc_retain(object);
-	newListItem->next = listItem;
-	newListItem->previous = listItem->previous;
+    if (listItem->previous != NULL)
+        listItem->previous->next = newListItem;
 
-	if (listItem->previous != NULL)
-		listItem->previous->next = newListItem;
+    listItem->previous = newListItem;
 
-	listItem->previous = newListItem;
+    if (listItem == _firstListItem)
+        _firstListItem = newListItem;
 
-	if (listItem == _firstListItem)
-		_firstListItem = newListItem;
+    _count++;
+    _mutations++;
 
-	_count++;
-	_mutations++;
-
-	return newListItem;
+    return newListItem;
 }
 
 - (OFListItem)insertObject: (id)object afterListItem: (OFListItem)listItem
 {
-	OFListItem newListItem = OFAllocMemory(1, sizeof(*newListItem));
+    OFListItem newListItem = OFAllocMemory(1, sizeof(*newListItem));
+    newListItem->object = objc_retain(object);
+    newListItem->next = listItem->next;
+    newListItem->previous = listItem;
 
-	newListItem->object = objc_retain(object);
-	newListItem->next = listItem->next;
-	newListItem->previous = listItem;
+    if (listItem->next != NULL)
+        listItem->next->previous = newListItem;
 
-	if (listItem->next != NULL)
-		listItem->next->previous = newListItem;
+    listItem->next = newListItem;
 
-	listItem->next = newListItem;
+    if (listItem == _lastListItem)
+        _lastListItem = newListItem;
 
-	if (listItem == _lastListItem)
-		_lastListItem = newListItem;
+    _count++;
+    _mutations++;
 
-	_count++;
-	_mutations++;
-
-	return newListItem;
+    return newListItem;
 }
 
 - (void)removeListItem: (OFListItem)listItem
 {
-	if (listItem->previous != NULL)
-		listItem->previous->next = listItem->next;
-	if (listItem->next != NULL)
-		listItem->next->previous = listItem->previous;
+    if (listItem->previous != NULL)
+        listItem->previous->next = listItem->next;
+    if (listItem->next != NULL)
+        listItem->next->previous = listItem->previous;
 
-	if (_firstListItem == listItem)
-		_firstListItem = listItem->next;
-	if (_lastListItem == listItem)
-		_lastListItem = listItem->previous;
+    if (_firstListItem == listItem)
+        _firstListItem = listItem->next;
+    if (_lastListItem == listItem)
+        _lastListItem = listItem->previous;
 
-	_count--;
-	_mutations++;
+    _count--;
+    _mutations++;
 
-	objc_release(listItem->object);
-	OFFreeMemory(listItem);
+    objc_release(listItem->object);
+    OFFreeMemory(listItem);
 }
 
 - (id)firstObject
 {
-	return (_firstListItem != NULL ? _firstListItem->object : nil);
+    return (_firstListItem != NULL ? _firstListItem->object : nil);
 }
 
 - (id)lastObject
 {
-	return (_lastListItem != NULL ? _lastListItem->object : nil);
+    return (_lastListItem != NULL ? _lastListItem->object : nil);
 }
 
 - (size_t)count
 {
-	return _count;
+    return _count;
 }
 
 - (bool)isEqual: (id)object
 {
-	OFList *list;
-	OFListItem iter, iter2;
+    if (object == self)
+        return true;
 
-	if (object == self)
-		return true;
+    if (![object isKindOfClass: [OFList class]])
+        return false;
 
-	if (![object isKindOfClass: [OFList class]])
-		return false;
+    OFList *list = object;
 
-	list = object;
+    if (list.count != _count)
+        return false;
 
-	if (list.count != _count)
-		return false;
+    OFListItem iter, iter2;
+    for (iter = _firstListItem, iter2 = list.firstListItem;
+      iter != NULL && iter2 != NULL; iter = iter->next, iter2 = iter2->next)
+        if (![iter->object isEqual: iter2->object])
+            return false;
 
-	for (iter = _firstListItem, iter2 = list.firstListItem;
-	    iter != NULL && iter2 != NULL;
-	    iter = iter->next, iter2 = iter2->next)
-		if (![iter->object isEqual: iter2->object])
-			return false;
+    /* One is bigger than the other even though we checked the count */
+    OFAssert(iter == NULL && iter2 == NULL);
 
-	/* One is bigger than the other even though we checked the count */
-	OFAssert(iter == NULL && iter2 == NULL);
-
-	return true;
+    return true;
 }
 
 - (bool)containsObject: (id)object
 {
-	if (_count == 0)
-		return false;
+    if (_count == 0)
+        return false;
 
-	for (OFListItem iter = _firstListItem; iter != NULL; iter = iter->next)
-		if ([iter->object isEqual: object])
-			return true;
+    for (OFListItem iter = _firstListItem; iter != NULL; iter = iter->next)
+        if ([iter->object isEqual: object])
+            return true;
 
-	return false;
+    return false;
 }
 
 - (bool)containsObjectIdenticalTo: (id)object
 {
-	if (_count == 0)
-		return false;
+    if (_count == 0)
+        return false;
 
-	for (OFListItem iter = _firstListItem; iter != NULL; iter = iter->next)
-		if (iter->object == object)
-			return true;
+    for (OFListItem iter = _firstListItem; iter != NULL; iter = iter->next)
+        if (iter->object == object)
+            return true;
 
-	return false;
+    return false;
 }
 
 - (void)removeAllObjects
 {
-	OFListItem next;
+    OFListItem next;
+    for (OFListItem iter = _firstListItem; iter != NULL; iter = next) {
+        objc_release(iter->object);
+        next = iter->next;
+        OFFreeMemory(iter);
+    }
 
-	for (OFListItem iter = _firstListItem; iter != NULL; iter = next) {
-		objc_release(iter->object);
-		next = iter->next;
-		OFFreeMemory(iter);
-	}
-
-	_firstListItem = _lastListItem = NULL;
-	_count = 0;
-	_mutations++;
+    _firstListItem = _lastListItem = NULL;
+    _count = 0;
+    _mutations++;
 }
 
 - (id)copy
 {
-	OFList *copy = [[[self class] alloc] init];
-	OFListItem listItem = NULL, previous = NULL;
+    OFList *copy = [[[self class] alloc] init];
 
-	@try {
-		for (OFListItem iter = _firstListItem;
-		    iter != NULL; iter = iter->next) {
-			listItem = OFAllocMemory(1, sizeof(*listItem));
-			listItem->object = objc_retain(iter->object);
-			listItem->next = NULL;
-			listItem->previous = previous;
+    OFListItem listItem = NULL, previous = NULL;
+    @try {
+        for (OFListItem iter = _firstListItem; iter != NULL;
+          iter = iter->next) {
+            listItem = OFAllocMemory(1, sizeof(*listItem));
+            listItem->object = objc_retain(iter->object);
+            listItem->next = NULL;
+            listItem->previous = previous;
 
-			if (copy->_firstListItem == NULL)
-				copy->_firstListItem = listItem;
-			if (previous != NULL)
-				previous->next = listItem;
+            if (copy->_firstListItem == NULL)
+                copy->_firstListItem = listItem;
+            if (previous != NULL)
+                previous->next = listItem;
 
-			copy->_count++;
+            copy->_count++;
 
-			previous = listItem;
-		}
-	} @catch (id e) {
-		objc_release(copy);
-		@throw e;
-	}
+            previous = listItem;
+        }
+    } @catch (id e) {
+        objc_release(copy);
+        @throw e;
+    }
 
-	copy->_lastListItem = listItem;
+    copy->_lastListItem = listItem;
 
-	return copy;
+    return copy;
 }
 
 - (unsigned long)hash
 {
-	unsigned long hash;
+    unsigned long hash;
 
-	OFHashInit(&hash);
+    OFHashInit(&hash);
 
-	for (OFListItem iter = _firstListItem; iter != NULL; iter = iter->next)
-		OFHashAddHash(&hash, [iter->object hash]);
+    for (OFListItem iter = _firstListItem; iter != NULL; iter = iter->next)
+        OFHashAddHash(&hash, [iter->object hash]);
 
-	OFHashFinalize(&hash);
+    OFHashFinalize(&hash);
 
-	return hash;
+    return hash;
 }
 
 - (OFString *)description
 {
-	OFMutableString *ret;
+    if (_count == 0)
+        return @"[]";
 
-	if (_count == 0)
-		return @"[]";
+    OFMutableString *ret = [OFMutableString stringWithString: @"[\n"];
 
-	ret = [OFMutableString stringWithString: @"[\n"];
+    for (OFListItem iter = _firstListItem; iter != NULL; iter = iter->next) {
+        void *pool = objc_autoreleasePoolPush();
 
-	for (OFListItem iter = _firstListItem;
-	    iter != NULL; iter = iter->next) {
-		void *pool = objc_autoreleasePoolPush();
+        [ret appendString: [iter->object description]];
 
-		[ret appendString: [iter->object description]];
+        if (iter->next != NULL)
+            [ret appendString: @",\n"];
 
-		if (iter->next != NULL)
-			[ret appendString: @",\n"];
+        objc_autoreleasePoolPop(pool);
+    }
+    [ret replaceOccurrencesOfString: @"\n" withString: @"\n\t"];
+    [ret appendString: @"\n]"];
 
-		objc_autoreleasePoolPop(pool);
-	}
-	[ret replaceOccurrencesOfString: @"\n" withString: @"\n\t"];
-	[ret appendString: @"\n]"];
+    [ret makeImmutable];
 
-	[ret makeImmutable];
-
-	return ret;
+    return ret;
 }
 
 - (int)countByEnumeratingWithState: (OFFastEnumerationState *)state
-			   objects: (id *)objects
-			     count: (int)count
+                           objects: (id *)objects
+                             count: (int)count
 {
-	OFListItem listItem;
+    OFListItem listItem;
+    OFCopyMemory(&listItem, state->extra, sizeof(listItem));
 
-	OFCopyMemory(&listItem, state->extra, sizeof(listItem));
+    state->itemsPtr = objects;
+    state->mutationsPtr = &_mutations;
 
-	state->itemsPtr = objects;
-	state->mutationsPtr = &_mutations;
+    if (state->state == 0) {
+        listItem = _firstListItem;
+        state->state = 1;
+    }
 
-	if (state->state == 0) {
-		listItem = _firstListItem;
-		state->state = 1;
-	}
+    for (int i = 0; i < count; i++) {
+        if (listItem == NULL)
+            return i;
 
-	for (int i = 0; i < count; i++) {
-		if (listItem == NULL)
-			return i;
+        objects[i] = listItem->object;
+        listItem = listItem->next;
+    }
 
-		objects[i] = listItem->object;
-		listItem = listItem->next;
-	}
+    OFCopyMemory(state->extra, &listItem, sizeof(listItem));
 
-	OFCopyMemory(state->extra, &listItem, sizeof(listItem));
-
-	return count;
+    return count;
 }
 
 - (OFEnumerator *)objectEnumerator
 {
-	return objc_autoreleaseReturnValue(
-	    [[OFListEnumerator alloc] initWithList: self
-				  mutationsPointer: &_mutations]);
+    return objc_autoreleaseReturnValue(
+      [[OFListEnumerator alloc] initWithList: self
+                            mutationsPointer: &_mutations]);
 }
 @end
 
 @implementation OFListEnumerator
 - (instancetype)initWithList: (OFList *)list
-	    mutationsPointer: (unsigned long *)mutationsPtr
+            mutationsPointer: (unsigned long *)mutationsPtr
 {
-	self = [super init];
+    self = [super init];
 
-	_list = objc_retain(list);
-	_current = _list.firstListItem;
-	_mutations = *mutationsPtr;
-	_mutationsPtr = mutationsPtr;
+    _list = objc_retain(list);
+    _current = _list.firstListItem;
+    _mutations = *mutationsPtr;
+    _mutationsPtr = mutationsPtr;
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_list);
+    objc_release(_list);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (id)nextObject
 {
-	id ret;
+    if (*_mutationsPtr != _mutations)
+        @throw [OFEnumerationMutationException exceptionWithObject: _list];
 
-	if (*_mutationsPtr != _mutations)
-		@throw [OFEnumerationMutationException
-		    exceptionWithObject: _list];
+    if (_current == NULL)
+        return nil;
 
-	if (_current == NULL)
-		return nil;
+    id ret = _current->object;
+    _current = _current->next;
 
-	ret = _current->object;
-	_current = _current->next;
-
-	return ret;
+    return ret;
 }
 @end

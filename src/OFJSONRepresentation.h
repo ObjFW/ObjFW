@@ -29,24 +29,25 @@ OF_ASSUME_NONNULL_BEGIN
  * This is a bit mask.
  */
 OF_OPTIONS(OFJSONRepresentationOptions) {
-	/** Optimize for readability */
-	OFJSONRepresentationOptionPretty       = 0x01,
-	/** Generate JSON5 */
-	OFJSONRepresentationOptionJSON5	       = 0x02,
-	/** Sort keys alphabetically */
-	OFJSONRepresentationOptionSorted       = 0x04,
-	OFJSONRepresentationOptionIsIdentifier = 0x10
+    /** Optimize for readability */
+    OFJSONRepresentationOptionPretty       = 0x01,
+    /** Generate JSON5 */
+    OFJSONRepresentationOptionJSON5        = 0x02,
+    /** Sort keys alphabetically */
+    OFJSONRepresentationOptionSorted       = 0x04,
+    OFJSONRepresentationOptionIsIdentifier = 0x10
 };
 
 /**
  * @protocol OFJSONRepresentation OFJSONRepresentation.h ObjFW/ObjFW.h
  *
  * @brief A protocol implemented by classes that support encoding to a JSON
- *	  representation.
+ *        representation.
  *
  * @warning Although this method can be called directly on classes other than
- *	    OFArray and OFDictionary, this will generate invalid JSON, as JSON
- *	    requires all data to be encapsulated in an array or a dictionary!
+ *          @ref OFArray and @ref OFDictionary, this will generate invalid
+ *          JSON, as JSON requires all data to be encapsulated in an array or a
+ *          dictionary!
  */
 @protocol OFJSONRepresentation
 /**
@@ -61,7 +62,7 @@ OF_OPTIONS(OFJSONRepresentationOptions) {
  * @return The JSON representation of the object as a string
  */
 - (OFString *)JSONRepresentationWithOptions:
-    (OFJSONRepresentationOptions)options;
+  (OFJSONRepresentationOptions)options;
 @end
 
 OF_ASSUME_NONNULL_END

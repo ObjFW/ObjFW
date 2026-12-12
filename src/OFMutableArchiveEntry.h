@@ -58,43 +58,43 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief The comment of the entry's file.
  */
 @property OF_NULLABLE_PROPERTY (readwrite, copy, nonatomic)
-    OFString *fileComment;
+  OFString *fileComment;
 
 /**
  * @brief The POSIX permissions of the file.
  */
 @property OF_NULLABLE_PROPERTY (readwrite, retain, nonatomic)
-    OFNumber *POSIXPermissions;
+  OFNumber *POSIXPermissions;
 
 /**
  * @brief The file owner's account ID.
  */
 @property OF_NULLABLE_PROPERTY (readwrite, retain, nonatomic)
-    OFNumber *ownerAccountID;
+  OFNumber *ownerAccountID;
 
 /**
  * @brief The file owner's group account ID.
  */
 @property OF_NULLABLE_PROPERTY (readwrite, retain, nonatomic)
-    OFNumber *groupOwnerAccountID;
+  OFNumber *groupOwnerAccountID;
 
 /**
  * @brief The file owner's account name.
  */
 @property OF_NULLABLE_PROPERTY (readwrite, copy, nonatomic)
-    OFString *ownerAccountName;
+  OFString *ownerAccountName;
 
 /**
  * @brief The file owner's group account name.
  */
 @property OF_NULLABLE_PROPERTY (readwrite, copy, nonatomic)
-    OFString *groupOwnerAccountName;
+  OFString *groupOwnerAccountName;
 
 /**
  * @brief The file name of the target (for a hard link or symbolic link).
  */
 @property OF_NULLABLE_PROPERTY (readwrite, copy, nonatomic)
-    OFString *targetFileName;
+  OFString *targetFileName;
 
 /**
  * @brief The device major (if the file is a device).

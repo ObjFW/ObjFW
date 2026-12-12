@@ -33,7 +33,7 @@
 #import "OFOutOfRangeException.h"
 
 static struct {
-	Class isa;
+    Class isa;
 } placeholder;
 
 @interface OFPlaceholderMutableArray: OFMutableArray
@@ -41,48 +41,43 @@ static struct {
 
 static void
 quicksort(OFMutableArray *array, size_t left, size_t right,
-    OFCompareFunction compare, void *context, OFArraySortOptions options)
+  OFCompareFunction compare, void *context, OFArraySortOptions options)
 {
-	OFComparisonResult ascending, descending;
+    OFComparisonResult ascending, descending;
+    if (options & OFArraySortDescending) {
+        ascending = OFOrderedDescending;
+        descending = OFOrderedAscending;
+    } else {
+        ascending = OFOrderedAscending;
+        descending = OFOrderedDescending;
+    }
 
-	if (options & OFArraySortDescending) {
-		ascending = OFOrderedDescending;
-		descending = OFOrderedAscending;
-	} else {
-		ascending = OFOrderedAscending;
-		descending = OFOrderedDescending;
-	}
+    while (left < right) {
+        size_t i = left;
+        size_t j = right - 1;
+        id pivot = [array objectAtIndex: right];
 
-	while (left < right) {
-		size_t i = left;
-		size_t j = right - 1;
-		id pivot = [array objectAtIndex: right];
+        do {
+            while (compare([array objectAtIndex: i], pivot, context) !=
+              descending && i < right)
+                i++;
 
-		do {
-			while (compare([array objectAtIndex: i], pivot,
-			    context) != descending && i < right)
-				i++;
+            while (compare([array objectAtIndex: j], pivot, context) !=
+              ascending && j > left)
+                j--;
 
-			while (compare([array objectAtIndex: j], pivot,
-			    context) != ascending && j > left)
-				j--;
+            if (i < j)
+                [array exchangeObjectAtIndex: i withObjectAtIndex: j];
+        } while (i < j);
 
-			if (i < j)
-				[array exchangeObjectAtIndex: i
-					   withObjectAtIndex: j];
-		} while (i < j);
+        if (compare([array objectAtIndex: i], pivot, context) == descending)
+            [array exchangeObjectAtIndex: i withObjectAtIndex: right];
 
-		if (compare([array objectAtIndex: i], pivot, context) ==
-		    descending)
-			[array exchangeObjectAtIndex: i
-				   withObjectAtIndex: right];
+        if (i > 0)
+            quicksort(array, left, i - 1, compare, context, options);
 
-		if (i > 0)
-			quicksort(array, left, i - 1, compare, context,
-			    options);
-
-		left = i + 1;
-	}
+        left = i + 1;
+    }
 }
 
 @implementation OFPlaceholderMutableArray
@@ -94,47 +89,46 @@ quicksort(OFMutableArray *array, size_t left, size_t right,
 #endif
 - (instancetype)init
 {
-	return (id)[[OFConcreteMutableArray alloc] init];
+    return (id)[[OFConcreteMutableArray alloc] init];
 }
 
 - (instancetype)initWithCapacity: (size_t)capacity
 {
-	return (id)[[OFConcreteMutableArray alloc] initWithCapacity: capacity];
+    return (id)[[OFConcreteMutableArray alloc] initWithCapacity: capacity];
 }
 
 - (instancetype)initWithObject: (id)object
 {
-	return (id)[[OFConcreteMutableArray alloc] initWithObject: object];
+    return (id)[[OFConcreteMutableArray alloc] initWithObject: object];
 }
 
 - (instancetype)initWithObjects: (id)firstObject, ...
 {
-	id ret;
-	va_list arguments;
+    va_list arguments;
 
-	va_start(arguments, firstObject);
-	ret = [[OFConcreteMutableArray alloc] initWithObject: firstObject
-						   arguments: arguments];
-	va_end(arguments);
+    va_start(arguments, firstObject);
+    id ret = [[OFConcreteMutableArray alloc] initWithObject: firstObject
+                                                  arguments: arguments];
+    va_end(arguments);
 
-	return ret;
+    return ret;
 }
 
 - (instancetype)initWithObject: (id)firstObject arguments: (va_list)arguments
 {
-	return (id)[[OFConcreteMutableArray alloc] initWithObject: firstObject
-							arguments: arguments];
+    return (id)[[OFConcreteMutableArray alloc] initWithObject: firstObject
+                                                    arguments: arguments];
 }
 
 - (instancetype)initWithArray: (OFArray *)array
 {
-	return (id)[[OFConcreteMutableArray alloc] initWithArray: array];
+    return (id)[[OFConcreteMutableArray alloc] initWithArray: array];
 }
 
 - (instancetype)initWithObjects: (id const *)objects count: (size_t)count
 {
-	return (id)[[OFConcreteMutableArray alloc] initWithObjects: objects
-							     count: count];
+    return (id)[[OFConcreteMutableArray alloc] initWithObjects: objects
+                                                         count: count];
 }
 #ifdef __clang__
 # pragma clang diagnostic pop
@@ -146,28 +140,27 @@ OF_SINGLETON_METHODS
 @implementation OFMutableArray
 + (void)initialize
 {
-	if (self == [OFMutableArray class])
-		object_setClass((id)&placeholder,
-		    [OFPlaceholderMutableArray class]);
+    if (self == [OFMutableArray class])
+        object_setClass((id)&placeholder, [OFPlaceholderMutableArray class]);
 }
 
 + (instancetype)alloc
 {
-	if (self == [OFMutableArray class])
-		return (id)&placeholder;
+    if (self == [OFMutableArray class])
+        return (id)&placeholder;
 
-	return [super alloc];
+    return [super alloc];
 }
 
 + (instancetype)arrayWithCapacity: (size_t)capacity
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithCapacity: capacity]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithCapacity: capacity]);
 }
 
 - (instancetype)init
 {
-	return [super init];
+    return [super init];
 }
 
 #ifdef __clang__
@@ -178,12 +171,12 @@ OF_SINGLETON_METHODS
 #endif
 - (instancetype)initWithObjects: (id const *)objects count: (size_t)count
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)initWithCapacity: (size_t)capacity
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 #ifdef __clang__
 # pragma clang diagnostic pop
@@ -191,303 +184,281 @@ OF_SINGLETON_METHODS
 
 - (id)copy
 {
-	return [[OFArray alloc] initWithArray: self];
+    return [[OFArray alloc] initWithArray: self];
 }
 
 - (void)addObject: (id)object
 {
-	[self insertObject: object atIndex: self.count];
+    [self insertObject: object atIndex: self.count];
 }
 
 - (void)addObjectsFromArray: (OFArray *)array
 {
-	[self insertObjectsFromArray: array atIndex: self.count];
+    [self insertObjectsFromArray: array atIndex: self.count];
 }
 
 - (void)insertObject: (id)object atIndex: (size_t)idx
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (void)insertObjectsFromArray: (OFArray *)array atIndex: (size_t)idx
 {
-	size_t i = 0;
+    size_t i = 0;
 
-	for (id object in array)
-		[self insertObject: object atIndex: idx + i++];
+    for (id object in array)
+        [self insertObject: object atIndex: idx + i++];
 }
 
 - (void)insertObjects: (OFArray *)array atIndexes: (OFIndexSet *)indexes
 {
-	void *pool = objc_autoreleasePoolPush();
-	const OFRange *ranges = indexes.of_ranges.items;
-	size_t count = indexes.of_ranges.count;
-	size_t arrayIndex = 0;
+    void *pool = objc_autoreleasePoolPush();
+    const OFRange *ranges = indexes.of_ranges.items;
+    size_t count = indexes.of_ranges.count;
+    size_t arrayIndex = 0;
 
-	for (size_t i = 0; i < count; i++) {
-		void *pool2 = objc_autoreleasePoolPush();
-		OFArray *objects = [array objectsInRange:
-		    OFMakeRange(arrayIndex, ranges[i].length)];
+    for (size_t i = 0; i < count; i++) {
+        void *pool2 = objc_autoreleasePoolPush();
+        OFArray *objects =
+          [array objectsInRange: OFMakeRange(arrayIndex, ranges[i].length)];
 
-		[self insertObjectsFromArray: objects
-				     atIndex: ranges[i].location];
+        [self insertObjectsFromArray: objects atIndex: ranges[i].location];
 
-		arrayIndex += ranges[i].length;
+        arrayIndex += ranges[i].length;
 
-		objc_autoreleasePoolPop(pool2);
-	}
+        objc_autoreleasePoolPop(pool2);
+    }
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)replaceObjectAtIndex: (size_t)idx withObject: (id)object
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (void)replaceObjectsInRange: (OFRange)range
-	 withObjectsFromArray: (OFArray *)objects
+         withObjectsFromArray: (OFArray *)objects
 {
-	[self removeObjectsInRange: range];
-	[self insertObjectsFromArray: objects atIndex: range.location];
+    [self removeObjectsInRange: range];
+    [self insertObjectsFromArray: objects atIndex: range.location];
 }
 
 - (void)replaceObjectsAtIndexes: (OFIndexSet *)indexes
-		    withObjects: (OFArray *)objects
+                    withObjects: (OFArray *)objects
 {
-	void *pool = objc_autoreleasePoolPush();
-	const OFRange *ranges = indexes.of_ranges.items;
-	size_t rangeCount = indexes.of_ranges.count;
-	size_t objectsIndex = 0;
+    void *pool = objc_autoreleasePoolPush();
+    const OFRange *ranges = indexes.of_ranges.items;
+    size_t rangeCount = indexes.of_ranges.count;
+    size_t objectsIndex = 0;
 
-	if (objects.count != indexes.count)
-		@throw [OFOutOfRangeException exception];
+    if (objects.count != indexes.count)
+        @throw [OFOutOfRangeException exception];
 
-	for (size_t i = 0; i < rangeCount; i++) {
-		for (size_t j = ranges[i].location; j < OFEndOfRange(ranges[i]);
-		    j++) {
-			id object = [objects objectAtIndex: objectsIndex++];
+    for (size_t i = 0; i < rangeCount; i++) {
+        for (size_t j = ranges[i].location; j < OFEndOfRange(ranges[i]); j++) {
+            id object = [objects objectAtIndex: objectsIndex++];
+            [self replaceObjectAtIndex: j withObject: object];
+        }
+    }
 
-			[self replaceObjectAtIndex: j withObject: object];
-		}
-	}
-
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)setObject: (id)object atIndexedSubscript: (size_t)idx
 {
-	[self replaceObjectAtIndex: idx withObject: object];
+    [self replaceObjectAtIndex: idx withObject: object];
 }
 
 - (void)replaceObject: (id)oldObject withObject: (id)newObject
 {
-	size_t count;
+    if (oldObject == nil || newObject == nil)
+        @throw [OFInvalidArgumentException exception];
 
-	if (oldObject == nil || newObject == nil)
-		@throw [OFInvalidArgumentException exception];
+    size_t count = self.count;
 
-	count = self.count;
-
-	for (size_t i = 0; i < count; i++)
-		if ([[self objectAtIndex: i] isEqual: oldObject])
-			[self replaceObjectAtIndex: i withObject: newObject];
+    for (size_t i = 0; i < count; i++)
+        if ([[self objectAtIndex: i] isEqual: oldObject])
+            [self replaceObjectAtIndex: i withObject: newObject];
 }
 
 - (void)replaceObjectIdenticalTo: (id)oldObject withObject: (id)newObject
 {
-	size_t count;
+    if (oldObject == nil || newObject == nil)
+        @throw [OFInvalidArgumentException exception];
 
-	if (oldObject == nil || newObject == nil)
-		@throw [OFInvalidArgumentException exception];
+    size_t count = self.count;
 
-	count = self.count;
-
-	for (size_t i = 0; i < count; i++)
-		if ([self objectAtIndex: i] == oldObject)
-			[self replaceObjectAtIndex: i withObject: newObject];
+    for (size_t i = 0; i < count; i++)
+        if ([self objectAtIndex: i] == oldObject)
+            [self replaceObjectAtIndex: i withObject: newObject];
 }
 
 - (void)removeObjectAtIndex: (size_t)idx
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (void)removeObject: (id)object
 {
-	size_t count;
+    if (object == nil)
+        @throw [OFInvalidArgumentException exception];
 
-	if (object == nil)
-		@throw [OFInvalidArgumentException exception];
+    size_t count = self.count;
 
-	count = self.count;
+    for (size_t i = 0; i < count; i++) {
+        if ([[self objectAtIndex: i] isEqual: object]) {
+            [self removeObjectAtIndex: i];
 
-	for (size_t i = 0; i < count; i++) {
-		if ([[self objectAtIndex: i] isEqual: object]) {
-			[self removeObjectAtIndex: i];
-
-			i--;
-			count--;
-			continue;
-		}
-	}
+            i--;
+            count--;
+            continue;
+        }
+    }
 }
 
 - (void)removeObjectIdenticalTo: (id)object
 {
-	size_t count;
+    if (object == nil)
+        @throw [OFInvalidArgumentException exception];
 
-	if (object == nil)
-		@throw [OFInvalidArgumentException exception];
+    size_t count = self.count;
 
-	count = self.count;
+    for (size_t i = 0; i < count; i++) {
+        if ([self objectAtIndex: i] == object) {
+            [self removeObjectAtIndex: i];
 
-	for (size_t i = 0; i < count; i++) {
-		if ([self objectAtIndex: i] == object) {
-			[self removeObjectAtIndex: i];
-
-			i--;
-			count--;
-			continue;
-		}
-	}
+            i--;
+            count--;
+            continue;
+        }
+    }
 }
 
 - (void)removeObjectsInRange: (OFRange)range
 {
-	for (size_t i = 0; i < range.length; i++)
-		[self removeObjectAtIndex: range.location];
+    for (size_t i = 0; i < range.length; i++)
+        [self removeObjectAtIndex: range.location];
 }
 
 - (void)removeObjectsAtIndexes: (OFIndexSet *)indexes
 {
-	void *pool = objc_autoreleasePoolPush();
-	const OFRange *ranges = indexes.of_ranges.items;
-	size_t count = indexes.of_ranges.count;
+    void *pool = objc_autoreleasePoolPush();
+    const OFRange *ranges = indexes.of_ranges.items;
+    size_t count = indexes.of_ranges.count;
 
-	if (count == 0) {
-		objc_autoreleasePoolPop(pool);
-		return;
-	}
+    if (count == 0) {
+        objc_autoreleasePoolPop(pool);
+        return;
+    }
 
-	for (size_t i = count; i > 0; i--)
-		[self removeObjectsInRange: ranges[i - 1]];
+    for (size_t i = count; i > 0; i--)
+        [self removeObjectsInRange: ranges[i - 1]];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)removeLastObject
 {
-	size_t count = self.count;
+    size_t count = self.count;
+    if (count == 0)
+        return;
 
-	if (count == 0)
-		return;
-
-	[self removeObjectAtIndex: count - 1];
+    [self removeObjectAtIndex: count - 1];
 }
 
 - (void)removeAllObjects
 {
-	[self removeObjectsInRange: OFMakeRange(0, self.count)];
+    [self removeObjectsInRange: OFMakeRange(0, self.count)];
 }
 
 #ifdef OF_HAVE_BLOCKS
 - (void)replaceObjectsUsingBlock: (OFArrayReplaceBlock)block
 {
-	[self enumerateObjectsUsingBlock: ^ (id object, size_t idx,
-	    bool *stop) {
-		id new = block(object, idx);
-
-		if (new != object)
-			[self replaceObjectAtIndex: idx withObject: new];
+    [self enumerateObjectsUsingBlock: ^ (id object, size_t idx, bool *stop) {
+        id new = block(object, idx);
+        if (new != object)
+            [self replaceObjectAtIndex: idx withObject: new];
 	}];
 }
 #endif
 
 - (void)exchangeObjectAtIndex: (size_t)idx1 withObjectAtIndex: (size_t)idx2
 {
-	id object1 = [self objectAtIndex: idx1];
-	id object2 = [self objectAtIndex: idx2];
+    id object1 = [self objectAtIndex: idx1];
+    id object2 = [self objectAtIndex: idx2];
 
-	objc_retain(object1);
-	@try {
-		[self replaceObjectAtIndex: idx1 withObject: object2];
-		[self replaceObjectAtIndex: idx2 withObject: object1];
-	} @finally {
-		objc_release(object1);
-	}
+    objc_retain(object1);
+    @try {
+        [self replaceObjectAtIndex: idx1 withObject: object2];
+        [self replaceObjectAtIndex: idx2 withObject: object1];
+    } @finally {
+        objc_release(object1);
+    }
 }
 
 - (void)sort
 {
-	[self sortUsingSelector: @selector(compare:) options: 0];
+    [self sortUsingSelector: @selector(compare:) options: 0];
 }
 
 static OFComparisonResult
 selectorCompare(id left, id right, void *context)
 {
-	SEL selector = context;
-	OFComparisonResult (*comparator)(id, SEL, id) =
-	    (OFComparisonResult (*)(id, SEL, id))
-	    [left methodForSelector: selector];
+    SEL selector = context;
+    OFComparisonResult (*comparator)(id, SEL, id) =
+      (OFComparisonResult (*)(id, SEL, id))[left methodForSelector: selector];
 
-	return comparator(left, selector, right);
+    return comparator(left, selector, right);
 }
 
-- (void)sortUsingSelector: (SEL)selector
-		  options: (OFArraySortOptions)options
+- (void)sortUsingSelector: (SEL)selector options: (OFArraySortOptions)options
 {
-	size_t count = self.count;
+    size_t count = self.count;
+    if (count == 0 || count == 1)
+        return;
 
-	if (count == 0 || count == 1)
-		return;
-
-	quicksort(self, 0, count - 1, selectorCompare, (void *)selector,
-	    options);
+    quicksort(self, 0, count - 1, selectorCompare, (void *)selector, options);
 }
 
 - (void)sortUsingFunction: (OFCompareFunction)compare
-		  context: (void *)context
-		  options: (OFArraySortOptions)options
+                  context: (void *)context
+                  options: (OFArraySortOptions)options
 {
-	size_t count = self.count;
+    size_t count = self.count;
+    if (count == 0 || count == 1)
+        return;
 
-	if (count == 0 || count == 1)
-		return;
-
-	quicksort(self, 0, count - 1, compare, context, options);
+    quicksort(self, 0, count - 1, compare, context, options);
 }
 
 #ifdef OF_HAVE_BLOCKS
 static OFComparisonResult
 blockCompare(id left, id right, void *context)
 {
-	OFComparator block = (OFComparator)context;
-
-	return block(left, right);
+    OFComparator block = (OFComparator)context;
+    return block(left, right);
 }
 
 - (void)sortUsingComparator: (OFComparator)comparator
-		    options: (OFArraySortOptions)options
+                    options: (OFArraySortOptions)options
 {
-	size_t count = self.count;
+    size_t count = self.count;
+    if (count == 0 || count == 1)
+        return;
 
-	if (count == 0 || count == 1)
-		return;
-
-	quicksort(self, 0, count - 1, blockCompare, comparator, options);
+    quicksort(self, 0, count - 1, blockCompare, comparator, options);
 }
 #endif
 
 - (void)reverse
 {
-	size_t i, j, count = self.count;
+    size_t count = self.count;
+    if (count == 0 || count == 1)
+        return;
 
-	if (count == 0 || count == 1)
-		return;
-
-	for (i = 0, j = count - 1; i < j; i++, j--)
-		[self exchangeObjectAtIndex: i withObjectAtIndex: j];
+    for (size_t i = 0, j = count - 1; i < j; i++, j--)
+        [self exchangeObjectAtIndex: i withObjectAtIndex: j];
 }
 
 - (void)makeImmutable

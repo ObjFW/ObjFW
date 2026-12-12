@@ -60,7 +60,7 @@ extern OFListItem _Nullable OFListItemNext(OFListItem _Nonnull listItem);
  * @brief Returns the previous list item of the list item.
  *
  * @param listItem The list item for which the previous list item should be
- *		   returned
+ *                 returned
  * @return The previous list item of the list item
  */
 extern OFListItem _Nullable OFListItemPrevious(OFListItem _Nonnull listItem);
@@ -69,7 +69,7 @@ extern OFListItem _Nullable OFListItemPrevious(OFListItem _Nonnull listItem);
  * @brief Returns the object of the list item.
  *
  * @warning The returned object is not retained and autoreleased - this is the
- *	    caller's responsibility!
+ *          caller's responsibility!
  *
  * @param listItem The list item for which the object should be returned
  * @return The object of the list item
@@ -89,11 +89,11 @@ extern id _Nonnull OFListItemObject(OFListItem _Nonnull listItem);
 # define ObjectType id
 #endif
 {
-	OFListItem _Nullable _firstListItem;
-	OFListItem _Nullable _lastListItem;
-	size_t _count;
-	unsigned long _mutations;
-	OF_RESERVE_IVARS(OFList, 4)
+    OFListItem _Nullable _firstListItem;
+    OFListItem _Nullable _lastListItem;
+    size_t _count;
+    unsigned long _mutations;
+    OF_RESERVE_IVARS(OFList, 4)
 }
 
 /**
@@ -105,7 +105,7 @@ extern id _Nonnull OFListItemObject(OFListItem _Nonnull listItem);
  * @brief The first object of the list or `nil`.
  *
  * @warning The returned object is *not* retained and autoreleased for
- *	    performance reasons!
+ *          performance reasons!
  */
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic) ObjectType firstObject;
 
@@ -118,7 +118,7 @@ extern id _Nonnull OFListItemObject(OFListItem _Nonnull listItem);
  * @brief The last object of the list or `nil`.
  *
  * @warning The returned object is *not* retained and autoreleased for
- *	    performance reasons!
+ *          performance reasons!
  */
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic) ObjectType lastObject;
 
@@ -133,9 +133,9 @@ extern id _Nonnull OFListItemObject(OFListItem _Nonnull listItem);
  * @brief Appends an object to the list.
  *
  * @param object The object to append
- * @return An OFListItem, needed to identify the object inside the list.
- *	   For example, if you want to remove an object from the list, you need
- *	   its OFListItem.
+ * @return An @ref OFListItem, needed to identify the object inside the list.
+ *         For example, if you want to remove an object from the list, you need
+ *         its @ref OFListItem.
  */
 - (OFListItem)appendObject: (ObjectType)object;
 
@@ -143,9 +143,9 @@ extern id _Nonnull OFListItemObject(OFListItem _Nonnull listItem);
  * @brief Prepends an object to the list.
  *
  * @param object The object to prepend
- * @return An OFListItem, needed to identify the object inside the list.
- *	   For example, if you want to remove an object from the list, you need
- *	   its OFListItem.
+ * @return An @ref OFListItem, needed to identify the object inside the list.
+ *         For example, if you want to remove an object from the list, you need
+ *         its @ref OFListItem.
  */
 - (OFListItem)prependObject: (ObjectType)object;
 
@@ -154,26 +154,26 @@ extern id _Nonnull OFListItemObject(OFListItem _Nonnull listItem);
  *
  * @param object The object to insert
  * @param listItem The OFListItem of the object before which it should be
- *		   inserted
- * @return An OFListItem, needed to identify the object inside the list.
- *	   For example, if you want to remove an object from the list, you need
- *	   its OFListItem.
+ *                 inserted
+ * @return An @ref OFListItem, needed to identify the object inside the list.
+ *         For example, if you want to remove an object from the list, you need
+ *         its @ref OFListItem.
  */
 - (OFListItem)insertObject: (ObjectType)object
-	    beforeListItem: (OFListItem)listItem;
+            beforeListItem: (OFListItem)listItem;
 
 /**
  * @brief Inserts an object after another list object.
  *
  * @param object The object to insert
  * @param listItem The OFListItem of the object after which it should be
- *	  inserted
- * @return An OFListItem, needed to identify the object inside the list.
- *	   For example, if you want to remove an object from the list, you need
- *	   its OFListItem.
+ *                 inserted
+ * @return An @ref OFListItem, needed to identify the object inside the list.
+ *         For example, if you want to remove an object from the list, you need
+ *         its @ref OFListItem.
  */
 - (OFListItem)insertObject: (ObjectType)object
-	     afterListItem: (OFListItem)listItem;
+             afterListItem: (OFListItem)listItem;
 
 /**
  * @brief Removes the object with the specified list object from the list.
@@ -184,7 +184,7 @@ extern id _Nonnull OFListItemObject(OFListItem _Nonnull listItem);
 
 /**
  * @brief Checks whether the list contains an object equal to the specified
- *	  object.
+ *        object.
  *
  * @param object The object which is checked for being in the list
  * @return A boolean whether the list contains the specified object
@@ -196,7 +196,7 @@ extern id _Nonnull OFListItemObject(OFListItem _Nonnull listItem);
  *
  * @param object The object which is checked for being in the list
  * @return A boolean whether the list contains an object with the specified
- *	   address
+ *         address
  */
 - (bool)containsObjectIdenticalTo: (ObjectType)object;
 

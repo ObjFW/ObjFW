@@ -40,11 +40,11 @@ typedef id _Nonnull (^OFArrayReplaceBlock)(id object, size_t index);
  * @class OFMutableArray OFMutableArray.h ObjFW/ObjFW.h
  *
  * @brief An abstract class for storing, adding and removing objects in an
- *	  array.
+ *        array.
  *
  * @note Subclasses must implement @ref insertObject:atIndex:,
- *	 @ref replaceObjectAtIndex:withObject:, @ref removeObjectAtIndex: as
- *	 well as all methods of @ref OFArray that need to be implemented.
+ *       @ref replaceObjectAtIndex:withObject:, @ref removeObjectAtIndex: as
+ *       well as all methods of @ref OFArray that need to be implemented.
  */
 @interface OFMutableArray OF_GENERIC(ObjectType): OFArray OF_GENERIC(ObjectType)
 #if !defined(OF_HAVE_GENERICS) && !defined(DOXYGEN)
@@ -52,7 +52,7 @@ typedef id _Nonnull (^OFArrayReplaceBlock)(id object, size_t index);
 #endif
 /**
  * @brief Creates a new OFMutableArray with enough memory to hold the specified
- *	  number of objects.
+ *        number of objects.
  *
  * @param capacity The initial capacity for the OFMutableArray
  * @return A new autoreleased OFMutableArray
@@ -68,7 +68,7 @@ typedef id _Nonnull (^OFArrayReplaceBlock)(id object, size_t index);
 
 /**
  * @brief Initializes an already allocated OFMutableArray with enough memory to
- *	  hold the specified number of objects.
+ *        hold the specified number of objects.
  *
  * @param capacity The initial capacity for the OFMutableArray
  * @return An initialized OFMutableArray
@@ -104,21 +104,21 @@ typedef id _Nonnull (^OFArrayReplaceBlock)(id object, size_t index);
  * @param index The index where the objects should be inserted
  */
 - (void)insertObjectsFromArray: (OFArray OF_GENERIC(ObjectType) *)array
-		       atIndex: (size_t)index;
+                       atIndex: (size_t)index;
 
 /**
  * @brief Inserts the objects from the specified OFArray at the specified
- *	  indexes.
+ *        indexes.
  *
  * @param array An array of objects
  * @param indexes The indexes where the objects should be inserted
  */
 - (void)insertObjects: (OFArray OF_GENERIC(ObjectType) *)array
-	    atIndexes: (OFIndexSet *)indexes;
+            atIndexes: (OFIndexSet *)indexes;
 
 /**
  * @brief Replaces all objects equivalent to the specified object with the
- *	  other specified object.
+ *        other specified object.
  *
  * @param oldObject The object to replace
  * @param newObject The replacement object
@@ -135,23 +135,23 @@ typedef id _Nonnull (^OFArrayReplaceBlock)(id object, size_t index);
 
 /**
  * @brief Replaces the objects in the specified object with the specified
- *	  objects.
+ *        objects.
  *
  * @param range The range of the objects to replace
  * @param objects The objects to replace the objects in the specified range with
  */
 - (void)replaceObjectsInRange: (OFRange)range
-	 withObjectsFromArray: (OFArray OF_GENERIC(ObjectType) *)objects;
+         withObjectsFromArray: (OFArray OF_GENERIC(ObjectType) *)objects;
 
 /**
  * @brief Replaces the objects at the specified indexes with the specified
- *	  objects.
+ *        objects.
  *
  * @param indexes The indexes of the objects to replace
  * @param objects The objects to replace the specified objects with
  */
 - (void)replaceObjectsAtIndexes: (OFIndexSet *)indexes
-		    withObjects: (OFArray OF_GENERIC(ObjectType) *)objects;
+                    withObjects: (OFArray OF_GENERIC(ObjectType) *)objects;
 
 /**
  * @brief Replaces the object at the specified index with the specified object.
@@ -167,13 +167,13 @@ typedef id _Nonnull (^OFArrayReplaceBlock)(id object, size_t index);
 
 /**
  * @brief Replaces all objects that have the same address as the specified
- *	  object with the other specified object.
+ *        object with the other specified object.
  *
  * @param oldObject The object to replace
  * @param newObject The replacement object
  */
 - (void)replaceObjectIdenticalTo: (ObjectType)oldObject
-		      withObject: (ObjectType)newObject;
+                      withObject: (ObjectType)newObject;
 
 /**
  * @brief Removes all objects equivalent to the specified object.
@@ -184,7 +184,7 @@ typedef id _Nonnull (^OFArrayReplaceBlock)(id object, size_t index);
 
 /**
  * @brief Removes all objects that have the same address as the specified
- *	  object.
+ *        object.
  *
  * @param object The object to remove
  */
@@ -246,8 +246,8 @@ typedef id _Nonnull (^OFArrayReplaceBlock)(id object, size_t index);
 /**
  * @brief Sorts the array using the specified selector and options.
  *
- * @param selector The selector to use to sort the array. It's signature
- *		   should be the same as that of -[compare:].
+ * @param selector The selector to use to sort the array. It's signature should
+ *                 be the same as that of OFComparing#compare:.
  * @param options The options to use when sorting the array
  */
 - (void)sortUsingSelector: (SEL)selector options: (OFArraySortOptions)options;
@@ -260,8 +260,8 @@ typedef id _Nonnull (^OFArrayReplaceBlock)(id object, size_t index);
  * @param options The options to use when sorting the array
  */
 - (void)sortUsingFunction: (OFCompareFunction)compare
-		  context: (nullable void *)context
-		  options: (OFArraySortOptions)options;
+                  context: (nullable void *)context
+                  options: (OFArraySortOptions)options;
 
 #ifdef OF_HAVE_BLOCKS
 /**
@@ -271,7 +271,7 @@ typedef id _Nonnull (^OFArrayReplaceBlock)(id object, size_t index);
  * @param options The options to use when sorting the array
  */
 - (void)sortUsingComparator: (OFComparator)comparator
-		    options: (OFArraySortOptions)options;
+                    options: (OFArraySortOptions)options;
 #endif
 
 /**

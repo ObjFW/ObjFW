@@ -43,429 +43,416 @@
 
 + (instancetype)IRIWithScheme: (OFString *)scheme
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithScheme: scheme]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithScheme: scheme]);
 }
 
 - (instancetype)initWithScheme: (OFString *)scheme
 {
-	self = [self of_init];
+    self = [self of_init];
 
-	@try {
-		self.scheme = scheme;
-		_percentEncodedPath = @"";
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        self.scheme = scheme;
+        _percentEncodedPath = @"";
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)setScheme: (OFString *)scheme
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFString *old = _scheme;
+    void *pool = objc_autoreleasePoolPush();
 
-	if (scheme.length < 1 || !OFASCIIIsAlpha(*scheme.UTF8String))
-		@throw [OFInvalidFormatException exception];
+    if (scheme.length < 1 || !OFASCIIIsAlpha(*scheme.UTF8String))
+        @throw [OFInvalidFormatException exception];
 
-	_OFIRIVerifyIsEscaped(scheme,
-	    [OFCharacterSet IRISchemeAllowedCharacterSet], false);
+    _OFIRIVerifyIsEscaped(scheme, [OFCharacterSet IRISchemeAllowedCharacterSet],
+      false);
 
-	_scheme = [scheme.lowercaseString copy];
+    OFString *old = _scheme;
+    _scheme = [scheme.lowercaseString copy];
+    objc_release(old);
 
-	objc_release(old);
-
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)setHost: (OFString *)host
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFString *old = _percentEncodedHost;
+    void *pool = objc_autoreleasePoolPush();
+    OFString *old = _percentEncodedHost;
 
-	if (host != nil && _OFIRIIsIPv6Host(host))
-		_percentEncodedHost = [[OFString alloc]
-		    initWithFormat: @"[%@]", host];
-	else
-		_percentEncodedHost = [[host
-		    stringByAddingPercentEncodingWithAllowedCharacters:
-		    [OFCharacterSet IRIHostAllowedCharacterSet]] copy];
+    if (host != nil && _OFIRIIsIPv6Host(host))
+        _percentEncodedHost = [[OFString alloc] initWithFormat: @"[%@]", host];
+    else
+        _percentEncodedHost =
+          [[host stringByAddingPercentEncodingWithAllowedCharacters:
+          [OFCharacterSet IRIHostAllowedCharacterSet]] copy];
 
-	objc_release(old);
+    objc_release(old);
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)setPercentEncodedHost: (OFString *)percentEncodedHost
 {
-	if ([percentEncodedHost hasPrefix: @"["] &&
-	    [percentEncodedHost hasSuffix: @"]"]) {
-		if (!_OFIRIIsIPv6Host([percentEncodedHost substringWithRange:
-		    OFMakeRange(1, percentEncodedHost.length - 2)]))
-			@throw [OFInvalidFormatException exception];
-	} else if (percentEncodedHost != nil)
-		_OFIRIVerifyIsEscaped(percentEncodedHost,
-		    [OFCharacterSet IRIHostAllowedCharacterSet], true);
+    if ([percentEncodedHost hasPrefix: @"["] &&
+      [percentEncodedHost hasSuffix: @"]"]) {
+        if (!_OFIRIIsIPv6Host([percentEncodedHost substringWithRange:
+          OFMakeRange(1, percentEncodedHost.length - 2)]))
+            @throw [OFInvalidFormatException exception];
+    } else if (percentEncodedHost != nil)
+        _OFIRIVerifyIsEscaped(percentEncodedHost,
+          [OFCharacterSet IRIHostAllowedCharacterSet], true);
 
-	OFString *old = _percentEncodedHost;
-	_percentEncodedHost = [percentEncodedHost copy];
-	objc_release(old);
+    OFString *old = _percentEncodedHost;
+    _percentEncodedHost = [percentEncodedHost copy];
+    objc_release(old);
 }
 
 - (void)setPort: (OFNumber *)port
 {
-	@try {
+    @try {
 #if USHRT_MAX == 65535
-		/* Range check */
-		(void)port.unsignedShortValue;
+        /* Range check */
+        (void)port.unsignedShortValue;
 #else
-		if (port.unsignedShortValue > 65535)
-			@throw [OFInvalidArgumentException exception];
+        if (port.unsignedShortValue > 65535)
+            @throw [OFInvalidArgumentException exception];
 #endif
-	} @catch (OFOutOfRangeException *e) {
-		@throw [OFInvalidArgumentException exception];
-	}
+    } @catch (OFOutOfRangeException *e) {
+        @throw [OFInvalidArgumentException exception];
+    }
 
-	OFNumber *old = _port;
-	_port = [port copy];
-	objc_release(old);
+    OFNumber *old = _port;
+    _port = [port copy];
+    objc_release(old);
 }
 
 - (void)setUser: (OFString *)user
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFString *old = _percentEncodedUser;
+    void *pool = objc_autoreleasePoolPush();
+    OFString *old = _percentEncodedUser;
 
-	_percentEncodedUser = [[user
-	    stringByAddingPercentEncodingWithAllowedCharacters:
-	    [OFCharacterSet IRIUserAllowedCharacterSet]] copy];
+    _percentEncodedUser =
+      [[user stringByAddingPercentEncodingWithAllowedCharacters:
+      [OFCharacterSet IRIUserAllowedCharacterSet]] copy];
 
-	objc_release(old);
+    objc_release(old);
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)setPercentEncodedUser: (OFString *)percentEncodedUser
 {
-	if (percentEncodedUser != nil)
-		_OFIRIVerifyIsEscaped(percentEncodedUser,
-		    [OFCharacterSet IRIUserAllowedCharacterSet], true);
+    if (percentEncodedUser != nil)
+        _OFIRIVerifyIsEscaped(percentEncodedUser,
+          [OFCharacterSet IRIUserAllowedCharacterSet], true);
 
-	OFString *old = _percentEncodedUser;
-	_percentEncodedUser = [percentEncodedUser copy];
-	objc_release(old);
+    OFString *old = _percentEncodedUser;
+    _percentEncodedUser = [percentEncodedUser copy];
+    objc_release(old);
 }
 
 - (void)setPassword: (OFString *)password
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFString *old = _percentEncodedPassword;
+    void *pool = objc_autoreleasePoolPush();
+    OFString *old = _percentEncodedPassword;
 
-	_percentEncodedPassword = [[password
-	    stringByAddingPercentEncodingWithAllowedCharacters:
-	    [OFCharacterSet IRIPasswordAllowedCharacterSet]] copy];
+    _percentEncodedPassword =
+      [[password stringByAddingPercentEncodingWithAllowedCharacters:
+      [OFCharacterSet IRIPasswordAllowedCharacterSet]] copy];
 
-	objc_release(old);
+    objc_release(old);
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)setPercentEncodedPassword: (OFString *)percentEncodedPassword
 {
-	if (percentEncodedPassword != nil)
-		_OFIRIVerifyIsEscaped(percentEncodedPassword,
-		    [OFCharacterSet IRIPasswordAllowedCharacterSet], true);
+    if (percentEncodedPassword != nil)
+        _OFIRIVerifyIsEscaped(percentEncodedPassword,
+          [OFCharacterSet IRIPasswordAllowedCharacterSet], true);
 
-	OFString *old = _percentEncodedPassword;
-	_percentEncodedPassword = [percentEncodedPassword copy];
-	objc_release(old);
+    OFString *old = _percentEncodedPassword;
+    _percentEncodedPassword = [percentEncodedPassword copy];
+    objc_release(old);
 }
 
 - (void)setPath: (OFString *)path
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFString *old = _percentEncodedPath;
+    void *pool = objc_autoreleasePoolPush();
+    OFString *old = _percentEncodedPath;
 
-	_percentEncodedPath = [[path
-	    stringByAddingPercentEncodingWithAllowedCharacters:
-	    [OFCharacterSet IRIPathAllowedCharacterSet]] copy];
+    _percentEncodedPath =
+      [[path stringByAddingPercentEncodingWithAllowedCharacters:
+      [OFCharacterSet IRIPathAllowedCharacterSet]] copy];
 
-	objc_release(old);
+    objc_release(old);
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)setPercentEncodedPath: (OFString *)percentEncodedPath
 {
-	_OFIRIVerifyIsEscaped(percentEncodedPath,
-	    [OFCharacterSet IRIPathAllowedCharacterSet], true);
+    _OFIRIVerifyIsEscaped(percentEncodedPath,
+      [OFCharacterSet IRIPathAllowedCharacterSet], true);
 
-	OFString *old = _percentEncodedPath;
-	_percentEncodedPath = [percentEncodedPath copy];
-	objc_release(old);
+    OFString *old = _percentEncodedPath;
+    _percentEncodedPath = [percentEncodedPath copy];
+    objc_release(old);
 }
 
 - (void)setPathComponents: (OFArray *)components
 {
-	void *pool = objc_autoreleasePoolPush();
+    void *pool = objc_autoreleasePoolPush();
 
-	if (components.count == 0)
-		@throw [OFInvalidFormatException exception];
+    if (components.count == 0)
+        @throw [OFInvalidFormatException exception];
 
-	if ([components.firstObject isEqual: @"/"]) {
-		OFMutableArray *mutComponents =
-		    objc_autorelease([components mutableCopy]);
-		[mutComponents replaceObjectAtIndex: 0 withObject: @""];
-		components = mutComponents;
-	}
+    if ([components.firstObject isEqual: @"/"]) {
+        OFMutableArray *mutComponents =
+          objc_autorelease([components mutableCopy]);
+        [mutComponents replaceObjectAtIndex: 0 withObject: @""];
+        components = mutComponents;
+    }
 
-	self.path = [components componentsJoinedByString: @"/"];
+    self.path = [components componentsJoinedByString: @"/"];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)setQuery: (OFString *)query
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFString *old = _percentEncodedQuery;
+    void *pool = objc_autoreleasePoolPush();
+    OFString *old = _percentEncodedQuery;
 
-	_percentEncodedQuery = [[query
-	    stringByAddingPercentEncodingWithAllowedCharacters:
-	    [OFCharacterSet IRIQueryAllowedCharacterSet]] copy];
+    _percentEncodedQuery =
+      [[query stringByAddingPercentEncodingWithAllowedCharacters:
+      [OFCharacterSet IRIQueryAllowedCharacterSet]] copy];
 
-	objc_release(old);
+    objc_release(old);
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)setPercentEncodedQuery: (OFString *)percentEncodedQuery
 {
-	if (percentEncodedQuery != nil)
-		_OFIRIVerifyIsEscaped(percentEncodedQuery,
-		    [OFCharacterSet IRIQueryAllowedCharacterSet], true);
+    if (percentEncodedQuery != nil)
+        _OFIRIVerifyIsEscaped(percentEncodedQuery,
+          [OFCharacterSet IRIQueryAllowedCharacterSet], true);
 
-	OFString *old = _percentEncodedQuery;
-	_percentEncodedQuery = [percentEncodedQuery copy];
-	objc_release(old);
+    OFString *old = _percentEncodedQuery;
+    _percentEncodedQuery = [percentEncodedQuery copy];
+    objc_release(old);
 }
 
 - (void)setQueryItems:
-    (OFArray OF_GENERIC(OFPair OF_GENERIC(OFString *, OFString *) *) *)
-    queryItems
+  (OFArray OF_GENERIC(OFPair OF_GENERIC(OFString *, OFString *) *) *)queryItems
 {
-	if (queryItems == nil) {
-		objc_release(_percentEncodedQuery);
-		_percentEncodedQuery = nil;
-		return;
-	}
+    if (queryItems == nil) {
+        objc_release(_percentEncodedQuery);
+        _percentEncodedQuery = nil;
+        return;
+    }
 
-	void *pool = objc_autoreleasePoolPush();
-	OFMutableString *percentEncodedQuery = [OFMutableString string];
-	OFCharacterSet *characterSet =
-	    [OFCharacterSet IRIQueryKeyValueAllowedCharacterSet];
+    void *pool = objc_autoreleasePoolPush();
+    OFMutableString *percentEncodedQuery = [OFMutableString string];
+    OFCharacterSet *characterSet =
+      [OFCharacterSet IRIQueryKeyValueAllowedCharacterSet];
 
-	for (OFPair OF_GENERIC(OFString *, OFString *) *item in queryItems) {
-		OFString *key = [item.firstObject
-		    stringByAddingPercentEncodingWithAllowedCharacters:
-		    characterSet];
-		OFString *value = [item.secondObject
-		    stringByAddingPercentEncodingWithAllowedCharacters:
-		    characterSet];
+    for (OFPair OF_GENERIC(OFString *, OFString *) *item in queryItems) {
+        OFString *key = [item.firstObject
+          stringByAddingPercentEncodingWithAllowedCharacters: characterSet];
+        OFString *value = [item.secondObject
+          stringByAddingPercentEncodingWithAllowedCharacters: characterSet];
 
-		if (percentEncodedQuery.length > 0)
-			[percentEncodedQuery appendString: @"&"];
+        if (percentEncodedQuery.length > 0)
+            [percentEncodedQuery appendString: @"&"];
 
-		[percentEncodedQuery appendFormat: @"%@=%@", key, value];
-	}
+        [percentEncodedQuery appendFormat: @"%@=%@", key, value];
+    }
 
-	OFString *old = _percentEncodedQuery;
-	_percentEncodedQuery = [percentEncodedQuery copy];
-	objc_release(old);
+    [percentEncodedQuery makeImmutable];
 
-	objc_autoreleasePoolPop(pool);
+    OFString *old = _percentEncodedQuery;
+    _percentEncodedQuery = [percentEncodedQuery copy];
+    objc_release(old);
+
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)setFragment: (OFString *)fragment
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFString *old = _percentEncodedFragment;
+    void *pool = objc_autoreleasePoolPush();
+    OFString *old = _percentEncodedFragment;
 
-	_percentEncodedFragment = [[fragment
-	    stringByAddingPercentEncodingWithAllowedCharacters:
-	    [OFCharacterSet IRIFragmentAllowedCharacterSet]] copy];
+    _percentEncodedFragment =
+      [[fragment stringByAddingPercentEncodingWithAllowedCharacters:
+      [OFCharacterSet IRIFragmentAllowedCharacterSet]] copy];
 
-	objc_release(old);
+    objc_release(old);
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)setPercentEncodedFragment: (OFString *)percentEncodedFragment
 {
-	if (percentEncodedFragment != nil)
-		_OFIRIVerifyIsEscaped(percentEncodedFragment,
-		    [OFCharacterSet IRIFragmentAllowedCharacterSet], true);
+    if (percentEncodedFragment != nil)
+        _OFIRIVerifyIsEscaped(percentEncodedFragment,
+          [OFCharacterSet IRIFragmentAllowedCharacterSet], true);
 
-	OFString *old = _percentEncodedFragment;
-	_percentEncodedFragment = [percentEncodedFragment copy];
-	objc_release(old);
+    OFString *old = _percentEncodedFragment;
+    _percentEncodedFragment = [percentEncodedFragment copy];
+    objc_release(old);
 }
 
 - (id)copy
 {
-	OFMutableIRI *copy = [self mutableCopy];
-
-	[copy makeImmutable];
-
-	return copy;
+    OFMutableIRI *copy = [self mutableCopy];
+    [copy makeImmutable];
+    return copy;
 }
 
 - (void)appendPathComponent: (OFString *)component
 {
-	[self appendPathComponent: component isDirectory: false];
+    [self appendPathComponent: component isDirectory: false];
 
 #ifdef OF_HAVE_FILES
-	if ([_scheme isEqual: @"file"] &&
-	    ![_percentEncodedPath hasSuffix: @"/"] &&
-	    [[OFFileManager defaultManager] directoryExistsAtIRI: self]) {
-		OFString *path = objc_retain(
-		    [_percentEncodedPath stringByAppendingString: @"/"]);
-		objc_release(_percentEncodedPath);
-		_percentEncodedPath = path;
-	}
+    if ([_scheme isEqual: @"file"] && ![_percentEncodedPath hasSuffix: @"/"] &&
+      [[OFFileManager defaultManager] directoryExistsAtIRI: self]) {
+        OFString *path =
+          objc_retain([_percentEncodedPath stringByAppendingString: @"/"]);
+        objc_release(_percentEncodedPath);
+        _percentEncodedPath = path;
+    }
 #endif
 }
 
 - (void)appendPathComponent: (OFString *)component
-		isDirectory: (bool)isDirectory
+                isDirectory: (bool)isDirectory
 {
-	if ([component isEqual: @"/"] && [_percentEncodedPath hasSuffix: @"/"])
-		return;
+    if ([component isEqual: @"/"] && [_percentEncodedPath hasSuffix: @"/"])
+        return;
 
-	void *pool = objc_autoreleasePoolPush();
-	component = [component
-	    stringByAddingPercentEncodingWithAllowedCharacters:
-	    [OFCharacterSet IRIPathAllowedCharacterSet]];
+    void *pool = objc_autoreleasePoolPush();
+    component = [component stringByAddingPercentEncodingWithAllowedCharacters:
+      [OFCharacterSet IRIPathAllowedCharacterSet]];
 
-	OFString *path;
+    OFString *path;
 #if defined(OF_WINDOWS) || defined(OF_MSDOS)
-	if ([_percentEncodedPath hasSuffix: @"/"] ||
-	    ([_scheme isEqual: @"file"] &&
-	    [_percentEncodedPath hasSuffix: @":"]))
+    if ([_percentEncodedPath hasSuffix: @"/"] ||
+      ([_scheme isEqual: @"file"] && [_percentEncodedPath hasSuffix: @":"]))
 #else
-	if ([_percentEncodedPath hasSuffix: @"/"])
+    if ([_percentEncodedPath hasSuffix: @"/"])
 #endif
-		path = [_percentEncodedPath stringByAppendingString: component];
-	else
-		path = [_percentEncodedPath
-		    stringByAppendingFormat: @"/%@", component];
+        path = [_percentEncodedPath stringByAppendingString: component];
+    else
+        path = [_percentEncodedPath stringByAppendingFormat: @"/%@", component];
 
-	if (isDirectory && ![path hasSuffix: @"/"])
-		path = [path stringByAppendingString: @"/"];
+    if (isDirectory && ![path hasSuffix: @"/"])
+        path = [path stringByAppendingString: @"/"];
 
-	objc_release(_percentEncodedPath);
-	_percentEncodedPath = objc_retain(path);
+    objc_release(_percentEncodedPath);
+    _percentEncodedPath = objc_retain(path);
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)appendPathExtension: (OFString *)extension
 {
-	if (_percentEncodedPath.length == 0)
-		return;
+    if (_percentEncodedPath.length == 0)
+        return;
 
-	void *pool = objc_autoreleasePoolPush();
-	OFMutableString *path =
-	    objc_autorelease([_percentEncodedPath mutableCopy]);
+    void *pool = objc_autoreleasePoolPush();
+    OFMutableString *path = objc_autorelease([_percentEncodedPath mutableCopy]);
 
-	extension = [extension
-	    stringByAddingPercentEncodingWithAllowedCharacters:
-	    [OFCharacterSet IRIPathAllowedCharacterSet]];
+    extension = [extension stringByAddingPercentEncodingWithAllowedCharacters:
+      [OFCharacterSet IRIPathAllowedCharacterSet]];
 
-	bool isDirectory = false;
-	if ([path hasSuffix: @"/"]) {
-		[path deleteCharactersInRange: OFMakeRange(path.length - 1, 1)];
-		isDirectory = true;
-	}
+    bool isDirectory = false;
+    if ([path hasSuffix: @"/"]) {
+        [path deleteCharactersInRange: OFMakeRange(path.length - 1, 1)];
+        isDirectory = true;
+    }
 
-	[path appendFormat: @".%@", extension];
+    [path appendFormat: @".%@", extension];
 
-	if (isDirectory)
-		[path appendString: @"/"];
+    if (isDirectory)
+        [path appendString: @"/"];
 
-	[path makeImmutable];
-	objc_release(_percentEncodedPath);
-	_percentEncodedPath = objc_retain(path);
+    [path makeImmutable];
+    objc_release(_percentEncodedPath);
+    _percentEncodedPath = objc_retain(path);
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)deleteLastPathComponent
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFString *path = _percentEncodedPath;
+    void *pool = objc_autoreleasePoolPush();
+    OFString *path = _percentEncodedPath;
 
-	if (path.length == 0 || [path isEqual: @"/"]) {
-		objc_autoreleasePoolPop(pool);
-		return;
-	}
+    if (path.length == 0 || [path isEqual: @"/"]) {
+        objc_autoreleasePoolPop(pool);
+        return;
+    }
 
-	if ([path hasSuffix: @"/"])
-		path = [path substringToIndex: path.length - 1];
+    if ([path hasSuffix: @"/"])
+        path = [path substringToIndex: path.length - 1];
 
-	size_t pos = [path rangeOfString: @"/"
-				 options: OFStringSearchBackwards].location;
-	if (pos == OFNotFound) {
-		objc_autoreleasePoolPop(pool);
-		return;
-	}
+    size_t pos = [path rangeOfString: @"/"
+                             options: OFStringSearchBackwards].location;
+    if (pos == OFNotFound) {
+        objc_autoreleasePoolPop(pool);
+        return;
+    }
 
-	path = [path substringToIndex: pos + 1];
-	objc_release(_percentEncodedPath);
-	_percentEncodedPath = objc_retain(path);
+    path = [path substringToIndex: pos + 1];
+    objc_release(_percentEncodedPath);
+    _percentEncodedPath = objc_retain(path);
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)deletePathExtension
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFMutableString *path =
-	    objc_autorelease([_percentEncodedPath mutableCopy]);
+    void *pool = objc_autoreleasePoolPush();
+    OFMutableString *path = objc_autorelease([_percentEncodedPath mutableCopy]);
 
-	bool isDirectory = false;
-	if ([path hasSuffix: @"/"]) {
-		[path deleteCharactersInRange: OFMakeRange(path.length - 1, 1)];
-		isDirectory = true;
-	}
+    bool isDirectory = false;
+    if ([path hasSuffix: @"/"]) {
+        [path deleteCharactersInRange: OFMakeRange(path.length - 1, 1)];
+        isDirectory = true;
+    }
 
-	size_t pos = [path rangeOfString: @"."
-				 options: OFStringSearchBackwards].location;
-	if (pos == OFNotFound) {
-		objc_autoreleasePoolPop(pool);
-		return;
-	}
+    size_t pos = [path rangeOfString: @"."
+                             options: OFStringSearchBackwards].location;
+    if (pos == OFNotFound) {
+        objc_autoreleasePoolPop(pool);
+        return;
+    }
 
-	[path deleteCharactersInRange: OFMakeRange(pos, path.length - pos)];
+    [path deleteCharactersInRange: OFMakeRange(pos, path.length - pos)];
 
-	if (isDirectory)
-		[path appendString: @"/"];
+    if (isDirectory)
+        [path appendString: @"/"];
 
-	[path makeImmutable];
-	objc_release(_percentEncodedPath);
-	_percentEncodedPath = objc_retain(path);
+    [path makeImmutable];
+    objc_release(_percentEncodedPath);
+    _percentEncodedPath = objc_retain(path);
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)standardizePath
 {
-	_OFIRIStandardizePath(self);
+    _OFIRIStandardizePath(self);
 }
 
 - (void)makeImmutable
 {
-	object_setClass(self, [OFIRI class]);
+    object_setClass(self, [OFIRI class]);
 }
 @end

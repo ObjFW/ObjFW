@@ -29,13 +29,13 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OFLOCDNSResourceRecord: OFDNSResourceRecord
 {
-	uint8_t _size, _horizontalPrecision, _verticalPrecision;
-	uint32_t _latitude, _longitude, _altitude;
+    uint8_t _size, _horizontalPrecision, _verticalPrecision;
+    uint32_t _latitude, _longitude, _altitude;
 }
 
 /**
  * @brief The diameter in centimeters of a sphere enclosing the position,
- *	  encoded as per RFC 1876.
+ *        encoded as per RFC 1876.
  */
 @property (readonly, nonatomic) uint8_t size;
 
@@ -61,43 +61,43 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief The altitude in centimeters from a base of 100000 meters below the
- *	  GPS reference.
+ *        GPS reference.
  */
 @property (readonly, nonatomic) uint32_t altitude;
 
 - (instancetype)initWithName: (OFString *)name
-		    DNSClass: (OFDNSClass)DNSClass
-		  recordType: (OFDNSRecordType)recordType
-			 TTL: (uint32_t)TTL OF_UNAVAILABLE;
+                    DNSClass: (OFDNSClass)DNSClass
+                  recordType: (OFDNSRecordType)recordType
+                         TTL: (uint32_t)TTL OF_UNAVAILABLE;
 
 /**
  * @brief Initializes an already allocated OFLOCDNSResourceRecord with the
- *	  specified name, class, domain name and time to live.
+ *        specified name, class, domain name and time to live.
  *
  * @param name The name for the resource record
  * @param DNSClass The class code for the resource record
  * @param size The diameter in centimeters of a sphere enclosing the position,
- *	       encoded as per RFC 1876
+ *             encoded as per RFC 1876
  * @param horizontalPrecision The horizontal precision in centimeters, encoded
- *			      as per RFC 1876
+ *                            as per RFC 1876
  * @param verticalPrecision The vertical precision in centimeters, encoded as
- *			    per RFC 1876
+ *                          per RFC 1876
  * @param latitude The latitude in thousands of a second of an arc
  * @param longitude The longitude in thousands of a second of an arc
  * @param altitude The altitude in centimeters from a base of 100000 meters
- *		   below the GPS reference
+ *                 below the GPS reference
  * @param TTL The time to live for the resource record
  * @return An initialized OFLOCDNSResourceRecord
  */
 - (instancetype)initWithName: (OFString *)name
-		    DNSClass: (OFDNSClass)DNSClass
-			size: (uint8_t)size
-	 horizontalPrecision: (uint8_t)horizontalPrecision
-	   verticalPrecision: (uint8_t)verticalPrecision
-		    latitude: (uint32_t)latitude
-		   longitude: (uint32_t)longitude
-		    altitude: (uint32_t)altitude
-			 TTL: (uint32_t)TTL OF_DESIGNATED_INITIALIZER;
+                    DNSClass: (OFDNSClass)DNSClass
+                        size: (uint8_t)size
+         horizontalPrecision: (uint8_t)horizontalPrecision
+           verticalPrecision: (uint8_t)verticalPrecision
+                    latitude: (uint32_t)latitude
+                   longitude: (uint32_t)longitude
+                    altitude: (uint32_t)altitude
+                         TTL: (uint32_t)TTL OF_DESIGNATED_INITIALIZER;
 @end
 
 OF_ASSUME_NONNULL_END

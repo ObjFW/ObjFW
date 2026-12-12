@@ -38,7 +38,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @param key The key of the value to return
  * @return The value for the specified key
  * @throw OFUndefinedKeyException The specified key does not exist and
- *				  @ref valueForUndefinedKey: was not overridden
+ *                                @ref valueForUndefinedKey: was not overridden
  */
 - (nullable id)valueForKey: (OFString *)key;
 
@@ -48,13 +48,13 @@ OF_ASSUME_NONNULL_BEGIN
  * @param keyPath The key path of the value to return
  * @return The value for the specified key path
  * @throw OFUndefinedKeyException The specified key does not exist and
- *				  @ref valueForUndefinedKey: was not overridden
+ *                                @ref valueForUndefinedKey: was not overridden
  */
 - (nullable id)valueForKeyPath: (OFString *)keyPath;
 
 /**
  * @brief This is called by @ref valueForKey: if the specified key does not
- *	  exist.
+ *        exist.
  *
  * By default, this throws an @ref OFUndefinedKeyException.
  *
@@ -70,8 +70,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @param value The value for the specified key
  * @param key The key of the value to set
  * @throw OFUndefinedKeyException The specified key does not exist and
- *				  @ref setValue:forUndefinedKey: was not
- *				  overridden
+ *                                @ref setValue:forUndefinedKey: was not
+ *                                overridden
  */
 - (void)setValue: (nullable id)value forKey: (OFString *)key;
 
@@ -81,14 +81,14 @@ OF_ASSUME_NONNULL_BEGIN
  * @param value The value for the specified key path
  * @param keyPath The key path of the value to set
  * @throw OFUndefinedKeyException The specified key does not exist and
- *				  @ref setValue:forUndefinedKey: was not
- *				  overridden
+ *                                @ref setValue:forUndefinedKey: was not
+ *                                overridden
  */
 - (void)setValue: (nullable id)value forKeyPath: (OFString *)keyPath;
 
 /**
  * @brief This is called by @ref setValue:forKey: if the specified key does not
- *	  exist.
+ *        exist.
  *
  * By default, this throws an @ref OFUndefinedKeyException.
  *
@@ -100,7 +100,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief This is called by @ref setValue:forKey: if the specified key is a
- *	  scalar, but the value specified is `nil`.
+ *        scalar, but the value specified is `nil`.
  *
  * By default, this throws an @ref OFInvalidArgumentException.
  *

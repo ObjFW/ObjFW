@@ -31,7 +31,7 @@
 #import "OFOutOfRangeException.h"
 
 static struct {
-	Class isa;
+    Class isa;
 } placeholder;
 
 @interface OFPlaceholderMutableData: OFMutableData
@@ -40,84 +40,84 @@ static struct {
 @implementation OFPlaceholderMutableData
 - (instancetype)init
 {
-	return (id)[[OFConcreteMutableData alloc] init];
+    return (id)[[OFConcreteMutableData alloc] init];
 }
 
 - (instancetype)initWithItemSize: (size_t)itemSize
 {
-	return (id)[[OFConcreteMutableData alloc] initWithItemSize: itemSize];
+    return (id)[[OFConcreteMutableData alloc] initWithItemSize: itemSize];
 }
 
 - (instancetype)initWithItems: (const void *)items count: (size_t)count
 {
-	return (id)[[OFConcreteMutableData alloc] initWithItems: items
-							  count: count];
+    return (id)[[OFConcreteMutableData alloc] initWithItems: items
+                                                      count: count];
 }
 
 - (instancetype)initWithItems: (const void *)items
-			count: (size_t)count
-		     itemSize: (size_t)itemSize
+                        count: (size_t)count
+                     itemSize: (size_t)itemSize
 {
-	return (id)[[OFConcreteMutableData alloc] initWithItems: items
-							  count: count
-						       itemSize: itemSize];
+    return (id)[[OFConcreteMutableData alloc] initWithItems: items
+                                                      count: count
+                                                   itemSize: itemSize];
 }
 
 - (instancetype)initWithItemsNoCopy: (void *)items
-			      count: (size_t)count
-		       freeWhenDone: (bool)freeWhenDone
+                              count: (size_t)count
+                       freeWhenDone: (bool)freeWhenDone
 {
-	return (id)[[OFConcreteMutableData alloc]
-	    initWithItemsNoCopy: items
-			  count: count
-		   freeWhenDone: freeWhenDone];
+    return (id)[[OFConcreteMutableData alloc]
+      initWithItemsNoCopy: items
+                    count: count
+             freeWhenDone: freeWhenDone];
 }
 
 - (instancetype)initWithItemsNoCopy: (void *)items
-			      count: (size_t)count
-			   itemSize: (size_t)itemSize
-		       freeWhenDone: (bool)freeWhenDone
+                              count: (size_t)count
+                           itemSize: (size_t)itemSize
+                       freeWhenDone: (bool)freeWhenDone
 {
-	return (id)[[OFConcreteMutableData alloc]
-	    initWithItemsNoCopy: items
-			  count: count
-		       itemSize: itemSize
-		   freeWhenDone: freeWhenDone];
+    return (id)[[OFConcreteMutableData alloc]
+      initWithItemsNoCopy: items
+                    count: count
+                 itemSize: itemSize
+             freeWhenDone: freeWhenDone];
 }
 
 #ifdef OF_HAVE_FILES
 - (instancetype)initWithContentsOfFile: (OFString *)path
 {
-	return (id)[[OFConcreteMutableData alloc] initWithContentsOfFile: path];
+    return (id)[[OFConcreteMutableData alloc] initWithContentsOfFile: path];
 }
 #endif
 
 - (instancetype)initWithContentsOfIRI: (OFIRI *)IRI
 {
-	return (id)[[OFConcreteMutableData alloc] initWithContentsOfIRI: IRI];
+    return (id)[[OFConcreteMutableData alloc] initWithContentsOfIRI: IRI];
 }
 
 - (instancetype)initWithStringRepresentation: (OFString *)string
 {
-	return (id)[[OFConcreteMutableData alloc]
-	    initWithStringRepresentation: string];
+    return (id)[[OFConcreteMutableData alloc]
+      initWithStringRepresentation: string];
 }
 
 - (instancetype)initWithBase64EncodedString: (OFString *)string
 {
-	return (id)[[OFConcreteMutableData alloc]
-	    initWithBase64EncodedString: string];
+    return (id)[[OFConcreteMutableData alloc]
+      initWithBase64EncodedString: string];
 }
 
 - (instancetype)initWithCapacity: (size_t)capacity
 {
-	return (id)[[OFConcreteMutableData alloc] initWithCapacity: capacity];
+    return (id)[[OFConcreteMutableData alloc] initWithCapacity: capacity];
 }
 
 - (instancetype)initWithItemSize: (size_t)itemSize capacity: (size_t)capacity
 {
-	return (id)[[OFConcreteMutableData alloc] initWithItemSize: itemSize
-							  capacity: capacity];
+    return (id)[[OFConcreteMutableData alloc] initWithItemSize: itemSize
+                                                      capacity: capacity];
 }
 
 OF_SINGLETON_METHODS
@@ -126,206 +126,203 @@ OF_SINGLETON_METHODS
 @implementation OFMutableData
 + (void)initialize
 {
-	if (self == [OFMutableData class])
-		object_setClass((id)&placeholder,
-		    [OFPlaceholderMutableData class]);
+    if (self == [OFMutableData class])
+        object_setClass((id)&placeholder, [OFPlaceholderMutableData class]);
 }
 
 + (instancetype)alloc
 {
-	if (self == [OFMutableData class])
-		return (id)&placeholder;
+    if (self == [OFMutableData class])
+        return (id)&placeholder;
 
-	return [super alloc];
+    return [super alloc];
 }
 
 + (instancetype)dataWithItemSize: (size_t)itemSize
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithItemSize: itemSize]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithItemSize: itemSize]);
 }
 
 + (instancetype)dataWithCapacity: (size_t)capacity
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithCapacity: capacity]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithCapacity: capacity]);
 }
 
 + (instancetype)dataWithItemSize: (size_t)itemSize capacity: (size_t)capacity
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithItemSize: itemSize
-				  capacity: capacity]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithItemSize: itemSize
+                            capacity: capacity]);
 }
 
 - (instancetype)initWithItemSize: (size_t)itemSize
 {
-	return [self initWithItemSize: itemSize capacity: 0];
+    return [self initWithItemSize: itemSize capacity: 0];
 }
 
 - (instancetype)initWithCapacity: (size_t)capacity
 {
-	return [self initWithItemSize: 1 capacity: capacity];
+    return [self initWithItemSize: 1 capacity: capacity];
 }
 
 - (instancetype)initWithItemSize: (size_t)itemSize capacity: (size_t)capacity
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)initWithItemsNoCopy: (void *)items
-			      count: (size_t)count
-			   itemSize: (size_t)itemSize
-		       freeWhenDone: (bool)freeWhenDone
+                              count: (size_t)count
+                           itemSize: (size_t)itemSize
+                       freeWhenDone: (bool)freeWhenDone
 {
-	self = [self initWithItems: items count: count itemSize: itemSize];
+    self = [self initWithItems: items count: count itemSize: itemSize];
 
-	if (freeWhenDone)
-		OFFreeMemory(items);
+    if (freeWhenDone)
+        OFFreeMemory(items);
 
-	return self;
+    return self;
 }
 
 - (void *)mutableItems
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (void *)mutableItemAtIndex: (size_t)idx
 {
-	if (idx >= self.count)
-		@throw [OFOutOfRangeException exception];
+    if (idx >= self.count)
+        @throw [OFOutOfRangeException exception];
 
-	return (unsigned char *)self.mutableItems + idx * self.itemSize;
+    return (unsigned char *)self.mutableItems + idx * self.itemSize;
 }
 
 - (void *)mutableFirstItem
 {
-	void *mutableItems = self.mutableItems;
+    void *mutableItems = self.mutableItems;
 
-	if (mutableItems == NULL || self.count == 0)
-		return NULL;
+    if (mutableItems == NULL || self.count == 0)
+        return NULL;
 
-	return mutableItems;
+    return mutableItems;
 }
 
 - (void *)mutableLastItem
 {
-	unsigned char *mutableItems = self.mutableItems;
-	size_t count = self.count;
+    unsigned char *mutableItems = self.mutableItems;
+    size_t count = self.count;
 
-	if (mutableItems == NULL || count == 0)
-		return NULL;
+    if (mutableItems == NULL || count == 0)
+        return NULL;
 
-	return mutableItems + (count - 1) * self.itemSize;
+    return mutableItems + (count - 1) * self.itemSize;
 }
 
 - (OFData *)subdataWithRange: (OFRange)range
 {
-	size_t itemSize;
+    if (OFEndOfRange(range) > self.count)
+        @throw [OFOutOfRangeException exception];
 
-	if (OFEndOfRange(range) > self.count)
-		@throw [OFOutOfRangeException exception];
-
-	itemSize = self.itemSize;
-	return [OFData dataWithItems: (unsigned char *)self.mutableItems +
-				      (range.location * itemSize)
-			       count: range.length
-			    itemSize: itemSize];
+    size_t itemSize = self.itemSize;
+    return [OFData dataWithItems: (unsigned char *)self.mutableItems +
+                                  (range.location * itemSize)
+                           count: range.length
+                        itemSize: itemSize];
 }
 
 - (void)addItem: (const void *)item
 {
-	[self insertItems: item atIndex: self.count count: 1];
+    [self insertItems: item atIndex: self.count count: 1];
 }
 
 - (void)insertItem: (const void *)item atIndex: (size_t)idx
 {
-	[self insertItems: item atIndex: idx count: 1];
+    [self insertItems: item atIndex: idx count: 1];
 }
 
 - (void)addItems: (const void *)items count: (size_t)count
 {
-	[self insertItems: items atIndex: self.count count: count];
+    [self insertItems: items atIndex: self.count count: count];
 }
 
 - (void)insertItems: (const void *)items
-	    atIndex: (size_t)idx
-	      count: (size_t)count
+            atIndex: (size_t)idx
+              count: (size_t)count
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (void)insertItems: (const void *)items atIndexes: (OFIndexSet *)indexes
 {
-	void *pool = objc_autoreleasePoolPush();
-	const OFRange *ranges = indexes.of_ranges.items;
-	size_t count = indexes.of_ranges.count;
-	size_t itemSize = self.itemSize;
+    void *pool = objc_autoreleasePoolPush();
+    const OFRange *ranges = indexes.of_ranges.items;
+    size_t count = indexes.of_ranges.count;
+    size_t itemSize = self.itemSize;
 
-	for (size_t i = 0; i < count; i++) {
-		[self insertItems: items
-			  atIndex: ranges[i].location
-			    count: ranges[i].length];
+    for (size_t i = 0; i < count; i++) {
+        [self insertItems: items
+                  atIndex: ranges[i].location
+                    count: ranges[i].length];
 
-		items = (char *)items + ranges[i].length * itemSize;
-	}
+        items = (char *)items + ranges[i].length * itemSize;
+    }
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)increaseCountBy: (size_t)count
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (void)removeItemAtIndex: (size_t)idx
 {
-	[self removeItemsInRange: OFMakeRange(idx, 1)];
+    [self removeItemsInRange: OFMakeRange(idx, 1)];
 }
 
 - (void)removeItemsInRange: (OFRange)range
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (void)removeItemsAtIndexes: (OFIndexSet *)indexes
 {
-	void *pool = objc_autoreleasePoolPush();
-	const OFRange *ranges = indexes.of_ranges.items;
-	size_t count = indexes.of_ranges.count;
+    void *pool = objc_autoreleasePoolPush();
+    const OFRange *ranges = indexes.of_ranges.items;
+    size_t count = indexes.of_ranges.count;
 
-	if (count == 0) {
-		objc_autoreleasePoolPop(pool);
-		return;
-	}
+    if (count == 0) {
+        objc_autoreleasePoolPop(pool);
+        return;
+    }
 
-	for (size_t i = count; i > 0; i--)
-		[self removeItemsInRange: ranges[i - 1]];
+    for (size_t i = count; i > 0; i--)
+        [self removeItemsInRange: ranges[i - 1]];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)removeLastItem
 {
-	size_t count = self.count;
+    size_t count = self.count;
 
-	if (count == 0)
-		return;
+    if (count == 0)
+        return;
 
-	[self removeItemsInRange: OFMakeRange(count - 1, 1)];
+    [self removeItemsInRange: OFMakeRange(count - 1, 1)];
 }
 
 - (void)removeAllItems
 {
-	[self removeItemsInRange: OFMakeRange(0, self.count)];
+    [self removeItemsInRange: OFMakeRange(0, self.count)];
 }
 
 - (id)copy
 {
-	return [[OFData alloc] initWithItems: self.mutableItems
-				       count: self.count
-				    itemSize: self.itemSize];
+    return [[OFData alloc] initWithItems: self.mutableItems
+                                   count: self.count
+                                itemSize: self.itemSize];
 }
 
 - (void)makeImmutable

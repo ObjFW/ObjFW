@@ -39,12 +39,12 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFModule: OFObject
 {
-	OFModuleHandle _handle;
+    OFModuleHandle _handle;
 #ifdef OF_WINDOWS
-	bool _freeWhenDone;
-	OF_RESERVE_IVARS(OFModule, 3)
+    bool _freeWhenDone;
+    OF_RESERVE_IVARS(OFModule, 3)
 #else
-	OF_RESERVE_IVARS(OFModule, 4)
+    OF_RESERVE_IVARS(OFModule, 4)
 #endif
 }
 
@@ -66,7 +66,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief Creates a new OFModule by loading the module with the specified path.
  *
  * @param path The path to the module file. If `nil` is specified, the main
- *	       module is returned.
+ *             module is returned.
  * @return An new, autoreleased OFModule
  * @throw OFLoadModuleFailedException The module could not be loaded
  */
@@ -74,10 +74,10 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated OFModule by loading the module with
- *	  the specified path.
+ *        the specified path.
  *
  * @param path The path to the module file. If `nil` is specified, the main
- *	       module is returned.
+ *             module is returned.
  * @return An initialized OFModule
  * @throw OFLoadModuleFailedException The module could not be loaded
  */

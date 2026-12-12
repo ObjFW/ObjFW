@@ -31,8 +31,8 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OFMethodSignature: OFObject
 {
-	char *_types;
-	OFMutableData *_typesPointers, *_offsets;
+    char *_types;
+    OFMutableData *_typesPointers, *_offsets;
 }
 
 /**
@@ -65,14 +65,14 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief Initializes an already allocated OFMethodSignature with the specified
- *	  ObjC types.
+ *        ObjC types.
  *
  * @param types The ObjC types of the method
  * @return An Initialized OFMethodSignature
  * @throw OFInvalidFormatException The type encoding is invalid
  */
 - (instancetype)initWithObjCTypes: (const char *)types
-    OF_DESIGNATED_INITIALIZER;
+  OF_DESIGNATED_INITIALIZER;
 
 /**
  * @brief Returns the ObjC type for the argument at the specified index.
@@ -84,7 +84,7 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief Returns the offset on the stack frame of the argument at the
- *	  specified index.
+ *        specified index.
  *
  * @note This is platform-dependent!
  *

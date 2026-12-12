@@ -35,23 +35,23 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief A class which represents an entry in an LHA archive.
  */
 @interface OFLHAArchiveEntry: OFObject <OFArchiveEntry, OFCopying,
-    OFMutableCopying>
+  OFMutableCopying>
 {
-	OFString *_fileName, *_Nullable _directoryName, *_compressionMethod;
-	unsigned long long _compressedSize, _uncompressedSize;
-	OFDate *_modificationDate;
-	uint8_t _headerLevel;
-	uint16_t _CRC16;
-	uint8_t _operatingSystemIdentifier;
-	OFString *_Nullable _fileComment;
-	OFNumber *_Nullable _POSIXPermissions, *_Nullable _ownerAccountID;
-	OFNumber *_Nullable _groupOwnerAccountID;
-	OFString *_Nullable _ownerAccountName;
-	OFString *_Nullable _groupOwnerAccountName;
-	OFMutableArray OF_GENERIC(OFData *) *_extensions;
-	OFNumber *_Nullable _MSDOSAttributes;
-	OFString *_Nullable _amigaComment;
-	OF_RESERVE_IVARS(OFLHAArchiveEntry, 2)
+    OFString *_fileName, *_Nullable _directoryName, *_compressionMethod;
+    unsigned long long _compressedSize, _uncompressedSize;
+    OFDate *_modificationDate;
+    uint8_t _headerLevel;
+    uint16_t _CRC16;
+    uint8_t _operatingSystemIdentifier;
+    OFString *_Nullable _fileComment;
+    OFNumber *_Nullable _POSIXPermissions, *_Nullable _ownerAccountID;
+    OFNumber *_Nullable _groupOwnerAccountID;
+    OFString *_Nullable _ownerAccountName;
+    OFString *_Nullable _groupOwnerAccountName;
+    OFMutableArray OF_GENERIC(OFData *) *_extensions;
+    OFNumber *_Nullable _MSDOSAttributes;
+    OFString *_Nullable _amigaComment;
+    OF_RESERVE_IVARS(OFLHAArchiveEntry, 2)
 }
 
 /**
@@ -81,13 +81,13 @@ OF_ASSUME_NONNULL_BEGIN
  * instead (see @ref OFFileAmigaProtectionMask).
  */
 @property OF_NULLABLE_PROPERTY (readonly, retain, nonatomic)
-    OFNumber *MSDOSAttributes;
+  OFNumber *MSDOSAttributes;
 
 /**
  * @brief The Amiga comment of the file.
  */
 @property OF_NULLABLE_PROPERTY (readonly, copy, nonatomic)
-    OFString *amigaComment;
+  OFString *amigaComment;
 
 /**
  * @brief The LHA extensions of the file.

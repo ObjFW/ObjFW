@@ -30,16 +30,16 @@ OF_ASSUME_NONNULL_BEGIN
  * @def OF_LOCALIZED
  *
  * @brief Returns the localized string for the specified ID with the specified
- *	  arguments inserted.
+ *        arguments inserted.
  *
  * @param ID The ID of the localized string to retrieve
  * @return The localized string with the specified arguments replaced
  * @throw OFInvalidFormatException The string (either the fallback or the
- *				   localized one) contains an invalid format
+ *                                 localized one) contains an invalid format
  */
-#define OF_LOCALIZED(ID, ...)						 \
-	[[OFLocale currentLocale] localizedStringForID: ID		 \
-					     fallback: __VA_ARGS__, nil]
+#define OF_LOCALIZED(ID, ...)                                         \
+    [[OFLocale currentLocale] localizedStringForID: ID                \
+                                          fallback: __VA_ARGS__, nil]
 
 @class OFMutableArray OF_GENERIC(ObjectType);
 @class OFDictionary OF_GENERIC(KeyType, ObjectType);
@@ -52,11 +52,11 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OFLocale: OFObject
 {
-	OFString *_Nullable _languageCode, *_Nullable _countryCode;
-	OFStringEncoding _encoding;
-	OFString *_decimalSeparator;
-	OFMutableArray OF_GENERIC(OFDictionary OF_GENERIC(OFString *, id) *)
-	    *_localizedStrings;
+    OFString *_Nullable _languageCode, *_Nullable _countryCode;
+    OFStringEncoding _encoding;
+    OFString *_decimalSeparator;
+    OFMutableArray OF_GENERIC(OFDictionary OF_GENERIC(OFString *, id) *)
+      *_localizedStrings;
 }
 
 #ifdef OF_HAVE_CLASS_PROPERTIES
@@ -100,7 +100,7 @@ OF_SUBCLASSING_RESTRICTED
  * @brief Returns the current OFLocale.
  *
  * @note If you don't use @ref OFApplication, you need to call this as early as
- *	 possible to initialize the locale!
+ *       possible to initialize the locale!
  *
  * @return The current OFLocale instance
  */
@@ -151,9 +151,9 @@ OF_SUBCLASSING_RESTRICTED
 + (void)addLocalizationDirectoryIRI: (OFIRI *)IRI;
 
 - (instancetype)init
-    OF_DEPRECATED(ObjFW, 1, 1,
-	"Manually creating an OFLocale is no longer necessary. "
-	"Use +[OFLocale currentLocale] instead.");
+  OF_DEPRECATED(ObjFW, 1, 1,
+    "Manually creating an OFLocale is no longer necessary. "
+    "Use +[OFLocale currentLocale] instead.");
 
 /**
  * @brief Adds a directory to scan for localizations.
@@ -164,54 +164,54 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief Returns the localized string for the specified ID, using the fallback
- *	  string if it cannot be looked up or is missing.
+ *        string if it cannot be looked up or is missing.
  *
  * @note This takes a variadic argument, terminated by `nil`, that consists of
- *	 pairs of variable names and variable values, which will be replaced
- *	 inside the localized string. For example, you can pass
- *	 `@"name", @"foo", nil`, causing `%[name]` to be replaced with `foo` in
- *	 the localized string. If the variable name does not start with `@`,
- *	 all control characters in the variable value will be replaced.
+ *       pairs of variable names and variable values, which will be replaced
+ *       inside the localized string. For example, you can pass
+ *       `@"name", @"foo", nil`, causing `%[name]` to be replaced with `foo` in
+ *       the localized string. If the variable name does not start with `@`,
+ *       all control characters in the variable value will be replaced.
  *
  * @note Generally, you want to use @ref OF_LOCALIZED instead, which also takes
- *	 care of the `nil` sentinel automatically.
+ *       care of the `nil` sentinel automatically.
  *
  * @param ID The ID for the localized string
  * @param fallback The fallback to use in case the localized string cannot be
- *		   looked up or is missing. This can also be an array and use
- *		   plural scripting, just like with the JSON localization files.
+ *                 looked up or is missing. This can also be an array and use
+ *                 plural scripting, just like with the JSON localization files.
  * @return The localized string
  */
 - (OFString *)localizedStringForID: (OFConstantString *)ID
-			  fallback: (id)fallback, ... OF_SENTINEL;
+                          fallback: (id)fallback, ... OF_SENTINEL;
 
 /**
  * @brief Returns the localized string for the specified ID, using the fallback
- *	  string if it cannot be looked up or is missing.
+ *        string if it cannot be looked up or is missing.
  *
  * @note This takes a variadic argument, terminated by `nil` and passed as
- *	 va_list, that consists of pairs of variable names and variable values,
- *	 which will be replaced inside the localized string. For example, you
- *	 can pass `@"name", @"foo", nil`, causing `%[name]` to be replaced with
- *	 `foo` in the localized string.
+ *       `va_list`, that consists of pairs of variable names and variable
+ *       values, which will be replaced inside the localized string. For
+ *       example, you can pass `@"name", @"foo", nil`, causing `%[name]` to be
+ *       replaced with `foo` in the localized string.
  *
  * @note Generally, you want to use @ref OF_LOCALIZED instead, which also takes
- *	 care of the `nil` sentinel automatically.
+ *       care of the `nil` sentinel automatically.
  *
  * @param ID The ID for the localized string
  * @param fallback The fallback to use in case the localized string cannot be
- *		   looked up or is missing. This can also be an array and use
- *		   plural scripting, just like with the JSON localization files.
+ *                 looked up or is missing. This can also be an array and use
+ *                 plural scripting, just like with the JSON localization files.
  * @param arguments A va_list of arguments, consisting of pairs of variable
- *		    names and values to replace in the localized string,
- *		    terminated with `nil`
+ *                  names and values to replace in the localized string,
+ *                  terminated with `nil`
  * @return The localized string
  * @throw OFInvalidFormatException The string (either the fallback or the
- *				   localized one) contains an invalid format
+ *                                 localized one) contains an invalid format
  */
 - (OFString *)localizedStringForID: (OFConstantString *)ID
-			  fallback: (id)fallback
-			 arguments: (va_list)arguments;
+                          fallback: (id)fallback
+                         arguments: (va_list)arguments;
 @end
 
 OF_ASSUME_NONNULL_END

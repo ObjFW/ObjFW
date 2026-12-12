@@ -40,18 +40,18 @@ typedef id _Nonnull (^OFDictionaryReplaceBlock)(id key, id object);
  * @brief An abstract class for storing and changing objects in a dictionary.
  *
  * @note Subclasses must implement @ref setObject:forKey:,
- *	 @ref removeObjectForKey: as well as all methods of @ref OFDictionary
- *	 that need to be implemented.
+ *       @ref removeObjectForKey: as well as all methods of @ref OFDictionary
+ *       that need to be implemented.
  */
 @interface OFMutableDictionary OF_GENERIC(KeyType, ObjectType):
-    OFDictionary OF_GENERIC(KeyType, ObjectType)
+  OFDictionary OF_GENERIC(KeyType, ObjectType)
 #if !defined(OF_HAVE_GENERICS) && !defined(DOXYGEN)
 # define KeyType id
 # define ObjectType id
 #endif
 /**
  * @brief Creates a new OFMutableDictionary with enough memory to hold the
- *	  specified number of objects.
+ *        specified number of objects.
  *
  * @param capacity The initial capacity for the OFMutableDictionary
  * @return A new autoreleased OFMutableDictionary
@@ -67,7 +67,7 @@ typedef id _Nonnull (^OFDictionaryReplaceBlock)(id key, id object);
 
 /**
  * @brief Initializes an already allocated OFMutableDictionary with enough
- *	  memory to hold the specified number of objects.
+ *        memory to hold the specified number of objects.
  *
  * @param capacity The initial capacity for the OFMutableDictionary
  * @return An initialized OFMutableDictionary
@@ -93,7 +93,7 @@ typedef id _Nonnull (^OFDictionaryReplaceBlock)(id key, id object);
  *
  * @param key The key to set
  * @param object The object to set the key to. If it is nil, this is equal to
- *		 calling @ref removeObjectForKey:.
+ *               calling @ref removeObjectForKey:.
  */
 - (void)setObject: (nullable ObjectType)object forKeyedSubscript: (KeyType)key;
 
@@ -115,7 +115,7 @@ typedef id _Nonnull (^OFDictionaryReplaceBlock)(id key, id object);
  * @param dictionary The dictionary whose entries should be added
  */
 - (void)addEntriesFromDictionary:
-    (OFDictionary OF_GENERIC(KeyType, ObjectType) *)dictionary;
+  (OFDictionary OF_GENERIC(KeyType, ObjectType) *)dictionary;
 
 #ifdef OF_HAVE_BLOCKS
 /**

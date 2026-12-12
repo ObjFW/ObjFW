@@ -23,7 +23,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 @interface OFKqueueKernelEventObserver: OFKernelEventObserver
 {
-	int _kernelQueue;
+    int _kernelQueue;
 }
 @end
 

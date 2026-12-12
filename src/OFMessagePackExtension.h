@@ -31,10 +31,10 @@ OF_ASSUME_NONNULL_BEGIN
  */
 OF_SUBCLASSING_RESTRICTED
 @interface OFMessagePackExtension: OFObject <OFMessagePackRepresentation,
-    OFCopying>
+  OFCopying>
 {
-	int8_t _type;
-	OFData *_data;
+    int8_t _type;
+    OFData *_data;
 }
 
 /**
@@ -49,7 +49,7 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief Creates a new OFMessagePackRepresentation with the specified type and
- *	  data.
+ *        data.
  *
  * @param type The MessagePack extension type
  * @param data The data for the extension
@@ -61,14 +61,14 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief Initializes an already allocated OFMessagePackRepresentation with the
- *	  specified type and data.
+ *        specified type and data.
  *
  * @param type The MessagePack extension type
  * @param data The data for the extension
  * @return An initialized OFMessagePackRepresentation
  */
 - (instancetype)initWithType: (int8_t)type
-			data: (OFData *)data OF_DESIGNATED_INITIALIZER;
+                        data: (OFData *)data OF_DESIGNATED_INITIALIZER;
 @end
 
 OF_ASSUME_NONNULL_END

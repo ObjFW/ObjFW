@@ -28,7 +28,7 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFMutableImage: OFImage
 {
-	OF_RESERVE_IVARS(OFMutableImage, 4)
+    OF_RESERVE_IVARS(OFMutableImage, 4)
 }
 
 /**
@@ -58,11 +58,11 @@ OF_ASSUME_NONNULL_BEGIN
  * @throw OFInvalidArgumentException The specified size is not integral
  */
 + (instancetype)imageWithSize: (OFSize)size
-		  pixelFormat: (OFPixelFormat)pixelFormat;
+                  pixelFormat: (OFPixelFormat)pixelFormat;
 
 /**
  * @brief Creates a new image with the specified size and pixel format in the
- *	  specified color space.
+ *        specified color space.
  *
  * @param size The size for the new image in pixels
  * @param pixelFormat The pixel format for the new image
@@ -71,12 +71,12 @@ OF_ASSUME_NONNULL_BEGIN
  * @throw OFInvalidArgumentException The specified size is not integral
  */
 + (instancetype)imageWithSize: (OFSize)size
-		  pixelFormat: (OFPixelFormat)pixelFormat
-		   colorSpace: (OFColorSpace *)colorSpace;
+                  pixelFormat: (OFPixelFormat)pixelFormat
+                   colorSpace: (OFColorSpace *)colorSpace;
 
 /**
  * @brief Initializes an already allocated image with the specified size and
- *	  pixel format.
+ *        pixel format.
  *
  * @param size The size for the new image in pixels
  * @param pixelFormat The pixel format for the new image
@@ -84,11 +84,11 @@ OF_ASSUME_NONNULL_BEGIN
  * @throw OFInvalidArgumentException The specified size is not integral
  */
 - (instancetype)initWithSize: (OFSize)size
-		 pixelFormat: (OFPixelFormat)pixelFormat;
+                 pixelFormat: (OFPixelFormat)pixelFormat;
 
 /**
  * @brief Initializes an already allocated image with the specified size and
- *	  pixel format in the specified color space.
+ *        pixel format in the specified color space.
  *
  * @param size The size for the new image in pixels
  * @param pixelFormat The pixel format for the new image
@@ -97,20 +97,20 @@ OF_ASSUME_NONNULL_BEGIN
  * @throw OFInvalidArgumentException The specified size is not integral
  */
 - (instancetype)initWithSize: (OFSize)size
-		 pixelFormat: (OFPixelFormat)pixelFormat
-		  colorSpace: (OFColorSpace *)colorSpace;
+                 pixelFormat: (OFPixelFormat)pixelFormat
+                  colorSpace: (OFColorSpace *)colorSpace;
 
 /**
  * @brief Sets the color at the specified point.
  *
  * @warning This method is expensive! You should use @ref pixels instead to get
- *	    a buffer and use that instead.
+ *          a buffer and use that instead.
  *
  * @param point The point whose color to set
  * @param color The color for the specified point
  * @throw OFOutOfRangeException The specified point is outside of the image's
- *				bounds or the specified color is outside the
- *				range supported by the image's format
+ *                              bounds or the specified color is outside the
+ *                              range supported by the image's format
  * @throw OFInvalidArgumentException The specified point is not integral
  */
 - (void)setColor: (OFColor *)color atPoint: (OFPoint)point;

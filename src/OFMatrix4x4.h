@@ -27,7 +27,7 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OFMatrix4x4: OFObject <OFCopying>
 {
-	OF_ALIGN(16) float _values[4][4];
+    OF_ALIGN(16) float _values[4][4];
 }
 
 #ifdef OF_HAVE_CLASS_PROPERTIES
@@ -63,11 +63,11 @@ OF_SUBCLASSING_RESTRICTED
  * @return An initialized OFMatrix4x4
  */
 - (instancetype)initWithValues: (const float [_Nonnull 4][4])values
-    OF_DESIGNATED_INITIALIZER;
+  OF_DESIGNATED_INITIALIZER;
 
 /**
  * @brief Multiplies the receiver with the specified matrix on the left side
- *	  and the receiver on the right side.
+ *        and the receiver on the right side.
  *
  * @param matrix The matrix to multiply the receiver with
  */
@@ -99,9 +99,9 @@ OF_SUBCLASSING_RESTRICTED
  * @brief Transforms the specified vectors in-place according to the matrix.
  *
  * @warning Please note that the vectors must be 16 byte aligned! This is
- *	    required to allow SIMD optimizations. Passing a pointer to vectors
- *	    that are not 16 byte aligned will crash if SIMD optimizations are
- *	    enabled.
+ *          required to allow SIMD optimizations. Passing a pointer to vectors
+ *          that are not 16 byte aligned will crash if SIMD optimizations are
+ *          enabled.
  *
  * @param vectors The vectors to transform
  * @param count The count of the specified vectors

@@ -186,7 +186,7 @@ extern const OFImageFormat *_Nonnull OFImageFormatQOIRef(void);
  *                                  specified format
  */
 + (OFMutableImage *)imageWithStream: (OFSeekableStream *)stream
-			imageFormat: (OFImageFormat)format;
+                        imageFormat: (OFImageFormat)format;
 
 /**
  * @brief Creates a new image with the specified pixels in the specified pixel

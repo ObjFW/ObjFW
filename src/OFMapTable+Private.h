@@ -24,12 +24,12 @@ OF_ASSUME_NONNULL_BEGIN
 OF_DIRECT_MEMBERS
 @interface OFMapTableEnumeratorWrapper: OFEnumerator
 {
-	OFMapTableEnumerator *_enumerator;
-	id _object;
+    OFMapTableEnumerator *_enumerator;
+    id _object;
 }
 
 - (instancetype)initWithEnumerator: (OFMapTableEnumerator *)enumerator
-			    object: (id)object;
+                            object: (id)object;
 @end
 
 OF_ASSUME_NONNULL_END

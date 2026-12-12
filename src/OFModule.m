@@ -42,94 +42,90 @@
 @implementation OFModule
 + (instancetype)moduleWithPath: (OFString *)path
 {
-	return objc_autoreleaseReturnValue([[self alloc] initWithPath: path]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithPath: path]);
 }
 
 + (OFString *)pathForPluginWithName: (OFString *)name
 {
 #if (defined(OF_MACOS) || defined(OF_IOS)) && defined(OF_HAVE_FILES)
-	OFString *path = [name stringByAppendingPathExtension: @"bundle"];
+    OFString *path = [name stringByAppendingPathExtension: @"bundle"];
 
-	if ([[OFFileManager defaultManager] directoryExistsAtPath: path])
+    if ([[OFFileManager defaultManager] directoryExistsAtPath: path])
 # if defined(OF_MACOS)
-		return [path stringByAppendingFormat: @"/Contents/MacOS/%@",
-						      name.lastPathComponent];
+        return [path stringByAppendingFormat: @"/Contents/MacOS/%@",
+          name.lastPathComponent];
 # elif defined(OF_IOS)
-		return [path stringByAppendingFormat: @"/%@",
-						      name.lastPathComponent];
+        return [path stringByAppendingFormat: @"/%@", name.lastPathComponent];
 # endif
 #endif
 
-	return [name stringByAppendingString: @PLUGIN_SUFFIX];
+    return [name stringByAppendingString: @PLUGIN_SUFFIX];
 }
 
 - (instancetype)initWithPath: (OFString *)path
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		void *pool = objc_autoreleasePoolPush();
+    @try {
+        void *pool = objc_autoreleasePoolPush();
 
 #ifndef OF_WINDOWS
-		_handle = dlopen(
-		    [path cStringWithEncoding: [OFLocale encoding]], RTLD_LAZY);
+        _handle =
+          dlopen([path cStringWithEncoding: [OFLocale encoding]], RTLD_LAZY);
 #else
-		if (path != nil) {
-			if ([OFSystemInfo isWindowsNT])
-				_handle = LoadLibraryW(path.UTF16String);
-			else
-				_handle = LoadLibraryA([path
-				    cStringWithEncoding: [OFLocale encoding]]);
+        if (path != nil) {
+            if ([OFSystemInfo isWindowsNT])
+                _handle = LoadLibraryW(path.UTF16String);
+            else
+                _handle = LoadLibraryA([path
+                  cStringWithEncoding: [OFLocale encoding]]);
 
-			_freeWhenDone = true;
-		} else
-			_handle = GetModuleHandle(NULL);
+            _freeWhenDone = true;
+        } else
+            _handle = GetModuleHandle(NULL);
 #endif
 
-		if (_handle == NULL) {
+        if (_handle == NULL) {
 #ifndef OF_WINDOWS
-			OFString *error = [OFString
-			    stringWithCString: dlerror()
-				     encoding: [OFLocale encoding]];
+            OFString *error = [OFString stringWithCString: dlerror()
+                                                 encoding: [OFLocale encoding]];
 #else
-			OFString *error = nil;
+            OFString *error = nil;
 #endif
-			@throw [OFLoadModuleFailedException
-			    exceptionWithPath: path
-					error: error];
-		}
+            @throw [OFLoadModuleFailedException exceptionWithPath: path
+                                                            error: error];
+        }
 
-		objc_autoreleasePoolPop(pool);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        objc_autoreleasePoolPop(pool);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void *)addressForSymbol: (OFString *)symbol
 {
 #ifndef OF_WINDOWS
-	return dlsym(_handle,
-	    [symbol cStringWithEncoding: [OFLocale encoding]]);
+    return dlsym(_handle, [symbol cStringWithEncoding: [OFLocale encoding]]);
 #else
-	return (void *)(uintptr_t)GetProcAddress(_handle,
-	    [symbol cStringWithEncoding: [OFLocale encoding]]);
+    return (void *)(uintptr_t)GetProcAddress(
+      _handle, [symbol cStringWithEncoding: [OFLocale encoding]]);
 #endif
 }
 
 - (void)dealloc
 {
-	if (_handle != NULL) {
+    if (_handle != NULL) {
 #ifndef OF_WINDOWS
-		dlclose(_handle);
+        dlclose(_handle);
 #else
-		if (_freeWhenDone)
-			FreeLibrary(_handle);
+        if (_freeWhenDone)
+            FreeLibrary(_handle);
 #endif
-	}
+    }
 
-	[super dealloc];
+    [super dealloc];
 }
 @end

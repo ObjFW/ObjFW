@@ -583,8 +583,7 @@ _OFIRIStandardizePath(OFIRI *IRI)
 + (instancetype)fileIRIWithPath: (OFString *)path isDirectory: (bool)isDirectory
 {
     return objc_autoreleaseReturnValue(
-      [[self alloc] initFileIRIWithPath: path
-                            isDirectory: isDirectory]);
+      [[self alloc] initFileIRIWithPath: path isDirectory: isDirectory]);
 }
 #endif
 
@@ -624,25 +623,25 @@ parseHostPort(OFIRI *self, const char *UTF8String, size_t length)
               (*iter < 'a' || *iter > 'f') && (*iter < 'A' || *iter > 'F'))
                 @throw [OFInvalidFormatException exception];
 
-        self->_percentEncodedHost = [[OFString alloc]
-          initWithUTF8String: UTF8String
-                      length: end - UTF8String + 1];
+        self->_percentEncodedHost =
+          [[OFString alloc] initWithUTF8String: UTF8String
+                                        length: end - UTF8String + 1];
 
         length -= (end - UTF8String) + 1;
         UTF8String = end + 1;
     } else {
         const char *colon = memchr(UTF8String, ':', length);
         if (colon != NULL) {
-            self->_percentEncodedHost = [[OFString alloc]
-              initWithUTF8String: UTF8String
-                          length: colon - UTF8String];
+            self->_percentEncodedHost =
+              [[OFString alloc] initWithUTF8String: UTF8String
+                                            length: colon - UTF8String];
 
             length -= colon - UTF8String;
             UTF8String = colon;
         } else {
-            self->_percentEncodedHost = [[OFString alloc]
-              initWithUTF8String: UTF8String
-                          length: length];
+            self->_percentEncodedHost =
+              [[OFString alloc] initWithUTF8String: UTF8String
+                                            length: length];
 
             UTF8String += length;
             length = 0;
@@ -1246,8 +1245,7 @@ merge(OFString *base, OFString *path)
         OFString *value = [[parts objectAtIndex: 1]
           stringByRemovingPercentEncoding];
 
-        [ret addObject: [OFPair pairWithFirstObject: name
-                                       secondObject: value]];
+        [ret addObject: [OFPair pairWithFirstObject: name secondObject: value]];
     }
 
     [ret makeImmutable];

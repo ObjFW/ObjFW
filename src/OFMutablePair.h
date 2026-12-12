@@ -27,26 +27,26 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief A class for storing a pair of two objects.
  */
 @interface OFMutablePair OF_GENERIC(FirstType, SecondType):
-    OFPair OF_GENERIC(FirstType, SecondType)
+  OFPair OF_GENERIC(FirstType, SecondType)
 #if !defined(OF_HAVE_GENERICS) && !defined(DOXYGEN)
 # define FirstType id
 # define SecondType id
 #endif
 {
-	OF_RESERVE_IVARS(OFMutablePair, 4)
+    OF_RESERVE_IVARS(OFMutablePair, 4)
 }
 
 /**
  * @brief The first object of the pair.
  */
 @property OF_NULLABLE_PROPERTY (readwrite, nonatomic, retain)
-    FirstType firstObject;
+  FirstType firstObject;
 
 /**
  * @brief The second object of the pair.
  */
 @property OF_NULLABLE_PROPERTY (readwrite, nonatomic, retain)
-    SecondType secondObject;
+  SecondType secondObject;
 
 /**
  * @brief Converts the mutable pair to an immutable pair.

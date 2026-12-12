@@ -25,10 +25,10 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @protocol OFMessagePackRepresentation OFMessagePackRepresentation.h
- *	     ObjFW/ObjFW.h
+ *           ObjFW/ObjFW.h
  *
  * @brief A protocol implemented by classes that support encoding to a
- *	  MessagePack representation.
+ *        MessagePack representation.
  */
 @protocol OFMessagePackRepresentation
 /**

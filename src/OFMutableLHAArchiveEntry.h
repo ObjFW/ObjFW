@@ -28,7 +28,7 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFMutableLHAArchiveEntry: OFLHAArchiveEntry <OFMutableArchiveEntry>
 {
-	OF_RESERVE_IVARS(OFMutableLHAArchiveEntry, 4)
+    OF_RESERVE_IVARS(OFMutableLHAArchiveEntry, 4)
 }
 
 /**
@@ -58,13 +58,13 @@ OF_ASSUME_NONNULL_BEGIN
  * instead (see @ref OFFileAmigaProtectionMask).
  */
 @property OF_NULLABLE_PROPERTY (readwrite, retain, nonatomic)
-    OFNumber *MSDOSAttributes;
+  OFNumber *MSDOSAttributes;
 
 /**
  * @brief The Amiga comment of the file.
  */
 @property OF_NULLABLE_PROPERTY (readwrite, copy, nonatomic)
-    OFString *amigaComment;
+  OFString *amigaComment;
 
 /**
  * @brief The LHA extensions of the file.
@@ -81,7 +81,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated OFMutableLHAArchiveEntry with the
- *	  specified file name.
+ *        specified file name.
  *
  * @param fileName The file name for the OFLHAArchiveEntry
  * @return An initialized OFLHAArchiveEntry
@@ -90,7 +90,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Converts the OFMutableLHAArchiveEntry to an immutable
- *	  OFLHAArchiveEntry.
+ *        OFLHAArchiveEntry.
  */
 - (void)makeImmutable;
 @end

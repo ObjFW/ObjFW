@@ -45,7 +45,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A boolean whether the lock could be locked
  *
  * @throw OFLockFailedException The lock could not be acquired for another
- *				reason than it already being held
+ *                              reason than it already being held
  */
 - (bool)tryLock;
 

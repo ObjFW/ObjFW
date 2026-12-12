@@ -24,8 +24,8 @@ OF_ASSUME_NONNULL_BEGIN
 
 @interface Property: OFObject
 {
-	OFString *_name, *_type;
-	OFArray OF_GENERIC(OFString *) *_attributes;
+    OFString *_name, *_type;
+    OFArray OF_GENERIC(OFString *) *_attributes;
 }
 
 + (instancetype)propertyWithString: (OFString *)string;

@@ -38,7 +38,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @protocol OFKernelEventObserverDelegate OFKernelEventObserver.h ObjFW/ObjFW.h
  *
  * @brief A protocol that needs to be implemented by delegates for
- *	  OFKernelEventObserver.
+ *        @ref OFKernelEventObserver.
  */
 @protocol OFKernelEventObserverDelegate <OFObject>
 @optional
@@ -46,13 +46,13 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief This callback is called when an object did get ready for reading.
  *
  * @note If the object is a subclass of @ref OFStream and
- *	 @ref OFStream#tryReadLine or @ref OFStream#tryReadUntilDelimiter:
- *	 has been called on the stream, this callback will not be called again
- *	 until new data has been received, even though there is still data in
- *	 the cache. The reason for this is to prevent spinning in a loop when
- *	 there is an incomplete string in the cache. Once the string has been
- *	 completed, the callback will be called again as long there is data in
- *	 the cache.
+ *       @ref OFStream#tryReadLine or @ref OFStream#tryReadUntilDelimiter: has
+ *       been called on the stream, this callback will not be called again
+ *       until new data has been received, even though there is still data in
+ *       the cache. The reason for this is to prevent spinning in a loop when
+ *       there is an incomplete string in the cache. Once the string has been
+ *       completed, the callback will be called again as long there is data in
+ *       the cache.
  *
  * @param object The object which did become ready for reading
  */
@@ -86,12 +86,12 @@ OF_ASSUME_NONNULL_BEGIN
  * @protocol OFReadyForReadingObserving OFKernelEventObserver.h ObjFW/ObjFW.h
  *
  * @brief This protocol is implemented by classes which can be observed for
- *	  readiness for reading by OFKernelEventObserver.
+ *        readiness for reading by OFKernelEventObserver.
  */
 @protocol OFReadyForReadingObserving <OFObject>
 /**
  * @brief The file descriptor for reading that should be checked by the
- *	  OFKernelEventObserver.
+ *        OFKernelEventObserver.
  */
 @property (readonly, nonatomic) int fileDescriptorForReading;
 @end
@@ -100,12 +100,12 @@ OF_ASSUME_NONNULL_BEGIN
  * @protocol OFReadyForWritingObserving OFKernelEventObserver.h ObjFW/ObjFW.h
  *
  * @brief This protocol is implemented by classes which can be observed for
- *	  readiness for writing by OFKernelEventObserver.
+ *        readiness for writing by OFKernelEventObserver.
  */
 @protocol OFReadyForWritingObserving <OFObject>
 /**
  * @brief The file descriptor for writing that should be checked by the
- *	  OFKernelEventObserver.
+ *        OFKernelEventObserver.
  */
 @property (readonly, nonatomic) int fileDescriptorForWriting;
 @end
@@ -114,12 +114,12 @@ OF_ASSUME_NONNULL_BEGIN
  * @protocol OFReadyForConnectingObserving OFKernelEventObserver.h ObjFW/ObjFW.h
  *
  * @brief This protocol is implemented by classes which can be observed for
- *	  readiness for connecting by OFKernelEventObserver.
+ *        readiness for connecting by OFKernelEventObserver.
  */
 @protocol OFReadyForConnectingObserving <OFObject>
 /**
  * @brief The file descriptor for connecting that should be checked by the
- *	  OFKernelEventObserver.
+ *        OFKernelEventObserver.
  */
 @property (readonly, nonatomic) int fileDescriptorForConnecting;
 @end
@@ -129,37 +129,37 @@ OF_ASSUME_NONNULL_BEGIN
  * @class OFKernelEventObserver OFKernelEventObserver.h ObjFW/ObjFW.h
  *
  * @brief A class that can observe multiple kernel events (e.g. streams being
- *	  ready to read) at once.
+ *        ready to read) at once.
  *
  * @note Currently, Win32 can only observe TCP and UDP sockets!
  */
 @interface OFKernelEventObserver: OFObject
 {
-	OFMutableSet OF_GENERIC(id <OFReadyForReadingObserving>) *_readObjects;
-	OFMutableSet OF_GENERIC(id <OFReadyForWritingObserving>) *_writeObjects;
-	OFMutableSet OF_GENERIC(id <OFReadyForConnectingObserving>)
-	    *_connectObjects;
-	id <OFKernelEventObserverDelegate> _Nullable _delegate;
+    OFMutableSet OF_GENERIC(id <OFReadyForReadingObserving>) *_readObjects;
+    OFMutableSet OF_GENERIC(id <OFReadyForWritingObserving>) *_writeObjects;
+    OFMutableSet OF_GENERIC(id <OFReadyForConnectingObserving>)
+      *_connectObjects;
+    id <OFKernelEventObserverDelegate> _Nullable _delegate;
 # if defined(OF_AMIGAOS)
-	struct Task *_waitingTask;
-	ULONG _cancelSignal;
+    struct Task *_waitingTask;
+    ULONG _cancelSignal;
 # elif defined(OF_HAVE_PIPE)
-	int _cancelFD[2];
+    int _cancelFD[2];
 # else
-	OFSocketHandle _cancelFD[2];
-	OFSocketAddress _cancelAddr;
+    OFSocketHandle _cancelFD[2];
+    OFSocketAddress _cancelAddr;
 # endif
 # ifdef OF_AMIGAOS
-	ULONG _execSignalMask;
+    ULONG _execSignalMask;
 # endif
-	OF_RESERVE_IVARS(OFKernelEventObserver, 3)
+    OF_RESERVE_IVARS(OFKernelEventObserver, 3)
 }
 
 /**
  * @brief The delegate for the OFKernelEventObserver.
  */
 @property OF_NULLABLE_PROPERTY (assign, nonatomic)
-    id <OFKernelEventObserverDelegate> delegate;
+  id <OFKernelEventObserverDelegate> delegate;
 
 # if defined(OF_AMIGAOS) || defined(DOXYGEN)
 /**
@@ -202,14 +202,14 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief Initializes the @ref OFKernelEventObserver.
  *
  * @note Subclasses must override this method, but it must not be called!
- *	 Instead, @ref init should be called.
+ *       Instead, @ref init should be called.
  *
  * @param runLoopMode This is used by @ref OFRunLoop if the kernel event
- *		      observer being created is for a run loop mode. This can
- *		      be used by subclasses of @ref OFKernelEventObserver to
- *		      integrate @ref OFRunLoop with a foreign run loop. If the
- *		      @ref OFKernelEventObserver is not being created by
- *		      @ref OFRunLoop, it is `nil`.
+ *                    observer being created is for a run loop mode. This can
+ *                    be used by subclasses of @ref OFKernelEventObserver to
+ *                    integrate @ref OFRunLoop with a foreign run loop. If the
+ *                    @ref OFKernelEventObserver is not being created by @ref
+ *                    OFRunLoop, it is `nil`.
  * @return An initialized @ref OFKernelEventObserver
  */
 - (instancetype)initWithRunLoopMode: (nullable OFRunLoopMode)runLoopMode;
@@ -225,7 +225,7 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * @param object The object to observe for reading
  * @throw OFObserveKernelEventsFailedException Adding the object for observing
- *					       failed
+ *                                             failed
  */
 - (void)addObjectForReading: (id <OFReadyForReadingObserving>)object;
 
@@ -237,7 +237,7 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * @param object The object to observe for writing
  * @throw OFObserveKernelEventsFailedException Adding the object for observing
- *					       failed
+ *                                             failed
  */
 - (void)addObjectForWriting: (id <OFReadyForWritingObserving>)object;
 
@@ -249,7 +249,7 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * @param object The object to observe for connecting
  * @throw OFObserveKernelEventsFailedException Adding the object for observing
- *					       failed
+ *                                             failed
  */
 - (void)addObjectForConnecting: (id <OFReadyForConnectingObserving>)object;
 
@@ -260,8 +260,8 @@ OF_ASSUME_NONNULL_BEGIN
  * for this is to prevent the removed object from still being observed.
  *
  * @param object The object to remove from observing for reading
- * @throw OFObserveKernelEventsFailedException Removing the object for observing
- *					       failed
+ * @throw OFObserveKernelEventsFailedException Removing the object for
+ *                                             observing failed
  */
 - (void)removeObjectForReading: (id <OFReadyForReadingObserving>)object;
 
@@ -273,7 +273,7 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * @param object The object to remove from observing for writing
  * @throw OFObserveKernelEventsFailedException Removing the object for observing
- *					       failed
+ *                                             failed
  */
 - (void)removeObjectForWriting: (id <OFReadyForWritingObserving>)object;
 
@@ -285,7 +285,7 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * @param object The object to remove from observing for connecting
  * @throw OFObserveKernelEventsFailedException Removing the object for observing
- *					       failed
+ *                                             failed
  */
 - (void)removeObjectForConnecting: (id <OFReadyForConnectingObserving>)object;
 
@@ -293,27 +293,27 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief Observes all objects and blocks until an event happens on an object.
  *
  * @throw OFObserveKernelEventsFailedException Observing for kernel events
- *					       failed
+ *                                             failed
  */
 - (void)observe;
 
 /**
  * @brief Observes all objects until an event happens on an object or the
- *	  timeout is reached.
+ *        timeout is reached.
  *
  * @param timeInterval The time to wait for an event, in seconds
  * @throw OFObserveKernelEventsFailedException Observing for kernel events
- *					       failed
+ *                                             failed
  */
 - (void)observeForTimeInterval: (OFTimeInterval)timeInterval;
 
 /**
  * @brief Observes all objects until an event happens on an object or the
- *	  specified date is reached.
+ *        specified date is reached.
  *
  * @param date The until which to observe
  * @throw OFObserveKernelEventsFailedException Observing for kernel events
- *					       failed
+ *                                             failed
  */
 - (void)observeUntilDate: (OFDate *)date;
 
@@ -327,9 +327,9 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief This method should be called by subclasses in @ref observeUntilDate:
- *	  as the first thing to handle all sockets that currently have data in
- *	  the read buffer and should return early if @ref processReadBuffers
- *	  returned true.
+ *        as the first thing to handle all sockets that currently have data in
+ *        the read buffer and should return early if @ref processReadBuffers
+ *        returned `true`.
  *
  * @note You should not call this manually!
  *

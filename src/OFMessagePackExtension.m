@@ -31,166 +31,164 @@
 
 + (instancetype)extensionWithType: (int8_t)type data: (OFData *)data
 {
-	return objc_autoreleaseReturnValue([[self alloc] initWithType: type
-								 data: data]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithType: type
+                                                             data: data]);
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)initWithType: (int8_t)type data: (OFData *)data
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		if (data == nil || data.itemSize != 1)
-			@throw [OFInvalidArgumentException exception];
+    @try {
+        if (data == nil || data.itemSize != 1)
+            @throw [OFInvalidArgumentException exception];
 
-		_type = type;
-		_data = [data copy];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        _type = type;
+        _data = [data copy];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_data);
+    objc_release(_data);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFData *)messagePackRepresentation
 {
-	OFMutableData *ret;
-	uint8_t prefix;
-	size_t count = _data.count;
+    size_t count = _data.count;
 
-	if (count == 1) {
-		ret = [OFMutableData dataWithCapacity: 3];
+    OFMutableData *ret;
+    uint8_t prefix;
+    if (count == 1) {
+        ret = [OFMutableData dataWithCapacity: 3];
 
-		prefix = 0xD4;
-		[ret addItem: &prefix];
+        prefix = 0xD4;
+        [ret addItem: &prefix];
 
-		[ret addItem: &_type];
-	} else if (count == 2) {
-		ret = [OFMutableData dataWithCapacity: 4];
+        [ret addItem: &_type];
+    } else if (count == 2) {
+        ret = [OFMutableData dataWithCapacity: 4];
 
-		prefix = 0xD5;
-		[ret addItem: &prefix];
+        prefix = 0xD5;
+        [ret addItem: &prefix];
 
-		[ret addItem: &_type];
-	} else if (count == 4) {
-		ret = [OFMutableData dataWithCapacity: 6];
+        [ret addItem: &_type];
+    } else if (count == 4) {
+        ret = [OFMutableData dataWithCapacity: 6];
 
-		prefix = 0xD6;
-		[ret addItem: &prefix];
+        prefix = 0xD6;
+        [ret addItem: &prefix];
 
-		[ret addItem: &_type];
-	} else if (count == 8) {
-		ret = [OFMutableData dataWithCapacity: 10];
+        [ret addItem: &_type];
+    } else if (count == 8) {
+        ret = [OFMutableData dataWithCapacity: 10];
 
-		prefix = 0xD7;
-		[ret addItem: &prefix];
+        prefix = 0xD7;
+        [ret addItem: &prefix];
 
-		[ret addItem: &_type];
-	} else if (count == 16) {
-		ret = [OFMutableData dataWithCapacity: 18];
+        [ret addItem: &_type];
+    } else if (count == 16) {
+        ret = [OFMutableData dataWithCapacity: 18];
 
-		prefix = 0xD8;
-		[ret addItem: &prefix];
+        prefix = 0xD8;
+        [ret addItem: &prefix];
 
-		[ret addItem: &_type];
-	} else if (count <= UINT8_MAX) {
-		uint8_t length;
+        [ret addItem: &_type];
+    } else if (count <= UINT8_MAX) {
+        uint8_t length;
 
-		ret = [OFMutableData dataWithCapacity: count + 3];
+        ret = [OFMutableData dataWithCapacity: count + 3];
 
-		prefix = 0xC7;
-		[ret addItem: &prefix];
+        prefix = 0xC7;
+        [ret addItem: &prefix];
 
-		length = (uint8_t)count;
-		[ret addItem: &length];
+        length = (uint8_t)count;
+        [ret addItem: &length];
 
-		[ret addItem: &_type];
-	} else if (count <= UINT16_MAX) {
-		uint16_t length;
+        [ret addItem: &_type];
+    } else if (count <= UINT16_MAX) {
+        uint16_t length;
 
-		ret = [OFMutableData dataWithCapacity: count + 4];
+        ret = [OFMutableData dataWithCapacity: count + 4];
 
-		prefix = 0xC8;
-		[ret addItem: &prefix];
+        prefix = 0xC8;
+        [ret addItem: &prefix];
 
-		length = OFToBigEndian16((uint16_t)count);
-		[ret addItems: &length count: 2];
+        length = OFToBigEndian16((uint16_t)count);
+        [ret addItems: &length count: 2];
 
-		[ret addItem: &_type];
-	} else if (count <= UINT32_MAX) {
-		uint32_t length;
+        [ret addItem: &_type];
+    } else if (count <= UINT32_MAX) {
+        uint32_t length;
 
-		ret = [OFMutableData dataWithCapacity: count + 6];
+        ret = [OFMutableData dataWithCapacity: count + 6];
 
-		prefix = 0xC9;
-		[ret addItem: &prefix];
+        prefix = 0xC9;
+        [ret addItem: &prefix];
 
-		length = OFToBigEndian32((uint32_t)count);
-		[ret addItems: &length count: 4];
+        length = OFToBigEndian32((uint32_t)count);
+        [ret addItems: &length count: 4];
 
-		[ret addItem: &_type];
-	} else
-		@throw [OFOutOfRangeException exception];
+        [ret addItem: &_type];
+    } else
+        @throw [OFOutOfRangeException exception];
 
-	[ret addItems: _data.items count: _data.count];
-	[ret makeImmutable];
+    [ret addItems: _data.items count: _data.count];
+    [ret makeImmutable];
 
-	return ret;
+    return ret;
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat: @"<OFMessagePackExtension: %d, %@>",
-					   _type, _data];
+    return [OFString stringWithFormat: @"<OFMessagePackExtension: %d, %@>",
+                                       _type, _data];
 }
 
 - (bool)isEqual: (id)object
 {
-	OFMessagePackExtension *extension;
+    if (object == self)
+        return true;
 
-	if (object == self)
-		return true;
+    if (![object isKindOfClass: [OFMessagePackExtension class]])
+        return false;
 
-	if (![object isKindOfClass: [OFMessagePackExtension class]])
-		return false;
+    OFMessagePackExtension *extension = object;
 
-	extension = object;
+    if (extension->_type != _type || ![extension->_data isEqual: _data])
+        return false;
 
-	if (extension->_type != _type || ![extension->_data isEqual: _data])
-		return false;
-
-	return true;
+    return true;
 }
 
 - (unsigned long)hash
 {
-	unsigned long hash;
+    unsigned long hash;
 
-	OFHashInit(&hash);
+    OFHashInit(&hash);
 
-	OFHashAddByte(&hash, (uint8_t)_type);
-	OFHashAddHash(&hash, _data.hash);
+    OFHashAddByte(&hash, (uint8_t)_type);
+    OFHashAddHash(&hash, _data.hash);
 
-	OFHashFinalize(&hash);
+    OFHashFinalize(&hash);
 
-	return hash;
+    return hash;
 }
 
 - (id)copy
 {
-	return objc_retain(self);
+    return objc_retain(self);
 }
 @end

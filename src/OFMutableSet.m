@@ -26,7 +26,7 @@
 #import "OFString.h"
 
 static struct {
-	Class isa;
+    Class isa;
 } placeholder;
 
 @interface OFPlaceholderMutableSet: OFMutableSet
@@ -41,47 +41,46 @@ static struct {
 #endif
 - (instancetype)init
 {
-	return (id)[[OFConcreteMutableSet alloc] init];
+    return (id)[[OFConcreteMutableSet alloc] init];
 }
 
 - (instancetype)initWithSet: (OFSet *)set
 {
-	return (id)[[OFConcreteMutableSet alloc] initWithSet: set];
+    return (id)[[OFConcreteMutableSet alloc] initWithSet: set];
 }
 
 - (instancetype)initWithArray: (OFArray *)array
 {
-	return (id)[[OFConcreteMutableSet alloc] initWithArray: array];
+    return (id)[[OFConcreteMutableSet alloc] initWithArray: array];
 }
 
 - (instancetype)initWithObjects: (id)firstObject, ...
 {
-	id ret;
-	va_list arguments;
+    va_list arguments;
 
-	va_start(arguments, firstObject);
-	ret = [[OFConcreteMutableSet alloc] initWithObject: firstObject
-						 arguments: arguments];
-	va_end(arguments);
+    va_start(arguments, firstObject);
+    id ret = [[OFConcreteMutableSet alloc] initWithObject: firstObject
+                                                arguments: arguments];
+    va_end(arguments);
 
-	return ret;
+    return ret;
 }
 
 - (instancetype)initWithObjects: (id const *)objects count: (size_t)count
 {
-	return (id)[[OFConcreteMutableSet alloc] initWithObjects: objects
-							   count: count];
+    return (id)[[OFConcreteMutableSet alloc] initWithObjects: objects
+                                                       count: count];
 }
 
 - (instancetype)initWithObject: (id)firstObject arguments: (va_list)arguments
 {
-	return (id)[[OFConcreteMutableSet alloc] initWithObject: firstObject
-						      arguments: arguments];
+    return (id)[[OFConcreteMutableSet alloc] initWithObject: firstObject
+                                                  arguments: arguments];
 }
 
 - (instancetype)initWithCapacity: (size_t)capacity
 {
-	return (id)[[OFConcreteMutableSet alloc] initWithCapacity: capacity];
+    return (id)[[OFConcreteMutableSet alloc] initWithCapacity: capacity];
 }
 #ifdef __clang__
 # pragma clang diagnostic pop
@@ -93,28 +92,27 @@ OF_SINGLETON_METHODS
 @implementation OFMutableSet
 + (void)initialize
 {
-	if (self == [OFMutableSet class])
-		object_setClass((id)&placeholder,
-		    [OFPlaceholderMutableSet class]);
+    if (self == [OFMutableSet class])
+        object_setClass((id)&placeholder, [OFPlaceholderMutableSet class]);
 }
 
 + (instancetype)alloc
 {
-	if (self == [OFMutableSet class])
-		return (id)&placeholder;
+    if (self == [OFMutableSet class])
+        return (id)&placeholder;
 
-	return [super alloc];
+    return [super alloc];
 }
 
 + (instancetype)setWithCapacity: (size_t)capacity
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithCapacity: capacity]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithCapacity: capacity]);
 }
 
 - (instancetype)init
 {
-	return [super init];
+    return [super init];
 }
 
 #ifdef __clang__
@@ -125,12 +123,12 @@ OF_SINGLETON_METHODS
 #endif
 - (instancetype)initWithObjects: (id const *)objects count: (size_t)count
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)initWithCapacity: (size_t)capacity
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 #ifdef __clang__
 # pragma clang diagnostic pop
@@ -138,66 +136,63 @@ OF_SINGLETON_METHODS
 
 - (id)copy
 {
-	return [[OFSet alloc] initWithSet: self];
+    return [[OFSet alloc] initWithSet: self];
 }
 
 - (void)addObject: (id)object
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (void)removeObject: (id)object
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (void)minusSet: (OFSet *)set
 {
-	for (id object in set)
-		[self removeObject: object];
+    for (id object in set)
+        [self removeObject: object];
 }
 
 - (void)intersectSet: (OFSet *)set
 {
-	void *pool = objc_autoreleasePoolPush();
-	size_t count = self.count;
-	id *cArray;
+    void *pool = objc_autoreleasePoolPush();
+    size_t count = self.count;
 
-	cArray = OFAllocMemory(count, sizeof(id));
-	@try {
-		size_t i;
+    id *cArray = OFAllocMemory(count, sizeof(id));
+    @try {
+        size_t i = 0;
+        for (id object in self) {
+            OFAssert(i < count);
+            cArray[i++] = object;
+        }
 
-		i = 0;
-		for (id object in self) {
-			OFAssert(i < count);
-			cArray[i++] = object;
-		}
+        for (i = 0; i < count; i++)
+            if (![set containsObject: cArray[i]])
+                  [self removeObject: cArray[i]];
+    } @finally {
+        OFFreeMemory(cArray);
+    }
 
-		for (i = 0; i < count; i++)
-			if (![set containsObject: cArray[i]])
-				[self removeObject: cArray[i]];
-	} @finally {
-		OFFreeMemory(cArray);
-	}
-
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)unionSet: (OFSet *)set
 {
-	for (id object in set)
-		[self addObject: object];
+    for (id object in set)
+        [self addObject: object];
 }
 
 - (void)removeAllObjects
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFSet *copy = objc_autorelease([self copy]);
+    void *pool = objc_autoreleasePoolPush();
+    OFSet *copy = objc_autorelease([self copy]);
 
-	for (id object in copy)
-		[self removeObject: object];
+    for (id object in copy)
+        [self removeObject: object];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)makeImmutable

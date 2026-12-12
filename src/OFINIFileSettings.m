@@ -92,8 +92,7 @@
     OFString *section, *key;
     [self of_getSection: &section andKey: &key forPath: path];
 
-    [[_INIFile sectionForName: section] setLongLongValue: longLong
-                       forKey: key];
+    [[_INIFile sectionForName: section] setLongLongValue: longLong forKey: key];
 
     objc_autoreleasePoolPop(pool);
 }

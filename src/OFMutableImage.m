@@ -32,124 +32,117 @@
 @dynamic colorSpace, dotsPerInch;
 
 + (instancetype)imageWithSize: (OFSize)size
-		  pixelFormat: (OFPixelFormat)pixelFormat
+                  pixelFormat: (OFPixelFormat)pixelFormat
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithSize: size
-			   pixelFormat: pixelFormat]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithSize: size
+                     pixelFormat: pixelFormat]);
 }
 
 + (instancetype)imageWithSize: (OFSize)size
-		  pixelFormat: (OFPixelFormat)pixelFormat
-		   colorSpace: (OFColorSpace *)colorSpace
+                  pixelFormat: (OFPixelFormat)pixelFormat
+                   colorSpace: (OFColorSpace *)colorSpace
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithSize: size
-			   pixelFormat: pixelFormat
-			    colorSpace: colorSpace]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithSize: size
+                                                      pixelFormat: pixelFormat
+                                                       colorSpace: colorSpace]);
 }
 
 - (instancetype)initWithSize: (OFSize)size
-		 pixelFormat: (OFPixelFormat)pixelFormat
+                 pixelFormat: (OFPixelFormat)pixelFormat
 {
-	return [self initWithSize: size
-		      pixelFormat: pixelFormat
-		       colorSpace: [OFColorSpace sRGBColorSpace]];
+    return [self initWithSize: size
+                  pixelFormat: pixelFormat
+                   colorSpace: [OFColorSpace sRGBColorSpace]];
 }
 
 - (instancetype)initWithSize: (OFSize)size
-		 pixelFormat: (OFPixelFormat)pixelFormat
-		  colorSpace: (OFColorSpace *)colorSpace
+                 pixelFormat: (OFPixelFormat)pixelFormat
+                  colorSpace: (OFColorSpace *)colorSpace
 {
-	self = [self of_init];
+    self = [self of_init];
 
-	@try {
-		unsigned int bitsPerPixel;
-		size_t width, height;
+    @try {
+        size_t width = size.width;
+        size_t height = size.height;
 
-		width = size.width;
-		height = size.height;
+        if (width != size.width || height != size.height || width == 0 ||
+          height == 0)
+            @throw [OFInvalidArgumentException exception];
 
-		if (width != size.width || height != size.height ||
-		    width == 0 || height == 0)
-			@throw [OFInvalidArgumentException exception];
+        if (SIZE_MAX / width < height)
+            @throw [OFOutOfRangeException exception];
 
-		if (SIZE_MAX / width < height)
-			@throw [OFOutOfRangeException exception];
+        _size = size;
+        _pixelFormat = pixelFormat;
+        _colorSpace = objc_retain(colorSpace);
 
-		_size = size;
-		_pixelFormat = pixelFormat;
-		_colorSpace = objc_retain(colorSpace);
+        unsigned int bitsPerPixel = self.bitsPerPixel;
+        if (bitsPerPixel % CHAR_BIT != 0)
+            @throw [OFInvalidArgumentException exception];
 
-		bitsPerPixel = self.bitsPerPixel;
-		if (bitsPerPixel % CHAR_BIT != 0)
-			@throw [OFInvalidArgumentException exception];
+        _pixels = OFAllocAlignedMemory(width * height, bitsPerPixel / CHAR_BIT,
+          OF_BIGGEST_ALIGNMENT);
+        OFFillMemory(_pixels, 0, width * height * (bitsPerPixel / CHAR_BIT));
+        _freeWhenDone = true;
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-		_pixels = OFAllocAlignedMemory(width * height,
-		    bitsPerPixel / CHAR_BIT, OF_BIGGEST_ALIGNMENT);
-		OFFillMemory(_pixels, 0,
-		    width * height * (bitsPerPixel / CHAR_BIT));
-		_freeWhenDone = true;
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
-
-	return self;
+    return self;
 }
 
 - (void *)mutablePixels
 {
-	return _pixels;
+    return _pixels;
 }
 
 - (void)setColorSpace: (OFColorSpace *)colorSpace
 {
-	OFColorSpace *old = _colorSpace;
-	_colorSpace = objc_retain(colorSpace);
-	objc_release(old);
+    OFColorSpace *old = _colorSpace;
+    _colorSpace = objc_retain(colorSpace);
+    objc_release(old);
 }
 
 - (void)setDotsPerInch: (OFSize)dotsPerInch
 {
-	if (dotsPerInch.width < 0 || dotsPerInch.height < 0)
-		@throw [OFInvalidArgumentException exception];
+    if (dotsPerInch.width < 0 || dotsPerInch.height < 0)
+        @throw [OFInvalidArgumentException exception];
 
-	_dotsPerInch = dotsPerInch;
+    _dotsPerInch = dotsPerInch;
 }
 
 - (void)setColor: (OFColor *)color atPoint: (OFPoint)point
 {
-	float red, green, blue, alpha;
+    if OF_UNLIKELY (point.x < 0 || point.y < 0 || point.x >= _size.width ||
+      point.y >= _size.height)
+        @throw [OFOutOfRangeException exception];
 
-	color = [color colorUsingColorSpace: _colorSpace];
+    if OF_UNLIKELY (point.x != (size_t)point.x || point.y != (size_t)point.y)
+        @throw [OFInvalidArgumentException exception];
 
-	if OF_UNLIKELY (point.x < 0 || point.y < 0 ||
-	    point.x >= _size.width || point.y >= _size.height)
-		@throw [OFOutOfRangeException exception];
+    color = [color colorUsingColorSpace: _colorSpace];
 
-	if OF_UNLIKELY (point.x != (size_t)point.x ||
-	    point.y != (size_t)point.y)
-		@throw [OFInvalidArgumentException exception];
+    float red, green, blue, alpha;
+    [color getRed: &red green: &green blue: &blue alpha: &alpha];
 
-	[color getRed: &red green: &green blue: &blue alpha: &alpha];
-
-	if OF_UNLIKELY (!_OFWritePixel(_pixels, _pixelFormat, point.x, point.y,
-	    _size.width, red, green, blue, alpha))
-		@throw [OFNotImplementedException exceptionWithSelector: _cmd
-								 object: self];
+    if OF_UNLIKELY (!_OFWritePixel(_pixels, _pixelFormat, point.x, point.y,
+      _size.width, red, green, blue, alpha))
+        @throw [OFNotImplementedException exceptionWithSelector: _cmd
+                                                         object: self];
 }
 
 - (id)copy
 {
-	return [[OFImage alloc] initWithPixels: _pixels
-				   pixelFormat: _pixelFormat
-					  size: _size
-				    colorSpace: _colorSpace];
+    return [[OFImage alloc] initWithPixels: _pixels
+                               pixelFormat: _pixelFormat
+                                      size: _size
+                                colorSpace: _colorSpace];
 }
 
 - (void)makeImmutable
 {
-	object_setClass(self, [OFImage class]);
+    object_setClass(self, [OFImage class]);
 }
 @end

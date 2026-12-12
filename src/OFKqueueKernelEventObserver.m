@@ -42,249 +42,243 @@
 @implementation OFKqueueKernelEventObserver
 - (instancetype)initWithRunLoopMode: (OFRunLoopMode)runLoopMode
 {
-	self = [super initWithRunLoopMode: runLoopMode];
+    self = [super initWithRunLoopMode: runLoopMode];
 
-	@try {
-		struct kevent event;
-
+    @try {
 #ifdef HAVE_KQUEUE1
-		if ((_kernelQueue = kqueue1(O_CLOEXEC)) == -1)
-			@throw [OFInitializationFailedException
-			    exceptionWithClass: self.class];
+        if ((_kernelQueue = kqueue1(O_CLOEXEC)) == -1)
+            @throw [OFInitializationFailedException
+              exceptionWithClass: self.class];
 #else
-		int flags;
+        if ((_kernelQueue = kqueue()) == -1)
+            @throw [OFInitializationFailedException
+              exceptionWithClass: self.class];
 
-		if ((_kernelQueue = kqueue()) == -1)
-			@throw [OFInitializationFailedException
-			    exceptionWithClass: self.class];
-
-		if ((flags = fcntl(_kernelQueue, F_GETFD, 0)) != -1)
-			fcntl(_kernelQueue, F_SETFD, flags | FD_CLOEXEC);
+        int flags;
+        if ((flags = fcntl(_kernelQueue, F_GETFD, 0)) != -1)
+            fcntl(_kernelQueue, F_SETFD, flags | FD_CLOEXEC);
 #endif
 
-		EV_SET(&event, _cancelFD[0], EVFILT_READ, EV_ADD, 0, 0, 0);
+        struct kevent event;
+        EV_SET(&event, _cancelFD[0], EVFILT_READ, EV_ADD, 0, 0, 0);
 
-		while (kevent(_kernelQueue, &event, 1, NULL, 0, NULL) != 0)
-			if (errno != EINTR)
-				@throw [OFInitializationFailedException
-				    exceptionWithClass: self.class];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        while (kevent(_kernelQueue, &event, 1, NULL, 0, NULL) != 0)
+            if (errno != EINTR)
+                @throw [OFInitializationFailedException
+                  exceptionWithClass: self.class];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	close(_kernelQueue);
+    close(_kernelQueue);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (void)addObjectForReading: (id <OFReadyForReadingObserving>)object
 {
-	struct kevent event = {
-		.ident = object.fileDescriptorForReading,
-		.filter = EVFILT_READ,
-		.flags = EV_ADD,
-		/*
-		 * Ugly hack required for NetBSD: NetBSD used `intptr_t` for
-		 * udata, but switched this to `void *` in NetBSD 10.
-		 */
-		.udata = (__typeof__(event.udata))object
-	};
+    struct kevent event = {
+        .ident = object.fileDescriptorForReading,
+        .filter = EVFILT_READ,
+        .flags = EV_ADD,
+        /*
+         * Ugly hack required for NetBSD: NetBSD used `intptr_t` for udata, but
+         * switched this to `void *` in NetBSD 10.
+         */
+        .udata = (__typeof__(event.udata))object
+    };
 
-	while (kevent(_kernelQueue, &event, 1, NULL, 0, NULL) != 0)
-		if (errno != EINTR)
-			@throw [OFObserveKernelEventsFailedException
-			    exceptionWithObserver: self
-					    errNo: errno];
+    while (kevent(_kernelQueue, &event, 1, NULL, 0, NULL) != 0)
+        if (errno != EINTR)
+            @throw [OFObserveKernelEventsFailedException
+              exceptionWithObserver: self
+                              errNo: errno];
 
-	[super addObjectForReading: object];
+    [super addObjectForReading: object];
 }
 
 - (void)addObjectForWriting: (id <OFReadyForWritingObserving>)object
 {
-	if (![_connectObjects containsObject: (id)object]) {
-		struct kevent event = {
-			.ident = object.fileDescriptorForWriting,
-			.filter = EVFILT_WRITE,
-			.flags = EV_ADD,
-			/*
-			 * Ugly hack required for NetBSD: NetBSD used `intptr_t`
-			 * for udata, but switched this to `void *` in NetBSD
-			 * 10.
-			 */
-			.udata = (__typeof__(event.udata))object
-		};
+    if (![_connectObjects containsObject: (id)object]) {
+        struct kevent event = {
+            .ident = object.fileDescriptorForWriting,
+            .filter = EVFILT_WRITE,
+            .flags = EV_ADD,
+            /*
+             * Ugly hack required for NetBSD: NetBSD used `intptr_t` for udata,
+             * but switched this to `void *` in NetBSD 10.
+             */
+            .udata = (__typeof__(event.udata))object
+        };
 
-		while (kevent(_kernelQueue, &event, 1, NULL, 0, NULL) != 0)
-			if (errno != EINTR)
-				@throw [OFObserveKernelEventsFailedException
-				    exceptionWithObserver: self
-						    errNo: errno];
-	}
+        while (kevent(_kernelQueue, &event, 1, NULL, 0, NULL) != 0)
+            if (errno != EINTR)
+                @throw [OFObserveKernelEventsFailedException
+                  exceptionWithObserver: self
+                                  errNo: errno];
+    }
 
-	[super addObjectForWriting: object];
+    [super addObjectForWriting: object];
 }
 
 - (void)addObjectForConnecting: (id <OFReadyForConnectingObserving>)object
 {
-	if (![_writeObjects containsObject: (id)object]) {
-		struct kevent event = {
-			.ident = object.fileDescriptorForConnecting,
-			.filter = EVFILT_WRITE,
-			.flags = EV_ADD,
-			/*
-			 * Ugly hack required for NetBSD: NetBSD used `intptr_t`
-			 * for udata, but switched this to `void *` in NetBSD
-			 * 10.
-			 */
-			.udata = (__typeof__(event.udata))object
-		};
+    if (![_writeObjects containsObject: (id)object]) {
+        struct kevent event = {
+            .ident = object.fileDescriptorForConnecting,
+            .filter = EVFILT_WRITE,
+            .flags = EV_ADD,
+            /*
+             * Ugly hack required for NetBSD: NetBSD used `intptr_t` for udata,
+             * but switched this to `void *` in NetBSD 10.
+             */
+            .udata = (__typeof__(event.udata))object
+        };
 
-		while (kevent(_kernelQueue, &event, 1, NULL, 0, NULL) != 0)
-			if (errno != EINTR)
-				@throw [OFObserveKernelEventsFailedException
-				    exceptionWithObserver: self
-						    errNo: errno];
-	}
+        while (kevent(_kernelQueue, &event, 1, NULL, 0, NULL) != 0)
+            if (errno != EINTR)
+                @throw [OFObserveKernelEventsFailedException
+                  exceptionWithObserver: self
+                                  errNo: errno];
+    }
 
-	[super addObjectForConnecting: object];
+    [super addObjectForConnecting: object];
 }
 
 - (void)removeObjectForReading: (id <OFReadyForReadingObserving>)object
 {
-	struct kevent event = {
-		.ident = object.fileDescriptorForReading,
-		.filter = EVFILT_READ,
-		.flags = EV_DELETE
-	};
+    struct kevent event = {
+        .ident = object.fileDescriptorForReading,
+        .filter = EVFILT_READ,
+        .flags = EV_DELETE
+    };
 
-	while (kevent(_kernelQueue, &event, 1, NULL, 0, NULL) != 0)
-		if (errno != EINTR)
-			@throw [OFObserveKernelEventsFailedException
-			    exceptionWithObserver: self
-					    errNo: errno];
+    while (kevent(_kernelQueue, &event, 1, NULL, 0, NULL) != 0)
+        if (errno != EINTR)
+            @throw [OFObserveKernelEventsFailedException
+              exceptionWithObserver: self
+                              errNo: errno];
 
-	[super removeObjectForReading: object];
+    [super removeObjectForReading: object];
 }
 
 - (void)removeObjectForWriting: (id <OFReadyForWritingObserving>)object
 {
-	if (![_connectObjects containsObject: (id)object]) {
-		struct kevent event = {
-			.ident = object.fileDescriptorForWriting,
-			.filter = EVFILT_WRITE,
-			.flags = EV_DELETE
-		};
+    if (![_connectObjects containsObject: (id)object]) {
+        struct kevent event = {
+            .ident = object.fileDescriptorForWriting,
+            .filter = EVFILT_WRITE,
+            .flags = EV_DELETE
+        };
 
-		while (kevent(_kernelQueue, &event, 1, NULL, 0, NULL) != 0)
-			if (errno != EINTR)
-				@throw [OFObserveKernelEventsFailedException
-				    exceptionWithObserver: self
-						    errNo: errno];
-	}
+        while (kevent(_kernelQueue, &event, 1, NULL, 0, NULL) != 0)
+            if (errno != EINTR)
+                @throw [OFObserveKernelEventsFailedException
+                  exceptionWithObserver: self
+                                  errNo: errno];
+    }
 
-	[super removeObjectForWriting: object];
+    [super removeObjectForWriting: object];
 }
 
 - (void)removeObjectForConnecting: (id <OFReadyForConnectingObserving>)object
 {
-	if (![_writeObjects containsObject: (id)object]) {
-		struct kevent event = {
-			.ident = object.fileDescriptorForConnecting,
-			.filter = EVFILT_WRITE,
-			.flags = EV_DELETE
-		};
+    if (![_writeObjects containsObject: (id)object]) {
+        struct kevent event = {
+            .ident = object.fileDescriptorForConnecting,
+            .filter = EVFILT_WRITE,
+            .flags = EV_DELETE
+        };
 
-		while (kevent(_kernelQueue, &event, 1, NULL, 0, NULL) != 0)
-			if (errno != EINTR)
-				@throw [OFObserveKernelEventsFailedException
-				    exceptionWithObserver: self
-						    errNo: errno];
-	}
+        while (kevent(_kernelQueue, &event, 1, NULL, 0, NULL) != 0)
+            if (errno != EINTR)
+                @throw [OFObserveKernelEventsFailedException
+                  exceptionWithObserver: self
+                                  errNo: errno];
+    }
 
-	[super removeObjectForConnecting: object];
+    [super removeObjectForConnecting: object];
 }
 
 - (void)observeForTimeInterval: (OFTimeInterval)timeInterval
 {
-	if ([self processReadBuffers])
-		return;
+    if ([self processReadBuffers])
+        return;
 
-	if (timeInterval < 0.0)
-		timeInterval = 0.0;
+    if (timeInterval < 0.0)
+        timeInterval = 0.0;
 
-	struct timespec timeout = {
-		.tv_sec = (time_t)floor(timeInterval),
-		.tv_nsec = (long)
-		    ((timeInterval - floor(timeInterval)) * 1000000000.0)
-	};
+    struct timespec timeout = {
+        .tv_sec = (time_t)floor(timeInterval),
+        .tv_nsec = (long)
+          ((timeInterval - floor(timeInterval)) * 1000000000.0)
+    };
 
-	int events;
-	struct kevent eventList[eventListSize];
-	while ((events = kevent(_kernelQueue, NULL, 0, eventList, eventListSize,
-	    (timeInterval != 64060588800.0 ? &timeout : NULL))) < 0)
-		if (errno != EINTR)
-			@throw [OFObserveKernelEventsFailedException
-			    exceptionWithObserver: self
-					    errNo: errno];
+    int events;
+    struct kevent eventList[eventListSize];
+    while ((events = kevent(_kernelQueue, NULL, 0, eventList, eventListSize,
+      (timeInterval != 64060588800.0 ? &timeout : NULL))) < 0)
+        if (errno != EINTR)
+            @throw [OFObserveKernelEventsFailedException
+              exceptionWithObserver: self
+                              errNo: errno];
 
-	void *pool = objc_autoreleasePoolPush();
+    void *pool = objc_autoreleasePoolPush();
 
-	/*
-	 * Retain all objects, as a handler might remove an object from the
-	 * event observer while we're still iterating.
-	 */
-	for (int i = 0; i < events; i++)
-		objc_retainAutorelease((id)eventList[i].udata);
+    /*
+     * Retain all objects, as a handler might remove an object from the event
+     * observer while we're still iterating.
+     */
+    for (int i = 0; i < events; i++)
+        objc_retainAutorelease((id)eventList[i].udata);
 
-	for (int i = 0; i < events; i++) {
-		if (eventList[i].flags & EV_ERROR)
-			@throw [OFObserveKernelEventsFailedException
-			    exceptionWithObserver: self
-					    errNo: (int)eventList[i].data];
+    for (int i = 0; i < events; i++) {
+        if (eventList[i].flags & EV_ERROR)
+            @throw [OFObserveKernelEventsFailedException
+              exceptionWithObserver: self
+                              errNo: (int)eventList[i].data];
 
-		if (eventList[i].ident == (uintptr_t)_cancelFD[0]) {
-			OFAssert(eventList[i].filter == EVFILT_READ);
-			char buffer;
-			OFEnsure(read(_cancelFD[0], &buffer, 1) == 1);
+        if (eventList[i].ident == (uintptr_t)_cancelFD[0]) {
+            OFAssert(eventList[i].filter == EVFILT_READ);
+            char buffer;
+            OFEnsure(read(_cancelFD[0], &buffer, 1) == 1);
 
-			continue;
-		}
+            continue;
+        }
 
-		void *pool2 = objc_autoreleasePoolPush();
+        void *pool2 = objc_autoreleasePoolPush();
 
-		id object = (id)eventList[i].udata;
-		switch (eventList[i].filter) {
-		case EVFILT_READ:
-			if ([_delegate respondsToSelector:
-			    @selector(objectIsReadyForReading:)])
-				[_delegate objectIsReadyForReading: object];
-			break;
-		case EVFILT_WRITE:
-			if ([_connectObjects containsObject: object]) {
-				if ([_delegate respondsToSelector:
-				    @selector(objectIsReadyForConnecting:)])
-					[_delegate objectIsReadyForConnecting:
-					    object];
-			} else {
-				if ([_delegate respondsToSelector:
-				    @selector(objectIsReadyForWriting:)])
-					[_delegate objectIsReadyForWriting:
-					    object];
-			}
-			break;
-		default:
-			OFAssert(0);
-		}
+        id object = (id)eventList[i].udata;
+        switch (eventList[i].filter) {
+        case EVFILT_READ:
+            if ([_delegate respondsToSelector:
+              @selector(objectIsReadyForReading:)])
+                [_delegate objectIsReadyForReading: object];
+            break;
+        case EVFILT_WRITE:
+            if ([_connectObjects containsObject: object]) {
+                if ([_delegate respondsToSelector:
+                  @selector(objectIsReadyForConnecting:)])
+                    [_delegate objectIsReadyForConnecting: object];
+            } else {
+                if ([_delegate respondsToSelector:
+                  @selector(objectIsReadyForWriting:)])
+                    [_delegate objectIsReadyForWriting: object];
+            }
+            break;
+            default:
+            OFAssert(0);
+        }
 
-		objc_autoreleasePoolPop(pool2);
-	}
+        objc_autoreleasePoolPop(pool2);
+    }
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 @end

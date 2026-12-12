@@ -25,166 +25,154 @@
 @implementation OFMutableIndexSet
 - (id)copy
 {
-	return [[OFIndexSet alloc] initWithIndexSet: self];
+    return [[OFIndexSet alloc] initWithIndexSet: self];
 }
 
 - (void)addIndex: (size_t)idx
 {
-	[self addIndexesInRange: OFMakeRange(idx, 1)];
+    [self addIndexesInRange: OFMakeRange(idx, 1)];
 }
 
 - (void)addIndexesInRange: (OFRange)range
 {
-	OFRange *ranges = _ranges.mutableItems;
-	size_t count = _ranges.count;
-	bool found = false;
+    if (range.length == 0)
+        return;
 
-	if (range.length == 0)
-		return;
+    OFRange *ranges = _ranges.mutableItems;
+    size_t count = _ranges.count;
+    bool found = false;
 
-	for (size_t i = 0; i < count; i++) {
-		OFRange unionRange = OFUnionRange(range, ranges[i]);
+    for (size_t i = 0; i < count; i++) {
+        OFRange unionRange = OFUnionRange(range, ranges[i]);
+        if (unionRange.location == OFNotFound)
+            continue;
 
-		if (unionRange.location == OFNotFound)
-			continue;
+        found = true;
 
-		found = true;
+        _count -= ranges[i].length;
+        ranges[i] = unionRange;
 
-		_count -= ranges[i].length;
-		ranges[i] = unionRange;
+        /* Check if we can merge with the previous one. */
+        if (i > 0) {
+            unionRange = OFUnionRange(unionRange, ranges[i - 1]);
 
-		/* Check if we can merge with the previous one. */
-		if (i > 0) {
-			unionRange = OFUnionRange(unionRange, ranges[i - 1]);
+            if (unionRange.location == OFNotFound)
+                continue;
 
-			if (unionRange.location == OFNotFound)
-				continue;
+            _count -= ranges[i - 1].length;
+            ranges[i - 1] = unionRange;
 
-			_count -= ranges[i - 1].length;
-			ranges[i - 1] = unionRange;
+            [_ranges removeItemAtIndex: i];
+            ranges = _ranges.mutableItems;
+            count--;
 
-			[_ranges removeItemAtIndex: i];
-			ranges = _ranges.mutableItems;
-			count--;
+            i--;
+        }
 
-			i--;
-		}
+        _count += unionRange.length;
+    }
 
-		_count += unionRange.length;
-	}
+    if (!found) {
+        for (size_t i = 0; i < count; i++) {
+            if (OFEndOfRange(range) < ranges[i].location) {
+                [_ranges insertItem: &range atIndex: i];
+                _count += range.length;
+                return;
+            }
+        }
 
-	if (!found) {
-		for (size_t i = 0; i < count; i++) {
-			if (OFEndOfRange(range) < ranges[i].location) {
-				[_ranges insertItem: &range atIndex: i];
-				_count += range.length;
-				return;
-			}
-		}
-
-		[_ranges addItem: &range];
-		_count += range.length;
-	}
+        [_ranges addItem: &range];
+        _count += range.length;
+    }
 }
 
 - (void)addIndexes: (OFIndexSet *)indexes
 {
-	const OFRange *ranges;
-	size_t count;
+    if (indexes == self)
+        return;
 
-	if (indexes == self)
-		return;
+    const OFRange *ranges = indexes->_ranges.items;
+    size_t count = indexes->_ranges.count;
 
-	ranges = indexes->_ranges.items;
-	count = indexes->_ranges.count;
-
-	for (size_t i = 0; i < count; i++)
-		[self addIndexesInRange: ranges[i]];
+    for (size_t i = 0; i < count; i++)
+        [self addIndexesInRange: ranges[i]];
 }
 
 - (void)removeIndex: (size_t)idx
 {
-	[self removeIndexesInRange: OFMakeRange(idx, 1)];
+    [self removeIndexesInRange: OFMakeRange(idx, 1)];
 }
 
 - (void)removeIndexesInRange: (OFRange)range
 {
-	OFRange *ranges = _ranges.mutableItems;
-	size_t count = _ranges.count;
+    if (range.length == 0)
+        return;
 
-	if (range.length == 0)
-		return;
+    OFRange *ranges = _ranges.mutableItems;
+    size_t count = _ranges.count;
 
-	for (size_t i = 0; i < count; i++) {
-		OFRange intersection;
-		size_t oldLength;
-		OFRange secondRange;
+    for (size_t i = 0; i < count; i++) {
+        if (ranges[i].location >= OFEndOfRange(range))
+            return;
 
-		if (ranges[i].location >= OFEndOfRange(range))
-			return;
+        OFRange intersection = OFIntersectionRange(range, ranges[i]);
+        if (intersection.location == OFNotFound)
+            continue;
 
-		intersection = OFIntersectionRange(range, ranges[i]);
+        /* Range is entirely within range to remove. */
+        if (OFEqualRanges(intersection, ranges[i])) {
+            _count -= ranges[i].length;
 
-		if (intersection.location == OFNotFound)
-			continue;
+            [_ranges removeItemAtIndex: i];
+            ranges = _ranges.mutableItems;
+            count--;
 
-		/* Range is entirely within range to remove. */
-		if (OFEqualRanges(intersection, ranges[i])) {
-			_count -= ranges[i].length;
+            i--;
+            continue;
+        }
 
-			[_ranges removeItemAtIndex: i];
-			ranges = _ranges.mutableItems;
-			count--;
+        _count -= intersection.length;
 
-			i--;
-			continue;
-		}
+        /* Current range starts at the intersection. */
+        if (intersection.location == ranges[i].location) {
+            ranges[i].length -= intersection.length;
+            ranges[i].location += intersection.length;
+            continue;
+        }
 
-		_count -= intersection.length;
+        /* Current range ends at the intersection. */
+        if (OFEndOfRange(intersection) == OFEndOfRange(ranges[i])) {
+            ranges[i].length -= intersection.length;
+            continue;
+        }
 
-		/* Current range starts at the intersection. */
-		if (intersection.location == ranges[i].location) {
-			ranges[i].length -= intersection.length;
-			ranges[i].location += intersection.length;
-			continue;
-		}
+        /* Range gets split into two. */
+        size_t oldLength = ranges[i].length;
+        ranges[i].length = intersection.location - ranges[i].location;
 
-		/* Current range ends at the intersection. */
-		if (OFEndOfRange(intersection) == OFEndOfRange(ranges[i])) {
-			ranges[i].length -= intersection.length;
-			continue;
-		}
+        OFRange secondRange = OFMakeRange(OFEndOfRange(intersection),
+          oldLength - ranges[i].length - intersection.length);
+        [_ranges insertItem: &secondRange atIndex: i + 1];
 
-		/* Range gets split into two. */
-		oldLength = ranges[i].length;
-		ranges[i].length = intersection.location - ranges[i].location;
-
-		secondRange = OFMakeRange(OFEndOfRange(intersection),
-		    oldLength - ranges[i].length - intersection.length);
-		[_ranges insertItem: &secondRange atIndex: i + 1];
-
-		return;
-	}
+        return;
+    }
 }
 
 - (void)removeIndexes: (OFIndexSet *)indexes
 {
-	const OFRange *ranges;
-	size_t count;
+    if (indexes == self)
+        [self removeAllIndexes];
 
-	if (indexes == self)
-		[self removeAllIndexes];
+    const OFRange *ranges = indexes->_ranges.items;
+    size_t count = indexes->_ranges.count;
 
-	ranges = indexes->_ranges.items;
-	count = indexes->_ranges.count;
-
-	for (size_t i = 0; i < count; i++)
-		[self removeIndexesInRange: ranges[i]];
+    for (size_t i = 0; i < count; i++)
+        [self removeIndexesInRange: ranges[i]];
 }
 
 - (void)removeAllIndexes
 {
-	[_ranges removeAllItems];
-	_count = 0;
+    [_ranges removeAllItems];
+    _count = 0;
 }
 @end

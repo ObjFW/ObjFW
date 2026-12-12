@@ -55,21 +55,21 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * @param UTF8String A UTF-8 encoded C string to append
  * @throw OFInvalidEncodingException The C string is not in not in the correct
- *				     encoding
+ *                                   encoding
  */
 - (void)appendUTF8String: (const char *)UTF8String;
 
 /**
  * @brief Appends a UTF-8 encoded C string with the specified length to the
- *	  OFMutableString.
+ *        OFMutableString.
  *
  * @param UTF8String A UTF-8 encoded C string to append
  * @param UTF8StringLength The length of the UTF-8 encoded C string
  * @throw OFInvalidEncodingException The C string is not in not in the correct
- *				     encoding
+ *                                   encoding
  */
 - (void)appendUTF8String: (const char *)UTF8String
-		  length: (size_t)UTF8StringLength;
+                  length: (size_t)UTF8StringLength;
 
 /**
  * @brief Appends a C string with the specified encoding to the OFMutableString.
@@ -77,24 +77,24 @@ OF_ASSUME_NONNULL_BEGIN
  * @param cString A C string to append
  * @param encoding The encoding of the C string
  * @throw OFInvalidEncodingException The C string is not in not in the correct
- *				     encoding
+ *                                   encoding
  */
 - (void)appendCString: (const char *)cString
-	     encoding: (OFStringEncoding)encoding;
+             encoding: (OFStringEncoding)encoding;
 
 /**
  * @brief Appends a C string with the specified encoding and length to the
- *	  OFMutableString.
+ *        OFMutableString.
  *
  * @param cString A C string to append
  * @param encoding The encoding of the C string
  * @param cStringLength The length of the UTF-8 encoded C string
  * @throw OFInvalidEncodingException The C string is not in not in the correct
- *				     encoding
+ *                                   encoding
  */
 - (void)appendCString: (const char *)cString
-	     encoding: (OFStringEncoding)encoding
-	       length: (size_t)cStringLength;
+             encoding: (OFStringEncoding)encoding
+               length: (size_t)cStringLength;
 
 /**
  * @brief Appends a formatted string to the OFMutableString.
@@ -105,8 +105,8 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * @param format A format string which generates the string to append
  * @throw OFInvalidFormatException The specified format is invalid
- * @throw OFInvalidEncodingException The resulting string is not in not in UTF-8
- *				     encoding
+ * @throw OFInvalidEncodingException The resulting string is not in not in
+ *                                   UTF-8 encoding
  */
 - (void)appendFormat: (OFConstantString *)format, ...;
 
@@ -137,8 +137,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief Capitalizes the string.
  *
  * @note This only considers spaces, tabs and newlines to be word delimiters!
- *	 Also note that this might change in the future to all word delimiters
- *	 specified by Unicode!
+ *       Also note that this might change in the future to all word delimiters
+ *       specified by Unicode!
  */
 - (void)capitalize;
 
@@ -164,7 +164,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @param replacement The string to the replace the characters with
  */
 - (void)replaceCharactersInRange: (OFRange)range
-		      withString: (OFString *)replacement;
+                      withString: (OFString *)replacement;
 
 /**
  * @brief Replaces all occurrences of a string with another string.
@@ -173,22 +173,22 @@ OF_ASSUME_NONNULL_BEGIN
  * @param replacement The string with which it should be replaced
  */
 - (void)replaceOccurrencesOfString: (OFString *)string
-			withString: (OFString *)replacement;
+                        withString: (OFString *)replacement;
 
 /**
  * @brief Replaces all occurrences of a string in the specified range with
- *	  another string.
+ *        another string.
  *
  * @param string The string to replace
  * @param replacement The string with which it should be replaced
- * @param options Options modifying search behavior
- *		  Possible values: None yet
+ * @param options Options modifying search behavior.
+ *                Possible values: None yet
  * @param range The range in which the string should be replaced
  */
 - (void)replaceOccurrencesOfString: (OFString *)string
-			withString: (OFString *)replacement
-			   options: (int)options
-			     range: (OFRange)range;
+                        withString: (OFString *)replacement
+                           options: (int)options
+                             range: (OFRange)range;
 
 /**
  * @brief Deletes all whitespaces at the beginning of the string.
@@ -207,7 +207,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Replaces all control characters in the string with a description of
- *	  the replaces control character.
+ *        the replaces control character.
  */
 - (void)replaceControlCharacters;
 
