@@ -32,89 +32,80 @@
 void
 OFPBKDF2(OFPBKDF2Parameters param)
 {
-	void *pool = objc_autoreleasePoolPush();
-	size_t blocks, digestSize = param.HMAC.digestSize;
-	OFSecureData *buffer = [OFSecureData
-		    dataWithCount: digestSize
-	    allowsSwappableMemory: param.allowsSwappableMemory];
-	OFSecureData *digest = [OFSecureData
-		    dataWithCount: digestSize
-	    allowsSwappableMemory: param.allowsSwappableMemory];
-	unsigned char *bufferItems = buffer.mutableItems;
-	unsigned char *digestItems = digest.mutableItems;
-	OFSecureData *extendedSalt;
-	unsigned char *extendedSaltItems;
+    if (param.HMAC == nil || param.iterations == 0 || param.salt == NULL ||
+      param.password == NULL || param.key == NULL || param.keyLength == 0)
+        @throw [OFInvalidArgumentException exception];
 
-	if (param.HMAC == nil || param.iterations == 0 || param.salt == NULL ||
-	    param.password == NULL || param.key == NULL || param.keyLength == 0)
-		@throw [OFInvalidArgumentException exception];
+    void *pool = objc_autoreleasePoolPush();
+    size_t digestSize = param.HMAC.digestSize;
+    OFSecureData *buffer = [OFSecureData
+              dataWithCount: digestSize
+      allowsSwappableMemory: param.allowsSwappableMemory];
+    OFSecureData *digest = [OFSecureData
+              dataWithCount: digestSize
+      allowsSwappableMemory: param.allowsSwappableMemory];
+    unsigned char *bufferItems = buffer.mutableItems;
+    unsigned char *digestItems = digest.mutableItems;
 
-	blocks = param.keyLength / digestSize;
-	if (param.keyLength % digestSize != 0)
-		blocks++;
+    size_t blocks = param.keyLength / digestSize;
+    if (param.keyLength % digestSize != 0)
+        blocks++;
 
-	if (param.saltLength > SIZE_MAX - 4 || blocks > UINT32_MAX)
-		@throw [OFOutOfRangeException exception];
+    if (param.saltLength > SIZE_MAX - 4 || blocks > UINT32_MAX)
+        @throw [OFOutOfRangeException exception];
 
-	extendedSalt = [OFSecureData
-		    dataWithCount: param.saltLength + 4
-	    allowsSwappableMemory: param.allowsSwappableMemory];
-	extendedSaltItems = extendedSalt.mutableItems;
+    OFSecureData *extendedSalt = [OFSecureData
+              dataWithCount: param.saltLength + 4
+      allowsSwappableMemory: param.allowsSwappableMemory];
+    unsigned char *extendedSaltItems = extendedSalt.mutableItems;
 
-	@try {
-		uint32_t i = OFToBigEndian32(1);
+    @try {
+        uint32_t i = OFToBigEndian32(1);
 
-		[param.HMAC setKey: param.password
-			    length: param.passwordLength];
+        [param.HMAC setKey: param.password length: param.passwordLength];
+        OFCopyMemory(extendedSaltItems, param.salt, param.saltLength);
 
-		OFCopyMemory(extendedSaltItems, param.salt, param.saltLength);
+        while (param.keyLength > 0) {
+            size_t length;
 
-		while (param.keyLength > 0) {
-			size_t length;
+            OFCopyMemory(extendedSaltItems + param.saltLength, &i, 4);
 
-			OFCopyMemory(extendedSaltItems + param.saltLength, &i,
-			    4);
+            [param.HMAC reset];
+            [param.HMAC updateWithBuffer: extendedSaltItems
+                                  length: param.saltLength + 4];
+            [param.HMAC calculate];
+            OFCopyMemory(bufferItems, param.HMAC.digest, digestSize);
+            OFCopyMemory(digestItems, param.HMAC.digest, digestSize);
 
-			[param.HMAC reset];
-			[param.HMAC updateWithBuffer: extendedSaltItems
-					      length: param.saltLength + 4];
-			[param.HMAC calculate];
-			OFCopyMemory(bufferItems, param.HMAC.digest,
-			    digestSize);
-			OFCopyMemory(digestItems, param.HMAC.digest,
-			    digestSize);
+            for (size_t j = 1; j < param.iterations; j++) {
+                [param.HMAC reset];
+                [param.HMAC updateWithBuffer: digestItems length: digestSize];
+                [param.HMAC calculate];
+                OFCopyMemory(digestItems, param.HMAC.digest, digestSize);
 
-			for (size_t j = 1; j < param.iterations; j++) {
-				[param.HMAC reset];
-				[param.HMAC updateWithBuffer: digestItems
-						      length: digestSize];
-				[param.HMAC calculate];
-				OFCopyMemory(digestItems, param.HMAC.digest,
-				    digestSize);
+                for (size_t k = 0; k < digestSize; k++)
+                    bufferItems[k] ^= digestItems[k];
+            }
 
-				for (size_t k = 0; k < digestSize; k++)
-					bufferItems[k] ^= digestItems[k];
-			}
+            length = digestSize;
+            if (length > param.keyLength)
+                length = param.keyLength;
 
-			length = digestSize;
-			if (length > param.keyLength)
-				length = param.keyLength;
+            OFCopyMemory(param.key, bufferItems, length);
+            param.key += length;
+            param.keyLength -= length;
 
-			OFCopyMemory(param.key, bufferItems, length);
-			param.key += length;
-			param.keyLength -= length;
+            i = OFToBigEndian32(OFFromBigEndian32(i) + 1);
+        }
+    } @catch (id e) {
+        [extendedSalt zero];
+        [buffer zero];
+        [digest zero];
 
-			i = OFToBigEndian32(OFFromBigEndian32(i) + 1);
-		}
-	} @catch (id e) {
-		[extendedSalt zero];
-		[buffer zero];
-		[digest zero];
+        @throw e;
+    } @finally {
+        [param.HMAC zero];
+    }
 
-		@throw e;
-	} @finally {
-		[param.HMAC zero];
-	}
-
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }

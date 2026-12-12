@@ -232,8 +232,7 @@ resizeForCount(OFMapTable *self, uint32_t count)
             if (j >= last) {
                 last = rotatedHash & (capacity - 1);
 
-                for (j = 0; j < last &&
-                  buckets[j] != NULL; j++);
+                for (j = 0; j < last && buckets[j] != NULL; j++);
             }
 
             if (j >= last)
@@ -274,8 +273,7 @@ setObject(OFMapTable *self, void *key, void *object, uint32_t hash)
             if (self->_buckets[i] == &tombstone)
                 continue;
 
-            if (self->_keyFunctions.equal(
-              self->_buckets[i]->key, key))
+            if (self->_keyFunctions.equal(self->_buckets[i]->key, key))
                 break;
         }
     }
@@ -389,8 +387,8 @@ setObject(OFMapTable *self, void *key, void *object, uint32_t hash)
     @try {
         for (uint32_t i = 0; i < _capacity; i++)
             if (_buckets[i] != NULL && _buckets[i] != &tombstone)
-                setObject(copy, _buckets[i]->key,
-                  _buckets[i]->object, _buckets[i]->hash);
+                setObject(copy, _buckets[i]->key, _buckets[i]->object,
+                  _buckets[i]->hash);
     } @catch (id e) {
         objc_release(copy);
         @throw e;

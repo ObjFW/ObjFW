@@ -338,7 +338,7 @@ sizeOfStruct(const char **type, size_t *length)
     size_t lengthCopy = *length;
     size_t alignment = alignmentOfStruct(&typeCopy, &lengthCopy);
 #if defined(OF_POWERPC) && defined(OF_MACOS)
-	bool first = true;
+    bool first = true;
 #endif
 
     OFAssert(*length > 0);

@@ -29,8 +29,8 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OFMXDNSResourceRecord: OFDNSResourceRecord
 {
-	uint16_t _preference;
-	OFString *_mailExchange;
+    uint16_t _preference;
+    OFString *_mailExchange;
 }
 
 /**
@@ -44,13 +44,13 @@ OF_SUBCLASSING_RESTRICTED
 @property (readonly, nonatomic) OFString *mailExchange;
 
 - (instancetype)initWithName: (OFString *)name
-		    DNSClass: (OFDNSClass)DNSClass
-		  recordType: (OFDNSRecordType)recordType
-			 TTL: (uint32_t)TTL OF_UNAVAILABLE;
+                    DNSClass: (OFDNSClass)DNSClass
+                  recordType: (OFDNSRecordType)recordType
+                         TTL: (uint32_t)TTL OF_UNAVAILABLE;
 
 /**
  * @brief Initializes an already allocated OFMXDNSResourceRecord with the
- *	  specified name, class, preference, mail exchange and time to live.
+ *        specified name, class, preference, mail exchange and time to live.
  *
  * @param name The name for the resource record
  * @param DNSClass The class code for the resource record
@@ -60,10 +60,10 @@ OF_SUBCLASSING_RESTRICTED
  * @return An initialized OFMXDNSResourceRecord
  */
 - (instancetype)initWithName: (OFString *)name
-		    DNSClass: (OFDNSClass)DNSClass
-		  preference: (uint16_t)preference
-		mailExchange: (OFString *)mailExchange
-			 TTL: (uint32_t)TTL OF_DESIGNATED_INITIALIZER;
+                    DNSClass: (OFDNSClass)DNSClass
+                  preference: (uint16_t)preference
+                mailExchange: (OFString *)mailExchange
+                         TTL: (uint32_t)TTL OF_DESIGNATED_INITIALIZER;
 @end
 
 OF_ASSUME_NONNULL_END

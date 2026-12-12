@@ -26,8 +26,8 @@ OF_ASSUME_NONNULL_BEGIN
 
 @interface OFPollKernelEventObserver: OFKernelEventObserver
 {
-	OFMutableData *_FDs;
-	OFMutableArray *_objects;
+    OFMutableData *_FDs;
+    OFMutableArray *_objects;
 }
 @end
 

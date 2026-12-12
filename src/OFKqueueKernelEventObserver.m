@@ -272,7 +272,7 @@
                     [_delegate objectIsReadyForWriting: object];
             }
             break;
-            default:
+        default:
             OFAssert(0);
         }
 

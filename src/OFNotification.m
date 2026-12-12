@@ -27,85 +27,84 @@
 @synthesize name = _name, object = _object, userInfo = _userInfo;
 
 + (instancetype)notificationWithName: (OFNotificationName)name
-			      object: (id)object
+                              object: (id)object
 {
-	return objc_autoreleaseReturnValue([[self alloc] initWithName: name
-							       object: object]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithName: name
+                                                           object: object]);
 }
 
 + (instancetype)notificationWithName: (OFNotificationName)name
-			      object: (id)object
-			    userInfo: (OFDictionary *)userInfo
+                              object: (id)object
+                            userInfo: (OFDictionary *)userInfo
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithName: name
-				object: object
-			      userInfo: userInfo]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithName: name
+                                                           object: object
+                                                         userInfo: userInfo]);
 }
 
 - (instancetype)initWithName: (OFNotificationName)name object: (id)object
 {
-	return [self initWithName: name object: object userInfo: nil];
+    return [self initWithName: name object: object userInfo: nil];
 }
 
 - (instancetype)initWithName: (OFNotificationName)name
-		      object: (id)object
-		    userInfo: (OFDictionary *)userInfo
+                      object: (id)object
+                    userInfo: (OFDictionary *)userInfo
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_name = [name copy];
-		_object = objc_retain(object);
-		_userInfo = [userInfo copy];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _name = [name copy];
+        _object = objc_retain(object);
+        _userInfo = [userInfo copy];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (void)dealloc
 {
-	objc_release(_name);
-	objc_release(_object);
-	objc_release(_userInfo);
+    objc_release(_name);
+    objc_release(_object);
+    objc_release(_userInfo);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (id)copy
 {
-	return objc_retain(self);
+    return objc_retain(self);
 }
 
 - (OFString *)description
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFString *object = [[_object description]
-	    stringByReplacingOccurrencesOfString: @"\n"
-				      withString: @"\n\t"];
-	OFString *userInfo = [_userInfo.description
-	    stringByReplacingOccurrencesOfString: @"\n"
-				      withString: @"\n\t"];
-	OFString *ret = [OFString stringWithFormat:
-	    @"<%@:\n"
-	    @"\tName = %@\n"
-	    @"\tObject = %@\n"
-	    @"\tUser info = %@\n"
-	    @">",
-	    self.class, _name, object, userInfo];
+    void *pool = objc_autoreleasePoolPush();
+    OFString *object = [[_object description]
+      stringByReplacingOccurrencesOfString: @"\n"
+                                withString: @"\n\t"];
+    OFString *userInfo = [_userInfo.description
+      stringByReplacingOccurrencesOfString: @"\n"
+                                withString: @"\n\t"];
+    OFString *ret = [OFString stringWithFormat:
+      @"<%@:\n"
+      @"\tName = %@\n"
+      @"\tObject = %@\n"
+      @"\tUser info = %@\n"
+      @">",
+      self.class, _name, object, userInfo];
 
-	objc_retain(ret);
+    objc_retain(ret);
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return objc_autoreleaseReturnValue(ret);
+    return objc_autoreleaseReturnValue(ret);
 }
 @end

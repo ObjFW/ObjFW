@@ -22,7 +22,7 @@
 #include "platform.h"
 
 #if !defined(OF_HAVE_THREADS) || \
-    (!defined(OF_HAVE_PTHREADS) && !defined(OF_WINDOWS) && !defined(OF_AMIGAOS))
+  (!defined(OF_HAVE_PTHREADS) && !defined(OF_WINDOWS) && !defined(OF_AMIGAOS))
 # error No threads available!
 #endif
 
@@ -40,16 +40,16 @@ typedef HANDLE OFPlainThread;
 # include <exec/tasks.h>
 # include <exec/semaphores.h>
 typedef struct {
-	struct Task *task;
+    struct Task *task;
 # if defined(OF_MORPHOS) && defined(OF_COMPILING_AMIGA_LIBRARY)
-	struct Library *ObjFWBase;
+    struct Library *ObjFWBase;
 # endif
-	void (*function)(id);
-	id object;
-	struct SignalSemaphore semaphore;
-	struct Task *joinTask;
-	unsigned char joinSigBit;
-	bool detached, done;
+    void (*function)(id);
+    id object;
+    struct SignalSemaphore semaphore;
+    struct Task *joinTask;
+    unsigned char joinSigBit;
+    bool detached, done;
 } *OFPlainThread;
 #endif
 
@@ -61,8 +61,8 @@ OF_ASSUME_NONNULL_BEGIN
 #endif
 
 typedef struct {
-	float priority;
-	size_t stackSize;
+    float priority;
+    size_t stackSize;
 } OFPlainThreadAttributes;
 
 /**
@@ -81,7 +81,7 @@ typedef void (*OFPlainThreadFunction)(id _Nullable object);
 static OF_INLINE OFPlainThread
 OFCurrentPlainThread(void)
 {
-	return pthread_self();
+    return pthread_self();
 }
 
 /**
@@ -93,7 +93,7 @@ OFCurrentPlainThread(void)
 static OF_INLINE bool
 OFPlainThreadIsCurrent(OFPlainThread thread)
 {
-	return pthread_equal(thread, pthread_self());
+    return pthread_equal(thread, pthread_self());
 }
 #elif defined(OF_WINDOWS) || defined(OF_AMIGAOS)
 extern OFPlainThread OFCurrentPlainThread(void);
@@ -125,8 +125,8 @@ extern int OFPlainThreadAttributesInit(OFPlainThreadAttributes *attr);
  * @return 0 on success, or an error number from `<errno.h>` on error
  */
 extern int OFPlainThreadNew(OFPlainThread *_Nonnull thread,
-    const char *_Nullable name, OFPlainThreadFunction function,
-    id _Nullable object, const OFPlainThreadAttributes *_Nullable attr);
+  const char *_Nullable name, OFPlainThreadFunction function,
+  id _Nullable object, const OFPlainThreadAttributes *_Nullable attr);
 
 /**
  * @brief Sets the name of the current thread.

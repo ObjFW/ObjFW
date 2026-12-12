@@ -26,36 +26,34 @@
 
 - (void)setFirstObject: (id)firstObject
 {
-	id old = _firstObject;
-	_firstObject = objc_retain(firstObject);
-	objc_release(old);
+    id old = _firstObject;
+    _firstObject = objc_retain(firstObject);
+    objc_release(old);
 }
 
 - (void)setSecondObject: (id)secondObject
 {
-	id old = _secondObject;
-	_secondObject = objc_retain(secondObject);
-	objc_release(old);
+    id old = _secondObject;
+    _secondObject = objc_retain(secondObject);
+    objc_release(old);
 }
 
 - (void)setThirdObject: (id)thirdObject
 {
-	id old = _thirdObject;
-	_thirdObject = objc_retain(thirdObject);
-	objc_release(old);
+    id old = _thirdObject;
+    _thirdObject = objc_retain(thirdObject);
+    objc_release(old);
 }
 
 - (id)copy
 {
-	OFMutableTriple *copy = [self mutableCopy];
-
-	[copy makeImmutable];
-
-	return copy;
+    OFMutableTriple *copy = [self mutableCopy];
+    [copy makeImmutable];
+    return copy;
 }
 
 - (void)makeImmutable
 {
-	object_setClass(self, [OFTriple class]);
+    object_setClass(self, [OFTriple class]);
 }
 @end

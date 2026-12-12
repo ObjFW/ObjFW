@@ -30,37 +30,35 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief An option which can be parsed by an @ref OFOptionsParser.
  */
 typedef struct {
-	/** The short version (e.g. `-v`) of the option or `\0` for none. */
-	OFUnichar shortOption;
+    /** The short version (e.g. `-v`) of the option or `\0` for none. */
+    OFUnichar shortOption;
 
-	/**
-	 * The long version (e.g. `--verbose`) of the option or `nil` for none.
-	 */
-	OFString *__unsafe_unretained _Nullable longOption;
+    /** The long version (e.g. `--verbose`) of the option or `nil` for none. */
+    OFString *__unsafe_unretained _Nullable longOption;
 
-	/**
-	 * Whether the option takes an argument.
-	 *
-	 * 0 means it takes no argument.@n
-	 * 1 means it takes a required argument.@n
-	 * -1 means it takes an optional argument.@n
-	 *
-	 * All other values are invalid and will throw an
-	 * @ref OFInvalidArgumentException.
-	 */
-	signed char hasArgument;
+    /**
+     * Whether the option takes an argument.
+     *
+     * 0 means it takes no argument.@n
+     * 1 means it takes a required argument.@n
+     * -1 means it takes an optional argument.@n
+     *
+     * All other values are invalid and will throw an
+     * @ref OFInvalidArgumentException.
+     */
+    signed char hasArgument;
 
-	/**
-	 * An optional pointer to a bool that is set to whether the option has
-	 * been specified.
-	 */
-	bool *_Nullable isSpecifiedPtr;
+    /**
+     * An optional pointer to a bool that is set to whether the option has been
+     * specified.
+     */
+    bool *_Nullable isSpecifiedPtr;
 
-	/**
-	 * An optional pointer to an `OFString *` that is set to the
-	 * argument specified for the option or `nil` for no argument.
-	 */
-	OFString *__autoreleasing _Nullable *_Nullable argumentPtr;
+    /**
+     * An optional pointer to an `OFString *` that is set to the argument
+     * specified for the option or `nil` for no argument.
+     */
+    OFString *__autoreleasing _Nullable *_Nullable argumentPtr;
 } OFOptionsParserOption;
 
 /**
@@ -71,13 +69,13 @@ typedef struct {
 OF_SUBCLASSING_RESTRICTED
 @interface OFOptionsParser: OFObject
 {
-	OFOptionsParserOption *_options;
-	OFMapTable *_longOptions;
-	OFArray OF_GENERIC(OFString *) *_arguments;
-	size_t _index, _subIndex;
-	OFUnichar _lastOption;
-	OFString *_Nullable _lastLongOption, *_Nullable _argument;
-	bool _done;
+    OFOptionsParserOption *_options;
+    OFMapTable *_longOptions;
+    OFArray OF_GENERIC(OFString *) *_arguments;
+    size_t _index, _subIndex;
+    OFUnichar _lastOption;
+    OFString *_Nullable _lastLongOption, *_Nullable _argument;
+    bool _done;
 }
 
 /**
@@ -92,7 +90,7 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief The long option for the last parsed option, or `nil` if the last
- *	  parsed option was not passed as a long option by the user.
+ *        parsed option was not passed as a long option by the user.
  *
  * In case @ref nextOption returned `?`, this contains the unknown long
  * option.@n
@@ -102,14 +100,14 @@ OF_SUBCLASSING_RESTRICTED
  * argument was specified even though the option takes no argument.
  *
  * @warning Unlike @ref lastOption, which returns the short option even if the
- *	    user specified a long option, this only returns the long option if
- *	    it was actually specified as a long option by the user.
+ *          user specified a long option, this only returns the long option if
+ *          it was actually specified as a long option by the user.
  */
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic) OFString *lastLongOption;
 
 /**
  * @brief The argument for the last parsed option, or `nil` if the last parsed
- *	  option takes no argument.
+ *        option takes no argument.
  */
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic) OFString *argument;
 
@@ -117,14 +115,14 @@ OF_SUBCLASSING_RESTRICTED
  * @brief The arguments following the last option.
  */
 @property (readonly, nonatomic)
-    OFArray OF_GENERIC(OFString *) *remainingArguments;
+  OFArray OF_GENERIC(OFString *) *remainingArguments;
 
 /**
  * @brief Creates a new OFOptionsParser which accepts the specified options.
  *
  * @param options An array of @ref OFOptionsParserOption specifying all
- *		  accepted options, terminated with an option whose short
- *		  option is `\0` and long option is `nil`.
+ *                accepted options, terminated with an option whose short
+ *                option is `\0` and long option is `nil`.
  *
  * @return A new, autoreleased OFOptionsParser
  */
@@ -134,11 +132,11 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief Initializes an already allocated OFOptionsParser so that it accepts
- *	  the specified options.
+ *        the specified options.
  *
  * @param options An array of @ref OFOptionsParserOption specifying all
- *		  accepted options, terminated with an option whose short
- *		  option is `\0` and long option is `nil`.
+ *                accepted options, terminated with an option whose short
+ *                option is `\0` and long option is `nil`.
  *
  * @return An initialized OFOptionsParser
  */
@@ -158,8 +156,8 @@ OF_SUBCLASSING_RESTRICTED
  * If all options have been parsed, `\0` is returned.
  *
  * @note You need to call @ref nextOption repeatedly until it returns `\0` to
- *	 make sure all options have been parsed, even if you only rely on the
- *	 optional pointers specified and don't do any parsing yourself.
+ *       make sure all options have been parsed, even if you only rely on the
+ *       optional pointers specified and don't do any parsing yourself.
  *
  * @return The next option
  */

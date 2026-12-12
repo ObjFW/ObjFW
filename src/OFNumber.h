@@ -44,7 +44,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief Provides a way to store a number in an object.
  */
 @interface OFNumber: OFValue <OFComparing, OFJSONRepresentation,
-    OFMessagePackRepresentation>
+  OFMessagePackRepresentation>
 /**
  * @brief The OFNumber as a `bool`.
  */
@@ -54,7 +54,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief The OFNumber as a `signed char`.
  *
  * @throw OFOutOfRangeException The value is too big or too small to fit into a
- *				`signed char`
+ *                              `signed char`
  */
 @property (readonly, nonatomic) signed char charValue;
 
@@ -62,7 +62,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief The OFNumber as a `short`.
  *
  * @throw OFOutOfRangeException The value is too big or too small to fit into a
- *				`short`
+ *                              `short`
  */
 @property (readonly, nonatomic) short shortValue;
 
@@ -70,7 +70,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief The OFNumber as an `int`.
  *
  * @throw OFOutOfRangeException The value is too big or too small to fit into an
- *				`int`
+ *                              `int`
  */
 @property (readonly, nonatomic) int intValue;
 
@@ -78,7 +78,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief The OFNumber as a `long`.
  *
  * @throw OFOutOfRangeException The value is too big or too small to fit into a
- *				`long`
+ *                              `long`
  */
 @property (readonly, nonatomic) long longValue;
 
@@ -86,7 +86,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief The OFNumber as a `long long`.
  *
  * @throw OFOutOfRangeException The value is too big or too small to fit into a
- *				`long long`
+ *                              `long long`
  */
 @property (readonly, nonatomic) long long longLongValue;
 
@@ -94,7 +94,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief The OFNumber as an `unsigned char`.
  *
  * @throw OFOutOfRangeException The value is too big or too small to fit into an
- *				`unsigned char`
+ *                              `unsigned char`
  */
 @property (readonly, nonatomic) unsigned char unsignedCharValue;
 
@@ -102,7 +102,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief The OFNumber as an `unsigned short`.
  *
  * @throw OFOutOfRangeException The value is too big or too small to fit into an
- *				`unsigned short`
+ *                              `unsigned short`
  */
 @property (readonly, nonatomic) unsigned short unsignedShortValue;
 
@@ -110,7 +110,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief The OFNumber as an `unsigned int`.
  *
  * @throw OFOutOfRangeException The value is too big or too small to fit into an
- *				`unsigned int`
+ *                              `unsigned int`
  */
 @property (readonly, nonatomic) unsigned int unsignedIntValue;
 
@@ -118,7 +118,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief The OFNumber as an `unsigned long`.
  *
  * @throw OFOutOfRangeException The value is too big or too small to fit into an
- *				`unsigned long`
+ *                              `unsigned long`
  */
 @property (readonly, nonatomic) unsigned long unsignedLongValue;
 
@@ -126,7 +126,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief The OFNumber as an `unsigned long long`.
  *
  * @throw OFOutOfRangeException The value is too big or too small to fit into an
- *				`unsigned long long`
+ *                              `unsigned long long`
  */
 @property (readonly, nonatomic) unsigned long long unsignedLongLongValue;
 
@@ -266,7 +266,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated OFNumber with the specified
- *	  `signed char`.
+ *        `signed char`.
  *
  * @param value The `signed char` value which the OFNumber should contain
  * @return An initialized OFNumber
@@ -299,7 +299,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated OFNumber with the specified
- *	  `long long`.
+ *        `long long`.
  *
  * @param value The `long long` value which the OFNumber should contain
  * @return An initialized OFNumber
@@ -308,7 +308,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated OFNumber with the specified
- *	  `unsigned char`.
+ *        `unsigned char`.
  *
  * @param value The `unsigned char` value which the OFNumber should contain
  * @return An initialized OFNumber
@@ -317,7 +317,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated OFNumber with the specified
- *	  `unsigned short`.
+ *        `unsigned short`.
  *
  * @param value The `unsigned short` value which the OFNumber should contain
  * @return An initialized OFNumber
@@ -326,7 +326,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated OFNumber with the specified
- *	  `unsigned int`.
+ *        `unsigned int`.
  *
  * @param value The `unsigned int` value which the OFNumber should contain
  * @return An initialized OFNumber
@@ -335,7 +335,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated OFNumber with the specified
- *	  `unsigned long`.
+ *        `unsigned long`.
  *
  * @param value The `unsigned long` value which the OFNumber should contain
  * @return An initialized OFNumber
@@ -344,7 +344,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated OFNumber with the specified
- *	  `unsigned long long`.
+ *        `unsigned long long`.
  *
  * @param value The `unsigned long long` value which the OFNumber should contain
  * @return An initialized OFNumber

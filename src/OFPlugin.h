@@ -22,7 +22,7 @@
 OF_ASSUME_NONNULL_BEGIN
 
 typedef OFModuleHandle OFPluginHandle
-    OF_DEPRECATED(ObjFW, 1, 3, "Use OFModuleHandle instead");
+  OF_DEPRECATED(ObjFW, 1, 3, "Use OFModuleHandle instead");
 
 /**
  * @class OFPlugin OFPlugin.h ObjFW/ObjFW.h
@@ -52,7 +52,7 @@ OF_DEPRECATED(ObjFW, 1, 3, "Use OFModule instead")
  * @brief Creates a new OFPlugin by loading the plugin with the specified path.
  *
  * @param path The path to the plugin file. If `nil` is specified, the main
- *	       binary is returned as a plugin.
+ *             binary is returned as a plugin.
  * @return An new, autoreleased OFPlugin
  * @throw OFLoadPluginFailedException The plugin could not be loaded
  */

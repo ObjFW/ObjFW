@@ -379,7 +379,7 @@ OF_SINGLETON_METHODS
         id new = block(object, idx);
         if (new != object)
             [self replaceObjectAtIndex: idx withObject: new];
-	}];
+    }];
 }
 #endif
 

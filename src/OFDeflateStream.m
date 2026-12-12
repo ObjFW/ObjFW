@@ -557,9 +557,7 @@ start:
 
                 if (extraBits > 0) {
                     if OF_UNLIKELY (!tryReadBits(self, &bits, extraBits)) {
-#define HSADEB huffmanStateAwaitDistanceExtraBits
-                        CTX.state = HSADEB;
-#undef HSADEB
+                        CTX.state = huffmanStateAwaitDistanceExtraBits;
                         CTX.extraBits = extraBits;
                         return bytesWritten;
                     }

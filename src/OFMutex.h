@@ -35,10 +35,10 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFMutex: OFObject <OFLocking>
 {
-	OFPlainMutex _mutex;
-	bool _initialized;
-	OFString *_Nullable _name;
-	OF_RESERVE_IVARS(OFMutex, 4)
+    OFPlainMutex _mutex;
+    bool _initialized;
+    OFString *_Nullable _name;
+    OF_RESERVE_IVARS(OFMutex, 4)
 }
 
 /**

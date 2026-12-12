@@ -36,28 +36,28 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief The parameters for @ref OFPBKDF2.
  */
 typedef struct {
-	/** @brief The HMAC to use to derive a key. */
-	__unsafe_unretained OFHMAC *HMAC;
-	/** @brief The number of iterations to perform. */
-	size_t iterations;
-	/** @brief The salt to derive a key with. */
-	const unsigned char *salt;
-	/** @brief The length of the salt. */
-	size_t saltLength;
-	/** @brief The password to derive a key from. */
-	const char *password;
-	/** @brief The length of the password. */
-	size_t passwordLength;
-	/** @brief The buffer to write the key to. */
-	unsigned char *key;
-	/**
-	 * @brief The desired length for the derived key.
-	 *
-	 * @ref key needs to have enough storage.
-	 */
-	size_t keyLength;
-	/** @brief Whether data may be stored in swappable memory. */
-	bool allowsSwappableMemory;
+    /** @brief The HMAC to use to derive a key. */
+    __unsafe_unretained OFHMAC *HMAC;
+    /** @brief The number of iterations to perform. */
+    size_t iterations;
+    /** @brief The salt to derive a key with. */
+    const unsigned char *salt;
+    /** @brief The length of the salt. */
+    size_t saltLength;
+    /** @brief The password to derive a key from. */
+    const char *password;
+    /** @brief The length of the password. */
+    size_t passwordLength;
+    /** @brief The buffer to write the key to. */
+    unsigned char *key;
+    /**
+     * @brief The desired length for the derived key.
+     *
+     * @ref key needs to have enough storage.
+     */
+    size_t keyLength;
+    /** @brief Whether data may be stored in swappable memory. */
+    bool allowsSwappableMemory;
 } OFPBKDF2Parameters;
 
 #ifdef __cplusplus
@@ -67,8 +67,8 @@ extern "C" {
  * @brief Derives a key from a password and a salt using PBKDF2.
  *
  * @note This will call @ref OFHMAC#reset on the `HMAC` first, making it
- *	 possible to reuse the `HMAC`, but also meaning all previous results
- *	 from the `HMAC` get invalidated if they have not been copied.
+ *       possible to reuse the `HMAC`, but also meaning all previous results
+ *       from the `HMAC` get invalidated if they have not been copied.
  *
  * @param parameters The parameters to use
  */

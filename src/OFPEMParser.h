@@ -36,8 +36,8 @@ OF_ASSUME_NONNULL_BEGIN
 extern "C" {
 #endif
 extern void OFParsePEM(OFStream *stream,
-    void (*callback)(OFString *, OFData *, void *ctx), void *ctx)
-    OF_VISIBILITY_HIDDEN;
+  void (*callback)(OFString *, OFData *, void *ctx), void *ctx)
+  OF_VISIBILITY_HIDDEN;
 #ifdef __cplusplus
 }
 #endif

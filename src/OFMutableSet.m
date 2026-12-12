@@ -170,7 +170,7 @@ OF_SINGLETON_METHODS
 
         for (i = 0; i < count; i++)
             if (![set containsObject: cArray[i]])
-                  [self removeObject: cArray[i]];
+                [self removeObject: cArray[i]];
     } @finally {
         OFFreeMemory(cArray);
     }

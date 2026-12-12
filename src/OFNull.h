@@ -30,7 +30,7 @@ OF_ASSUME_NONNULL_BEGIN
  */
 OF_SUBCLASSING_RESTRICTED
 @interface OFNull: OFObject <OFCopying, OFJSONRepresentation,
-    OFMessagePackRepresentation>
+  OFMessagePackRepresentation>
 /**
  * @brief Returns an OFNull singleton.
  *

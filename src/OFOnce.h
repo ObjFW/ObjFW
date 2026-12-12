@@ -44,10 +44,10 @@ extern "C" {
 #endif
 /**
  * @brief Executes the specified function exactly once in the application's
- *	  lifetime, even in a multi-threaded environment.
+ *        lifetime, even in a multi-threaded environment.
  *
  * @param control An OFOnceControl. This should be a static variable
- *		  preinitialized to `OFOnceControlInitValue`.
+ *                preinitialized to `OFOnceControlInitValue`.
  * @param function The function to execute once
  */
 extern void OFOnce(OFOnceControl *control, OFOnceFunction function);

@@ -41,81 +41,79 @@
 
 + (instancetype)entryWithFileName: (OFString *)fileName
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithFileName: fileName]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithFileName: fileName]);
 }
 
 - (instancetype)initWithFileName: (OFString *)fileName
 {
-	self = [self of_init];
+    self = [self of_init];
 
-	@try {
-		_fileName = [fileName copy];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _fileName = [fileName copy];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (id)copy
 {
-	OFMutableTarArchiveEntry *copy = [self mutableCopy];
-
-	[copy makeImmutable];
-
-	return copy;
+    OFMutableTarArchiveEntry *copy = [self mutableCopy];
+    [copy makeImmutable];
+    return copy;
 }
 
 - (void)setFileName: (OFString *)fileName
 {
-	OFString *old = _fileName;
-	_fileName = [fileName copy];
-	objc_release(old);
+    OFString *old = _fileName;
+    _fileName = [fileName copy];
+    objc_release(old);
 }
 
 - (void)setFileType: (OFArchiveEntryFileType)fileType
 {
-	_fileType = fileType;
+    _fileType = fileType;
 }
 
 - (void)setPOSIXPermissions: (OFNumber *)POSIXPermissions
 {
-	OFNumber *old = _POSIXPermissions;
-	_POSIXPermissions = objc_retain(POSIXPermissions);
-	objc_release(old);
+    OFNumber *old = _POSIXPermissions;
+    _POSIXPermissions = objc_retain(POSIXPermissions);
+    objc_release(old);
 }
 
 - (void)setOwnerAccountID: (OFNumber *)ownerAccountID
 {
-	OFNumber *old = _ownerAccountID;
-	_ownerAccountID = objc_retain(ownerAccountID);
-	objc_release(old);
+    OFNumber *old = _ownerAccountID;
+    _ownerAccountID = objc_retain(ownerAccountID);
+    objc_release(old);
 }
 
 - (void)setGroupOwnerAccountID: (OFNumber *)groupOwnerAccountID
 {
-	OFNumber *old = _groupOwnerAccountID;
-	_groupOwnerAccountID = objc_retain(groupOwnerAccountID);
-	objc_release(old);
+    OFNumber *old = _groupOwnerAccountID;
+    _groupOwnerAccountID = objc_retain(groupOwnerAccountID);
+    objc_release(old);
 }
 
 - (void)setCompressedSize: (unsigned long long)compressedSize
 {
-	_compressedSize = compressedSize;
+    _compressedSize = compressedSize;
 }
 
 - (void)setUncompressedSize: (unsigned long long)uncompressedSize
 {
-	_uncompressedSize = uncompressedSize;
+    _uncompressedSize = uncompressedSize;
 }
 
 - (void)setModificationDate: (OFDate *)modificationDate
 {
-	OFDate *old = _modificationDate;
-	_modificationDate = objc_retain(modificationDate);
-	objc_release(old);
+    OFDate *old = _modificationDate;
+    _modificationDate = objc_retain(modificationDate);
+    objc_release(old);
 }
 
 #if OF_GCC_VERSION >= 405
@@ -124,7 +122,7 @@
 #endif
 - (void)setType: (OFTarArchiveEntryType)type
 {
-	_fileType = type;
+    _fileType = type;
 }
 #if OF_GCC_VERSION >= 405
 # pragma GCC diagnostic pop
@@ -132,88 +130,88 @@
 
 - (void)setTargetFileName: (OFString *)targetFileName
 {
-	OFString *old = _targetFileName;
-	_targetFileName = [targetFileName copy];
-	objc_release(old);
+    OFString *old = _targetFileName;
+    _targetFileName = [targetFileName copy];
+    objc_release(old);
 }
 
 - (void)setOwnerAccountName: (OFString *)ownerAccountName
 {
-	OFString *old = _ownerAccountName;
-	_ownerAccountName = [ownerAccountName copy];
-	objc_release(old);
+    OFString *old = _ownerAccountName;
+    _ownerAccountName = [ownerAccountName copy];
+    objc_release(old);
 }
 
 - (void)setGroupOwnerAccountName: (OFString *)groupOwnerAccountName
 {
-	OFString *old = _groupOwnerAccountName;
-	_groupOwnerAccountName = [groupOwnerAccountName copy];
-	objc_release(old);
+    OFString *old = _groupOwnerAccountName;
+    _groupOwnerAccountName = [groupOwnerAccountName copy];
+    objc_release(old);
 }
 
 - (void)setDeviceMajor: (unsigned long)deviceMajor
 {
-	_deviceMajor = deviceMajor;
+    _deviceMajor = deviceMajor;
 }
 
 - (void)setDeviceMinor: (unsigned long)deviceMinor
 {
-	_deviceMinor = deviceMinor;
+    _deviceMinor = deviceMinor;
 }
 
 - (void)setExtendedHeader:
-    (OFDictionary OF_GENERIC(OFString *, OFData *) *)extendedHeader
+  (OFDictionary OF_GENERIC(OFString *, OFData *) *)extendedHeader
 {
-	OFMutableDictionary *old = _extendedHeader;
-	_extendedHeader = [extendedHeader mutableCopy];
-	objc_release(old);
+    OFMutableDictionary *old = _extendedHeader;
+    _extendedHeader = [extendedHeader mutableCopy];
+    objc_release(old);
 }
 
 - (void)setAmigaProtection: (OFNumber *)amigaProtection
 {
-	if (amigaProtection != nil) {
-		void *pool = objc_autoreleasePoolPush();
-		uint32_t tmp = OFToBigEndian32(
-		    (uint32_t)amigaProtection.unsignedLongValue);
-		OFData *data = [OFData dataWithItems: &tmp count: sizeof(tmp)];
+    if (amigaProtection != nil) {
+        void *pool = objc_autoreleasePoolPush();
 
-		if (_extendedHeader == nil)
-			_extendedHeader = [[OFMutableDictionary alloc] init];
+        uint32_t tmp =
+          OFToBigEndian32((uint32_t)amigaProtection.unsignedLongValue);
+        OFData *data = [OFData dataWithItems: &tmp count: sizeof(tmp)];
 
-		[_extendedHeader setObject: data
-				    forKey: @"SCHILY.xattr.user.amiga.mode"];
+        if (_extendedHeader == nil)
+            _extendedHeader = [[OFMutableDictionary alloc] init];
 
-		objc_autoreleasePoolPop(pool);
-	} else
-		[_extendedHeader removeObjectForKey:
-		    @"SCHILY.xattr.user.amiga.mode"];
+        [_extendedHeader setObject: data
+                            forKey: @"SCHILY.xattr.user.amiga.mode"];
+
+        objc_autoreleasePoolPop(pool);
+    } else
+        [_extendedHeader removeObjectForKey: @"SCHILY.xattr.user.amiga.mode"];
 }
 
 - (void)setAmigaComment: (OFString *)amigaComment
 {
-	if (amigaComment != nil) {
-		void *pool = objc_autoreleasePoolPush();
-		const char *cString = [amigaComment
-		    cStringWithEncoding: OFStringEncodingISO8859_1];
-		size_t length = [amigaComment
-		    cStringLengthWithEncoding: OFStringEncodingISO8859_1];
-		OFData *data = [OFData dataWithItems: cString
-					       count: length + 1];
+    if (amigaComment != nil) {
+        void *pool = objc_autoreleasePoolPush();
 
-		if (_extendedHeader == nil)
-			_extendedHeader = [[OFMutableDictionary alloc] init];
+        const char *cString =
+          [amigaComment cStringWithEncoding: OFStringEncodingISO8859_1];
+        size_t length =
+          [amigaComment cStringLengthWithEncoding: OFStringEncodingISO8859_1];
+        OFData *data = [OFData dataWithItems: cString count: length + 1];
 
-		[_extendedHeader setObject: data
-				    forKey: @"SCHILY.xattr.user.amiga.comment"];
+        if (_extendedHeader == nil)
+            _extendedHeader = [[OFMutableDictionary alloc] init];
 
-		objc_autoreleasePoolPop(pool);
-	} else
-		[_extendedHeader removeObjectForKey:
-		    @"SCHILY.xattr.user.amiga.comment"];
+        [_extendedHeader setObject: data
+                            forKey: @"SCHILY.xattr.user.amiga.comment"];
+
+        objc_autoreleasePoolPop(pool);
+    } else
+        [_extendedHeader removeObjectForKey:
+          @"SCHILY.xattr.user.amiga.comment"];
 }
 
 - (void)makeImmutable
 {
-	object_setClass(self, [OFTarArchiveEntry class]);
+    object_setClass(self, [OFTarArchiveEntry class]);
 }
 @end

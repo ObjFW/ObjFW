@@ -43,183 +43,179 @@
 
 + (instancetype)entryWithFileName: (OFString *)fileName
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithFileName: fileName]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithFileName: fileName]);
 }
 
 - (instancetype)initWithFileName: (OFString *)fileName
 {
-	self = [self of_init];
+    self = [self of_init];
 
-	@try {
-		void *pool = objc_autoreleasePoolPush();
+    @try {
+        void *pool = objc_autoreleasePoolPush();
 
-		if (fileName.UTF8StringLength > UINT16_MAX)
-			@throw [OFOutOfRangeException exception];
+        if (fileName.UTF8StringLength > UINT16_MAX)
+            @throw [OFOutOfRangeException exception];
 
-		_fileName = [fileName copy];
-		_generalPurposeBitFlag = (1u << 11);
-		_usesZIP64 = true;
+        _fileName = [fileName copy];
+        _generalPurposeBitFlag = (1u << 11);
+        _usesZIP64 = true;
 
-		objc_autoreleasePoolPop(pool);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        objc_autoreleasePoolPop(pool);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (id)copy
 {
-	OFMutableZIPArchiveEntry *copy = [self mutableCopy];
-	[copy makeImmutable];
-	return copy;
+    OFMutableZIPArchiveEntry *copy = [self mutableCopy];
+    [copy makeImmutable];
+    return copy;
 }
 
 - (void)setFileName: (OFString *)fileName
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFStringEncoding encoding = (_generalPurposeBitFlag & (1u << 11)
-	    ? OFStringEncodingUTF8 : OFStringEncodingCodepage437);
+    void *pool = objc_autoreleasePoolPush();
+    OFStringEncoding encoding = (_generalPurposeBitFlag & (1u << 11)
+      ? OFStringEncodingUTF8 : OFStringEncodingCodepage437);
 
-	if ([fileName cStringLengthWithEncoding: encoding] > UINT16_MAX)
-		@throw [OFOutOfRangeException exception];
+    if ([fileName cStringLengthWithEncoding: encoding] > UINT16_MAX)
+        @throw [OFOutOfRangeException exception];
 
-	OFString *old = _fileName;
-	_fileName = [fileName copy];
-	objc_release(old);
+    OFString *old = _fileName;
+    _fileName = [fileName copy];
+    objc_release(old);
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)setFileType: (OFArchiveEntryFileType)fileType
 {
-	switch (fileType) {
-	case OFArchiveEntryFileTypeDirectory:
-		if (![_fileName hasSuffix: @"/"]) {
-			void *pool = objc_autoreleasePoolPush();
-			self.fileName =
-			    [self.fileName stringByAppendingString: @"/"];
-			objc_autoreleasePoolPop(pool);
-		}
-		break;
-	case OFArchiveEntryFileTypeRegular:
-		if ([_fileName hasSuffix: @"/"]) {
-			void *pool = objc_autoreleasePoolPush();
-			OFString *fileName = self.fileName;
-			fileName =
-			    [fileName substringToIndex: fileName.length - 1];
-			self.fileName = fileName;
-			objc_autoreleasePoolPop(pool);
-		}
-		break;
-	default:
-		@throw [OFInvalidArgumentException exception];
-	}
+    switch (fileType) {
+    case OFArchiveEntryFileTypeDirectory:
+        if (![_fileName hasSuffix: @"/"]) {
+            void *pool = objc_autoreleasePoolPush();
+            self.fileName = [self.fileName stringByAppendingString: @"/"];
+            objc_autoreleasePoolPop(pool);
+        }
+        break;
+    case OFArchiveEntryFileTypeRegular:
+        if ([_fileName hasSuffix: @"/"]) {
+            void *pool = objc_autoreleasePoolPush();
+            OFString *fileName = self.fileName;
+            self.fileName = [fileName substringToIndex: fileName.length - 1];
+            objc_autoreleasePoolPop(pool);
+        }
+        break;
+    default:
+        @throw [OFInvalidArgumentException exception];
+    }
 }
 
 - (void)setFileComment: (OFString *)fileComment
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFStringEncoding encoding = (_generalPurposeBitFlag & (1u << 11)
-	    ? OFStringEncodingUTF8 : OFStringEncodingCodepage437);
+    void *pool = objc_autoreleasePoolPush();
+    OFStringEncoding encoding = (_generalPurposeBitFlag & (1u << 11)
+      ? OFStringEncodingUTF8 : OFStringEncodingCodepage437);
 
-	if ([fileComment cStringLengthWithEncoding: encoding] > UINT16_MAX)
-		@throw [OFOutOfRangeException exception];
+    if ([fileComment cStringLengthWithEncoding: encoding] > UINT16_MAX)
+        @throw [OFOutOfRangeException exception];
 
-	OFString *old = _fileComment;
-	_fileComment = [fileComment copy];
-	objc_release(old);
+    OFString *old = _fileComment;
+    _fileComment = [fileComment copy];
+    objc_release(old);
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)setExtraField: (OFData *)extraField
 {
-	void *pool = objc_autoreleasePoolPush();
+    void *pool = objc_autoreleasePoolPush();
 
-	if (extraField != nil && extraField.itemSize != 1)
-		@throw [OFInvalidArgumentException exception];
+    if (extraField != nil && extraField.itemSize != 1)
+        @throw [OFInvalidArgumentException exception];
 
-	if (extraField.itemSize * extraField.count >
-	    UINT16_MAX - (_usesZIP64 ? 32 : 0))
-		@throw [OFOutOfRangeException exception];
+    if (extraField.itemSize * extraField.count >
+      UINT16_MAX - (_usesZIP64 ? 32 : 0))
+        @throw [OFOutOfRangeException exception];
 
-	OFData *old = _extraField;
-	_extraField = [extraField copy];
-	objc_release(old);
+    OFData *old = _extraField;
+    _extraField = [extraField copy];
+    objc_release(old);
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)setVersionMadeBy:
-    (OFZIPArchiveEntryAttributeCompatibility)versionMadeBy
+  (OFZIPArchiveEntryAttributeCompatibility)versionMadeBy
 {
-	_versionMadeBy = versionMadeBy;
+    _versionMadeBy = versionMadeBy;
 }
 
 - (void)setMinVersionNeeded:
-    (OFZIPArchiveEntryAttributeCompatibility)minVersionNeeded
+  (OFZIPArchiveEntryAttributeCompatibility)minVersionNeeded
 {
-	_minVersionNeeded = minVersionNeeded;
+    _minVersionNeeded = minVersionNeeded;
 }
 
 - (void)setModificationDate: (OFDate *)date
 {
-	void *pool = objc_autoreleasePoolPush();
-	unsigned short localYear = date.localYear;
+    void *pool = objc_autoreleasePoolPush();
+    unsigned short localYear = date.localYear;
 
-	if (localYear < 1980 || localYear > 2107)
-		@throw [OFInvalidArgumentException exception];
+    if (localYear < 1980 || localYear > 2107)
+        @throw [OFInvalidArgumentException exception];
 
-	_lastModifiedFileDate = (((localYear - 1980) & 0x7F) << 9) |
-	    ((date.localMonthOfYear & 0x0F) << 5) |
-	    (date.localDayOfMonth & 0x1F);
-	_lastModifiedFileTime = ((date.localHour & 0x1F) << 11) |
-	    ((date.localMinute & 0x3F) << 5) | ((date.second >> 1) & 0x1F);
+    _lastModifiedFileDate = (((localYear - 1980) & 0x7F) << 9) |
+      ((date.localMonthOfYear & 0x0F) << 5) | (date.localDayOfMonth & 0x1F);
+    _lastModifiedFileTime = ((date.localHour & 0x1F) << 11) |
+      ((date.localMinute & 0x3F) << 5) | ((date.second >> 1) & 0x1F);
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)setCompressionMethod:
-    (OFZIPArchiveEntryCompressionMethod)compressionMethod
+  (OFZIPArchiveEntryCompressionMethod)compressionMethod
 {
-	_compressionMethod = compressionMethod;
+    _compressionMethod = compressionMethod;
 }
 
 - (void)setCompressedSize: (unsigned long long)compressedSize
 {
-	_compressedSize = compressedSize;
+    _compressedSize = compressedSize;
 }
 
 - (void)setUncompressedSize: (unsigned long long)uncompressedSize
 {
-	_uncompressedSize = uncompressedSize;
+    _uncompressedSize = uncompressedSize;
 }
 
 - (void)setCRC32: (uint32_t)CRC32
 {
-	_CRC32 = CRC32;
+    _CRC32 = CRC32;
 }
 
 - (void)setVersionSpecificAttributes: (uint32_t)versionSpecificAttributes
 {
-	_versionSpecificAttributes = versionSpecificAttributes;
+    _versionSpecificAttributes = versionSpecificAttributes;
 }
 
 - (void)setGeneralPurposeBitFlag: (uint16_t)generalPurposeBitFlag
 {
-	_generalPurposeBitFlag = generalPurposeBitFlag;
+    _generalPurposeBitFlag = generalPurposeBitFlag;
 }
 
 - (void)setUsesZIP64: (bool)usesZIP64
 {
-	_usesZIP64 = usesZIP64;
+    _usesZIP64 = usesZIP64;
 }
 
 - (void)makeImmutable
 {
-	object_setClass(self, [OFZIPArchiveEntry class]);
+    object_setClass(self, [OFZIPArchiveEntry class]);
 }
 @end

@@ -31,7 +31,7 @@ OF_ASSUME_NONNULL_BEGIN
 @interface OFPKCS8PrivateKey: OFASN1Sequence
 /**
  * @brief Returns the PKCS #8 private key from the PEM file at the specified
- *	  IRI.
+ *        IRI.
  *
  * @param IRI The IRI to the PEM file with the private key
  * @return The PKCS #8 private key from the PEM file at the specified IRI

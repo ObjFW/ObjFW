@@ -254,7 +254,7 @@ parseAmigaCommentExtension(OFLHAArchiveEntry *entry, OFData *extension,
 
 static bool
 parseExtension(OFLHAArchiveEntry *entry, OFData *extension,
-    OFStringEncoding encoding, bool allowFileName)
+  OFStringEncoding encoding, bool allowFileName)
 {
     void (*function)(OFLHAArchiveEntry *, OFData *, OFStringEncoding) = NULL;
 
@@ -773,8 +773,8 @@ getFileNameAndDirectoryName(OFLHAArchiveEntry *entry, OFStringEncoding encoding,
          * Amiga LHA uses seconds since 1970-01-01 in local time rather than
          * UTC.
          */
-        OFString *tmpStr = [_modificationDate localDateStringWithFormat:
-            @"%Y-%m-%d %H:%M:%S"];
+        OFString *tmpStr =
+          [_modificationDate localDateStringWithFormat: @"%Y-%m-%d %H:%M:%S"];
         OFDate *tmpDate = [OFDate dateWithDateString: tmpStr
                                               format: @"%Y-%m-%d %H:%M:%S"];
         tmp32 = OFToLittleEndian32((uint32_t)tmpDate.timeIntervalSince1970);
@@ -971,7 +971,7 @@ getFileNameAndDirectoryName(OFLHAArchiveEntry *entry, OFStringEncoding encoding,
     OFString *POSIXPermissions = nil;
     if (_POSIXPermissions != nil)
         POSIXPermissions = [OFString stringWithFormat: @"%ho",
-                         _POSIXPermissions.unsignedShortValue];
+          _POSIXPermissions.unsignedShortValue];
 
     OFString *ret = [OFString stringWithFormat:
       @"<%@:\n"

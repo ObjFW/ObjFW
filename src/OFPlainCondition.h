@@ -22,7 +22,7 @@
 #include "platform.h"
 
 #if !defined(OF_HAVE_THREADS) || \
-    (!defined(OF_HAVE_PTHREADS) && !defined(OF_WINDOWS) && !defined(OF_AMIGAOS))
+  (!defined(OF_HAVE_PTHREADS) && !defined(OF_WINDOWS) && !defined(OF_AMIGAOS))
 # error No conditions available!
 #endif
 
@@ -38,17 +38,17 @@ typedef pthread_cond_t OFPlainCondition;
 #elif defined(OF_WINDOWS)
 # include <windows.h>
 typedef struct {
-	HANDLE event;
-	volatile int count;
+    HANDLE event;
+    volatile int count;
 } OFPlainCondition;
 #elif defined(OF_AMIGAOS)
 # include <exec/tasks.h>
 typedef struct {
-	struct _OFPlainConditionWaitingTask {
-		struct Task *task;
-		unsigned char sigBit;
-		struct _OFPlainConditionWaitingTask *next;
-	} *waitingTasks;
+    struct _OFPlainConditionWaitingTask {
+        struct Task *task;
+        unsigned char sigBit;
+        struct _OFPlainConditionWaitingTask *next;
+    } *waitingTasks;
 } OFPlainCondition;
 #endif
 
@@ -76,7 +76,7 @@ extern int OFPlainConditionSignal(OFPlainCondition *condition);
 
 /**
  * @brief Broadcasts the specified condition, meaning it will be signaled to
- *	  everyone waiting.
+ *        everyone waiting.
  *
  * @param condition A pointer to the condition to broadcast
  * @return 0 on success, or an error number from `<errno.h>` on error
@@ -91,11 +91,11 @@ extern int OFPlainConditionBroadcast(OFPlainCondition *condition);
  * @return 0 on success, or an error number from `<errno.h>` on error
  */
 extern int OFPlainConditionWait(OFPlainCondition *condition,
-    OFPlainMutex *mutex);
+  OFPlainMutex *mutex);
 
 /**
  * @brief Waits on the specified condition with the specified mutex with a
- *	  timeout.
+ *        timeout.
  *
  * @param condition A pointer to the condition to wait on
  * @param mutex The mutex to wait with
@@ -103,12 +103,12 @@ extern int OFPlainConditionWait(OFPlainCondition *condition,
  * @return 0 on success, or an error number from `<errno.h>` on error
  */
 extern int OFPlainConditionTimedWait(OFPlainCondition *condition,
-    OFPlainMutex *mutex, OFTimeInterval timeout);
+  OFPlainMutex *mutex, OFTimeInterval timeout);
 
 #if defined(OF_AMIGAOS) || defined(DOXYGEN)
 /**
  * @brief Waits on the specified condition with the specified mutex or the
- *	  specified Exec signal.
+ *        specified Exec signal.
  *
  * @param condition A pointer to the condition to wait on
  * @param mutex The mutex to wait with
@@ -116,11 +116,11 @@ extern int OFPlainConditionTimedWait(OFPlainCondition *condition,
  * @return 0 on success, or an error number from `<errno.h>` on error
  */
 extern int OFPlainConditionWaitOrExecSignal(OFPlainCondition *condition,
-    OFPlainMutex *mutex, ULONG *signalMask);
+  OFPlainMutex *mutex, ULONG *signalMask);
 
 /**
  * @brief Waits on the specified condition with the specified mutex or the
- *	  specified Exec signal, up until the timeout is reached.
+ *        specified Exec signal, up until the timeout is reached.
  *
  * @param condition A pointer to the condition to wait on
  * @param mutex The mutex to wait with
@@ -129,7 +129,7 @@ extern int OFPlainConditionWaitOrExecSignal(OFPlainCondition *condition,
  * @return 0 on success, or an error number from `<errno.h>` on error
  */
 extern int OFPlainConditionTimedWaitOrExecSignal(OFPlainCondition *condition,
-    OFPlainMutex *mutex, OFTimeInterval timeout, ULONG *signalMask);
+  OFPlainMutex *mutex, OFTimeInterval timeout, ULONG *signalMask);
 #endif
 
 /**

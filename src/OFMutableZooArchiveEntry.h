@@ -28,7 +28,7 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFMutableZooArchiveEntry: OFZooArchiveEntry <OFMutableArchiveEntry>
 {
-	OF_RESERVE_IVARS(OFMutableZooArchiveEntry, 4)
+    OF_RESERVE_IVARS(OFMutableZooArchiveEntry, 4)
 }
 
 /**
@@ -66,13 +66,13 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief The time zone in which the file was stored, as an offset in hours
- *	  from UTC (as a float).
+ *        from UTC (as a float).
  *
  * @note Make sure to set the correct time zone before setting the modification
- *	 date!
+ *       date!
  */
 @property OF_NULLABLE_PROPERTY (readwrite, retain, nonatomic)
-    OFNumber *timeZone;
+  OFNumber *timeZone;
 
 /**
  * @brief Creates a new OFMutableZooArchiveEntry with the specified file name.
@@ -84,7 +84,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated OFMutableZooArchiveEntry with the
- *	  specified file name.
+ *        specified file name.
  *
  * @param fileName The file name for the OFZooArchiveEntry
  * @return An initialized OFZooArchiveEntry
@@ -93,7 +93,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Converts the OFMutableZooArchiveEntry to an immutable
- *	  OFZooArchiveEntry.
+ *        OFZooArchiveEntry.
  */
 - (void)makeImmutable;
 @end

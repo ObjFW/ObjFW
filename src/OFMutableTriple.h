@@ -27,33 +27,33 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief A class for storing a triple of three objects.
  */
 @interface OFMutableTriple OF_GENERIC(FirstType, SecondType, ThirdType):
-    OFTriple OF_GENERIC(FirstType, SecondType, ThirdType)
+  OFTriple OF_GENERIC(FirstType, SecondType, ThirdType)
 #if !defined(OF_HAVE_GENERICS) && !defined(DOXYGEN)
 # define FirstType id
 # define SecondType id
 # define ThirdType id
 #endif
 {
-	OF_RESERVE_IVARS(OFMutableTriple, 4)
+    OF_RESERVE_IVARS(OFMutableTriple, 4)
 }
 
 /**
  * @brief The first object of the triple.
  */
 @property OF_NULLABLE_PROPERTY (readwrite, nonatomic, retain)
-    FirstType firstObject;
+  FirstType firstObject;
 
 /**
  * @brief The second object of the triple.
  */
 @property OF_NULLABLE_PROPERTY (readwrite, nonatomic, retain)
-    SecondType secondObject;
+  SecondType secondObject;
 
 /**
  * @brief The third object of the triple.
  */
 @property OF_NULLABLE_PROPERTY (readwrite, nonatomic, retain)
-    ThirdType thirdObject;
+  ThirdType thirdObject;
 
 /**
  * @brief Converts the mutable triple to an immutable triple.

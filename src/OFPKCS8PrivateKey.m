@@ -31,38 +31,38 @@
 static void
 parsePrivateKeyCallback(OFString *section, OFData *data, void *ctx)
 {
-	if (![section isEqual: @"PRIVATE KEY"] &&
-	    ![section isEqual: @"EC PRIVATE KEY"])
-                return;
+    if (![section isEqual: @"PRIVATE KEY"] &&
+      ![section isEqual: @"EC PRIVATE KEY"])
+        return;
 
-	OFPKCS8PrivateKey **privateKey = ctx;
+    OFPKCS8PrivateKey **privateKey = ctx;
 
-	if (*privateKey != nil)
-		@throw [OFInvalidArgumentException exception];
+    if (*privateKey != nil)
+        @throw [OFInvalidArgumentException exception];
 
-	OF_KINDOF(OFASN1Value *) value = data.valueByParsingDER;
-	if (![value isKindOfClass: [OFASN1Sequence class]])
-		@throw [OFInvalidFormatException exception];
+    OF_KINDOF(OFASN1Value *) value = data.valueByParsingDER;
+    if (![value isKindOfClass: [OFASN1Sequence class]])
+        @throw [OFInvalidFormatException exception];
 
-	*privateKey = [value parsedAs: [OFPKCS8PrivateKey class]];
+    *privateKey = [value parsedAs: [OFPKCS8PrivateKey class]];
 }
 
 @implementation OFPKCS8PrivateKey
 + (OFPKCS8PrivateKey *)privateKeyFromPEMFileAtIRI: (OFIRI *)IRI
 {
-	void *pool = objc_autoreleasePoolPush();
+    void *pool = objc_autoreleasePoolPush();
 
-	OFPKCS8PrivateKey *privateKey = nil;
-	OFParsePEM([OFIRIHandler openItemAtIRI: IRI mode: @"r"],
-	    parsePrivateKeyCallback, &privateKey);
+    OFPKCS8PrivateKey *privateKey = nil;
+    OFParsePEM([OFIRIHandler openItemAtIRI: IRI mode: @"r"],
+      parsePrivateKeyCallback, &privateKey);
 
-	if (privateKey == nil)
-		@throw [OFInvalidArgumentException exception];
+    if (privateKey == nil)
+        @throw [OFInvalidArgumentException exception];
 
-	objc_retain(privateKey);
+    objc_retain(privateKey);
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return objc_autoreleaseReturnValue(privateKey);
+    return objc_autoreleaseReturnValue(privateKey);
 }
 @end

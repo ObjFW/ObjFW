@@ -34,79 +34,76 @@
 
 + (instancetype)mutex
 {
-	return objc_autoreleaseReturnValue([[self alloc] init]);
+    return objc_autoreleaseReturnValue([[self alloc] init]);
 }
 
 - (instancetype)init
 {
-	self = [super init];
+    self = [super init];
 
-	if (OFPlainMutexNew(&_mutex) != 0) {
-		Class c = self.class;
-		objc_release(self);
-		@throw [OFInitializationFailedException exceptionWithClass: c];
-	}
+    if (OFPlainMutexNew(&_mutex) != 0) {
+        Class c = self.class;
+        objc_release(self);
+        @throw [OFInitializationFailedException exceptionWithClass: c];
+    }
 
-	_initialized = true;
+    _initialized = true;
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	if (_initialized) {
-		int error = OFPlainMutexFree(&_mutex);
+    if (_initialized) {
+        int error = OFPlainMutexFree(&_mutex);
 
-		if (error != 0) {
-			OFEnsure(error == EBUSY);
+        if (error != 0) {
+            OFEnsure(error == EBUSY);
 
-			@throw [OFStillLockedException exceptionWithLock: self];
-		}
-	}
+            @throw [OFStillLockedException exceptionWithLock: self];
+        }
+    }
 
-	objc_release(_name);
+    objc_release(_name);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (void)lock
 {
-	int error = OFPlainMutexLock(&_mutex);
+    int error = OFPlainMutexLock(&_mutex);
 
-	if (error != 0)
-		@throw [OFLockFailedException exceptionWithLock: self
-							  errNo: error];
+    if (error != 0)
+        @throw [OFLockFailedException exceptionWithLock: self errNo: error];
 }
 
 - (bool)tryLock
 {
-	int error = OFPlainMutexTryLock(&_mutex);
+    int error = OFPlainMutexTryLock(&_mutex);
 
-	if (error != 0) {
-		if (error == EBUSY)
-			return false;
-		else
-			@throw [OFLockFailedException exceptionWithLock: self
-								  errNo: error];
-	}
+    if (error != 0) {
+        if (error == EBUSY)
+            return false;
+        else
+            @throw [OFLockFailedException exceptionWithLock: self errNo: error];
+    }
 
-	return true;
+    return true;
 }
 
 - (void)unlock
 {
-	int error = OFPlainMutexUnlock(&_mutex);
+    int error = OFPlainMutexUnlock(&_mutex);
 
-	if (error != 0)
-		@throw [OFUnlockFailedException exceptionWithLock: self
-							    errNo: error];
+    if (error != 0)
+        @throw [OFUnlockFailedException exceptionWithLock: self errNo: error];
 }
 
 - (OFString *)description
 {
-	if (_name == nil)
-		return super.description;
+    if (_name == nil)
+        return super.description;
 
-	return [OFString stringWithFormat: @"<%@: %@>", self.className, _name];
+    return [OFString stringWithFormat: @"<%@: %@>", self.className, _name];
 }
 @end

@@ -38,260 +38,249 @@ int _OFObject_KeyValueCoding_reference;
 static id
 valueForKeyWithSelector(id self, OFString *key, SEL selector)
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFMethodSignature *methodSignature =
-	    [self methodSignatureForSelector: selector];
-	const char *retType;
+    void *pool = objc_autoreleasePoolPush();
+    OFMethodSignature *methodSignature =
+      [self methodSignatureForSelector: selector];
 
-	if (methodSignature == nil) {
-		objc_autoreleasePoolPop(pool);
-		return nil;
-	}
+    if (methodSignature == nil) {
+        objc_autoreleasePoolPop(pool);
+        return nil;
+    }
 
-	if (methodSignature.numberOfArguments != 2 ||
-	    *[methodSignature argumentTypeAtIndex: 0] != '@' ||
-	    *[methodSignature argumentTypeAtIndex: 1] != ':') {
-		objc_autoreleasePoolPop(pool);
-		return [self valueForUndefinedKey: key];
-	}
+    if (methodSignature.numberOfArguments != 2 ||
+      *[methodSignature argumentTypeAtIndex: 0] != '@' ||
+      *[methodSignature argumentTypeAtIndex: 1] != ':') {
+        objc_autoreleasePoolPop(pool);
+        return [self valueForUndefinedKey: key];
+    }
 
-	retType = methodSignature.methodReturnType;
+    const char *retType = methodSignature.methodReturnType;
 
-	while (*retType == 'r' || *retType == 'n' || *retType == 'N' ||
-	    *retType == 'o' || *retType == 'O' || *retType == 'R' ||
-	    *retType == 'V')
-		retType++;
+    while (*retType == 'r' || *retType == 'n' || *retType == 'N' ||
+      *retType == 'o' || *retType == 'O' || *retType == 'R' || *retType == 'V')
+        retType++;
 
-	switch (*retType) {
-	case '@':
-	case '#':
-		objc_autoreleasePoolPop(pool);
-		return [self performSelector: selector];
-#define CASE(encoding, type, method)					  \
-	case encoding:							  \
-		{							  \
-			objc_autoreleasePoolPop(pool);			  \
-			type (*getter)(id, SEL) = (type (*)(id, SEL))	  \
-			    [self methodForSelector: selector];		  \
-			return [OFNumber method getter(self, selector)];  \
-		}							  \
-		break;
-	CASE('B', bool, numberWithBool:)
-	CASE('c', char, numberWithChar:)
-	CASE('s', short, numberWithShort:)
-	CASE('i', int, numberWithInt:)
-	CASE('l', long, numberWithLong:)
-	CASE('q', long long, numberWithLongLong:)
-	CASE('C', unsigned char, numberWithUnsignedChar:)
-	CASE('S', unsigned short, numberWithUnsignedShort:)
-	CASE('I', unsigned int, numberWithUnsignedInt:)
-	CASE('L', unsigned long, numberWithUnsignedLong:)
-	CASE('Q', unsigned long long, numberWithUnsignedLongLong:)
-	CASE('f', float, numberWithFloat:)
-	CASE('d', double, numberWithDouble:)
+    switch (*retType) {
+    case '@':
+    case '#':
+        objc_autoreleasePoolPop(pool);
+        return [self performSelector: selector];
+#define CASE(encoding, type, method)                         \
+    case encoding:                                           \
+        {                                                    \
+            objc_autoreleasePoolPop(pool);                   \
+            type (*getter)(id, SEL) = (type (*)(id, SEL))    \
+              [self methodForSelector: selector];            \
+            return [OFNumber method getter(self, selector)]; \
+        }                                                    \
+        break;
+    CASE('B', bool, numberWithBool:)
+    CASE('c', char, numberWithChar:)
+    CASE('s', short, numberWithShort:)
+    CASE('i', int, numberWithInt:)
+    CASE('l', long, numberWithLong:)
+    CASE('q', long long, numberWithLongLong:)
+    CASE('C', unsigned char, numberWithUnsignedChar:)
+    CASE('S', unsigned short, numberWithUnsignedShort:)
+    CASE('I', unsigned int, numberWithUnsignedInt:)
+    CASE('L', unsigned long, numberWithUnsignedLong:)
+    CASE('Q', unsigned long long, numberWithUnsignedLongLong:)
+    CASE('f', float, numberWithFloat:)
+    CASE('d', double, numberWithDouble:)
 #undef CASE
-	case '^':
-	case '*':
-	case ':':
-		{
-			objc_autoreleasePoolPop(pool);
-			void *(*getter)(id, SEL) = (void *(*)(id, SEL))
-			    [self methodForSelector: selector];
-			return [OFValue valueWithPointer:
-			    getter(self, selector)];
-		}
-		break;
-	default:
-		objc_autoreleasePoolPop(pool);
-		return [self valueForUndefinedKey: key];
-	}
+    case '^':
+    case '*':
+    case ':':
+        {
+            objc_autoreleasePoolPop(pool);
+            void *(*getter)(id, SEL) = (void *(*)(id, SEL))
+              [self methodForSelector: selector];
+            return [OFValue valueWithPointer: getter(self, selector)];
+        }
+        break;
+    default:
+        objc_autoreleasePoolPop(pool);
+        return [self valueForUndefinedKey: key];
+    }
 }
 
 - (id)valueForKey: (OFString *)key
 {
-	size_t keyLength;
-	SEL selector;
-	id ret;
-	char *name;
+    size_t keyLength = key.UTF8StringLength;
+    if (keyLength < 1)
+        return [self valueForUndefinedKey: key];
 
-	if ((keyLength = key.UTF8StringLength) < 1)
-		return [self valueForUndefinedKey: key];
+    SEL selector = sel_registerName(key.UTF8String);
 
-	selector = sel_registerName(key.UTF8String);
+    id ret = valueForKeyWithSelector(self, key, selector);
+    if (ret != nil)
+        return ret;
 
-	if ((ret = valueForKeyWithSelector(self, key, selector)) != nil)
-		return ret;
+    char *name = OFAllocMemory(keyLength + 3, 1);
+    @try {
+        OFCopyMemory(name, "is", 2);
+        OFCopyMemory(name + 2, key.UTF8String, keyLength);
+        name[keyLength + 2] = '\0';
 
-	name = OFAllocMemory(keyLength + 3, 1);
-	@try {
-		OFCopyMemory(name, "is", 2);
-		OFCopyMemory(name + 2, key.UTF8String, keyLength);
-		name[keyLength + 2] = '\0';
+        name[2] = OFASCIIToUpper(name[2]);
 
-		name[2] = OFASCIIToUpper(name[2]);
+        selector = sel_registerName(name);
+    } @finally {
+        OFFreeMemory(name);
+    }
 
-		selector = sel_registerName(name);
-	} @finally {
-		OFFreeMemory(name);
-	}
+    if ((ret = valueForKeyWithSelector(self, key, selector)) != nil)
+        return ret;
 
-	if ((ret = valueForKeyWithSelector(self, key, selector)) != nil)
-		return ret;
-
-	return [self valueForUndefinedKey: key];
+    return [self valueForUndefinedKey: key];
 }
 
 - (id)valueForKeyPath: (OFString *)keyPath
 {
-	void *pool = objc_autoreleasePoolPush();
-	id ret = self;
+    void *pool = objc_autoreleasePoolPush();
+    id ret = self;
 
-	for (OFString *key in [keyPath componentsSeparatedByString: @"."])
-		ret = [ret valueForKey: key];
+    for (OFString *key in [keyPath componentsSeparatedByString: @"."])
+        ret = [ret valueForKey: key];
 
-	objc_retain(ret);
+    objc_retain(ret);
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return objc_autoreleaseReturnValue(ret);
+    return objc_autoreleaseReturnValue(ret);
 }
 
 - (id)valueForUndefinedKey: (OFString *)key
 {
-	@throw [OFUndefinedKeyException exceptionWithObject: self key: key];
+    @throw [OFUndefinedKeyException exceptionWithObject: self key: key];
 }
 
 - (void)setValue: (id)value forKey: (OFString *)key
 {
-	void *pool = objc_autoreleasePoolPush();
-	size_t keyLength;
-	char *name;
-	SEL selector;
-	OFMethodSignature *methodSignature;
-	const char *valueType;
+    void *pool = objc_autoreleasePoolPush();
 
-	if ((keyLength = key.UTF8StringLength) < 1) {
-		objc_autoreleasePoolPop(pool);
-		[self setValue: value forUndefinedKey: key];
-		return;
-	}
+    size_t keyLength = key.UTF8StringLength;
+    if (keyLength < 1) {
+        objc_autoreleasePoolPop(pool);
+        [self setValue: value forUndefinedKey: key];
+        return;
+    }
 
-	name = OFAllocMemory(keyLength + 5, 1);
-	@try {
-		OFCopyMemory(name, "set", 3);
-		OFCopyMemory(name + 3, key.UTF8String, keyLength);
-		OFCopyMemory(name + keyLength + 3, ":", 2);
+    char *name = OFAllocMemory(keyLength + 5, 1);
+    SEL selector;
+    @try {
+        OFCopyMemory(name, "set", 3);
+        OFCopyMemory(name + 3, key.UTF8String, keyLength);
+        OFCopyMemory(name + keyLength + 3, ":", 2);
 
-		name[3] = OFASCIIToUpper(name[3]);
+        name[3] = OFASCIIToUpper(name[3]);
 
-		selector = sel_registerName(name);
-	} @finally {
-		OFFreeMemory(name);
-	}
+        selector = sel_registerName(name);
+    } @finally {
+        OFFreeMemory(name);
+    }
 
-	methodSignature = [self methodSignatureForSelector: selector];
+    OFMethodSignature *methodSignature =
+      [self methodSignatureForSelector: selector];
 
-	if (methodSignature == nil ||
-	    methodSignature.numberOfArguments != 3 ||
-	    *methodSignature.methodReturnType != 'v' ||
-	    *[methodSignature argumentTypeAtIndex: 0] != '@' ||
-	    *[methodSignature argumentTypeAtIndex: 1] != ':') {
-		objc_autoreleasePoolPop(pool);
-		[self setValue: value forUndefinedKey: key];
-		return;
-	}
+    if (methodSignature == nil || methodSignature.numberOfArguments != 3 ||
+      *methodSignature.methodReturnType != 'v' ||
+      *[methodSignature argumentTypeAtIndex: 0] != '@' ||
+      *[methodSignature argumentTypeAtIndex: 1] != ':') {
+        objc_autoreleasePoolPop(pool);
+        [self setValue: value forUndefinedKey: key];
+        return;
+    }
 
-	valueType = [methodSignature argumentTypeAtIndex: 2];
+    const char *valueType = [methodSignature argumentTypeAtIndex: 2];
 
-	while (*valueType == 'r' || *valueType == 'n' || *valueType == 'N' ||
-	    *valueType == 'o' || *valueType == 'O' || *valueType == 'R' ||
-	    *valueType == 'V')
-		valueType++;
+    while (*valueType == 'r' || *valueType == 'n' || *valueType == 'N' ||
+      *valueType == 'o' || *valueType == 'O' || *valueType == 'R' ||
+      *valueType == 'V')
+        valueType++;
 
-	if (*valueType != '@' && *valueType != '#' && value == nil) {
-		objc_autoreleasePoolPop(pool);
-		[self setNilValueForKey: key];
-		return;
-	}
+    if (*valueType != '@' && *valueType != '#' && value == nil) {
+        objc_autoreleasePoolPop(pool);
+        [self setNilValueForKey: key];
+        return;
+    }
 
-	switch (*valueType) {
-	case '@':
-	case '#':
-		{
-			void (*setter)(id, SEL, id) = (void (*)(id, SEL, id))
-			    [self methodForSelector: selector];
-			setter(self, selector, value);
-		}
-		break;
+    switch (*valueType) {
+    case '@':
+    case '#':
+        {
+            void (*setter)(id, SEL, id) = (void (*)(id, SEL, id))
+              [self methodForSelector: selector];
+            setter(self, selector, value);
+        }
+        break;
 #define CASE(encoding, type, method) \
-	case encoding:						\
-		{						\
-			void (*setter)(id, SEL, type) =		\
-			    (void (*)(id, SEL, type))		\
-			    [self methodForSelector: selector];	\
-			setter(self, selector, [value method]);	\
-		}						\
-		break;
-	CASE('B', bool, boolValue)
-	CASE('c', char, charValue)
-	CASE('s', short, shortValue)
-	CASE('i', int, intValue)
-	CASE('l', long, longValue)
-	CASE('q', long long, longLongValue)
-	CASE('C', unsigned char, unsignedCharValue)
-	CASE('S', unsigned short, unsignedShortValue)
-	CASE('I', unsigned int, unsignedIntValue)
-	CASE('L', unsigned long, unsignedLongValue)
-	CASE('Q', unsigned long long, unsignedLongLongValue)
-	CASE('f', float, floatValue)
-	CASE('d', double, doubleValue)
+    case encoding:                                                    \
+        {                                                             \
+            void (*setter)(id, SEL, type) = (void (*)(id, SEL, type)) \
+              [self methodForSelector: selector];                     \
+            setter(self, selector, [value method]);                   \
+        }                                                             \
+        break;
+    CASE('B', bool, boolValue)
+    CASE('c', char, charValue)
+    CASE('s', short, shortValue)
+    CASE('i', int, intValue)
+    CASE('l', long, longValue)
+    CASE('q', long long, longLongValue)
+    CASE('C', unsigned char, unsignedCharValue)
+    CASE('S', unsigned short, unsignedShortValue)
+    CASE('I', unsigned int, unsignedIntValue)
+    CASE('L', unsigned long, unsignedLongValue)
+    CASE('Q', unsigned long long, unsignedLongLongValue)
+    CASE('f', float, floatValue)
+    CASE('d', double, doubleValue)
 #undef CASE
-	case '^':
-	case '*':
-	case ':':
-		{
-			void (*setter)(id, SEL, void *) =
-			    (void (*)(id, SEL, void *))
-			    [self methodForSelector: selector];
-			setter(self, selector, [value pointerValue]);
-		}
-		break;
-	default:
-		objc_autoreleasePoolPop(pool);
-		[self setValue: value forUndefinedKey: key];
-		return;
-	}
+    case '^':
+    case '*':
+    case ':':
+        {
+            void (*setter)(id, SEL, void *) = (void (*)(id, SEL, void *))
+              [self methodForSelector: selector];
+            setter(self, selector, [value pointerValue]);
+        }
+        break;
+    default:
+        objc_autoreleasePoolPop(pool);
+        [self setValue: value forUndefinedKey: key];
+        return;
+    }
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)setValue: (id)value forKeyPath: (OFString *)keyPath
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFArray *keys = [keyPath componentsSeparatedByString: @"."];
-	size_t keyCount = keys.count;
-	id object = self;
-	size_t i = 0;
+    void *pool = objc_autoreleasePoolPush();
+    OFArray *keys = [keyPath componentsSeparatedByString: @"."];
+    size_t keyCount = keys.count;
+    id object = self;
+    size_t i = 0;
 
-	for (OFString *key in keys) {
-		if (++i == keyCount)
-			[object setValue: value forKey: key];
-		else
-			object = [object valueForKey: key];
-	}
+    for (OFString *key in keys) {
+        if (++i == keyCount)
+            [object setValue: value forKey: key];
+        else
+            object = [object valueForKey: key];
+    }
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 -  (void)setValue: (id)value forUndefinedKey: (OFString *)key
 {
-	@throw [OFUndefinedKeyException exceptionWithObject: self
-							key: key
-						      value: value];
+    @throw [OFUndefinedKeyException exceptionWithObject: self
+                                                    key: key
+                                                  value: value];
 }
 
 - (void)setNilValueForKey: (OFString *)key
 {
-	@throw [OFInvalidArgumentException exception];
+    @throw [OFInvalidArgumentException exception];
 }
 @end

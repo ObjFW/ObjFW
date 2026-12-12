@@ -34,46 +34,46 @@ static OFNull *null = nil;
 @implementation OFNull
 + (void)initialize
 {
-	null = [[self alloc] init];
+    null = [[self alloc] init];
 }
 
 + (OFNull *)null
 {
-	return null;
+    return null;
 }
 
 - (OFString *)description
 {
-	return @"<null>";
+    return @"<null>";
 }
 
 - (id)copy
 {
-	return self;
+    return self;
 }
 
 - (OFString *)JSONRepresentation
 {
-	return [self of_JSONRepresentationWithOptions: 0 depth: 0];
+    return [self of_JSONRepresentationWithOptions: 0 depth: 0];
 }
 
 - (OFString *)JSONRepresentationWithOptions:
-    (OFJSONRepresentationOptions)options
+  (OFJSONRepresentationOptions)options
 {
-	return [self of_JSONRepresentationWithOptions: options depth: 0];
+    return [self of_JSONRepresentationWithOptions: options depth: 0];
 }
 
 - (OFString *)
-    of_JSONRepresentationWithOptions: (OFJSONRepresentationOptions)options
-					 depth: (size_t)depth
+  of_JSONRepresentationWithOptions: (OFJSONRepresentationOptions)options
+                             depth: (size_t)depth
 {
-	return @"null";
+    return @"null";
 }
 
 - (OFData *)messagePackRepresentation
 {
-	uint8_t type = 0xC0;
-	return [OFData dataWithItems: &type count: 1];
+    uint8_t type = 0xC0;
+    return [OFData dataWithItems: &type count: 1];
 }
 
 OF_SINGLETON_METHODS

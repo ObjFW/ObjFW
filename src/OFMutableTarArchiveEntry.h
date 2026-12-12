@@ -28,7 +28,7 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFMutableTarArchiveEntry: OFTarArchiveEntry <OFMutableArchiveEntry>
 {
-	OF_RESERVE_IVARS(OFMutableTarArchiveEntry, 4)
+    OF_RESERVE_IVARS(OFMutableTarArchiveEntry, 4)
 }
 
 /**
@@ -41,7 +41,7 @@ OF_ASSUME_NONNULL_BEGIN
 # pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 #endif
 @property (readwrite, nonatomic) OFTarArchiveEntryType type
-    OF_DEPRECATED(ObjFW, 1, 5, "Use -[OFMutableArchiveEntry fileType] instead");
+  OF_DEPRECATED(ObjFW, 1, 5, "Use -[OFMutableArchiveEntry fileType] instead");
 #if OF_GCC_VERSION >= 405
 # pragma GCC diagnostic pop
 #endif
@@ -52,19 +52,19 @@ OF_ASSUME_NONNULL_BEGIN
  * This is a map of @ref OFString to @ref OFData.
  */
 @property OF_NULLABLE_PROPERTY (readwrite, copy, nonatomic)
-    OFDictionary OF_GENERIC(OFString *, OFData *) *extendedHeader;
+  OFDictionary OF_GENERIC(OFString *, OFData *) *extendedHeader;
 
 /**
  * @brief The Amiga Protection of the file (see @ref OFFileAmigaProtectionMask).
  */
 @property OF_NULLABLE_PROPERTY (readwrite, retain, nonatomic)
-    OFNumber *amigaProtection;
+  OFNumber *amigaProtection;
 
 /**
  * @brief The Amiga comment of the file.
  */
 @property OF_NULLABLE_PROPERTY (readwrite, copy, nonatomic)
-    OFString *amigaComment;
+  OFString *amigaComment;
 
 /**
  * @brief Creates a new OFMutableTarArchiveEntry with the specified file name.
@@ -76,7 +76,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated OFMutableTarArchiveEntry with the
- *	  specified file name.
+ *        specified file name.
  *
  * @param fileName The file name for the OFTarArchiveEntry
  * @return An initialized OFTarArchiveEntry
@@ -85,7 +85,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Converts the OFMutableTarArchiveEntry to an immutable
- *	  OFTarArchiveEntry.
+ *        OFTarArchiveEntry.
  */
 - (void)makeImmutable;
 @end

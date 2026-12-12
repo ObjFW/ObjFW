@@ -31,24 +31,24 @@
 @implementation OFPlugin
 + (instancetype)pluginWithPath: (OFString *)path
 {
-	return objc_autoreleaseReturnValue([[self alloc] initWithPath: path]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithPath: path]);
 }
 
 + (OFString *)pathForName: (OFString *)name
 {
-	return [self pathForPluginWithName: name];
+    return [self pathForPluginWithName: name];
 }
 
 - (instancetype)initWithPath: (OFString *)path
 {
-	@try {
-		self = [super initWithPath: path];
-	} @catch (OFLoadModuleFailedException *e) {
-		@throw [OFLoadPluginFailedException exceptionWithPath: e.path
-								error: e.error];
-	}
+    @try {
+        self = [super initWithPath: path];
+    } @catch (OFLoadModuleFailedException *e) {
+        @throw [OFLoadPluginFailedException exceptionWithPath: e.path
+                                                        error: e.error];
+    }
 
-	return self;
+    return self;
 }
 @end
 

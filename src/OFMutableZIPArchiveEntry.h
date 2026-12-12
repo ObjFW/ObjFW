@@ -25,11 +25,11 @@ OF_ASSUME_NONNULL_BEGIN
  * @class OFMutableZIPArchiveEntry OFMutableZIPArchiveEntry.h ObjFW/ObjFW.h
  *
  * @brief A class which represents a mutable entry in the central directory of
- *	  a ZIP archive.
+ *        a ZIP archive.
  */
 @interface OFMutableZIPArchiveEntry: OFZIPArchiveEntry <OFMutableArchiveEntry>
 {
-	OF_RESERVE_IVARS(OFMutableZIPArchiveEntry, 4)
+    OF_RESERVE_IVARS(OFMutableZIPArchiveEntry, 4)
 }
 
 /**
@@ -47,7 +47,7 @@ OF_ASSUME_NONNULL_BEGIN
  * See @ref OFZIPArchiveEntryAttributeCompatibility.
  */
 @property (readwrite, nonatomic)
-    OFZIPArchiveEntryAttributeCompatibility versionMadeBy;
+  OFZIPArchiveEntryAttributeCompatibility versionMadeBy;
 
 /**
  * @brief The minimum version required to extract the file.
@@ -57,7 +57,7 @@ OF_ASSUME_NONNULL_BEGIN
  * See @ref OFZIPArchiveEntryAttributeCompatibility.
  */
 @property (readwrite, nonatomic)
-    OFZIPArchiveEntryAttributeCompatibility minVersionNeeded;
+  OFZIPArchiveEntryAttributeCompatibility minVersionNeeded;
 
 /**
  * @brief The compression method of the entry.
@@ -69,7 +69,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @ref OFZIPArchiveEntryCompressionMethodDeflate64 can be extracted.
  */
 @property (readwrite, nonatomic)
-    OFZIPArchiveEntryCompressionMethod compressionMethod;
+  OFZIPArchiveEntryCompressionMethod compressionMethod;
 
 /**
  * @brief The CRC32 checksum of the entry's file.
@@ -109,7 +109,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated OFMutableZIPArchiveEntry with the
- *	  specified file name.
+ *        specified file name.
  *
  * @param fileName The file name for the OFZIPArchiveEntry
  * @return An initialized OFZIPArchiveEntry
@@ -118,7 +118,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Converts the OFMutableZIPArchiveEntry to an immutable
- *	  OFZIPArchiveEntry.
+ *        OFZIPArchiveEntry.
  */
 - (void)makeImmutable;
 @end

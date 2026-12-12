@@ -24,7 +24,7 @@
 #include "platform.h"
 
 #if !defined(OF_HAVE_THREADS) || \
-    (!defined(OF_HAVE_PTHREADS) && !defined(OF_WINDOWS) && !defined(OF_AMIGAOS))
+  (!defined(OF_HAVE_PTHREADS) && !defined(OF_WINDOWS) && !defined(OF_AMIGAOS))
 # error No mutexes available!
 #endif
 
@@ -57,13 +57,13 @@ typedef OFPlainMutex OFSpinlock;
 #endif
 
 #if defined(OF_HAVE_RECURSIVE_PTHREAD_MUTEXES) || defined(OF_WINDOWS) || \
-    defined(OF_AMIGAOS)
+  defined(OF_AMIGAOS)
 # define OFPlainRecursiveMutex OFPlainMutex
 #else
 # import "OFTLSKey.h"
 typedef struct {
-	OFPlainMutex mutex;
-	OFTLSKey count;
+    OFPlainMutex mutex;
+    OFTLSKey count;
 } OFPlainRecursiveMutex;
 #endif
 
@@ -165,15 +165,15 @@ extern int OFPlainRecursiveMutexFree(OFPlainRecursiveMutex *rmutex);
 
 /**
  * @brief Yield the current thread, indicating to the OS that another thread
- *	  should execute instead.
+ *        should execute instead.
  */
 static OF_INLINE void
 OFYieldThread(void)
 {
 #if defined(OF_HAVE_SCHED_YIELD)
-	sched_yield();
+    sched_yield();
 #elif defined(OF_WINDOWS)
-	Sleep(0);
+    Sleep(0);
 #endif
 }
 
@@ -187,12 +187,12 @@ static OF_INLINE int
 OFSpinlockNew(OFSpinlock *spinlock)
 {
 #if defined(OF_HAVE_ATOMIC_OPS)
-	*spinlock = 0;
-	return 0;
+    *spinlock = 0;
+    return 0;
 #elif defined(OF_HAVE_PTHREAD_SPINLOCKS)
-	return pthread_spin_init(spinlock, 0);
+    return pthread_spin_init(spinlock, 0);
 #else
-	return OFPlainMutexNew(spinlock);
+    return OFPlainMutexNew(spinlock);
 #endif
 }
 
@@ -206,16 +206,16 @@ static OF_INLINE int
 OFSpinlockTryLock(OFSpinlock *spinlock)
 {
 #if defined(OF_HAVE_ATOMIC_OPS)
-	if (OFAtomicIntCompareAndSwap(spinlock, 0, 1)) {
-		OFAcquireMemoryBarrier();
-		return 0;
-	}
+    if (OFAtomicIntCompareAndSwap(spinlock, 0, 1)) {
+        OFAcquireMemoryBarrier();
+        return 0;
+    }
 
-	return EBUSY;
+    return EBUSY;
 #elif defined(OF_HAVE_PTHREAD_SPINLOCKS)
-	return pthread_spin_trylock(spinlock);
+    return pthread_spin_trylock(spinlock);
 #else
-	return OFPlainMutexTryLock(spinlock);
+    return OFPlainMutexTryLock(spinlock);
 #endif
 }
 
@@ -229,20 +229,20 @@ static OF_INLINE int
 OFSpinlockLock(OFSpinlock *spinlock)
 {
 #if defined(OF_HAVE_ATOMIC_OPS)
-	size_t i;
+    size_t i;
 
-	for (i = 0; i < 10; i++)
-		if (OFSpinlockTryLock(spinlock) == 0)
-			return 0;
+    for (i = 0; i < 10; i++)
+        if (OFSpinlockTryLock(spinlock) == 0)
+            return 0;
 
-	while (OFSpinlockTryLock(spinlock) == EBUSY)
-		OFYieldThread();
+    while (OFSpinlockTryLock(spinlock) == EBUSY)
+        OFYieldThread();
 
-	return 0;
+    return 0;
 #elif defined(OF_HAVE_PTHREAD_SPINLOCKS)
-	return pthread_spin_lock(spinlock);
+    return pthread_spin_lock(spinlock);
 #else
-	return OFPlainMutexLock(spinlock);
+    return OFPlainMutexLock(spinlock);
 #endif
 }
 
@@ -256,13 +256,12 @@ static OF_INLINE int
 OFSpinlockUnlock(OFSpinlock *spinlock)
 {
 #if defined(OF_HAVE_ATOMIC_OPS)
-	OFReleaseMemoryBarrier();
-
-	return (OFAtomicIntCompareAndSwap(spinlock, 1, 0) ? 0 : EINVAL);
+    OFReleaseMemoryBarrier();
+    return (OFAtomicIntCompareAndSwap(spinlock, 1, 0) ? 0 : EINVAL);
 #elif defined(OF_HAVE_PTHREAD_SPINLOCKS)
-	return pthread_spin_unlock(spinlock);
+    return pthread_spin_unlock(spinlock);
 #else
-	return OFPlainMutexUnlock(spinlock);
+    return OFPlainMutexUnlock(spinlock);
 #endif
 }
 
@@ -276,12 +275,11 @@ static OF_INLINE int
 OFSpinlockFree(OFSpinlock *spinlock)
 {
 #if defined(OF_HAVE_ATOMIC_OPS)
-	(void)spinlock;
-
-	return 0;
+    (void)spinlock;
+    return 0;
 #elif defined(OF_HAVE_PTHREAD_SPINLOCKS)
-	return pthread_spin_destroy(spinlock);
+    return pthread_spin_destroy(spinlock);
 #else
-	return OFPlainMutexFree(spinlock);
+    return OFPlainMutexFree(spinlock);
 #endif
 }

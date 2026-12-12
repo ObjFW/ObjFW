@@ -86,7 +86,7 @@ help(OFStream *stream, bool full, int status)
     };
     OFOptionsParser *optionsParser =
       [OFOptionsParser parserWithOptions: options];
-	OFUnichar option;
+    OFUnichar option;
     while ((option = [optionsParser nextOption]) != '\0') {
         switch (option) {
         case 'h':
@@ -99,7 +99,7 @@ help(OFStream *stream, bool full, int status)
             [properties addObject: optionsParser.argument];
             break;
         case '?':
-          case ':':
+        case ':':
         case '=':
             help(OFStdErr, false, 1);
             break;

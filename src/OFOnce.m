@@ -37,57 +37,55 @@ void
 OFOnce(OFOnceControl *control, void (*function)(void))
 {
 #if !defined(OF_HAVE_THREADS)
-	if (*control == 0) {
-		function();
-		*control = 1;
-	}
+    if (*control == 0) {
+        function();
+        *control = 1;
+    }
 #elif defined(OF_HAVE_PTHREADS)
-	pthread_once(control, function);
+    pthread_once(control, function);
 #elif defined(OF_HAVE_ATOMIC_OPS)
-	if (*control == 2) {
-		OFAcquireMemoryBarrier();
-		return;
-	}
+    if (*control == 2) {
+        OFAcquireMemoryBarrier();
+        return;
+    }
 
-	if (OFAtomicIntCompareAndSwap(control, 0, 1)) {
-		function();
+    if (OFAtomicIntCompareAndSwap(control, 0, 1)) {
+        function();
+        OFReleaseMemoryBarrier();
+        OFAtomicIntIncrease(control);
+    } else {
+        while (*control == 1)
+            OFYieldThread();
 
-		OFReleaseMemoryBarrier();
-
-		OFAtomicIntIncrease(control);
-	} else {
-		while (*control == 1)
-			OFYieldThread();
-
-		OFAcquireMemoryBarrier();
-	}
+        OFAcquireMemoryBarrier();
+    }
 #elif defined(OF_AMIGAOS)
-	bool run = false;
+    bool run = false;
 
-	/* Avoid Forbid() in case it's already done. */
-	if (*control == 2)
-		return;
+    /* Avoid Forbid() in case it's already done. */
+    if (*control == 2)
+        return;
 
-	Forbid();
+    Forbid();
 
-	switch (*control) {
-	case 0:
-		*control = 1;
-		run = true;
-		break;
-	case 1:
-		while (*control == 1) {
-			Permit();
-			Forbid();
-		}
-	}
+    switch (*control) {
+    case 0:
+        *control = 1;
+        run = true;
+        break;
+    case 1:
+        while (*control == 1) {
+            Permit();
+            Forbid();
+        }
+    }
 
-	Permit();
+    Permit();
 
-	if (run) {
-		function();
-		*control = 2;
-	}
+    if (run) {
+        function();
+        *control = 2;
+    }
 #else
 # error No OFOnce available
 #endif

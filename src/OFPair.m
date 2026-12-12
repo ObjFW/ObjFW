@@ -24,98 +24,95 @@
 
 @implementation OFPair
 + (instancetype)pairWithFirstObject: (id)firstObject
-		       secondObject: (id)secondObject
+                       secondObject: (id)secondObject
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithFirstObject: firstObject
-				 secondObject: secondObject]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithFirstObject: firstObject
+                           secondObject: secondObject]);
 }
 
 - (instancetype)initWithFirstObject: (id)firstObject
-		       secondObject: (id)secondObject
+                       secondObject: (id)secondObject
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_firstObject = objc_retain(firstObject);
-		_secondObject = objc_retain(secondObject);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _firstObject = objc_retain(firstObject);
+        _secondObject = objc_retain(secondObject);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_firstObject);
-	objc_release(_secondObject);
+    objc_release(_firstObject);
+    objc_release(_secondObject);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (id)firstObject
 {
-	return _firstObject;
+    return _firstObject;
 }
 
 - (id)secondObject
 {
-	return _secondObject;
+    return _secondObject;
 }
 
 - (bool)isEqual: (id)object
 {
-	OFPair *pair;
+    if (object == self)
+        return true;
 
-	if (object == self)
-		return true;
+    if (![object isKindOfClass: [OFPair class]])
+        return false;
 
-	if (![object isKindOfClass: [OFPair class]])
-		return false;
+    OFPair *pair = object;
 
-	pair = object;
+    if (pair->_firstObject != _firstObject &&
+      ![pair->_firstObject isEqual: _firstObject])
+        return false;
+    if (pair->_secondObject != _secondObject &&
+      ![pair->_secondObject isEqual: _secondObject])
+        return false;
 
-	if (pair->_firstObject != _firstObject &&
-	    ![pair->_firstObject isEqual: _firstObject])
-		return false;
-
-	if (pair->_secondObject != _secondObject &&
-	    ![pair->_secondObject isEqual: _secondObject])
-		return false;
-
-	return true;
+    return true;
 }
 
 - (unsigned long)hash
 {
-	unsigned long hash;
+    unsigned long hash;
 
-	OFHashInit(&hash);
+    OFHashInit(&hash);
 
-	OFHashAddHash(&hash, [_firstObject hash]);
-	OFHashAddHash(&hash, [_secondObject hash]);
+    OFHashAddHash(&hash, [_firstObject hash]);
+    OFHashAddHash(&hash, [_secondObject hash]);
 
-	OFHashFinalize(&hash);
+    OFHashFinalize(&hash);
 
-	return hash;
+    return hash;
 }
 
 - (id)copy
 {
-	return objc_retain(self);
+    return objc_retain(self);
 }
 
 - (id)mutableCopy
 {
-	return [[OFMutablePair alloc] initWithFirstObject: _firstObject
-					     secondObject: _secondObject];
+    return [[OFMutablePair alloc] initWithFirstObject: _firstObject
+                                         secondObject: _secondObject];
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat: @"<<%@, %@>>",
-					   _firstObject, _secondObject];
+    return [OFString stringWithFormat: @"<<%@, %@>>",
+                                       _firstObject, _secondObject];
 }
 @end

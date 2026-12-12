@@ -41,846 +41,796 @@
 @implementation OFMutableUTF8String
 + (void)initialize
 {
-	if (self == [OFMutableUTF8String class])
-		[self inheritMethodsFromClass: [OFUTF8String class]];
+    if (self == [OFMutableUTF8String class])
+        [self inheritMethodsFromClass: [OFUTF8String class]];
 }
 
 - (instancetype)initWithUTF8StringNoCopy: (char *)UTF8String
-			    freeWhenDone: (bool)freeWhenDone
+                            freeWhenDone: (bool)freeWhenDone
 {
-	self = [self initWithUTF8String: UTF8String];
+    self = [self initWithUTF8String: UTF8String];
 
-	if (freeWhenDone)
-		OFFreeMemory(UTF8String);
+    if (freeWhenDone)
+        OFFreeMemory(UTF8String);
 
-	return self;
+    return self;
 }
 
 - (instancetype)initWithUTF8StringNoCopy: (char *)UTF8String
-				  length: (size_t)UTF8StringLength
-			    freeWhenDone: (bool)freeWhenDone
+                                  length: (size_t)UTF8StringLength
+                            freeWhenDone: (bool)freeWhenDone
 {
-	self = [self initWithUTF8String: UTF8String length: UTF8StringLength];
+    self = [self initWithUTF8String: UTF8String length: UTF8StringLength];
 
-	if (freeWhenDone)
-		OFFreeMemory(UTF8String);
+    if (freeWhenDone)
+        OFFreeMemory(UTF8String);
 
-	return self;
+    return self;
 }
 
 - (OFData *)dataWithEncoding: (OFStringEncoding)encoding
 {
-	return [super dataWithEncoding: encoding];
+    return [super dataWithEncoding: encoding];
 }
 
 #ifdef OF_HAVE_UNICODE_TABLES
 - (void)of_convertWithWordStartTable: (const OFUnichar *const [])startTable
-		     wordMiddleTable: (const OFUnichar *const [])middleTable
-		  wordStartTableSize: (size_t)startTableSize
-		 wordMiddleTableSize: (size_t)middleTableSize
+                     wordMiddleTable: (const OFUnichar *const [])middleTable
+                  wordStartTableSize: (size_t)startTableSize
+                 wordMiddleTableSize: (size_t)middleTableSize
 {
-	OFUnichar *unicodeString;
-	size_t unicodeLen, newCStringLength;
-	size_t i, j;
-	char *newCString;
-	bool isStart = true;
+    if (!_s->isUTF8) {
+        OFAssert(startTableSize >= 1 && middleTableSize >= 1);
 
-	if (!_s->isUTF8) {
-		uint8_t t;
-		const OFUnichar *const *table;
+        _s->hasHash = false;
 
-		OFAssert(startTableSize >= 1 && middleTableSize >= 1);
+        bool isStart = true;
+        for (size_t i = 0; i < _s->cStringLength; i++) {
+            const OFUnichar *const *table;
+            if (isStart)
+                table = startTable;
+            else
+                table = middleTable;
 
-		_s->hasHash = false;
+            isStart = OFASCIIIsSpace(_s->cString[i]);
 
-		for (i = 0; i < _s->cStringLength; i++) {
-			if (isStart)
-				table = startTable;
-			else
-				table = middleTable;
+            uint8_t c = table[0][(uint8_t)_s->cString[i]];
+            if (c != 0)
+                _s->cString[i] = c;
+        }
 
-			isStart = OFASCIIIsSpace(_s->cString[i]);
+        return;
+    }
 
-			if ((t = table[0][(uint8_t)_s->cString[i]]) != 0)
-				_s->cString[i] = t;
-		}
+    size_t unicodeLen = self.length;
+    OFUnichar *unicodeString = OFAllocMemory(unicodeLen, sizeof(OFUnichar));
 
-		return;
-	}
+    size_t i = 0, j = 0;
+    size_t newCStringLength = 0;
 
-	unicodeLen = self.length;
-	unicodeString = OFAllocMemory(unicodeLen, sizeof(OFUnichar));
+    bool isStart = true;
+    while (i < _s->cStringLength) {
+        const OFUnichar *const *table;
+        size_t tableSize;
+        if (isStart) {
+            table = startTable;
+            tableSize = startTableSize;
+        } else {
+            table = middleTable;
+            tableSize = middleTableSize;
+        }
 
-	i = j = 0;
-	newCStringLength = 0;
+        OFUnichar c;
+        ssize_t cLen = _OFUTF8StringDecode(_s->cString + i,
+          _s->cStringLength - i, &c);
 
-	while (i < _s->cStringLength) {
-		const OFUnichar *const *table;
-		size_t tableSize;
-		OFUnichar c;
-		ssize_t cLen;
+        if (cLen <= 0 || c > 0x10FFFF) {
+            OFFreeMemory(unicodeString);
+            @throw [OFInvalidEncodingException exception];
+        }
 
-		if (isStart) {
-			table = startTable;
-			tableSize = startTableSize;
-		} else {
-			table = middleTable;
-			tableSize = middleTableSize;
-		}
+        isStart = OFASCIIIsSpace(c);
 
-		cLen = _OFUTF8StringDecode(_s->cString + i,
-		    _s->cStringLength - i, &c);
+        if (c >> 8 < tableSize) {
+            OFUnichar tc = table[c >> 8][c & 0xFF];
 
-		if (cLen <= 0 || c > 0x10FFFF) {
-			OFFreeMemory(unicodeString);
-			@throw [OFInvalidEncodingException exception];
-		}
+            if (tc)
+                c = tc;
+        }
+        unicodeString[j++] = c;
 
-		isStart = OFASCIIIsSpace(c);
+        if (c < 0x80)
+            newCStringLength++;
+        else if (c < 0x800)
+            newCStringLength += 2;
+        else if (c < 0x10000)
+            newCStringLength += 3;
+        else if (c < 0x110000)
+            newCStringLength += 4;
+        else {
+            OFFreeMemory(unicodeString);
+            @throw [OFInvalidEncodingException exception];
+        }
 
-		if (c >> 8 < tableSize) {
-			OFUnichar tc = table[c >> 8][c & 0xFF];
+        i += cLen;
+    }
 
-			if (tc)
-				c = tc;
-		}
-		unicodeString[j++] = c;
+    char *newCString;
+    @try {
+        newCString = OFAllocMemory(newCStringLength + 1, 1);
+    } @catch (id e) {
+        OFFreeMemory(unicodeString);
+        @throw e;
+    }
 
-		if (c < 0x80)
-			newCStringLength++;
-		else if (c < 0x800)
-			newCStringLength += 2;
-		else if (c < 0x10000)
-			newCStringLength += 3;
-		else if (c < 0x110000)
-			newCStringLength += 4;
-		else {
-			OFFreeMemory(unicodeString);
-			@throw [OFInvalidEncodingException exception];
-		}
+    j = 0;
 
-		i += cLen;
-	}
+    for (i = 0; i < unicodeLen; i++) {
+        size_t encLen = _OFUTF8StringEncode(unicodeString[i], newCString + j);
+        if (encLen == 0) {
+            OFFreeMemory(unicodeString);
+            OFFreeMemory(newCString);
+            @throw [OFInvalidEncodingException exception];
+        }
 
-	@try {
-		newCString = OFAllocMemory(newCStringLength + 1, 1);
-	} @catch (id e) {
-		OFFreeMemory(unicodeString);
-		@throw e;
-	}
+        j += encLen;
+    }
 
-	j = 0;
+    OFAssert(j == newCStringLength);
+    newCString[j] = 0;
+    OFFreeMemory(unicodeString);
 
-	for (i = 0; i < unicodeLen; i++) {
-		size_t d;
+    OFFreeMemory(_s->cString);
+    _s->hasHash = false;
+    _s->cString = newCString;
+    _s->cStringLength = newCStringLength;
 
-		if ((d = _OFUTF8StringEncode(unicodeString[i],
-		    newCString + j)) == 0) {
-			OFFreeMemory(unicodeString);
-			OFFreeMemory(newCString);
-			@throw [OFInvalidEncodingException exception];
-		}
-		j += d;
-	}
-
-	OFAssert(j == newCStringLength);
-	newCString[j] = 0;
-	OFFreeMemory(unicodeString);
-
-	OFFreeMemory(_s->cString);
-	_s->hasHash = false;
-	_s->cString = newCString;
-	_s->cStringLength = newCStringLength;
-
-	/*
-	 * Even though cStringLength can change, length cannot, therefore no
-	 * need to change it.
-	 */
+    /*
+     * Even though cStringLength can change, length cannot, therefore no need
+     * to change it.
+     */
 }
 #endif
 
 - (void)setCharacter: (OFUnichar)character atIndex: (size_t)idx
 {
-	char buffer[4];
-	OFUnichar c;
-	size_t lenNew;
-	ssize_t lenOld;
+    if (_s->isUTF8)
+        idx = _OFUTF8StringIndexToPosition(_s->cString, idx, _s->cStringLength);
 
-	if (_s->isUTF8)
-		idx = _OFUTF8StringIndexToPosition(_s->cString, idx,
-		    _s->cStringLength);
+    if (idx >= _s->cStringLength)
+        @throw [OFOutOfRangeException exception];
 
-	if (idx >= _s->cStringLength)
-		@throw [OFOutOfRangeException exception];
+    if (character == 0)
+        _s->containsNull = true;
 
-	if (character == 0)
-		_s->containsNull = true;
+    /* Shortcut if old and new character both are ASCII */
+    if (character < 0x80 && !(_s->cString[idx] & 0x80)) {
+        _s->hasHash = false;
+        _s->cString[idx] = character;
+        return;
+    }
 
-	/* Shortcut if old and new character both are ASCII */
-	if (character < 0x80 && !(_s->cString[idx] & 0x80)) {
-		_s->hasHash = false;
-		_s->cString[idx] = character;
-		return;
-	}
+    char buffer[4];
+    size_t lenNew = _OFUTF8StringEncode(character, buffer);
+    if (lenNew == 0)
+        @throw [OFInvalidEncodingException exception];
 
-	if ((lenNew = _OFUTF8StringEncode(character, buffer)) == 0)
-		@throw [OFInvalidEncodingException exception];
+    OFUnichar c;
+    ssize_t lenOld =
+      _OFUTF8StringDecode(_s->cString + idx, _s->cStringLength - idx, &c);
+    if (lenOld <= 0)
+        @throw [OFInvalidEncodingException exception];
 
-	if ((lenOld = _OFUTF8StringDecode(_s->cString + idx,
-	    _s->cStringLength - idx, &c)) <= 0)
-		@throw [OFInvalidEncodingException exception];
+    _s->hasHash = false;
 
-	_s->hasHash = false;
+    if (lenNew == (size_t)lenOld)
+        OFCopyMemory(_s->cString + idx, buffer, lenNew);
+    else if (lenNew > (size_t)lenOld) {
+        _s->cString = OFResizeMemory(_s->cString,
+          _s->cStringLength - lenOld + lenNew + 1, 1);
 
-	if (lenNew == (size_t)lenOld)
-		OFCopyMemory(_s->cString + idx, buffer, lenNew);
-	else if (lenNew > (size_t)lenOld) {
-		_s->cString = OFResizeMemory(_s->cString,
-		    _s->cStringLength - lenOld + lenNew + 1, 1);
+        OFMoveMemory(_s->cString + idx + lenNew, _s->cString + idx + lenOld,
+          _s->cStringLength - idx - lenOld);
+        OFCopyMemory(_s->cString + idx, buffer, lenNew);
 
-		OFMoveMemory(_s->cString + idx + lenNew,
-		    _s->cString + idx + lenOld,
-		    _s->cStringLength - idx - lenOld);
-		OFCopyMemory(_s->cString + idx, buffer, lenNew);
+        _s->cStringLength -= lenOld;
+        _s->cStringLength += lenNew;
+        _s->cString[_s->cStringLength] = '\0';
 
-		_s->cStringLength -= lenOld;
-		_s->cStringLength += lenNew;
-		_s->cString[_s->cStringLength] = '\0';
+        if (character >= 0x80)
+            _s->isUTF8 = true;
+    } else if (lenNew < (size_t)lenOld) {
+        OFMoveMemory(_s->cString + idx + lenNew, _s->cString + idx + lenOld,
+          _s->cStringLength - idx - lenOld);
+        OFCopyMemory(_s->cString + idx, buffer, lenNew);
 
-		if (character >= 0x80)
-			_s->isUTF8 = true;
-	} else if (lenNew < (size_t)lenOld) {
-		OFMoveMemory(_s->cString + idx + lenNew,
-		    _s->cString + idx + lenOld,
-		    _s->cStringLength - idx - lenOld);
-		OFCopyMemory(_s->cString + idx, buffer, lenNew);
+        _s->cStringLength -= lenOld;
+        _s->cStringLength += lenNew;
+        _s->cString[_s->cStringLength] = '\0';
 
-		_s->cStringLength -= lenOld;
-		_s->cStringLength += lenNew;
-		_s->cString[_s->cStringLength] = '\0';
+        if (character >= 0x80)
+            _s->isUTF8 = true;
 
-		if (character >= 0x80)
-			_s->isUTF8 = true;
-
-		@try {
-			_s->cString = OFResizeMemory(_s->cString,
-			    _s->cStringLength + 1, 1);
-		} @catch (OFOutOfMemoryException *e) {
-			/* We don't really care, as we only made it smaller */
-		}
-	}
+        @try {
+            _s->cString = OFResizeMemory(_s->cString, _s->cStringLength + 1, 1);
+        } @catch (OFOutOfMemoryException *e) {
+            /* We don't really care, as we only made it smaller */
+        }
+    }
 }
 
 - (void)appendUTF8String: (const char *)UTF8String
 {
-	size_t UTF8StringLength = strlen(UTF8String);
-	size_t length;
-	bool containsNull;
+    size_t UTF8StringLength = strlen(UTF8String);
 
-	switch (_OFUTF8StringCheck(UTF8String, UTF8StringLength, &length,
-	    &containsNull)) {
-	case 1:
-		_s->isUTF8 = true;
-		break;
-	case -1:
-		@throw [OFInvalidEncodingException exception];
-	}
+    size_t length;
+    bool containsNull;
+    switch (_OFUTF8StringCheck(UTF8String, UTF8StringLength, &length,
+      &containsNull)) {
+    case 1:
+        _s->isUTF8 = true;
+        break;
+    case -1:
+        @throw [OFInvalidEncodingException exception];
+    }
 
-	_s->hasHash = false;
-	_s->cString = OFResizeMemory(_s->cString,
-	    _s->cStringLength + UTF8StringLength + 1, 1);
-	OFCopyMemory(_s->cString + _s->cStringLength, UTF8String,
-	    UTF8StringLength + 1);
+    _s->hasHash = false;
+    _s->cString = OFResizeMemory(_s->cString,
+      _s->cStringLength + UTF8StringLength + 1, 1);
+    OFCopyMemory(_s->cString + _s->cStringLength, UTF8String,
+      UTF8StringLength + 1);
 
-	_s->cStringLength += UTF8StringLength;
-	_s->length += length;
+    _s->cStringLength += UTF8StringLength;
+    _s->length += length;
 
-	if (containsNull)
-		_s->containsNull = containsNull;
+    if (containsNull)
+        _s->containsNull = containsNull;
 }
 
 - (void)appendUTF8String: (const char *)UTF8String
-		  length: (size_t)UTF8StringLength
+                  length: (size_t)UTF8StringLength
 {
-	size_t length;
-	bool containsNull;
+    size_t length;
+    bool containsNull;
+    switch (_OFUTF8StringCheck(UTF8String, UTF8StringLength, &length,
+      &containsNull)) {
+    case 1:
+        _s->isUTF8 = true;
+        break;
+    case -1:
+        @throw [OFInvalidEncodingException exception];
+    }
 
-	switch (_OFUTF8StringCheck(UTF8String, UTF8StringLength, &length,
-	    &containsNull)) {
-	case 1:
-		_s->isUTF8 = true;
-		break;
-	case -1:
-		@throw [OFInvalidEncodingException exception];
-	}
+    _s->hasHash = false;
+    _s->cString = OFResizeMemory(_s->cString,
+      _s->cStringLength + UTF8StringLength + 1, 1);
+    OFCopyMemory(_s->cString + _s->cStringLength, UTF8String, UTF8StringLength);
 
-	_s->hasHash = false;
-	_s->cString = OFResizeMemory(_s->cString,
-	    _s->cStringLength + UTF8StringLength + 1, 1);
-	OFCopyMemory(_s->cString + _s->cStringLength,
-	    UTF8String, UTF8StringLength);
+    _s->cStringLength += UTF8StringLength;
+    _s->length += length;
 
-	_s->cStringLength += UTF8StringLength;
-	_s->length += length;
+    _s->cString[_s->cStringLength] = 0;
 
-	_s->cString[_s->cStringLength] = 0;
-
-	if (containsNull)
-		_s->containsNull = true;
+    if (containsNull)
+        _s->containsNull = true;
 }
 
 - (void)appendCString: (const char *)cString
-	     encoding: (OFStringEncoding)encoding
+             encoding: (OFStringEncoding)encoding
 {
-	[self appendCString: cString
-		   encoding: encoding
-		     length: strlen(cString)];
+    [self appendCString: cString encoding: encoding length: strlen(cString)];
 }
 
 - (void)appendCString: (const char *)cString
-	     encoding: (OFStringEncoding)encoding
-	       length: (size_t)cStringLength
+             encoding: (OFStringEncoding)encoding
+               length: (size_t)cStringLength
 {
-	if (encoding == OFStringEncodingUTF8)
-		[self appendUTF8String: cString length: cStringLength];
-	else {
-		void *pool = objc_autoreleasePoolPush();
+    if (encoding == OFStringEncodingUTF8)
+        [self appendUTF8String: cString length: cStringLength];
+    else {
+        void *pool = objc_autoreleasePoolPush();
 
-		[self appendString:
-		    [OFString stringWithCString: cString
-				       encoding: encoding
-					 length: cStringLength]];
+        [self appendString: [OFString stringWithCString: cString
+                                               encoding: encoding
+                                                 length: cStringLength]];
 
-		objc_autoreleasePoolPop(pool);
-	}
+        objc_autoreleasePoolPop(pool);
+    }
 }
 
 - (void)appendString: (OFString *)string
 {
-	void *pool;
-	const char *UTF8String;
-	size_t UTF8StringLength;
+    if (string == nil)
+        @throw [OFInvalidArgumentException exception];
 
-	if (string == nil)
-		@throw [OFInvalidArgumentException exception];
+    size_t UTF8StringLength = string.UTF8StringLength;
 
-	UTF8StringLength = string.UTF8StringLength;
+    _s->hasHash = false;
+    _s->cString = OFResizeMemory(_s->cString,
+      _s->cStringLength + UTF8StringLength + 1, 1);
 
-	_s->hasHash = false;
-	_s->cString = OFResizeMemory(_s->cString,
-	    _s->cStringLength + UTF8StringLength + 1, 1);
+    void *pool = objc_autoreleasePoolPush();
+    const char *UTF8String =
+      [string insecureCStringWithEncoding: OFStringEncodingUTF8];
 
-	pool = objc_autoreleasePoolPush();
-	UTF8String = [string insecureCStringWithEncoding: OFStringEncodingUTF8];
+    if ([string isKindOfClass: [OFUTF8String class]] ||
+      [string isKindOfClass: [OFMutableUTF8String class]]) {
+        if (((OFMutableUTF8String *)string)->_s->isUTF8)
+            _s->isUTF8 = true;
 
-	if ([string isKindOfClass: [OFUTF8String class]] ||
-	    [string isKindOfClass: [OFMutableUTF8String class]]) {
-		if (((OFMutableUTF8String *)string)->_s->isUTF8)
-			_s->isUTF8 = true;
+        if (((OFMutableUTF8String *)string)->_s->containsNull)
+            _s->containsNull = true;
+    } else {
+        bool containsNull;
 
-		if (((OFMutableUTF8String *)string)->_s->containsNull)
-			_s->containsNull = true;
-	} else {
-		bool containsNull;
+        switch (_OFUTF8StringCheck(UTF8String, UTF8StringLength, NULL,
+          &containsNull)) {
+        case 1:
+            _s->isUTF8 = true;
+            break;
+        case -1:
+            @throw [OFInvalidEncodingException exception];
+        }
 
-		switch (_OFUTF8StringCheck(UTF8String, UTF8StringLength,
-		    NULL, &containsNull)) {
-		case 1:
-			_s->isUTF8 = true;
-			break;
-		case -1:
-			@throw [OFInvalidEncodingException exception];
-		}
+        if (containsNull)
+            _s->containsNull = true;
+    }
 
-		if (containsNull)
-			_s->containsNull = true;
-	}
+    OFCopyMemory(_s->cString + _s->cStringLength, UTF8String, UTF8StringLength);
 
-	OFCopyMemory(_s->cString + _s->cStringLength,
-	    UTF8String, UTF8StringLength);
+    _s->cStringLength += UTF8StringLength;
+    _s->length += string.length;
 
-	_s->cStringLength += UTF8StringLength;
-	_s->length += string.length;
+    _s->cString[_s->cStringLength] = 0;
 
-	_s->cString[_s->cStringLength] = 0;
-
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)appendCharacters: (const OFUnichar *)characters length: (size_t)length
 {
-	if (length > SIZE_MAX / 4)
-		@throw [OFOutOfRangeException exception];
+    if (length > SIZE_MAX / 4)
+        @throw [OFOutOfRangeException exception];
 
-	char *tmp = OFAllocMemory(length * 4 + 1, 1);
-	@try {
-		size_t j = 0;
-		bool isUTF8 = false, containsNull = false;
+    char *tmp = OFAllocMemory(length * 4 + 1, 1);
+    @try {
+        size_t j = 0;
+        bool isUTF8 = false, containsNull = false;
 
-		for (size_t i = 0; i < length; i++) {
-			size_t len = _OFUTF8StringEncode(characters[i],
-			    tmp + j);
+        for (size_t i = 0; i < length; i++) {
+            size_t len = _OFUTF8StringEncode(characters[i], tmp + j);
 
-			if (len == 0)
-				@throw [OFInvalidEncodingException exception];
+            if (len == 0)
+                @throw [OFInvalidEncodingException exception];
 
-			if (len > 1)
-				isUTF8 = true;
+            if (len > 1)
+                isUTF8 = true;
 
-			if (characters[i] == 0)
-				containsNull = true;
+            if (characters[i] == 0)
+                containsNull = true;
 
-			j += len;
-		}
+            j += len;
+        }
 
-		tmp[j] = '\0';
+        tmp[j] = '\0';
 
-		_s->hasHash = false;
-		_s->cString = OFResizeMemory(_s->cString,
-		    _s->cStringLength + j + 1, 1);
-		OFCopyMemory(_s->cString + _s->cStringLength, tmp, j + 1);
+        _s->hasHash = false;
+        _s->cString = OFResizeMemory(_s->cString, _s->cStringLength + j + 1, 1);
+        OFCopyMemory(_s->cString + _s->cStringLength, tmp, j + 1);
 
-		_s->cStringLength += j;
-		_s->length += length;
+        _s->cStringLength += j;
+        _s->length += length;
 
-		if (isUTF8)
-			_s->isUTF8 = true;
+        if (isUTF8)
+            _s->isUTF8 = true;
 
-		if (containsNull)
-			_s->containsNull = true;
-	} @finally {
-		OFFreeMemory(tmp);
-	}
+        if (containsNull)
+            _s->containsNull = true;
+    } @finally {
+        OFFreeMemory(tmp);
+    }
 }
 
 - (void)appendFormat: (OFConstantString *)format arguments: (va_list)arguments
 {
-	void *pool;
-	char *UTF8String;
-	int UTF8StringLength;
+    if (format == nil)
+        @throw [OFInvalidArgumentException exception];
 
-	if (format == nil)
-		@throw [OFInvalidArgumentException exception];
+    void *pool = objc_autoreleasePoolPush();
 
-	pool = objc_autoreleasePoolPush();
+    char *UTF8String;
+    int UTF8StringLength =
+      _OFVASPrintF(&UTF8String, format.UTF8String, arguments);
+    if (UTF8StringLength == -1)
+        @throw [OFInvalidFormatException exception];
 
-	if ((UTF8StringLength = _OFVASPrintF(&UTF8String, format.UTF8String,
-	    arguments)) == -1)
-		@throw [OFInvalidFormatException exception];
+    objc_autoreleasePoolPop(pool);
 
-	objc_autoreleasePoolPop(pool);
-
-	@try {
-		[self appendUTF8String: UTF8String length: UTF8StringLength];
-	} @finally {
-		free(UTF8String);
-	}
+    @try {
+        [self appendUTF8String: UTF8String length: UTF8StringLength];
+    } @finally {
+        free(UTF8String);
+    }
 }
 
 - (void)insertString: (OFString *)string atIndex: (size_t)idx
 {
-	void *pool;
-	const char *UTF8String;
-	size_t UTF8StringLength, newCStringLength;
+    if (idx > _s->length)
+        @throw [OFOutOfRangeException exception];
 
-	if (idx > _s->length)
-		@throw [OFOutOfRangeException exception];
+    if (_s->isUTF8)
+        idx = _OFUTF8StringIndexToPosition(_s->cString, idx, _s->cStringLength);
 
-	if (_s->isUTF8)
-		idx = _OFUTF8StringIndexToPosition(_s->cString, idx,
-		    _s->cStringLength);
+    size_t UTF8StringLength = string.UTF8StringLength;
 
-	UTF8StringLength = string.UTF8StringLength;
+    size_t newCStringLength = _s->cStringLength + UTF8StringLength;
+    _s->hasHash = false;
+    _s->cString = OFResizeMemory(_s->cString, newCStringLength + 1, 1);
 
-	newCStringLength = _s->cStringLength + UTF8StringLength;
-	_s->hasHash = false;
-	_s->cString = OFResizeMemory(_s->cString, newCStringLength + 1, 1);
+    void *pool = objc_autoreleasePoolPush();
+    const char *UTF8String =
+      [string insecureCStringWithEncoding: OFStringEncodingUTF8];
 
-	pool = objc_autoreleasePoolPush();
-	UTF8String = [string insecureCStringWithEncoding: OFStringEncodingUTF8];
+    OFMoveMemory(_s->cString + idx + UTF8StringLength, _s->cString + idx,
+      _s->cStringLength - idx);
+    OFMoveMemory(_s->cString + idx, UTF8String, UTF8StringLength);
+    _s->cString[newCStringLength] = '\0';
 
-	OFMoveMemory(_s->cString + idx + UTF8StringLength, _s->cString + idx,
-	    _s->cStringLength - idx);
-	OFMoveMemory(_s->cString + idx, UTF8String, UTF8StringLength);
-	_s->cString[newCStringLength] = '\0';
+    _s->cStringLength = newCStringLength;
+    _s->length += string.length;
 
-	_s->cStringLength = newCStringLength;
-	_s->length += string.length;
+    if ([string isKindOfClass: [OFUTF8String class]] ||
+      [string isKindOfClass: [OFMutableUTF8String class]]) {
+        if (((OFMutableUTF8String *)string)->_s->isUTF8)
+            _s->isUTF8 = true;
 
-	if ([string isKindOfClass: [OFUTF8String class]] ||
-	    [string isKindOfClass: [OFMutableUTF8String class]]) {
-		if (((OFMutableUTF8String *)string)->_s->isUTF8)
-			_s->isUTF8 = true;
+        if (((OFMutableUTF8String *)string)->_s->containsNull)
+            _s->containsNull = true;
+    } else {
+        bool containsNull;
 
-		if (((OFMutableUTF8String *)string)->_s->containsNull)
-			_s->containsNull = true;
-	} else {
-		bool containsNull;
+        switch (_OFUTF8StringCheck(UTF8String, UTF8StringLength, NULL,
+          &containsNull)) {
+        case 1:
+            _s->isUTF8 = true;
+            break;
+        case -1:
+            @throw [OFInvalidEncodingException exception];
+        }
 
-		switch (_OFUTF8StringCheck(UTF8String, UTF8StringLength,
-		    NULL, &containsNull)) {
-		case 1:
-			_s->isUTF8 = true;
-			break;
-		case -1:
-			@throw [OFInvalidEncodingException exception];
-		}
+        if (containsNull)
+            _s->containsNull = true;
+    }
 
-		if (containsNull)
-			_s->containsNull = true;
-	}
-
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)deleteCharactersInRange: (OFRange)range
 {
-	size_t start = range.location;
-	size_t end = OFEndOfRange(range);
+    size_t start = range.location;
+    size_t end = OFEndOfRange(range);
 
-	if (range.length > SIZE_MAX - range.location || end > _s->length)
-		@throw [OFOutOfRangeException exception];
+    if (range.length > SIZE_MAX - range.location || end > _s->length)
+        @throw [OFOutOfRangeException exception];
 
-	if (_s->isUTF8) {
-		start = _OFUTF8StringIndexToPosition(_s->cString, start,
-		    _s->cStringLength);
-		end = _OFUTF8StringIndexToPosition(_s->cString, end,
-		    _s->cStringLength);
-	}
+    if (_s->isUTF8) {
+        start = _OFUTF8StringIndexToPosition(_s->cString, start,
+          _s->cStringLength);
+        end = _OFUTF8StringIndexToPosition(_s->cString, end, _s->cStringLength);
+    }
 
-	OFMoveMemory(_s->cString + start, _s->cString + end,
-	    _s->cStringLength - end);
-	_s->hasHash = false;
-	_s->length -= range.length;
-	_s->cStringLength -= end - start;
-	_s->cString[_s->cStringLength] = 0;
+    OFMoveMemory(_s->cString + start, _s->cString + end,
+      _s->cStringLength - end);
+    _s->hasHash = false;
+    _s->length -= range.length;
+    _s->cStringLength -= end - start;
+    _s->cString[_s->cStringLength] = 0;
 
-	if (_s->containsNull) {
-		_s->containsNull = false;
+    if (_s->containsNull) {
+        _s->containsNull = false;
 
-		for (size_t i = 0; i < _s->cStringLength; i++)
-			if (_s->cString[i] == '\0')
-				_s->containsNull = true;
-	}
+        for (size_t i = 0; i < _s->cStringLength; i++)
+            if (_s->cString[i] == '\0')
+                _s->containsNull = true;
+    }
 
-	@try {
-		_s->cString = OFResizeMemory(_s->cString, _s->cStringLength + 1,
-		    1);
-	} @catch (OFOutOfMemoryException *e) {
-		/* We don't really care, as we only made it smaller */
-	}
+    @try {
+        _s->cString = OFResizeMemory(_s->cString, _s->cStringLength + 1, 1);
+    } @catch (OFOutOfMemoryException *e) {
+        /* We don't really care, as we only made it smaller */
+    }
 }
 
 - (void)replaceCharactersInRange: (OFRange)range
-		      withString: (OFString *)replacement
+                      withString: (OFString *)replacement
 {
-	void *pool;
-	size_t start = range.location;
-	size_t end = OFEndOfRange(range);
-	size_t newCStringLength, newLength;
-	const char *replacementString;
-	size_t replacementLength;
+    size_t start = range.location;
+    size_t end = OFEndOfRange(range);
 
-	if (replacement == nil)
-		@throw [OFInvalidArgumentException exception];
+    if (replacement == nil)
+        @throw [OFInvalidArgumentException exception];
 
-	if (range.length > SIZE_MAX - range.location || end > _s->length)
-		@throw [OFOutOfRangeException exception];
+    if (range.length > SIZE_MAX - range.location || end > _s->length)
+        @throw [OFOutOfRangeException exception];
 
-	newLength = _s->length - range.length + replacement.length;
+    size_t newLength = _s->length - range.length + replacement.length;
 
-	if (_s->isUTF8) {
-		start = _OFUTF8StringIndexToPosition(_s->cString, start,
-		    _s->cStringLength);
-		end = _OFUTF8StringIndexToPosition(_s->cString, end,
-		    _s->cStringLength);
-	}
-	replacementLength = replacement.UTF8StringLength;
+    if (_s->isUTF8) {
+        start = _OFUTF8StringIndexToPosition(_s->cString, start,
+          _s->cStringLength);
+        end = _OFUTF8StringIndexToPosition(_s->cString, end, _s->cStringLength);
+    }
 
-	newCStringLength =
-	    _s->cStringLength - (end - start) + replacementLength;
-	_s->hasHash = false;
+    size_t replacementLength = replacement.UTF8StringLength;
+    size_t newCStringLength =
+      _s->cStringLength - (end - start) + replacementLength;
 
-	/*
-	 * If the new string is bigger, we need to resize it first so we can
-	 * OFMoveMemory() the rest of the string to the end.
-	 *
-	 * We must not resize the string if the new string is smaller, because
-	 * then we can't OFMoveMemory() the rest of the string forward as the
-	 * rest is lost due to the resize!
-	 */
-	if (newCStringLength > _s->cStringLength)
-		_s->cString = OFResizeMemory(_s->cString, newCStringLength + 1,
-		    1);
+    _s->hasHash = false;
 
-	pool = objc_autoreleasePoolPush();
-	replacementString =
-	    [replacement insecureCStringWithEncoding: OFStringEncodingUTF8];
+    /*
+     * If the new string is bigger, we need to resize it first so we can
+     * OFMoveMemory() the rest of the string to the end.
+     *
+     * We must not resize the string if the new string is smaller, because then
+     * we can't OFMoveMemory() the rest of the string forward as the rest is
+     * lost due to the resize!
+     */
+    if (newCStringLength > _s->cStringLength)
+        _s->cString = OFResizeMemory(_s->cString, newCStringLength + 1, 1);
 
-	OFMoveMemory(_s->cString + start + replacementLength, _s->cString + end,
-	    _s->cStringLength - end);
-	OFMoveMemory(_s->cString + start, replacementString, replacementLength);
-	_s->cString[newCStringLength] = '\0';
+    void *pool = objc_autoreleasePoolPush();
+    const char *replacementString =
+      [replacement insecureCStringWithEncoding: OFStringEncodingUTF8];
 
-	/*
-	 * If the new string is smaller, we can safely resize it now as we're
-	 * done with OFMoveMemory().
-	 */
-	if (newCStringLength < _s->cStringLength)
-		_s->cString = OFResizeMemory(_s->cString, newCStringLength + 1,
-		    1);
+    OFMoveMemory(_s->cString + start + replacementLength, _s->cString + end,
+      _s->cStringLength - end);
+    OFMoveMemory(_s->cString + start, replacementString, replacementLength);
+    _s->cString[newCStringLength] = '\0';
 
-	_s->cStringLength = newCStringLength;
-	_s->length = newLength;
+    /*
+     * If the new string is smaller, we can safely resize it now as we're done
+     * with OFMoveMemory().
+     */
+    if (newCStringLength < _s->cStringLength)
+        _s->cString = OFResizeMemory(_s->cString, newCStringLength + 1, 1);
 
-	if ([replacement isKindOfClass: [OFUTF8String class]] ||
-	    [replacement isKindOfClass: [OFMutableUTF8String class]]) {
-		if (((OFMutableUTF8String *)replacement)->_s->isUTF8)
-			_s->isUTF8 = true;
+    _s->cStringLength = newCStringLength;
+    _s->length = newLength;
 
-		if (((OFMutableUTF8String *)replacement)->_s->containsNull)
-			_s->containsNull = true;
-	} else {
-		bool containsNull;
+    if ([replacement isKindOfClass: [OFUTF8String class]] ||
+      [replacement isKindOfClass: [OFMutableUTF8String class]]) {
+        if (((OFMutableUTF8String *)replacement)->_s->isUTF8)
+            _s->isUTF8 = true;
 
-		switch (_OFUTF8StringCheck(replacementString, replacementLength,
-		    NULL, &containsNull)) {
-		case 1:
-			_s->isUTF8 = true;
-			break;
-		case -1:
-			@throw [OFInvalidEncodingException exception];
-		}
+        if (((OFMutableUTF8String *)replacement)->_s->containsNull)
+            _s->containsNull = true;
+    } else {
+        bool containsNull;
 
-		if (containsNull)
-			_s->containsNull = containsNull;
-	}
+        switch (_OFUTF8StringCheck(replacementString, replacementLength, NULL,
+          &containsNull)) {
+        case 1:
+            _s->isUTF8 = true;
+            break;
+        case -1:
+            @throw [OFInvalidEncodingException exception];
+        }
 
-	if (_s->containsNull) {
-		_s->containsNull = false;
+        if (containsNull)
+            _s->containsNull = containsNull;
+    }
 
-		for (size_t i = 0; i < _s->cStringLength; i++)
-			if (_s->cString[i] == '\0')
-				_s->containsNull = true;
-	}
+    if (_s->containsNull) {
+        _s->containsNull = false;
 
-	objc_autoreleasePoolPop(pool);
+        for (size_t i = 0; i < _s->cStringLength; i++)
+            if (_s->cString[i] == '\0')
+                _s->containsNull = true;
+    }
+
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)replaceOccurrencesOfString: (OFString *)string
-			withString: (OFString *)replacement
-			   options: (int)options
-			     range: (OFRange)range
+                        withString: (OFString *)replacement
+                           options: (int)options
+                             range: (OFRange)range
 {
-	void *pool;
-	const char *searchString, *replacementString;
-	size_t searchLength = string.UTF8StringLength;
-	size_t replacementLength = replacement.UTF8StringLength;
-	size_t last, newCStringLength, newLength;
-	char *newCString;
+    if (string.length == 0 || replacement == nil)
+        @throw [OFInvalidArgumentException exception];
 
-	if (string.length == 0 || replacement == nil)
-		@throw [OFInvalidArgumentException exception];
+    if (OFEndOfRange(range) > self.length)
+        @throw [OFOutOfRangeException exception];
 
-	if (OFEndOfRange(range) > self.length)
-		@throw [OFOutOfRangeException exception];
+    if (_s->isUTF8) {
+        range.location = _OFUTF8StringIndexToPosition(_s->cString,
+          range.location, _s->cStringLength);
+        range.length = _OFUTF8StringIndexToPosition(
+          _s->cString + range.location, range.length,
+          _s->cStringLength - range.location);
+    }
 
-	if (_s->isUTF8) {
-		range.location = _OFUTF8StringIndexToPosition(_s->cString,
-		    range.location, _s->cStringLength);
-		range.length = _OFUTF8StringIndexToPosition(
-		    _s->cString + range.location, range.length,
-		    _s->cStringLength - range.location);
-	}
+    if (string.UTF8StringLength > range.length)
+        return;
 
-	if (string.UTF8StringLength > range.length)
-		return;
+    char *newCString = NULL;
+    size_t newCStringLength = 0;
+    size_t newLength = _s->length;
+    size_t last = 0;
 
-	newCString = NULL;
-	newCStringLength = 0;
-	newLength = _s->length;
-	last = 0;
+    void *pool = objc_autoreleasePoolPush();
 
-	pool = objc_autoreleasePoolPush();
+    const char *searchString =
+      [string insecureCStringWithEncoding: OFStringEncodingUTF8];
+    size_t searchLength = string.UTF8StringLength;
+    const char *replacementString =
+      [replacement insecureCStringWithEncoding: OFStringEncodingUTF8];
+    size_t replacementLength = replacement.UTF8StringLength;
 
-	searchString =
-	    [string insecureCStringWithEncoding: OFStringEncodingUTF8];
-	replacementString =
-	    [replacement insecureCStringWithEncoding: OFStringEncodingUTF8];
+    for (size_t i = range.location; i <= OFEndOfRange(range) - searchLength;
+      i++) {
+        if (OFCompareMemory(_s->cString + i, searchString, searchLength) !=
+          OFOrderedSame)
+            continue;
 
-	for (size_t i = range.location; i <= OFEndOfRange(range) - searchLength;
-	    i++) {
-		if (OFCompareMemory(_s->cString + i, searchString,
-		    searchLength) != OFOrderedSame)
-			continue;
+        @try {
+            newCString = OFResizeMemory(newCString,
+              newCStringLength + i - last + replacementLength + 1, 1);
+        } @catch (id e) {
+            OFFreeMemory(newCString);
+            @throw e;
+        }
+        OFCopyMemory(newCString + newCStringLength, _s->cString + last,
+          i - last);
+        OFCopyMemory(newCString + newCStringLength + i - last,
+          replacementString, replacementLength);
 
-		@try {
-			newCString = OFResizeMemory(newCString,
-			    newCStringLength + i - last + replacementLength + 1,
-			    1);
-		} @catch (id e) {
-			OFFreeMemory(newCString);
-			@throw e;
-		}
-		OFCopyMemory(newCString + newCStringLength, _s->cString + last,
-		    i - last);
-		OFCopyMemory(newCString + newCStringLength + i - last,
-		    replacementString, replacementLength);
+        newCStringLength += i - last + replacementLength;
+        newLength = newLength - string.length + replacement.length;
 
-		newCStringLength += i - last + replacementLength;
-		newLength = newLength - string.length + replacement.length;
+        i += searchLength - 1;
+        last = i + 1;
+    }
 
-		i += searchLength - 1;
-		last = i + 1;
-	}
+    @try {
+        newCString = OFResizeMemory(newCString,
+          newCStringLength + _s->cStringLength - last + 1, 1);
+    } @catch (id e) {
+        OFFreeMemory(newCString);
+        @throw e;
+    }
+    OFCopyMemory(newCString + newCStringLength, _s->cString + last,
+      _s->cStringLength - last);
+    newCStringLength += _s->cStringLength - last;
+    newCString[newCStringLength] = 0;
 
-	@try {
-		newCString = OFResizeMemory(newCString,
-		    newCStringLength + _s->cStringLength - last + 1, 1);
-	} @catch (id e) {
-		OFFreeMemory(newCString);
-		@throw e;
-	}
-	OFCopyMemory(newCString + newCStringLength, _s->cString + last,
-	    _s->cStringLength - last);
-	newCStringLength += _s->cStringLength - last;
-	newCString[newCStringLength] = 0;
+    OFFreeMemory(_s->cString);
+    _s->hasHash = false;
+    _s->cString = newCString;
+    _s->cStringLength = newCStringLength;
+    _s->length = newLength;
 
-	OFFreeMemory(_s->cString);
-	_s->hasHash = false;
-	_s->cString = newCString;
-	_s->cStringLength = newCStringLength;
-	_s->length = newLength;
+    if ([replacement isKindOfClass: [OFUTF8String class]] ||
+      [replacement isKindOfClass: [OFMutableUTF8String class]]) {
+        if (((OFMutableUTF8String *)replacement)->_s->isUTF8)
+            _s->isUTF8 = true;
 
-	if ([replacement isKindOfClass: [OFUTF8String class]] ||
-	    [replacement isKindOfClass: [OFMutableUTF8String class]]) {
-		if (((OFMutableUTF8String *)replacement)->_s->isUTF8)
-			_s->isUTF8 = true;
+        if (((OFMutableUTF8String *)replacement)->_s->containsNull)
+            _s->containsNull = true;
+    } else {
+        bool containsNull;
 
-		if (((OFMutableUTF8String *)replacement)->_s->containsNull)
-			_s->containsNull = true;
-	} else {
-		bool containsNull;
+        switch (_OFUTF8StringCheck(replacementString, replacementLength, NULL,
+          &containsNull)) {
+        case 1:
+            _s->isUTF8 = true;
+            break;
+        case -1:
+            @throw [OFInvalidEncodingException exception];
+        }
 
-		switch (_OFUTF8StringCheck(replacementString, replacementLength,
-		    NULL, &containsNull)) {
-		case 1:
-			_s->isUTF8 = true;
-			break;
-		case -1:
-			@throw [OFInvalidEncodingException exception];
-		}
+        if (containsNull)
+            _s->containsNull = true;
+    }
 
-		if (containsNull)
-			_s->containsNull = true;
-	}
+    if (_s->containsNull) {
+        _s->containsNull = false;
 
-	if (_s->containsNull) {
-		_s->containsNull = false;
+        for (size_t i = 0; i < _s->cStringLength; i++)
+            if (_s->cString[i] == '\0')
+                _s->containsNull = true;
+    }
 
-		for (size_t i = 0; i < _s->cStringLength; i++)
-			if (_s->cString[i] == '\0')
-				_s->containsNull = true;
-	}
-
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)deleteLeadingWhitespaces
 {
-	size_t i;
+    size_t i;
+    for (i = 0; i < _s->cStringLength; i++)
+        if (!OFASCIIIsSpace(_s->cString[i]))
+            break;
 
-	for (i = 0; i < _s->cStringLength; i++)
-		if (!OFASCIIIsSpace(_s->cString[i]))
-			break;
+    _s->hasHash = false;
+    _s->cStringLength -= i;
+    _s->length -= i;
 
-	_s->hasHash = false;
-	_s->cStringLength -= i;
-	_s->length -= i;
+    OFMoveMemory(_s->cString, _s->cString + i, _s->cStringLength);
+    _s->cString[_s->cStringLength] = '\0';
 
-	OFMoveMemory(_s->cString, _s->cString + i, _s->cStringLength);
-	_s->cString[_s->cStringLength] = '\0';
-
-	@try {
-		_s->cString = OFResizeMemory(_s->cString, _s->cStringLength + 1,
-		    1);
-	} @catch (OFOutOfMemoryException *e) {
-		/* We don't really care, as we only made it smaller */
-	}
+    @try {
+        _s->cString = OFResizeMemory(_s->cString, _s->cStringLength + 1, 1);
+    } @catch (OFOutOfMemoryException *e) {
+        /* We don't really care, as we only made it smaller */
+    }
 }
 
 - (void)deleteTrailingWhitespaces
 {
-	size_t d;
-	char *p;
+    if (_s->cStringLength == 0)
+        return;
 
-	if (_s->cStringLength == 0)
-		return;
+    _s->hasHash = false;
 
-	_s->hasHash = false;
+    size_t delete = 0;
+    for (char *iter = _s->cString + _s->cStringLength - 1; iter >= _s->cString;
+      iter--) {
+        if (!OFASCIIIsSpace(*iter))
+            break;
 
-	d = 0;
-	for (p = _s->cString + _s->cStringLength - 1; p >= _s->cString; p--) {
-		if (!OFASCIIIsSpace(*p))
-			break;
+        *iter = '\0';
+        delete++;
+    }
 
-		*p = '\0';
-		d++;
-	}
+    _s->cStringLength -= delete;
+    _s->length -= delete;
 
-	_s->cStringLength -= d;
-	_s->length -= d;
-
-	@try {
-		_s->cString = OFResizeMemory(_s->cString, _s->cStringLength + 1,
-		    1);
-	} @catch (OFOutOfMemoryException *e) {
-		/* We don't really care, as we only made it smaller */
-	}
+    @try {
+        _s->cString = OFResizeMemory(_s->cString, _s->cStringLength + 1, 1);
+    } @catch (OFOutOfMemoryException *e) {
+        /* We don't really care, as we only made it smaller */
+    }
 }
 
 - (void)deleteEnclosingWhitespaces
 {
-	size_t d, i;
-	char *p;
+    if (_s->cStringLength == 0)
+        return;
 
-	if (_s->cStringLength == 0)
-		return;
+    _s->hasHash = false;
 
-	_s->hasHash = false;
+    size_t delete = 0;
+    for (char *iter = _s->cString + _s->cStringLength - 1; iter >= _s->cString;
+      iter--) {
+        if (!OFASCIIIsSpace(*iter))
+            break;
 
-	d = 0;
-	for (p = _s->cString + _s->cStringLength - 1; p >= _s->cString; p--) {
-		if (!OFASCIIIsSpace(*p))
-			break;
+        *iter = '\0';
+        delete++;
+    }
 
-		*p = '\0';
-		d++;
-	}
+    _s->cStringLength -= delete;
+    _s->length -= delete;
 
-	_s->cStringLength -= d;
-	_s->length -= d;
+    size_t i;
+    for (i = 0; i < _s->cStringLength; i++)
+        if (!OFASCIIIsSpace(_s->cString[i]))
+            break;
 
-	for (i = 0; i < _s->cStringLength; i++)
-		if (!OFASCIIIsSpace(_s->cString[i]))
-			break;
+    _s->cStringLength -= i;
+    _s->length -= i;
 
-	_s->cStringLength -= i;
-	_s->length -= i;
+    OFMoveMemory(_s->cString, _s->cString + i, _s->cStringLength);
+    _s->cString[_s->cStringLength] = '\0';
 
-	OFMoveMemory(_s->cString, _s->cString + i, _s->cStringLength);
-	_s->cString[_s->cStringLength] = '\0';
-
-	@try {
-		_s->cString = OFResizeMemory(_s->cString, _s->cStringLength + 1,
-		    1);
-	} @catch (OFOutOfMemoryException *e) {
-		/* We don't really care, as we only made it smaller */
-	}
+    @try {
+        _s->cString = OFResizeMemory(_s->cString, _s->cStringLength + 1, 1);
+    } @catch (OFOutOfMemoryException *e) {
+        /* We don't really care, as we only made it smaller */
+    }
 }
 
 - (void)makeImmutable
 {
-	object_setClass(self, [OFUTF8String class]);
+    object_setClass(self, [OFUTF8String class]);
 }
 @end

@@ -35,14 +35,14 @@ typedef OFConstantString *OFNotificationName;
  * @class OFNotification OFNotification.h ObjFW/ObjFW.h
  *
  * @brief A class to represent a notification for or from
- *	  @ref OFNotificationCenter.
+ *        @ref OFNotificationCenter.
  */
 @interface OFNotification: OFObject <OFCopying>
 {
-	OFNotificationName _name;
-	id _Nullable _object;
-	OFDictionary *_Nullable _userInfo;
-	OF_RESERVE_IVARS(OFNotification, 4)
+    OFNotificationName _name;
+    id _Nullable _object;
+    OFDictionary *_Nullable _userInfo;
+    OF_RESERVE_IVARS(OFNotification, 4)
 }
 
 /**
@@ -52,7 +52,7 @@ typedef OFConstantString *OFNotificationName;
 
 /**
  * @brief The object of the notification. This is commonly the sender of the
- *	  notification.
+ *        notification.
  */
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic) id object;
 
@@ -66,52 +66,52 @@ typedef OFConstantString *OFNotificationName;
  *
  * @param name The name for the notification
  * @param object The object for the notification. This is commonly the sender
- *		 of the notification.
+ *               of the notification.
  * @return A new, autoreleased OFNotification
  */
 + (instancetype)notificationWithName: (OFNotificationName)name
-			      object: (nullable id)object;
+                              object: (nullable id)object;
 
 /**
  * @brief Creates a new notification with the specified name, object and
- *	  additional information.
+ *        additional information.
  *
  * @param name The name for the notification
  * @param object The object for the notification. This is commonly the sender
- *		 of the notification.
+ *               of the notification.
  * @param userInfo Additional information for the notification
  * @return A new, autoreleased OFNotification
  */
 + (instancetype)notificationWithName: (OFNotificationName)name
-			      object: (nullable id)object
-			    userInfo: (nullable OFDictionary *)userInfo;
+                              object: (nullable id)object
+                            userInfo: (nullable OFDictionary *)userInfo;
 
 /**
  * @brief Initializes an already allocated notification with the specified
- *	  name and object.
+ *        name and object.
  *
  * @param name The name for the notification
  * @param object The object for the notification. This is commonly the sender
- *		 of the notification.
+ *               of the notification.
  * @return An initialized OFNotification
  */
 - (instancetype)initWithName: (OFNotificationName)name
-		      object: (nullable id)object;
+                      object: (nullable id)object;
 
 /**
  * @brief Initializes an already allocated notification with the specified
- *	  name, object and additional information.
+ *        name, object and additional information.
  *
  * @param name The name for the notification
  * @param object The object for the notification. This is commonly the sender
- *		 of the notification.
+ *               of the notification.
  * @param userInfo Additional information for the notification
  * @return An initialized OFNotification
  */
 - (instancetype)initWithName: (OFNotificationName)name
-		      object: (nullable id)object
-		    userInfo: (nullable OFDictionary *)userInfo
-    OF_DESIGNATED_INITIALIZER;
+                      object: (nullable id)object
+                    userInfo: (nullable OFDictionary *)userInfo
+  OF_DESIGNATED_INITIALIZER;
 
 - (instancetype)init OF_UNAVAILABLE;
 @end

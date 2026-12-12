@@ -27,28 +27,28 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief A class for storing a pair of two objects.
  */
 @interface OFPair OF_GENERIC(FirstType, SecondType): OFObject <OFCopying,
-    OFMutableCopying>
+  OFMutableCopying>
 #if !defined(OF_HAVE_GENERICS) && !defined(DOXYGEN)
 # define FirstType id
 # define SecondType id
 #endif
 {
-	FirstType _Nullable _firstObject;
-	SecondType _Nullable _secondObject;
-	OF_RESERVE_IVARS(OFPair, 4)
+    FirstType _Nullable _firstObject;
+    SecondType _Nullable _secondObject;
+    OF_RESERVE_IVARS(OFPair, 4)
 }
 
 /**
  * @brief The first object of the pair.
  */
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic, retain)
-    FirstType firstObject;
+  FirstType firstObject;
 
 /**
  * @brief The second object of the pair.
  */
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic, retain)
-    SecondType secondObject;
+  SecondType secondObject;
 
 /**
  * @brief Creates a new OFPair with the specified objects.
@@ -58,7 +58,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased OFPair
  */
 + (instancetype)pairWithFirstObject: (nullable FirstType)firstObject
-		       secondObject: (nullable SecondType)secondObject;
+                       secondObject: (nullable SecondType)secondObject;
 
 /**
  * @brief Initializes an already allocated OFPair with the specified objects.
@@ -68,8 +68,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized OFPair
  */
 - (instancetype)initWithFirstObject: (nullable FirstType)firstObject
-		       secondObject: (nullable SecondType)secondObject
-    OF_DESIGNATED_INITIALIZER;
+                       secondObject: (nullable SecondType)secondObject
+  OF_DESIGNATED_INITIALIZER;
 #if !defined(OF_HAVE_GENERICS) && !defined(DOXYGEN)
 # undef FirstType
 # undef SecondType
