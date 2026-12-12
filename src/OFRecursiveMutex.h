@@ -27,7 +27,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @class OFRecursiveMutex OFRecursiveMutex.h ObjFW/ObjFW.h
  *
  * @brief A class for creating mutual exclusions which can be entered
- *	  recursively.
+ *        recursively.
  *
  * If the mutex is deallocated while being held, it throws an
  * @ref OFStillLockedException. While this might break ARC's assumption that no
@@ -37,10 +37,10 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OFRecursiveMutex: OFObject <OFLocking>
 {
-	OFPlainRecursiveMutex _rmutex;
-	bool _initialized;
-	OFString *_Nullable _name;
-	OF_RESERVE_IVARS(OFRecursiveMutex, 4)
+    OFPlainRecursiveMutex _rmutex;
+    bool _initialized;
+    OFString *_Nullable _name;
+    OF_RESERVE_IVARS(OFRecursiveMutex, 4)
 }
 
 /**

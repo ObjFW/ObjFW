@@ -31,18 +31,18 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OFRIPEMD160Hash: OFObject <OFCryptographicHash>
 {
-	OFSecureData *_ivarsData;
-	struct {
-		uint32_t state[5];
-		uint64_t bits;
-		union {
-			unsigned char bytes[64];
-			uint32_t words[16];
-		} buffer;
-		size_t bufferLength;
-	} *_ivars;
-	bool _allowsSwappableMemory;
-	bool _calculated;
+    OFSecureData *_ivarsData;
+    struct {
+        uint32_t state[5];
+        uint64_t bits;
+        union {
+            unsigned char bytes[64];
+            uint32_t words[16];
+        } buffer;
+        size_t bufferLength;
+    } *_ivars;
+    bool _allowsSwappableMemory;
+    bool _calculated;
 }
 @end
 

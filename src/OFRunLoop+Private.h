@@ -33,7 +33,7 @@ OF_ASSUME_NONNULL_BEGIN
 #ifdef OF_HAVE_SOCKETS
 @protocol OFRunLoopConnectDelegate <OFObject>
 - (void)of_socketDidConnect: (id)socket
-		  exception: (nullable id)exception;
+                  exception: (nullable id)exception;
 - (id)of_connectionFailedExceptionForErrNo: (int)errNo;
 @end
 #endif
@@ -42,88 +42,92 @@ OF_DIRECT_MEMBERS
 @interface OFRunLoop ()
 + (void)of_setMainRunLoop: (OFRunLoop *)runLoop;
 #ifdef OF_HAVE_SOCKETS
-+ (void)of_addAsyncReadForStream: (OFStream <OFReadyForReadingObserving> *)
-				      stream
-			  buffer: (void *)buffer
-			  length: (size_t)length
-			    mode: (OFRunLoopMode)mode
++ (void)
+  of_addAsyncReadForStream: (OFStream <OFReadyForReadingObserving> *)stream
+                    buffer: (void *)buffer
+                    length: (size_t)length
+                      mode: (OFRunLoopMode)mode
 # ifdef OF_HAVE_BLOCKS
-			 handler: (nullable OFStreamReadHandler)handler
+                   handler: (nullable OFStreamReadHandler)handler
 # endif
-			delegate: (nullable id <OFStreamDelegate>)delegate;
-+ (void)of_addAsyncReadForStream: (OFStream <OFReadyForReadingObserving> *)
-				      stream
-			  buffer: (void *)buffer
-		     exactLength: (size_t)length
-			    mode: (OFRunLoopMode)mode
+                  delegate: (nullable id <OFStreamDelegate>)delegate;
++ (void)
+  of_addAsyncReadForStream: (OFStream <OFReadyForReadingObserving> *)stream
+                    buffer: (void *)buffer
+               exactLength: (size_t)length
+                      mode: (OFRunLoopMode)mode
 # ifdef OF_HAVE_BLOCKS
-			 handler: (nullable OFStreamReadHandler)handler
+                   handler: (nullable OFStreamReadHandler)handler
 # endif
-			delegate: (nullable id <OFStreamDelegate>)delegate;
-+ (void)of_addAsyncReadStringForStream: (OFStream <OFReadyForReadingObserving
-					    > *)stream
-			      encoding: (OFStringEncoding)encoding
-				  mode: (OFRunLoopMode)mode
+                  delegate: (nullable id <OFStreamDelegate>)delegate;
++ (void)
+  of_addAsyncReadStringForStream: (OFStream <OFReadyForReadingObserving> *)
+                                    stream
+                        encoding: (OFStringEncoding)encoding
+                            mode: (OFRunLoopMode)mode
 # ifdef OF_HAVE_BLOCKS
-			       handler: (nullable OFStreamStringReadHandler)
-					    handler
+                         handler: (nullable OFStreamStringReadHandler)handler
 # endif
-			      delegate: (nullable id <OFStreamDelegate>)
-					    delegate;
-+ (void)of_addAsyncReadLineForStream: (OFStream <OFReadyForReadingObserving> *)
-					  stream
-			    encoding: (OFStringEncoding)encoding
-				mode: (OFRunLoopMode)mode
+                        delegate: (nullable id <OFStreamDelegate>)delegate;
++ (void)
+  of_addAsyncReadLineForStream: (OFStream <OFReadyForReadingObserving> *)stream
+                      encoding: (OFStringEncoding)encoding
+                          mode: (OFRunLoopMode)mode
 # ifdef OF_HAVE_BLOCKS
-			     handler: (nullable OFStreamStringReadHandler)
-					  handler
+                       handler: (nullable OFStreamStringReadHandler)handler
 # endif
-			    delegate: (nullable id <OFStreamDelegate>)delegate;
-+ (void)of_addAsyncWriteForStream: (OFStream <OFReadyForWritingObserving> *)
-				       stream
-			     data: (OFData *)data
-			     mode: (OFRunLoopMode)mode
+                      delegate: (nullable id <OFStreamDelegate>)delegate;
++ (void)
+  of_addAsyncWriteForStream: (OFStream <OFReadyForWritingObserving> *)stream
+                       data: (OFData *)data
+                       mode: (OFRunLoopMode)mode
 # ifdef OF_HAVE_BLOCKS
-			  handler: (nullable OFStreamDataWrittenHandler)handler
+                    handler: (nullable OFStreamDataWrittenHandler)handler
 # endif
-			 delegate: (nullable id <OFStreamDelegate>)delegate;
-+ (void)of_addAsyncWriteForStream: (OFStream <OFReadyForWritingObserving> *)
-				       stream
-			   string: (OFString *)string
-			 encoding: (OFStringEncoding)encoding
-			     mode: (OFRunLoopMode)mode
+                   delegate: (nullable id <OFStreamDelegate>)delegate;
++ (void)
+  of_addAsyncWriteForStream: (OFStream <OFReadyForWritingObserving> *)stream
+                     string: (OFString *)string
+                   encoding: (OFStringEncoding)encoding
+                       mode: (OFRunLoopMode)mode
 # ifdef OF_HAVE_BLOCKS
-			  handler: (nullable OFStreamStringWrittenHandler)
-				       handler
+                    handler: (nullable OFStreamStringWrittenHandler)handler
 # endif
-			 delegate: (nullable id <OFStreamDelegate>)delegate;
+                   delegate: (nullable id <OFStreamDelegate>)delegate;
 # if !defined(OF_WII) && !defined(OF_NINTENDO_3DS)
 + (void)of_addAsyncConnectForSocket: (id)socket
-			       mode: (OFRunLoopMode)mode
-			   delegate: (id <OFRunLoopConnectDelegate>)delegate;
+                               mode: (OFRunLoopMode)mode
+                           delegate: (id <OFRunLoopConnectDelegate>)delegate;
 # endif
 + (void)of_addAsyncAcceptForSocket: (id)socket
-			      mode: (OFRunLoopMode)mode
-			   handler: (nullable id)handler
-			  delegate: (nullable id)delegate;
-+ (void)of_addAsyncReceiveForDatagramSocket: (OFDatagramSocket *)socket
-    buffer: (void *)buffer
-    length: (size_t)length
-      mode: (OFRunLoopMode)mode
+                              mode: (OFRunLoopMode)mode
+                           handler: (nullable id)handler
+                          delegate: (nullable id)delegate;
++ (void)
+  of_addAsyncReceiveForDatagramSocket: (OFDatagramSocket *)socket
+                               buffer: (void *)buffer
+                               length: (size_t)length
+                                 mode: (OFRunLoopMode)mode
 # ifdef OF_HAVE_BLOCKS
-   handler: (nullable OFDatagramSocketPacketReceivedHandler)handler
+                              handler: (nullable
+                                         OFDatagramSocketPacketReceivedHandler)
+                                         handler
 # endif
-  delegate: (nullable id <OFDatagramSocketDelegate>)delegate;
-+ (void)of_addAsyncSendForDatagramSocket: (OFDatagramSocket *)socket
-      data: (OFData *)data
-  receiver: (const OFSocketAddress *)receiver
-      mode: (OFRunLoopMode)mode
+                             delegate: (nullable id <OFDatagramSocketDelegate>)
+                                         delegate;
++ (void)
+  of_addAsyncSendForDatagramSocket: (OFDatagramSocket *)socket
+                              data: (OFData *)data
+                          receiver: (const OFSocketAddress *)receiver
+                              mode: (OFRunLoopMode)mode
 # ifdef OF_HAVE_BLOCKS
-   handler: (nullable OFDatagramSocketDataSentHandler)handler
+                           handler: (nullable OFDatagramSocketDataSentHandler)
+                                      handler
 # endif
-  delegate: (nullable id <OFDatagramSocketDelegate>)delegate;
-+ (void)of_addAsyncReceiveForSequencedPacketSocket:
-					       (OFSequencedPacketSocket *)socket
+                          delegate: (nullable id <OFDatagramSocketDelegate>)
+                                      delegate;
++ (void)of_addAsyncReceiveForSequencedPacketSocket: (OFSequencedPacketSocket *)
+                                                      socket
     buffer: (void *)buffer
     length: (size_t)length
       mode: (OFRunLoopMode)mode
@@ -131,8 +135,8 @@ OF_DIRECT_MEMBERS
    handler: (nullable OFSequencedPacketSocketPacketReceivedHandler)handler
 # endif
   delegate: (nullable id <OFSequencedPacketSocketDelegate>)delegate;
-+ (void)of_addAsyncSendForSequencedPacketSocket:
-					       (OFSequencedPacketSocket *)socket
++ (void)of_addAsyncSendForSequencedPacketSocket: (OFSequencedPacketSocket *)
+                                                   socket
       data: (OFData *)data
       mode: (OFRunLoopMode)mode
 # ifdef OF_HAVE_BLOCKS
@@ -141,21 +145,26 @@ OF_DIRECT_MEMBERS
   delegate: (nullable id <OFSequencedPacketSocketDelegate>)delegate;
 # ifdef OF_HAVE_SCTP
 + (void)of_addAsyncReceiveForSCTPSocket: (OFSCTPSocket *)socket
-    buffer: (void *)buffer
-    length: (size_t)length
-      mode: (OFRunLoopMode)mode
+                                 buffer: (void *)buffer
+                                 length: (size_t)length
+                                   mode: (OFRunLoopMode)mode
 #  ifdef OF_HAVE_BLOCKS
-   handler: (nullable OFSCTPSocketMessageReceivedHandler)handler
+                                handler: (nullable
+                                           OFSCTPSocketMessageReceivedHandler)
+                                           handler
 #  endif
-  delegate: (nullable id <OFSCTPSocketDelegate>)delegate;
+                               delegate: (nullable id <OFSCTPSocketDelegate>)
+                                           delegate;
 + (void)of_addAsyncSendForSCTPSocket: (OFSCTPSocket *)socket
-      data: (OFData *)data
-      info: (OFSCTPMessageInfo)info
-      mode: (OFRunLoopMode)mode
+                                data: (OFData *)data
+                                info: (OFSCTPMessageInfo)info
+                                mode: (OFRunLoopMode)mode
 # ifdef OF_HAVE_BLOCKS
-   handler: (nullable OFSCTPSocketDataSentHandler)handler
+                             handler: (nullable OFSCTPSocketDataSentHandler)
+                                        handler
 # endif
-  delegate: (nullable id <OFSCTPSocketDelegate>)delegate;
+                            delegate: (nullable id <OFSCTPSocketDelegate>)
+                                        delegate;
 # endif
 + (void)of_cancelAsyncRequestsForObject: (id)object;
 #endif

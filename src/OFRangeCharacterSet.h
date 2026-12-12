@@ -23,7 +23,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 @interface OFRangeCharacterSet: OFCharacterSet
 {
-	OFRange _range;
+    OFRange _range;
 }
 @end
 

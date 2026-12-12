@@ -34,79 +34,76 @@
 
 + (instancetype)mutex
 {
-	return objc_autoreleaseReturnValue([[self alloc] init]);
+    return objc_autoreleaseReturnValue([[self alloc] init]);
 }
 
 - (instancetype)init
 {
-	self = [super init];
+    self = [super init];
 
-	if (OFPlainRecursiveMutexNew(&_rmutex) != 0) {
-		Class c = self.class;
-		objc_release(self);
-		@throw [OFInitializationFailedException exceptionWithClass: c];
-	}
+    if (OFPlainRecursiveMutexNew(&_rmutex) != 0) {
+        Class c = self.class;
+        objc_release(self);
+        @throw [OFInitializationFailedException exceptionWithClass: c];
+    }
 
-	_initialized = true;
+    _initialized = true;
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	if (_initialized) {
-		int error = OFPlainRecursiveMutexFree(&_rmutex);
+    if (_initialized) {
+        int error = OFPlainRecursiveMutexFree(&_rmutex);
 
-		if (error != 0) {
-			OFEnsure(error == EBUSY);
+        if (error != 0) {
+            OFEnsure(error == EBUSY);
 
-			@throw [OFStillLockedException exceptionWithLock: self];
-		}
-	}
+            @throw [OFStillLockedException exceptionWithLock: self];
+        }
+    }
 
-	objc_release(_name);
+    objc_release(_name);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (void)lock
 {
-	int error = OFPlainRecursiveMutexLock(&_rmutex);
+    int error = OFPlainRecursiveMutexLock(&_rmutex);
 
-	if (error != 0)
-		@throw [OFLockFailedException exceptionWithLock: self
-							  errNo: error];
+    if (error != 0)
+        @throw [OFLockFailedException exceptionWithLock: self errNo: error];
 }
 
 - (bool)tryLock
 {
-	int error = OFPlainRecursiveMutexTryLock(&_rmutex);
+    int error = OFPlainRecursiveMutexTryLock(&_rmutex);
 
-	if (error != 0) {
-		if (error == EBUSY)
-			return false;
-		else
-			@throw [OFLockFailedException exceptionWithLock: self
-								  errNo: error];
-	}
+    if (error != 0) {
+        if (error == EBUSY)
+            return false;
+        else
+            @throw [OFLockFailedException exceptionWithLock: self errNo: error];
+    }
 
-	return true;
+    return true;
 }
 
 - (void)unlock
 {
-	int error = OFPlainRecursiveMutexUnlock(&_rmutex);
+    int error = OFPlainRecursiveMutexUnlock(&_rmutex);
 
-	if (error != 0)
-		@throw [OFUnlockFailedException exceptionWithLock: self
-							    errNo: error];
+    if (error != 0)
+        @throw [OFUnlockFailedException exceptionWithLock: self errNo: error];
 }
 
 - (OFString *)description
 {
-	if (_name == nil)
-		return super.description;
+    if (_name == nil)
+        return super.description;
 
-	return [OFString stringWithFormat: @"<%@: %@>", self.className, _name];
+    return [OFString stringWithFormat: @"<%@: %@>", self.className, _name];
 }
 @end

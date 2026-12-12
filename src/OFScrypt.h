@@ -36,30 +36,30 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief The parameters for @ref OFScrypt.
  */
 typedef struct {
-	/** @brief The block size to use. */
-	size_t blockSize;
-	/** @brief The CPU/memory cost factor to use. */
-	size_t costFactor;
-	/** @brief The parallelization to use. */
-	size_t parallelization;
-	/** @brief The salt to derive a key with. */
-	const unsigned char *salt;
-	/** @brief The length of the salt. */
-	size_t saltLength;
-	/** @brief The password to derive a key from. */
-	const char *password;
-	/** @brief The length of the password. */
-	size_t passwordLength;
-	/** @brief The buffer to write the key to. */
-	unsigned char *key;
-	/**
-	 * @brief The desired length for the derived key.
-	 *
-	 * @ref key needs to have enough storage.
-	 */
-	size_t keyLength;
-	/** @brief Whether data may be stored in swappable memory. */
-	bool allowsSwappableMemory;
+    /** @brief The block size to use. */
+    size_t blockSize;
+    /** @brief The CPU/memory cost factor to use. */
+    size_t costFactor;
+    /** @brief The parallelization to use. */
+    size_t parallelization;
+    /** @brief The salt to derive a key with. */
+    const unsigned char *salt;
+    /** @brief The length of the salt. */
+    size_t saltLength;
+    /** @brief The password to derive a key from. */
+    const char *password;
+    /** @brief The length of the password. */
+    size_t passwordLength;
+    /** @brief The buffer to write the key to. */
+    unsigned char *key;
+    /**
+     * @brief The desired length for the derived key.
+     *
+     * @ref key needs to have enough storage.
+     */
+    size_t keyLength;
+    /** @brief Whether data may be stored in swappable memory. */
+    bool allowsSwappableMemory;
 } OFScryptParameters;
 
 #ifdef __cplusplus
@@ -68,9 +68,9 @@ extern "C" {
 /* No OF_VISIBILITY_HIDDEN so tests can call it. */
 extern void _OFSalsa20_8Core(uint32_t buffer[_Nonnull 16]);
 extern void _OFScryptBlockMix(uint32_t *output, const uint32_t *input,
-    size_t blockSize);
+  size_t blockSize);
 extern void _OFScryptROMix(uint32_t *buffer, size_t blockSize,
-    size_t costFactor, uint32_t *tmp);
+  size_t costFactor, uint32_t *tmp);
 
 /**
  * @brief Derives a key from a password and a salt using scrypt.

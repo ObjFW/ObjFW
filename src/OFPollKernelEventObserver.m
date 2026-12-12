@@ -203,8 +203,8 @@ removeObject(OFPollKernelEventObserver *self, id object, int fd, short events)
             id object = [objects objectAtIndex: i];
 
             if ([_readObjects containsObject: object])
-               if ([_delegate respondsToSelector:
-                 @selector(objectIsReadyForReading:)])
+                if ([_delegate respondsToSelector:
+                  @selector(objectIsReadyForReading:)])
                     [_delegate objectIsReadyForReading: object];
 
             if ([_connectObjects containsObject: object]) {

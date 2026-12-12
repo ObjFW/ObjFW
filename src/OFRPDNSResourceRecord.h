@@ -29,7 +29,7 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OFRPDNSResourceRecord: OFDNSResourceRecord
 {
-	OFString *_mailbox, *_TXTDomainName;
+    OFString *_mailbox, *_TXTDomainName;
 }
 
 /**
@@ -39,32 +39,32 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief A domain name that contains a TXT resource record for the responsible
- *	  person of the resource record.
+ *        person of the resource record.
  */
 @property (readonly, nonatomic) OFString *TXTDomainName;
 
 - (instancetype)initWithName: (OFString *)name
-		    DNSClass: (OFDNSClass)DNSClass
-		  recordType: (OFDNSRecordType)recordType
-			 TTL: (uint32_t)TTL OF_UNAVAILABLE;
+                    DNSClass: (OFDNSClass)DNSClass
+                  recordType: (OFDNSRecordType)recordType
+                         TTL: (uint32_t)TTL OF_UNAVAILABLE;
 
 /**
  * @brief Initializes an already allocated OFRPDNSResourceRecord with the
- *	  specified name, class, alias and time to live.
+ *        specified name, class, alias and time to live.
  *
  * @param name The name for the resource record
  * @param DNSClass The class code for the resource record
  * @param mailbox The mailbox of the responsible person of the resource record
  * @param TXTDomainName A domain name that contains a TXT resource record for
- *			the responsible person of the resource record
+ *                      the responsible person of the resource record
  * @param TTL The time to live for the resource record
  * @return An initialized OFRPDNSResourceRecord
  */
 - (instancetype)initWithName: (OFString *)name
-		    DNSClass: (OFDNSClass)DNSClass
-		     mailbox: (OFString *)mailbox
-	       TXTDomainName: (OFString *)TXTDomainName
-			 TTL: (uint32_t)TTL OF_DESIGNATED_INITIALIZER;
+                    DNSClass: (OFDNSClass)DNSClass
+                     mailbox: (OFString *)mailbox
+               TXTDomainName: (OFString *)TXTDomainName
+                         TTL: (uint32_t)TTL OF_DESIGNATED_INITIALIZER;
 @end
 
 OF_ASSUME_NONNULL_END

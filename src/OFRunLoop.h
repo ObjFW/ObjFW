@@ -69,12 +69,12 @@ extern const OFRunLoopMode *_Nonnull OFDefaultRunLoopModeRef(void);
 OF_SUBCLASSING_RESTRICTED
 @interface OFRunLoop: OFObject
 {
-	OFMutableDictionary *_states;
+    OFMutableDictionary *_states;
 #ifdef OF_HAVE_THREADS
-	OFMutex *_statesMutex;
+    OFMutex *_statesMutex;
 #endif
-	OFRunLoopMode _Nullable _currentMode;
-	volatile bool _stop;
+    OFRunLoopMode _Nullable _currentMode;
+    volatile bool _stop;
 }
 
 #ifdef OF_HAVE_CLASS_PROPERTIES
@@ -124,8 +124,8 @@ OF_SUBCLASSING_RESTRICTED
  * @param signal The signal to add
  * @param target The target to call when the signal was received
  * @param selector The selector to call on the target when the signal was
- *		   received. The selector must have one parameter for the ULONG
- *		   of the signal that was received.
+ *                 received. The selector must have one parameter for the
+ *                 `ULONG` of the signal that was received.
  */
 - (void)addExecSignal: (ULONG)signal target: (id)target selector: (SEL)selector;
 
@@ -141,29 +141,29 @@ OF_SUBCLASSING_RESTRICTED
  * @param mode The run loop mode in which to handle the signal
  * @param target The target to call when the signal was received
  * @param selector The selector to call on the target when the signal was
- *		   received. The selector must have one parameter for the ULONG
- *		   of the signal that was received.
+ *                 received. The selector must have one parameter for the
+ *                 `ULONG` of the signal that was received.
  */
 - (void)addExecSignal: (ULONG)signal
-	      forMode: (OFRunLoopMode)mode
-	       target: (id)target
-	     selector: (SEL)selector;
+              forMode: (OFRunLoopMode)mode
+               target: (id)target
+             selector: (SEL)selector;
 
 /**
  * @brief Removes the specified Exec Signal with the specified target and
- *	  selector.
+ *        selector.
  *
  * @param signal The signal to remove
  * @param target The target which was specified when adding the signal
  * @param selector The selector which was specified when adding the signal
  */
 - (void)removeExecSignal: (ULONG)signal
-		  target: (id)target
-		selector: (SEL)selector;
+                  target: (id)target
+                selector: (SEL)selector;
 
 /**
  * @brief Removes the specified Exec Signal from the specified mode with the
- *	  specified target and selector.
+ *        specified target and selector.
  *
  * @param signal The signal to remove
  * @param mode The run loop mode to which the signal was added
@@ -171,9 +171,9 @@ OF_SUBCLASSING_RESTRICTED
  * @param selector The selector which was specified when adding the signal
  */
 - (void)removeExecSignal: (ULONG)signal
-		 forMode: (OFRunLoopMode)mode
-		  target: (id)target
-		selector: (SEL)selector;
+                 forMode: (OFRunLoopMode)mode
+                  target: (id)target
+                selector: (SEL)selector;
 #endif
 
 /**
@@ -190,7 +190,7 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief Run the run loop until an event or timer occurs or the specified
- *	  deadline is reached.
+ *        deadline is reached.
  *
  * @param mode The mode in which to run the run loop
  * @param deadline The date until which the run loop should run at the longest
@@ -199,7 +199,7 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief Stops the run loop. If there is still an operation being executed, it
- *	  is finished before the run loop stops.
+ *        is finished before the run loop stops.
  */
 - (void)stop;
 @end

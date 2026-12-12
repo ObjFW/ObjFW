@@ -30,38 +30,38 @@ typedef OFPair OF_GENERIC(OFString *, OFString *) *OFSandboxUnveilPath;
 OF_SUBCLASSING_RESTRICTED
 @interface OFSandbox: OFObject <OFCopying>
 {
-	unsigned int _allowsStdIO: 1;
-	unsigned int _allowsReadingFiles: 1;
-	unsigned int _allowsWritingFiles: 1;
-	unsigned int _allowsCreatingFiles: 1;
-	unsigned int _allowsCreatingSpecialFiles: 1;
-	unsigned int _allowsIPSockets: 1;
-	unsigned int _allowsMulticastSockets: 1;
-	unsigned int _allowsChangingFileAttributes: 1;
-	unsigned int _allowsFileOwnerChanges: 1;
-	unsigned int _allowsFileLocks: 1;
-	unsigned int _allowsUNIXSockets: 1;
-	unsigned int _allowsDNS: 1;
-	unsigned int _allowsUserDatabaseReading: 1;
-	unsigned int _allowsFileDescriptorSending: 1;
-	unsigned int _allowsFileDescriptorReceiving: 1;
-	unsigned int _allowsTape: 1;
-	unsigned int _allowsTTY: 1;
-	unsigned int _allowsProcessOperations: 1;
-	unsigned int _allowsExec: 1;
-	unsigned int _allowsProtExec: 1;
-	unsigned int _allowsSetTime: 1;
-	unsigned int _allowsPS: 1;
-	unsigned int _allowsVMInfo: 1;
-	unsigned int _allowsChangingProcessRights: 1;
-	unsigned int _allowsPF: 1;
-	unsigned int _allowsAudio: 1;
-	unsigned int _allowsBPF: 1;
-	unsigned int _allowsUnveil: 1;
-	unsigned int _returnsErrors: 1;
-	OFMutableArray OF_GENERIC(OFSandboxUnveilPath) *_unveiledPaths;
+    unsigned int _allowsStdIO: 1;
+    unsigned int _allowsReadingFiles: 1;
+    unsigned int _allowsWritingFiles: 1;
+    unsigned int _allowsCreatingFiles: 1;
+    unsigned int _allowsCreatingSpecialFiles: 1;
+    unsigned int _allowsIPSockets: 1;
+    unsigned int _allowsMulticastSockets: 1;
+    unsigned int _allowsChangingFileAttributes: 1;
+    unsigned int _allowsFileOwnerChanges: 1;
+    unsigned int _allowsFileLocks: 1;
+    unsigned int _allowsUNIXSockets: 1;
+    unsigned int _allowsDNS: 1;
+    unsigned int _allowsUserDatabaseReading: 1;
+    unsigned int _allowsFileDescriptorSending: 1;
+    unsigned int _allowsFileDescriptorReceiving: 1;
+    unsigned int _allowsTape: 1;
+    unsigned int _allowsTTY: 1;
+    unsigned int _allowsProcessOperations: 1;
+    unsigned int _allowsExec: 1;
+    unsigned int _allowsProtExec: 1;
+    unsigned int _allowsSetTime: 1;
+    unsigned int _allowsPS: 1;
+    unsigned int _allowsVMInfo: 1;
+    unsigned int _allowsChangingProcessRights: 1;
+    unsigned int _allowsPF: 1;
+    unsigned int _allowsAudio: 1;
+    unsigned int _allowsBPF: 1;
+    unsigned int _allowsUnveil: 1;
+    unsigned int _returnsErrors: 1;
+    OFMutableArray OF_GENERIC(OFSandboxUnveilPath) *_unveiledPaths;
 @public
-	size_t _unveiledPathsIndex;
+    size_t _unveiledPathsIndex;
 }
 
 @property (nonatomic) bool allowsStdIO;
@@ -97,7 +97,7 @@ OF_SUBCLASSING_RESTRICTED
 @property (readonly, nonatomic) OFString *pledgeString;
 #endif
 @property (readonly, nonatomic)
-    OFArray OF_GENERIC(OFSandboxUnveilPath) *unveiledPaths;
+  OFArray OF_GENERIC(OFSandboxUnveilPath) *unveiledPaths;
 
 + (instancetype)sandbox;
 - (void)unveilPath: (OFString *)path permissions: (OFString *)permissions;

@@ -27,29 +27,29 @@
 @implementation OFRangeCharacterSet
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)initWithRange: (OFRange)range
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		if (SIZE_MAX - range.location < range.length)
-			@throw [OFOutOfRangeException exception];
+    @try {
+        if (SIZE_MAX - range.location < range.length)
+            @throw [OFOutOfRangeException exception];
 
-		_range = range;
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        _range = range;
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (bool)characterIsMember: (OFUnichar)character
 {
-	return (character >= _range.location &&
-	    character < _range.location + _range.length);
+    return (character >= _range.location &&
+      character < _range.location + _range.length);
 }
 @end

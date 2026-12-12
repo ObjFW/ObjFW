@@ -109,7 +109,7 @@
       @"\tAuthoritative Host = %@\n"
       @"\tTTL = %" PRIu32 "\n"
       @">",
-      self.className, _name, OFDNSClassName(_DNSClass),
-      _authoritativeHost, _TTL];
+      self.className, _name, OFDNSClassName(_DNSClass), _authoritativeHost,
+      _TTL];
 }
 @end
