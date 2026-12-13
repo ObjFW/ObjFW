@@ -190,10 +190,15 @@ processBlock(uint32_t *state, uint32_t *buffer)
 {
     OFMD5Hash *copy = [[OFMD5Hash alloc] of_init];
 
-    copy->_ivarsData = [_ivarsData copy];
-    copy->_ivars = copy->_ivarsData.mutableItems;
-    copy->_allowsSwappableMemory = _allowsSwappableMemory;
-    copy->_calculated = _calculated;
+    @try {
+        copy->_ivarsData = [_ivarsData copy];
+        copy->_ivars = copy->_ivarsData.mutableItems;
+        copy->_allowsSwappableMemory = _allowsSwappableMemory;
+        copy->_calculated = _calculated;
+    } @catch (id e) {
+        objc_release(copy);
+        @throw e;
+    }
 
     return copy;
 }

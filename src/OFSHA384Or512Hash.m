@@ -199,10 +199,15 @@ processBlock(uint64_t *state, uint64_t *buffer)
 {
     OFSHA384Or512Hash *copy = [[[self class] alloc] of_init];
 
-    copy->_ivarsData = [_ivarsData copy];
-    copy->_ivars = copy->_ivarsData.mutableItems;
-    copy->_allowsSwappableMemory = _allowsSwappableMemory;
-    copy->_calculated = _calculated;
+    @try {
+        copy->_ivarsData = [_ivarsData copy];
+        copy->_ivars = copy->_ivarsData.mutableItems;
+        copy->_allowsSwappableMemory = _allowsSwappableMemory;
+        copy->_calculated = _calculated;
+    } @catch (id e) {
+        objc_release(copy);
+        @throw e;
+    }
 
     return copy;
 }
