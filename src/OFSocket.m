@@ -1003,7 +1003,7 @@ OFSocketAddressDescription(const OFSocketAddress *address)
         return [OFString stringWithFormat: @"%@.%" PRIX16,
           IPXString(address), OFSocketAddressIPXPort(address)];
     case OFSocketAddressFamilyAppleTalk:
-        return [OFString stringWithFormat: @"%@." PRIu8,
+        return [OFString stringWithFormat: @"%@.%" PRIu8,
           appleTalkString(address), OFSocketAddressAppleTalkPort(address)];
     default:
         return OFSocketAddressString(address);
