@@ -37,13 +37,13 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * @param length The length of the packet
  * @param exception An exception which occurred while receiving or `nil` on
- *		    success
- * @return A bool whether the same block should be used for the next receive
+ *                  success
+ * @return A `bool` whether the same block should be used for the next receive
  */
 typedef bool (^OFSequencedPacketSocketAsyncReceiveBlock)(size_t length,
-    id _Nullable exception)
-    OF_DEPRECATED(ObjFW, 1, 2,
-	"Use OFSequencedPacketSocketPacketReceivedHandler instead");
+  id _Nullable exception)
+  OF_DEPRECATED(ObjFW, 1, 2,
+    "Use OFSequencedPacketSocketPacketReceivedHandler instead");
 
 /**
  * @brief A handler which is called when a packet has been received.
@@ -52,12 +52,12 @@ typedef bool (^OFSequencedPacketSocketAsyncReceiveBlock)(size_t length,
  * @param buffer The buffer the packet has been written to
  * @param length The length of the packet
  * @param exception An exception which occurred while receiving or `nil` on
- *		    success
- * @return A bool whether the same handler should be used for the next receive
+ *                  success
+ * @return A `bool` whether the same handler should be used for the next receive
  */
 typedef bool (^OFSequencedPacketSocketPacketReceivedHandler)(
-    OFSequencedPacketSocket *socket, void *buffer, size_t length,
-    id _Nullable exception);
+  OFSequencedPacketSocket *socket, void *buffer, size_t length,
+  id _Nullable exception);
 
 /**
  * @brief A block which is called when a packet has been sent.
@@ -65,13 +65,13 @@ typedef bool (^OFSequencedPacketSocketPacketReceivedHandler)(
  * @deprecated Use @ref OFSequencedPacketSocketDataSentHandler instead.
  *
  * @param exception An exception which occurred while reading or `nil` on
- *		    success
- * @return The data to repeat the send with or nil if it should not repeat
+ *                  success
+ * @return The data to repeat the send with or `nil` if it should not repeat
  */
 typedef OFData *_Nullable (^OFSequencedPacketSocketAsyncSendDataBlock)(
-    id _Nullable exception)
-    OF_DEPRECATED(ObjFW, 1, 2,
-	"Use OFSequencedPacketSocketDataSentHandler instead");
+  id _Nullable exception)
+  OF_DEPRECATED(ObjFW, 1, 2,
+    "Use OFSequencedPacketSocketDataSentHandler instead");
 
 /**
  * @brief A handler which is called when a packet has been sent.
@@ -79,11 +79,11 @@ typedef OFData *_Nullable (^OFSequencedPacketSocketAsyncSendDataBlock)(
  * @param socket The sequenced packet socket which sent a packet
  * @param data The data which was sent
  * @param exception An exception which occurred while reading or `nil` on
- *		    success
- * @return The data to repeat the send with or nil if it should not repeat
+ *                  success
+ * @return The data to repeat the send with or `nil` if it should not repeat
  */
 typedef OFData *_Nullable (^OFSequencedPacketSocketDataSentHandler)(
-    OFSequencedPacketSocket *socket, OFData *data, id _Nullable exception);
+  OFSequencedPacketSocket *socket, OFData *data, id _Nullable exception);
 
 /**
  * @brief A block which is called when the socket accepted a connection.
@@ -92,14 +92,14 @@ typedef OFData *_Nullable (^OFSequencedPacketSocketDataSentHandler)(
  *
  * @param acceptedSocket The socket which has been accepted
  * @param exception An exception which occurred while accepting the socket or
- *		    `nil` on success
- * @return A bool whether the same block should be used for the next incoming
- *	   connection
+ *                  `nil` on success
+ * @return A `bool` whether the same block should be used for the next incoming
+ *         connection
  */
 typedef bool (^OFSequencedPacketSocketAsyncAcceptBlock)(
-    OFSequencedPacketSocket *acceptedSocket, id _Nullable exception)
-    OF_DEPRECATED(ObjFW, 1, 2,
-	"Use OFSequencedPacketSocketAcceptedHandler instead");
+  OFSequencedPacketSocket *acceptedSocket, id _Nullable exception)
+  OF_DEPRECATED(ObjFW, 1, 2,
+    "Use OFSequencedPacketSocketAcceptedHandler instead");
 
 /**
  * @brief A handler which is called when the socket accepted a connection.
@@ -107,18 +107,18 @@ typedef bool (^OFSequencedPacketSocketAsyncAcceptBlock)(
  * @param socket The socket which accepted the connection
  * @param acceptedSocket The socket which has been accepted
  * @param exception An exception which occurred while accepting the socket or
- *		    `nil` on success
- * @return A bool whether the same handler should be used for the next incoming
- *	   connection
+ *                  `nil` on success
+ * @return A `bool` whether the same handler should be used for the next
+ *         incoming connection
  */
 typedef bool (^OFSequencedPacketSocketAcceptedHandler)(
-    OFSequencedPacketSocket *socket, OFSequencedPacketSocket *acceptedSocket,
-    id _Nullable exception);
+  OFSequencedPacketSocket *socket, OFSequencedPacketSocket *acceptedSocket,
+  id _Nullable exception);
 #endif
 
 /**
  * @protocol OFSequencedPacketSocketDelegate OFSequencedPacketSocket.h
- *	     ObjFW/ObjFW.h
+ *           ObjFW/ObjFW.h
  *
  * @brief A delegate for OFSequencedPacketSocket.
  */
@@ -131,13 +131,13 @@ typedef bool (^OFSequencedPacketSocketAcceptedHandler)(
  * @param buffer The buffer the packet has been written to
  * @param length The length of the packet
  * @param exception An exception that occurred while receiving, or nil on
- *		    success
+ *                  success
  * @return A bool whether the same handler should be used for the next receive
  */
--	  (bool)socket: (OFSequencedPacketSocket *)socket
+-         (bool)socket: (OFSequencedPacketSocket *)socket
   didReceiveIntoBuffer: (void *)buffer
-		length: (size_t)length
-	     exception: (nullable id)exception;
+                length: (size_t)length
+             exception: (nullable id)exception;
 
 /**
  * @brief This method is called when a packet has been sent.
@@ -148,8 +148,8 @@ typedef bool (^OFSequencedPacketSocketAcceptedHandler)(
  * @return The data to repeat the send with or nil if it should not repeat
  */
 - (nullable OFData *)socket: (OFSequencedPacketSocket *)socket
-		didSendData: (OFData *)data
-		  exception: (nullable id)exception;
+                didSendData: (OFData *)data
+                  exception: (nullable id)exception;
 
 /**
  * @brief A method which is called when a socket accepted a connection.
@@ -157,39 +157,38 @@ typedef bool (^OFSequencedPacketSocketAcceptedHandler)(
  * @param socket The socket which accepted the connection
  * @param acceptedSocket The socket which has been accepted
  * @param exception An exception that occurred while accepting, or nil on
- *		    success
+ *                  success
  * @return A bool whether to accept the next incoming connection
  */
 -    (bool)socket: (OFSequencedPacketSocket *)socket
   didAcceptSocket: (OFSequencedPacketSocket *)acceptedSocket
-	exception: (nullable id)exception;
+        exception: (nullable id)exception;
 @end
 
 /**
- * @class OFSequencedPacketSocket OFSequencedPacketSocket.h
- *	  ObjFW/ObjFW.h
+ * @class OFSequencedPacketSocket OFSequencedPacketSocket.h ObjFW/ObjFW.h
  *
  * @brief A base class for sequenced packet sockets.
  *
  * @warning Even though the OFCopying protocol is implemented, it does *not*
- *	    return an independent copy of the socket, but instead retains it.
- *	    This is so that the socket can be used as a key for a dictionary,
- *	    so context can be associated with a socket. Using a socket in more
- *	    than one thread at the same time is not thread-safe, even if copy
- *	    was called to create one "instance" for every thread!
+ *          return an independent copy of the socket, but instead retains it.
+ *          This is so that the socket can be used as a key for a dictionary,
+ *          so context can be associated with a socket. Using a socket in more
+ *          than one thread at the same time is not thread-safe, even if copy
+ *          was called to create one "instance" for every thread!
  */
 @interface OFSequencedPacketSocket: OFObject <OFCopying,
-    OFReadyForReadingObserving, OFReadyForWritingObserving>
+  OFReadyForReadingObserving, OFReadyForWritingObserving>
 {
-	OFSocketHandle _socket;
+    OFSocketHandle _socket;
 #ifdef OF_AMIGAOS
-	LONG _socketID;	/* unused, reserved for ABI stability */
-	int _family;	/* unused, reserved for ABI stability */
+    LONG _socketID; /* unused, reserved for ABI stability */
+    int _family;    /* unused, reserved for ABI stability */
 #endif
-	bool _canBlock, _listening;
-	OFSocketAddress _remoteAddress;
-	id _Nullable _delegate;
-	OF_RESERVE_IVARS(OFSequencedPacketSocket, 4)
+    bool _canBlock, _listening;
+    OFSocketAddress _remoteAddress;
+    id _Nullable _delegate;
+    OF_RESERVE_IVARS(OFSequencedPacketSocket, 4)
 }
 
 /**
@@ -221,10 +220,10 @@ typedef bool (^OFSequencedPacketSocketAcceptedHandler)(
  * @brief The delegate for asynchronous operations on the socket.
  *
  * @note The delegate is retained for as long as asynchronous operations are
- *	 still ongoing.
+ *       still ongoing.
  */
 @property OF_NULLABLE_PROPERTY (assign, nonatomic)
-    id <OFSequencedPacketSocketDelegate> delegate;
+  id <OFSequencedPacketSocketDelegate> delegate;
 
 /**
  * @brief Returns a new, autoreleased OFSequencedPacketSocket.
@@ -248,7 +247,7 @@ typedef bool (^OFSequencedPacketSocketAcceptedHandler)(
 
 /**
  * @brief Asynchronously receives a packet and stores it into the specified
- *	  buffer.
+ *        buffer.
  *
  * If the buffer is too small, the receive operation fails.
  *
@@ -259,23 +258,23 @@ typedef bool (^OFSequencedPacketSocketAcceptedHandler)(
 
 /**
  * @brief Asynchronously receives a packet and stores it into the specified
- *	  buffer.
+ *        buffer.
  *
  * If the buffer is too small, the receive operation fails.
  *
  * @param buffer The buffer to write the packet to
  * @param length The length of the buffer
  * @param runLoopMode The run loop mode in which to perform the asynchronous
- *		      receive
+ *                    receive
  */
 - (void)asyncReceiveIntoBuffer: (void *)buffer
-			length: (size_t)length
-		   runLoopMode: (OFRunLoopMode)runLoopMode;
+                        length: (size_t)length
+                   runLoopMode: (OFRunLoopMode)runLoopMode;
 
 #ifdef OF_HAVE_BLOCKS
 /**
  * @brief Asynchronously receives a packet and stores it into the specified
- *	  buffer.
+ *        buffer.
  *
  * @deprecated Use @ref asyncReceiveIntoBuffer:length:handler: instead.
  *
@@ -284,85 +283,85 @@ typedef bool (^OFSequencedPacketSocketAcceptedHandler)(
  * @param buffer The buffer to write the packet to
  * @param length The length of the buffer
  * @param block The block to call when the packet has been received. If the
- *		block returns true, it will be called again with the same
- *		buffer and maximum length when more packets have been received.
- *		If you want the next method in the queue to handle the packet
- *		received next, you need to return false from the method.
+ *              block returns `true`, it will be called again with the same
+ *              buffer and maximum length when more packets have been received.
+ *              If you want the next method in the queue to handle the packet
+ *              received next, you need to return false from the method.
  */
 - (void)asyncReceiveIntoBuffer: (void *)buffer
-			length: (size_t)length
-			 block: (OFSequencedPacketSocketAsyncReceiveBlock)block
-    OF_DEPRECATED(ObjFW, 1, 2,
-	"Use -[asyncReceiveIntoBuffer:length:handler:] instead");
+                        length: (size_t)length
+                         block: (OFSequencedPacketSocketAsyncReceiveBlock)block
+  OF_DEPRECATED(ObjFW, 1, 2,
+    "Use -[asyncReceiveIntoBuffer:length:handler:] instead");
 
 /**
  * @brief Asynchronously receives a packet and stores it into the specified
- *	  buffer.
+ *        buffer.
  *
  * If the buffer is too small, the receive operation fails.
  *
  * @param buffer The buffer to write the packet to
  * @param length The length of the buffer
  * @param handler The handler to call when the packet has been received. If the
- *		  handler returns true, it will be called again with the same
- *		  buffer and maximum length when more packets have been
- *		  received. If you want the next method in the queue to handle
- *		  the packet received next, you need to return false from the
- *		  method.
+ *                handler returns `true`, it will be called again with the same
+ *                buffer and maximum length when more packets have been
+ *                received. If you want the next method in the queue to handle
+ *                the packet received next, you need to return false from the
+ *                method.
  */
-- (void)asyncReceiveIntoBuffer: (void *)buffer
-			length: (size_t)length
-		       handler: (OFSequencedPacketSocketPacketReceivedHandler)
-				    handler;
+- (void)
+  asyncReceiveIntoBuffer: (void *)buffer
+                  length: (size_t)length
+                 handler: (OFSequencedPacketSocketPacketReceivedHandler)handler;
 
 /**
  * @brief Asynchronously receives a packet and stores it into the specified
- *	  buffer.
+ *        buffer.
  *
  * @deprecated Use @ref asyncReceiveIntoBuffer:length:runLoopMode:handler:
- *	       instead.
+ *             instead.
  *
  * If the buffer is too small, the receive operation fails.
  *
  * @param buffer The buffer to write the packet to
  * @param length The length of the buffer
  * @param runLoopMode The run loop mode in which to perform the asynchronous
- *		      receive
+ *                    receive
  * @param block The block to call when the packet has been received. If the
- *		block returns true, it will be called again with the same
- *		buffer and maximum length when more packets have been received.
- *		If you want the next method in the queue to handle the packet
- *		received next, you need to return false from the method.
+ *              block returns `true`, it will be called again with the same
+ *              buffer and maximum length when more packets have been received.
+ *              If you want the next method in the queue to handle the packet
+ *              received next, you need to return false from the method.
  */
 - (void)asyncReceiveIntoBuffer: (void *)buffer
-			length: (size_t)length
-		   runLoopMode: (OFRunLoopMode)runLoopMode
-			 block: (OFSequencedPacketSocketAsyncReceiveBlock)block
-    OF_DEPRECATED(ObjFW, 1, 2,
-	"Use -[asyncReceiveIntoBuffer:length:runLoopMode:handler:] instead");
+                        length: (size_t)length
+                   runLoopMode: (OFRunLoopMode)runLoopMode
+                         block: (OFSequencedPacketSocketAsyncReceiveBlock)block
+  OF_DEPRECATED(ObjFW, 1, 2,
+    "Use -[asyncReceiveIntoBuffer:length:runLoopMode:handler:] instead");
 
 /**
  * @brief Asynchronously receives a packet and stores it into the specified
- *	  buffer.
+ *        buffer.
  *
  * If the buffer is too small, the receive operation fails.
  *
  * @param buffer The buffer to write the packet to
  * @param length The length of the buffer
  * @param runLoopMode The run loop mode in which to perform the asynchronous
- *		      receive
+ *                    receive
  * @param handler The handler to call when the packet has been received. If the
- *		  handler returns true, it will be called again with the same
- *		  buffer and maximum length when more packets have been
- *		  received. If you want the next method in the queue to handle
- *		  the packet received next, you need to return false from the
- *		  method.
+ *                handler returns `true`, it will be called again with the same
+ *                buffer and maximum length when more packets have been
+ *                received. If you want the next method in the queue to handle
+ *                the packet received next, you need to return false from the
+ *                method.
  */
-- (void)asyncReceiveIntoBuffer: (void *)buffer
-			length: (size_t)length
-		   runLoopMode: (OFRunLoopMode)runLoopMode
-		       handler: (OFSequencedPacketSocketPacketReceivedHandler)
-				    handler;
+- (void)
+  asyncReceiveIntoBuffer: (void *)buffer
+                  length: (size_t)length
+             runLoopMode: (OFRunLoopMode)runLoopMode
+                 handler: (OFSequencedPacketSocketPacketReceivedHandler)handler;
 #endif
 
 /**
@@ -387,7 +386,7 @@ typedef bool (^OFSequencedPacketSocketAcceptedHandler)(
  *
  * @param data The data to send as a packet
  * @param runLoopMode The run loop mode in which to perform the asynchronous
- *		      send
+ *                    send
  */
 - (void)asyncSendData: (OFData *)data runLoopMode: (OFRunLoopMode)runLoopMode;
 
@@ -399,23 +398,23 @@ typedef bool (^OFSequencedPacketSocketAcceptedHandler)(
  *
  * @param data The data to send as a packet
  * @param block The block to call when the packet has been sent. It should
- *		return the data for the next send with the same callback or nil
- *		if it should not repeat.
+ *              return the data for the next send with the same callback or
+ *              `nil` if it should not repeat.
  */
 - (void)asyncSendData: (OFData *)data
-		block: (OFSequencedPacketSocketAsyncSendDataBlock)block
-    OF_DEPRECATED(ObjFW, 1, 2, "Use -[asyncSendData:handler:] instead");
+                block: (OFSequencedPacketSocketAsyncSendDataBlock)block
+  OF_DEPRECATED(ObjFW, 1, 2, "Use -[asyncSendData:handler:] instead");
 
 /**
  * @brief Asynchronously sends the specified packet.
  *
  * @param data The data to send as a packet
  * @param handler The handler to call when the packet has been sent. It should
- *		  return the data for the next send with the same callback or
- *		  nil if it should not repeat.
+ *                return the data for the next send with the same callback or
+ *                `nil` if it should not repeat.
  */
 - (void)asyncSendData: (OFData *)data
-	      handler: (OFSequencedPacketSocketDataSentHandler)handler;
+              handler: (OFSequencedPacketSocketDataSentHandler)handler;
 
 /**
  * @brief Asynchronously sends the specified packet.
@@ -424,30 +423,30 @@ typedef bool (^OFSequencedPacketSocketAcceptedHandler)(
  *
  * @param data The data to send as a packet
  * @param runLoopMode The run loop mode in which to perform the asynchronous
- *		      send
+ *                    send
  * @param block The block to call when the packet has been sent. It should
- *		return the data for the next send with the same callback or nil
- *		if it should not repeat.
+ *              return the data for the next send with the same callback or
+ *              `nil` if it should not repeat.
  */
 - (void)asyncSendData: (OFData *)data
-	  runLoopMode: (OFRunLoopMode)runLoopMode
-		block: (OFSequencedPacketSocketAsyncSendDataBlock)block
-    OF_DEPRECATED(ObjFW, 1, 2,
-	"Use -[asyncSendData:runLoopMode:handler:] instead");
+          runLoopMode: (OFRunLoopMode)runLoopMode
+                block: (OFSequencedPacketSocketAsyncSendDataBlock)block
+  OF_DEPRECATED(ObjFW, 1, 2,
+    "Use -[asyncSendData:runLoopMode:handler:] instead");
 
 /**
  * @brief Asynchronously sends the specified packet.
  *
  * @param data The data to send as a packet
  * @param runLoopMode The run loop mode in which to perform the asynchronous
- *		      send
+ *                    send
  * @param handler The handler to call when the packet has been sent. It should
- *		  return the data for the next send with the same callback or
- *		  nil if it should not repeat.
+ *                return the data for the next send with the same callback or
+ *                `nil` if it should not repeat.
  */
 - (void)asyncSendData: (OFData *)data
-	  runLoopMode: (OFRunLoopMode)runLoopMode
-	      handler: (OFSequencedPacketSocketDataSentHandler)handler;
+          runLoopMode: (OFRunLoopMode)runLoopMode
+              handler: (OFSequencedPacketSocketDataSentHandler)handler;
 #endif
 
 /**
@@ -485,7 +484,7 @@ typedef bool (^OFSequencedPacketSocketAcceptedHandler)(
  * @brief Asynchronously accept an incoming connection.
  *
  * @param runLoopMode The run loop mode in which to perform the asynchronous
- *		      accept
+ *                    accept
  */
 - (void)asyncAcceptWithRunLoopMode: (OFRunLoopMode)runLoopMode;
 
@@ -496,18 +495,18 @@ typedef bool (^OFSequencedPacketSocketAcceptedHandler)(
  * @deprecated Use @ref asyncAcceptWithHandler: instead.
  *
  * @param block The block to execute when a new connection has been accepted.
- *		Returns whether the next incoming connection should be accepted
- *		by the specified block as well.
+ *              Returns whether the next incoming connection should be accepted
+ *              by the specified block as well.
  */
 - (void)asyncAcceptWithBlock: (OFSequencedPacketSocketAsyncAcceptBlock)block
-    OF_DEPRECATED(ObjFW, 1, 2, "Use -[asyncAcceptWithHandler:] instead");
+  OF_DEPRECATED(ObjFW, 1, 2, "Use -[asyncAcceptWithHandler:] instead");
 
 /**
  * @brief Asynchronously accept an incoming connection.
  *
  * @param handler The handler to execute when a new connection has been
- *		  accepted. Returns whether the next incoming connection
- *		  should be accepted by the specified handler as well.
+ *                accepted. Returns whether the next incoming connection should
+ *                be accepted by the specified handler as well.
  */
 - (void)asyncAcceptWithHandler: (OFSequencedPacketSocketAcceptedHandler)handler;
 
@@ -517,34 +516,34 @@ typedef bool (^OFSequencedPacketSocketAcceptedHandler)(
  * @deprecated Use @ref asyncAcceptWithRunLoopMode:handler: instead.
  *
  * @param runLoopMode The run loop mode in which to perform the asynchronous
- *		      accept
+ *                    accept
  * @param block The block to execute when a new connection has been accepted.
- *		Returns whether the next incoming connection should be accepted
- *		by the specified block as well.
+ *              Returns whether the next incoming connection should be accepted
+ *              by the specified block as well.
  */
 - (void)
-    asyncAcceptWithRunLoopMode: (OFRunLoopMode)runLoopMode
-			 block: (OFSequencedPacketSocketAsyncAcceptBlock)block
-    OF_DEPRECATED(ObjFW, 1, 2,
-	"Use -[asyncAcceptWithRunLoopMode:handler:] instead");
+  asyncAcceptWithRunLoopMode: (OFRunLoopMode)runLoopMode
+                       block: (OFSequencedPacketSocketAsyncAcceptBlock)block
+  OF_DEPRECATED(ObjFW, 1, 2,
+    "Use -[asyncAcceptWithRunLoopMode:handler:] instead");
 
 /**
  * @brief Asynchronously accept an incoming connection.
  *
  * @param runLoopMode The run loop mode in which to perform the asynchronous
- *		      accept
+ *                    accept
  * @param handler The handler to execute when a new connection has been
- *		  accepted. Returns whether the next incoming connection
- *		  should be accepted by the specified handler as well.
+ *                accepted. Returns whether the next incoming connection should
+ *                be accepted by the specified handler as well.
  */
 - (void)
-    asyncAcceptWithRunLoopMode: (OFRunLoopMode)runLoopMode
-		       handler: (OFSequencedPacketSocketAcceptedHandler)handler;
+  asyncAcceptWithRunLoopMode: (OFRunLoopMode)runLoopMode
+                     handler: (OFSequencedPacketSocketAcceptedHandler)handler;
 #endif
 
 /**
  * @brief Cancels all pending asynchronous requests on the socket in all run
- *	  loop modes.
+ *        loop modes.
  */
 - (void)cancelAsyncRequests;
 
@@ -574,7 +573,7 @@ typedef bool (^OFSequencedPacketSocketAcceptedHandler)(
 
 /**
  * @brief Closes the socket so that it can neither receive nor send any more
- *	  datagrams.
+ *        datagrams.
  *
  * @throw OFNotOpenException The socket is not open
  */

@@ -673,7 +673,7 @@ static OFRunLoop *mainRunLoop = nil;
 @implementation OFRunLoopWriteDataQueueItem
 - (bool)handleObject: (id)object
 {
-	size_t dataLength = _data.count * _data.itemSize;
+    size_t dataLength = _data.count * _data.itemSize;
 
     size_t length;
     id exception = nil;

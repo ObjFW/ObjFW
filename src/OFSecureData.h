@@ -25,21 +25,21 @@ OF_ASSUME_NONNULL_BEGIN
  * @class OFSecureData OFSecureData.h ObjFW/ObjFW.h
  *
  * @brief A class for storing arbitrary data in secure (non-swappable) memory,
- *	  securely wiping it when it gets deallocated.
+ *        securely wiping it when it gets deallocated.
  *
  * @warning Non-swappable memory might be unavailable, in which case this falls
- *	    back to swappable memory, but still wipes the data when it gets
- *	    deallocated. Check the @ref allowsSwappableMemory property to see
- *	    whether a particular OFSecureData might be allocated in swappable
- *	    memory.
+ *          back to swappable memory, but still wipes the data when it gets
+ *          deallocated. Check the @ref allowsSwappableMemory property to see
+ *          whether a particular OFSecureData might be allocated in swappable
+ *          memory.
  */
 OF_SUBCLASSING_RESTRICTED
 @interface OFSecureData: OFData
 {
-	unsigned char *_Nullable _items;
-	size_t _count, _itemSize;
-	bool _freeWhenDone, _allowsSwappableMemory;
-	void *_page;
+    unsigned char *_Nullable _items;
+    size_t _count, _itemSize;
+    bool _freeWhenDone, _allowsSwappableMemory;
+    void *_page;
 }
 
 /**
@@ -63,7 +63,7 @@ OF_SUBCLASSING_RESTRICTED
  *
  * @note This may only be called once per thread!
  * @note Preallocated unswappable memory is only available for data that is
- *	 smaller than a single page!
+ *       smaller than a single page!
  *
  * @param size The number of bytes of unswappable memory to preallocate
  */
@@ -71,42 +71,42 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief Creates a new, autoreleased OFSecureData with `count` items of item
- *	  size 1, all set to zero.
+ *        size 1, all set to zero.
  *
  * @param count The number of zero items the OFSecureData should contain
  * @param allowsSwappableMemory Whether the data may be stored in swappable
- *				memory
+ *                              memory
  * @return A new, autoreleased OFSecureData
  */
 + (instancetype)dataWithCount: (size_t)count
-	allowsSwappableMemory: (bool)allowsSwappableMemory;
+        allowsSwappableMemory: (bool)allowsSwappableMemory;
 
 /**
  * @brief Creates a new, autoreleased OFSecureData with `count` items of the
- *	  specified item size, all set to zero.
+ *        specified item size, all set to zero.
  *
  * @param count The number of zero items the OFSecureData should contain
  * @param itemSize The size of a single item in the OFSecureData in bytes
  * @param allowsSwappableMemory Whether the data may be stored in swappable
- *			       memory
+ *                              memory
  * @return A new, autoreleased OFSecureData
  */
 + (instancetype)dataWithCount: (size_t)count
-		     itemSize: (size_t)itemSize
-	allowsSwappableMemory: (bool)allowsSwappableMemory;
+                     itemSize: (size_t)itemSize
+        allowsSwappableMemory: (bool)allowsSwappableMemory;
 
 + (instancetype)dataWithItems: (const void *)items
-			count: (size_t)count OF_UNAVAILABLE;
+                        count: (size_t)count OF_UNAVAILABLE;
 + (instancetype)dataWithItems: (const void *)items
-			count: (size_t)count
-		     itemSize: (size_t)itemSize OF_UNAVAILABLE;
+                        count: (size_t)count
+                     itemSize: (size_t)itemSize OF_UNAVAILABLE;
 + (instancetype)dataWithItemsNoCopy: (void *)items
-			      count: (size_t)count
-		       freeWhenDone: (bool)freeWhenDone OF_UNAVAILABLE;
+                              count: (size_t)count
+                       freeWhenDone: (bool)freeWhenDone OF_UNAVAILABLE;
 + (instancetype)dataWithItemsNoCopy: (void *)items
-			      count: (size_t)count
-			   itemSize: (size_t)itemSize
-		       freeWhenDone: (bool)freeWhenDone OF_UNAVAILABLE;
+                              count: (size_t)count
+                           itemSize: (size_t)itemSize
+                       freeWhenDone: (bool)freeWhenDone OF_UNAVAILABLE;
 #ifdef OF_HAVE_FILES
 + (instancetype)dataWithContentsOfFile: (OFString *)path OF_UNAVAILABLE;
 #endif
@@ -116,45 +116,45 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief Initializes an already allocated OFSecureData with `count` items of
- *	  item size 1, all set to zero.
+ *        item size 1, all set to zero.
  *
  * @param count The number of zero items the OFSecureData should contain
  * @param allowsSwappableMemory Whether the data may be stored in swappable
- *				memory
+ *                              memory
  * @return An initialized OFSecureData
  */
 - (instancetype)initWithCount: (size_t)count
-	allowsSwappableMemory: (bool)allowsSwappableMemory;
+        allowsSwappableMemory: (bool)allowsSwappableMemory;
 
 /**
  * @brief Initializes an already allocated OFSecureData with `count` items of
- *	  the specified item size, all set to zero.
+ *        the specified item size, all set to zero.
  *
  * @param itemSize The size of a single item in the OFSecureData in bytes
  * @param count The number of zero items the OFSecureData should contain
  * @param allowsSwappableMemory Whether the data may be stored in swappable
- *				memory
+ *                              memory
  * @return An initialized OFSecureData
  */
 - (instancetype)initWithCount: (size_t)count
-		     itemSize: (size_t)itemSize
-	allowsSwappableMemory: (bool)allowsSwappableMemory
-    OF_DESIGNATED_INITIALIZER;
+                     itemSize: (size_t)itemSize
+        allowsSwappableMemory: (bool)allowsSwappableMemory
+  OF_DESIGNATED_INITIALIZER;
 
 - (instancetype)init OF_UNAVAILABLE;
 - (instancetype)initWithItemSize: (size_t)itemSize OF_UNAVAILABLE;
 - (instancetype)initWithItems: (const void *)items
-			count: (size_t)count OF_UNAVAILABLE;
+                        count: (size_t)count OF_UNAVAILABLE;
 - (instancetype)initWithItems: (const void *)items
-			count: (size_t)count
-		     itemSize: (size_t)itemSize OF_UNAVAILABLE;
+                        count: (size_t)count
+                     itemSize: (size_t)itemSize OF_UNAVAILABLE;
 - (instancetype)initWithItemsNoCopy: (void *)items
-			      count: (size_t)count
-		       freeWhenDone: (bool)freeWhenDone OF_UNAVAILABLE;
+                              count: (size_t)count
+                       freeWhenDone: (bool)freeWhenDone OF_UNAVAILABLE;
 - (instancetype)initWithItemsNoCopy: (void *)items
-			      count: (size_t)count
-			   itemSize: (size_t)itemSize
-		       freeWhenDone: (bool)freeWhenDone OF_UNAVAILABLE;
+                              count: (size_t)count
+                           itemSize: (size_t)itemSize
+                       freeWhenDone: (bool)freeWhenDone OF_UNAVAILABLE;
 #ifdef OF_HAVE_FILES
 - (instancetype)initWithContentsOfFile: (OFString *)path OF_UNAVAILABLE;
 #endif

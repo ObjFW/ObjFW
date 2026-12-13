@@ -108,38 +108,38 @@ typedef u_short in_port_t;
  * @brief A socket address family.
  */
 typedef enum {
-	/** An unknown address family. */
-	OFSocketAddressFamilyUnknown,
-	/** IPv4 */
-	OFSocketAddressFamilyIPv4,
-	/** IPv6 */
-	OFSocketAddressFamilyIPv6,
-	/** UNIX */
-	OFSocketAddressFamilyUNIX,
-	/** IPX */
-	OFSocketAddressFamilyIPX,
-	/** AppleTalk */
-	OFSocketAddressFamilyAppleTalk,
-	/** Any address family */
-	OFSocketAddressFamilyAny = 255
+    /** An unknown address family. */
+    OFSocketAddressFamilyUnknown,
+    /** IPv4 */
+    OFSocketAddressFamilyIPv4,
+    /** IPv6 */
+    OFSocketAddressFamilyIPv6,
+    /** UNIX */
+    OFSocketAddressFamilyUNIX,
+    /** IPX */
+    OFSocketAddressFamilyIPX,
+    /** AppleTalk */
+    OFSocketAddressFamilyAppleTalk,
+    /** Any address family */
+    OFSocketAddressFamilyAny = 255
 } OFSocketAddressFamily;
 
 #ifndef OF_HAVE_IPV6
 struct sockaddr_in6 {
-	sa_family_t sin6_family;
-	in_port_t sin6_port;
-	uint32_t sin6_flowinfo;
-	struct in6_addr {
-		uint8_t s6_addr[16];
-	} sin6_addr;
-	uint32_t sin6_scope_id;
+    sa_family_t sin6_family;
+    in_port_t sin6_port;
+    uint32_t sin6_flowinfo;
+    struct in6_addr {
+        uint8_t s6_addr[16];
+    } sin6_addr;
+    uint32_t sin6_scope_id;
 };
 #endif
 
 #if !defined(OF_HAVE_UNIX_SOCKETS) && !defined(OF_MORPHOS) && !defined(OF_MINT)
 struct sockaddr_un {
-	sa_family_t sun_family;
-	char sun_path[108];
+    sa_family_t sun_family;
+    char sun_path[108];
 };
 #endif
 
@@ -148,11 +148,11 @@ struct sockaddr_un {
 #endif
 #if !defined(OF_HAVE_IPX)
 struct sockaddr_ipx {
-	sa_family_t sipx_family;
-	uint32_t sipx_network;
-	unsigned char sipx_node[IPX_NODE_LEN];
-	uint16_t sipx_port;
-	uint8_t sipx_type;
+    sa_family_t sipx_family;
+    uint32_t sipx_network;
+    unsigned char sipx_node[IPX_NODE_LEN];
+    uint16_t sipx_port;
+    uint8_t sipx_type;
 };
 #elif defined(OF_WINDOWS)
 # define IPX_NODE_LEN 6
@@ -167,10 +167,10 @@ struct sockaddr_ipx {
 
 #ifndef OF_HAVE_APPLETALK
 struct sockaddr_at {
-	sa_family_t sat_family;
-	uint8_t sat_port;
-	uint16_t sat_net;
-	uint8_t sat_node;
+    sa_family_t sat_family;
+    uint8_t sat_port;
+    uint16_t sat_net;
+    uint8_t sat_node;
 };
 #else
 # ifdef OF_WINDOWS
@@ -187,26 +187,23 @@ struct sockaddr_at {
  * @brief A struct which represents a host / port pair for a socket.
  */
 typedef struct OF_BOXABLE OFSocketAddress {
-	OFSocketAddressFamily family;
-	/*
-	 * We can't use struct sockaddr as it can contain variable length
-	 * arrays.
-	 */
-	union {
-		struct sockaddr_in in;
-		struct sockaddr_in6 in6;
-		struct sockaddr_un un;
-		struct sockaddr_ipx ipx;
-		struct sockaddr_at at;
+    OFSocketAddressFamily family;
+    /* We can't use struct sockaddr as it can contain variable length arrays. */
+    union {
+        struct sockaddr_in in;
+        struct sockaddr_in6 in6;
+        struct sockaddr_un un;
+        struct sockaddr_ipx ipx;
+        struct sockaddr_at at;
 #ifdef OF_HAVE_SOCKADDR_STORAGE
-		/*
-		 * Required to make the ABI stable in case we want to add more
-		 * address types later.
-		 */
-		struct sockaddr_storage storage;
+        /*
+         * Required to make the ABI stable in case we want to add more address
+         * types later.
+         */
+        struct sockaddr_storage storage;
 #endif
-	} sockaddr;
-	socklen_t length;
+    } sockaddr;
+    socklen_t length;
 } OFSocketAddress;
 
 #ifdef __cplusplus
@@ -214,7 +211,7 @@ extern "C" {
 #endif
 /**
  * @brief Parses the specified IP (either v4 or v6) and port into an
- *	  @ref OFSocketAddress.
+ *        @ref OFSocketAddress.
  *
  * @param IP The IP to parse
  * @param port The port to use
@@ -260,7 +257,7 @@ extern OFSocketAddress OFSocketAddressMakeUNIX(OFString *path);
  * @return An IPX socket address with the specified node, network and port.
  */
 extern OFSocketAddress OFSocketAddressMakeIPX(uint32_t network,
-    const unsigned char node[_Nonnull IPX_NODE_LEN], uint16_t port);
+  const unsigned char node[_Nonnull IPX_NODE_LEN], uint16_t port);
 
 /**
  * @brief Creates an AppleTalk address for the specified network, node and port.
@@ -269,10 +266,10 @@ extern OFSocketAddress OFSocketAddressMakeIPX(uint32_t network,
  * @param node The node in the AppleTalk network
  * @param port The AppleTalk (sometimes called socket number) on the node
  * @return An AppleTalk socket address with the specified node, network and
- *	   port.
+ *         port.
  */
 extern OFSocketAddress OFSocketAddressMakeAppleTalk(uint16_t network,
-    uint8_t node, uint8_t port);
+  uint8_t node, uint8_t port);
 
 /**
  * @brief Compares two OFSocketAddress for equality.
@@ -282,7 +279,7 @@ extern OFSocketAddress OFSocketAddressMakeAppleTalk(uint16_t network,
  * @return Whether the two addresses are equal
  */
 extern bool OFSocketAddressEqual(const OFSocketAddress *_Nonnull address1,
-    const OFSocketAddress *_Nonnull address2);
+  const OFSocketAddress *_Nonnull address2);
 
 /**
  * @brief Returns the hash for the specified @ref OFSocketAddress.
@@ -291,7 +288,7 @@ extern bool OFSocketAddressEqual(const OFSocketAddress *_Nonnull address1,
  * @return The hash for the specified OFSocketAddress
  */
 extern unsigned long OFSocketAddressHash(
-    const OFSocketAddress *_Nonnull address);
+  const OFSocketAddress *_Nonnull address);
 
 /**
  * @brief Converts the specified @ref OFSocketAddress to a string.
@@ -300,7 +297,7 @@ extern unsigned long OFSocketAddressHash(
  * @return The address as a string, without the port
  */
 extern OFString *_Nonnull OFSocketAddressString(
-    const OFSocketAddress *_Nonnull address);
+  const OFSocketAddress *_Nonnull address);
 
 /**
  * @brief Returns a description for the specified @ref OFSocketAddress.
@@ -311,7 +308,7 @@ extern OFString *_Nonnull OFSocketAddressString(
  * @return The address as an string, with the port
  */
 extern OFString *_Nonnull OFSocketAddressDescription(
-    const OFSocketAddress *_Nonnull address);
+  const OFSocketAddress *_Nonnull address);
 
 /**
  * @brief Sets the IP port of the specified @ref OFSocketAddress.
@@ -320,7 +317,7 @@ extern OFString *_Nonnull OFSocketAddressDescription(
  * @param port The port to set on the address
  */
 extern void OFSocketAddressSetIPPort(OFSocketAddress *_Nonnull address,
-    uint16_t port);
+  uint16_t port);
 
 /**
  * @brief Returns the IP port of the specified @ref OFSocketAddress.
@@ -337,7 +334,7 @@ extern uint16_t OFSocketAddressIPPort(const OFSocketAddress *_Nonnull address);
  * @return Whether the address is an IPv4-mapped IPv6 address
  */
 extern bool OFSocketAddressIsIPv4MappedIPv6(
-    const OFSocketAddress *_Nonnull address);
+  const OFSocketAddress *_Nonnull address);
 
 /**
  * @brief Gets the UNIX socket path of the specified @ref OFSocketAddress.
@@ -346,7 +343,7 @@ extern bool OFSocketAddressIsIPv4MappedIPv6(
  * @return The UNIX socket path
  */
 extern OFString *OFSocketAddressUNIXPath(
-    const OFSocketAddress *_Nonnull address);
+  const OFSocketAddress *_Nonnull address);
 
 /**
  * @brief Sets the IPX network of the specified @ref OFSocketAddress.
@@ -355,7 +352,7 @@ extern OFString *OFSocketAddressUNIXPath(
  * @param network The IPX network to set on the address
  */
 extern void OFSocketAddressSetIPXNetwork(OFSocketAddress *_Nonnull address,
-    uint32_t network);
+  uint32_t network);
 
 /**
  * @brief Returns the IPX network of the specified @ref OFSocketAddress.
@@ -364,7 +361,7 @@ extern void OFSocketAddressSetIPXNetwork(OFSocketAddress *_Nonnull address,
  * @return The IPX network of the address
  */
 extern uint32_t OFSocketAddressIPXNetwork(
-    const OFSocketAddress *_Nonnull address);
+  const OFSocketAddress *_Nonnull address);
 
 /**
  * @brief Sets the IPX node of the specified @ref OFSocketAddress.
@@ -373,7 +370,7 @@ extern uint32_t OFSocketAddressIPXNetwork(
  * @param node The IPX node to set on the address
  */
 extern void OFSocketAddressSetIPXNode(OFSocketAddress *_Nonnull address,
-    const unsigned char node[_Nonnull IPX_NODE_LEN]);
+  const unsigned char node[_Nonnull IPX_NODE_LEN]);
 
 /**
  * @brief Gets the IPX node of the specified @ref OFSocketAddress.
@@ -382,7 +379,7 @@ extern void OFSocketAddressSetIPXNode(OFSocketAddress *_Nonnull address,
  * @param node A byte array to store the IPX node of the address
  */
 extern void OFSocketAddressGetIPXNode(const OFSocketAddress *_Nonnull address,
-    unsigned char node[_Nonnull IPX_NODE_LEN]);
+  unsigned char node[_Nonnull IPX_NODE_LEN]);
 
 /**
  * @brief Sets the IPX port of the specified @ref OFSocketAddress.
@@ -391,7 +388,7 @@ extern void OFSocketAddressGetIPXNode(const OFSocketAddress *_Nonnull address,
  * @param port The port to set on the address
  */
 extern void OFSocketAddressSetIPXPort(OFSocketAddress *_Nonnull address,
-    uint16_t port);
+  uint16_t port);
 
 /**
  * @brief Returns the IPX port of the specified @ref OFSocketAddress.
@@ -408,7 +405,7 @@ extern uint16_t OFSocketAddressIPXPort(const OFSocketAddress *_Nonnull address);
  * @param network The AppleTalk network to set on the address
  */
 extern void OFSocketAddressSetAppleTalkNetwork(
-    OFSocketAddress *_Nonnull address, uint16_t network);
+  OFSocketAddress *_Nonnull address, uint16_t network);
 
 /**
  * @brief Returns the AppleTalk network of the specified @ref OFSocketAddress.
@@ -417,7 +414,7 @@ extern void OFSocketAddressSetAppleTalkNetwork(
  * @return The AppleTalk network of the address
  */
 extern uint16_t OFSocketAddressAppleTalkNetwork(
-    const OFSocketAddress *_Nonnull address);
+  const OFSocketAddress *_Nonnull address);
 
 /**
  * @brief Sets the AppleTalk node of the specified @ref OFSocketAddress.
@@ -426,7 +423,7 @@ extern uint16_t OFSocketAddressAppleTalkNetwork(
  * @param node The AppleTalk node to set on the address
  */
 extern void OFSocketAddressSetAppleTalkNode(OFSocketAddress *_Nonnull address,
-    uint8_t node);
+  uint8_t node);
 
 /**
  * @brief Gets the AppleTalk node of the specified @ref OFSocketAddress.
@@ -435,7 +432,7 @@ extern void OFSocketAddressSetAppleTalkNode(OFSocketAddress *_Nonnull address,
  * @return The AppleTalk node of the address
  */
 extern uint8_t OFSocketAddressAppleTalkNode(
-    const OFSocketAddress *_Nonnull address);
+  const OFSocketAddress *_Nonnull address);
 
 /**
  * @brief Sets the AppleTalk port of the specified @ref OFSocketAddress.
@@ -444,7 +441,7 @@ extern uint8_t OFSocketAddressAppleTalkNode(
  * @param port The port to set on the address
  */
 extern void OFSocketAddressSetAppleTalkPort(OFSocketAddress *_Nonnull address,
-    uint8_t port);
+  uint8_t port);
 
 /**
  * @brief Returns the AppleTalk port of the specified @ref OFSocketAddress.
@@ -453,7 +450,7 @@ extern void OFSocketAddressSetAppleTalkPort(OFSocketAddress *_Nonnull address,
  * @return The port of the address
  */
 extern uint8_t OFSocketAddressAppleTalkPort(
-    const OFSocketAddress *_Nonnull address);
+  const OFSocketAddress *_Nonnull address);
 #ifdef __cplusplus
 }
 #endif

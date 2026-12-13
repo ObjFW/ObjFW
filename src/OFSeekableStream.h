@@ -49,12 +49,12 @@ typedef off_t OFStreamOffset;
  * @brief From where to seek.
  */
 typedef enum {
-	/** Seek to the specified byte. */
-	OFSeekSet,
-	/** Seek to the current location + offset. */
-	OFSeekCurrent,
-	/** Seek to the end of the stream + offset. */
-	OFSeekEnd
+    /** Seek to the specified byte. */
+    OFSeekSet,
+    /** Seek to the current location + offset. */
+    OFSeekCurrent,
+    /** Seek to the end of the stream + offset. */
+    OFSeekEnd
 } OFSeekWhence;
 
 /**
@@ -63,24 +63,24 @@ typedef enum {
  * @brief A stream that supports seeking.
  *
  * @note If you want to subclass this, override
- *	 @ref lowlevelSeekToOffset:whence:. OFSeekableStream uses this method
- *	 and makes it work together with the caching of OFStream. If you
- *	 override this methods without the `lowlevel` prefix, you *will* break
- *	 caching, get broken results and seek to the wrong position!
+ *       @ref lowlevelSeekToOffset:whence:. OFSeekableStream uses this method
+ *       and makes it work together with the caching of OFStream. If you
+ *       override this methods without the `lowlevel` prefix, you *will* break
+ *       caching, get broken results and seek to the wrong position!
  */
 @interface OFSeekableStream: OFStream
 {
-	OF_RESERVE_IVARS(OFSeekableStream, 4)
+    OF_RESERVE_IVARS(OFSeekableStream, 4)
 }
 
 /**
  * @brief Seeks to the specified offset.
  *
  * @note What happens when seeking past the end of the stream is
- *	 implementation-defined. For example, for @ref OFFile, it depends on
- *	 the operating system the program is running on. Portable software
- *	 should not rely on any behavior and instead extend a file by seeking
- *	 to the end and then writing zeros.
+ *       implementation-defined. For example, for @ref OFFile, it depends on
+ *       the operating system the program is running on. Portable software
+ *       should not rely on any behavior and instead extend a file by seeking
+ *       to the end and then writing zeros.
  *
  * @param offset The offset in bytes
  * @param whence From where to seek.
@@ -89,7 +89,7 @@ typedef enum {
  * @throw OFNotOpenException The stream is not open
  */
 - (OFStreamOffset)seekToOffset: (OFStreamOffset)offset
-			whence: (OFSeekWhence)whence;
+                        whence: (OFSeekWhence)whence;
 
 /**
  * @brief Seek the stream on the lowlevel.
@@ -97,7 +97,7 @@ typedef enum {
  * @warning Do not call this directly!
  *
  * @note Override this method with your actual seek implementation when
- *	 subclassing!
+ *       subclassing!
  *
  * @param offset The offset to seek to
  * @param whence From where to seek.
@@ -106,7 +106,7 @@ typedef enum {
  * @throw OFNotOpenException The stream is not open
  */
 - (OFStreamOffset)lowlevelSeekToOffset: (OFStreamOffset)offset
-				whence: (OFSeekWhence)whence;
+                                whence: (OFSeekWhence)whence;
 @end
 
 OF_ASSUME_NONNULL_END

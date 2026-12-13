@@ -76,7 +76,7 @@ typedef uint32_t in_addr_t;
 # define bind(sock, addr, addrlen) net_bind(sock, addr, addrlen)
 # define closesocket(sock) net_close(sock)
 # define connect(sock, addr, addrlen) \
-    net_connect(sock, (struct sockaddr *)addr, addrlen)
+  net_connect(sock, (struct sockaddr *)addr, addrlen)
 # define fcntl(fd, cmd, flags) net_fcntl(fd, cmd, flags)
 # define h_errno 0
 # define hstrerror(err) "unknown (no hstrerror)"
@@ -85,14 +85,14 @@ typedef uint32_t in_addr_t;
 # define poll(fds, nfds, timeout) net_poll(fds, nfds, timeout)
 # define recv(sock, buf, len, flags) net_recv(sock, buf, len, flags)
 # define recvfrom(sock, buf, len, flags, addr, addrlen) \
-    net_recvfrom(sock, buf, len, flags, addr, addrlen)
+  net_recvfrom(sock, buf, len, flags, addr, addrlen)
 # define select(nfds, readfds, writefds, errorfds, timeout) \
-    net_select(nfds, readfds, writefds, errorfds, timeout)
+  net_select(nfds, readfds, writefds, errorfds, timeout)
 # define send(sock, buf, len, flags) net_send(sock, buf, len, flags)
 # define sendto(sock, buf, len, flags, addr, addrlen) \
-    net_sendto(sock, buf, len, flags, (struct sockaddr *)(addr), addrlen)
+  net_sendto(sock, buf, len, flags, (struct sockaddr *)(addr), addrlen)
 # define setsockopt(sock, level, name, value, len) \
-    net_setsockopt(sock, level, name, value, len)
+  net_setsockopt(sock, level, name, value, len)
 # define socket(domain, type, proto) net_socket(domain, type, proto)
 typedef u32 in_addr_t;
 typedef u32 nfds_t;
@@ -111,7 +111,7 @@ extern int _OFSocketNormalizeErrNo(int errNo) OF_VISIBILITY_HIDDEN;
 extern int _OFSocketErrNo(void) OF_VISIBILITY_HIDDEN;
 #if !defined(OF_WII) && !defined(OF_NINTENDO_3DS)
 extern int _OFGetSockName(OFSocketHandle sock, struct sockaddr *restrict addr,
-    socklen_t *restrict addrLen) OF_VISIBILITY_HIDDEN;
+  socklen_t *restrict addrLen) OF_VISIBILITY_HIDDEN;
 #endif
 
 #if defined(OF_HAVE_THREADS) && defined(OF_AMIGAOS)

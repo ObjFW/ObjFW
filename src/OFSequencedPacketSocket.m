@@ -53,547 +53,530 @@
 
 + (instancetype)socket
 {
-	return objc_autoreleaseReturnValue([[self alloc] init]);
+    return objc_autoreleaseReturnValue([[self alloc] init]);
 }
 
 - (instancetype)init
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		if (self.class == [OFSequencedPacketSocket class]) {
-			[self doesNotRecognizeSelector: _cmd];
-			abort();
-		}
+    @try {
+        if (self.class == [OFSequencedPacketSocket class]) {
+            [self doesNotRecognizeSelector: _cmd];
+            abort();
+        }
 
-		if (!_OFSocketInit())
-			@throw [OFInitializationFailedException
-			    exceptionWithClass: self.class];
+        if (!_OFSocketInit())
+            @throw [OFInitializationFailedException
+              exceptionWithClass: self.class];
 
-		_socket = OFInvalidSocketHandle;
-		_canBlock = true;
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        _socket = OFInvalidSocketHandle;
+        _canBlock = true;
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	if (_socket != OFInvalidSocketHandle)
-		[self close];
+    if (_socket != OFInvalidSocketHandle)
+        [self close];
 
-	[super dealloc];
+    [super dealloc];
 }
 
 #ifndef OF_WII
 - (int)of_socketError
 {
-	int errNo;
-	socklen_t len = (socklen_t)sizeof(errNo);
+    int errNo;
+    socklen_t len = (socklen_t)sizeof(errNo);
 
-	if (getsockopt(_socket, SOL_SOCKET, SO_ERROR, (char *)&errNo,
-	    &len) != 0)
-		return _OFSocketErrNo();
+    if (getsockopt(_socket, SOL_SOCKET, SO_ERROR, (char *)&errNo, &len) != 0)
+        return _OFSocketErrNo();
 
-	return _OFSocketNormalizeErrNo(errNo);
+    return _OFSocketNormalizeErrNo(errNo);
 }
 #endif
 
 - (id)copy
 {
-	return objc_retain(self);
+    return objc_retain(self);
 }
 
 - (bool)canBlock
 {
-	return _canBlock;
+    return _canBlock;
 }
 
 - (void)setCanBlock: (bool)canBlock
 {
 #if defined(HAVE_FCNTL)
-	int flags = fcntl(_socket, F_GETFL, 0);
+    int flags = fcntl(_socket, F_GETFL, 0);
 
-	if (flags == -1)
-		@throw [OFSetOptionFailedException exceptionWithObject: self
-								 errNo: errno];
+    if (flags == -1)
+        @throw [OFSetOptionFailedException exceptionWithObject: self
+                                                         errNo: errno];
 
-	if (canBlock)
-		flags &= ~O_NONBLOCK;
-	else
-		flags |= O_NONBLOCK;
+    if (canBlock)
+        flags &= ~O_NONBLOCK;
+    else
+        flags |= O_NONBLOCK;
 
-	if (fcntl(_socket, F_SETFL, flags) == -1)
-		@throw [OFSetOptionFailedException exceptionWithObject: self
-								 errNo: errno];
+    if (fcntl(_socket, F_SETFL, flags) == -1)
+        @throw [OFSetOptionFailedException exceptionWithObject: self
+                                                         errNo: errno];
 
-	_canBlock = canBlock;
+    _canBlock = canBlock;
 #elif defined(OF_WINDOWS) || defined(OF_AMIGAOS)
-	unsigned long v = !canBlock;
+    unsigned long v = !canBlock;
 
-	if (ioctlsocket(_socket, FIONBIO, (void *)&v) == SOCKET_ERROR)
-		@throw [OFSetOptionFailedException
-		    exceptionWithObject: self
-				  errNo: _OFSocketErrNo()];
+    if (ioctlsocket(_socket, FIONBIO, (void *)&v) == SOCKET_ERROR)
+        @throw [OFSetOptionFailedException
+          exceptionWithObject: self
+                        errNo: _OFSocketErrNo()];
 
-	_canBlock = canBlock;
+    _canBlock = canBlock;
 #else
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 #endif
 }
 
 - (size_t)receiveIntoBuffer: (void *)buffer length: (size_t)length
 {
-	ssize_t ret;
-
-	if (_socket == OFInvalidSocketHandle)
-		@throw [OFNotOpenException exceptionWithObject: self];
+    if (_socket == OFInvalidSocketHandle)
+        @throw [OFNotOpenException exceptionWithObject: self];
 
 #ifndef OF_WINDOWS
-	while ((ret = recv(_socket, buffer, length, 0)) < 0) {
-		int errNo = _OFSocketErrNo();
+    ssize_t ret;
+    while ((ret = recv(_socket, buffer, length, 0)) < 0) {
+        int errNo = _OFSocketErrNo();
 
-		if (errNo != EINTR)
-			@throw [OFReadFailedException
-			    exceptionWithObject: self
-				requestedLength: length
-					  errNo: errNo];
-	}
+        if (errNo != EINTR)
+            @throw [OFReadFailedException exceptionWithObject: self
+                                              requestedLength: length
+                                                        errNo: errNo];
+    }
 #else
-	if (length > INT_MAX)
-		@throw [OFOutOfRangeException exception];
+    if (length > INT_MAX)
+        @throw [OFOutOfRangeException exception];
 
-	if ((ret = recv(_socket, buffer, (int)length, 0)) < 0)
-		@throw [OFReadFailedException
-		    exceptionWithObject: self
-			requestedLength: length
-				  errNo: _OFSocketErrNo()];
+    int ret = recv(_socket, buffer, (int)length, 0);
+    if (ret < 0)
+        @throw [OFReadFailedException exceptionWithObject: self
+                                          requestedLength: length
+                                                    errNo: _OFSocketErrNo()];
 #endif
 
-	return ret;
+    return ret;
 }
 
 - (void)asyncReceiveIntoBuffer: (void *)buffer length: (size_t)length
 {
-	[self asyncReceiveIntoBuffer: buffer
-			      length: length
-			 runLoopMode: OFDefaultRunLoopMode];
+    [self asyncReceiveIntoBuffer: buffer
+                          length: length
+                     runLoopMode: OFDefaultRunLoopMode];
 }
 
 - (void)asyncReceiveIntoBuffer: (void *)buffer
-			length: (size_t)length
-		   runLoopMode: (OFRunLoopMode)runLoopMode
+                        length: (size_t)length
+                   runLoopMode: (OFRunLoopMode)runLoopMode
 {
-	[OFRunLoop of_addAsyncReceiveForSequencedPacketSocket: self
-						       buffer: buffer
-						       length: length
-							 mode: runLoopMode
+    [OFRunLoop of_addAsyncReceiveForSequencedPacketSocket: self
+                                                   buffer: buffer
+                                                   length: length
+                                                     mode: runLoopMode
 # ifdef OF_HAVE_BLOCKS
-						      handler: NULL
+                                                  handler: NULL
 # endif
-						     delegate: _delegate];
+                                                 delegate: _delegate];
 }
 
 #ifdef OF_HAVE_BLOCKS
 - (void)asyncReceiveIntoBuffer: (void *)buffer
-			length: (size_t)length
-			 block: (OFSequencedPacketSocketAsyncReceiveBlock)block
+                        length: (size_t)length
+                         block: (OFSequencedPacketSocketAsyncReceiveBlock)block
 {
-	OFSequencedPacketSocketPacketReceivedHandler handler = ^ (
-	    OFSequencedPacketSocket *socket, void *buffer_, size_t length_,
-	    id exception) {
-		return block(length_, exception);
-	};
+    OFSequencedPacketSocketPacketReceivedHandler handler = ^ (
+      OFSequencedPacketSocket *socket, void *buffer_, size_t length_,
+      id exception) {
+        return block(length_, exception);
+    };
 
-	[self asyncReceiveIntoBuffer: buffer
-			      length: length
-			 runLoopMode: OFDefaultRunLoopMode
-			     handler: handler];
-}
-
-- (void)asyncReceiveIntoBuffer: (void *)buffer
-			length: (size_t)length
-		       handler: (OFSequencedPacketSocketPacketReceivedHandler)
-				    handler
-{
-	[self asyncReceiveIntoBuffer: buffer
-			      length: length
-			 runLoopMode: OFDefaultRunLoopMode
-			     handler: handler];
+    [self asyncReceiveIntoBuffer: buffer
+                          length: length
+                     runLoopMode: OFDefaultRunLoopMode
+                         handler: handler];
 }
 
 - (void)
-    asyncReceiveIntoBuffer: (void *)buffer
-		    length: (size_t)length
-	       runLoopMode: (OFRunLoopMode)runLoopMode
-		     block: (OFSequencedPacketSocketAsyncReceiveBlock)block
+  asyncReceiveIntoBuffer: (void *)buffer
+                  length: (size_t)length
+                 handler: (OFSequencedPacketSocketPacketReceivedHandler)handler
 {
-	OFSequencedPacketSocketPacketReceivedHandler handler = ^ (
-	    OFSequencedPacketSocket *socket, void *buffer_, size_t length_,
-	    id exception) {
-		return block(length_, exception);
-	};
-
-	[OFRunLoop of_addAsyncReceiveForSequencedPacketSocket: self
-						       buffer: buffer
-						       length: length
-							 mode: runLoopMode
-						      handler: handler
-						     delegate: nil];
+    [self asyncReceiveIntoBuffer: buffer
+                          length: length
+                     runLoopMode: OFDefaultRunLoopMode
+                         handler: handler];
 }
 
-- (void)asyncReceiveIntoBuffer: (void *)buffer
-			length: (size_t)length
-		   runLoopMode: (OFRunLoopMode)runLoopMode
-		       handler: (OFSequencedPacketSocketPacketReceivedHandler)
-				    handler
+- (void)
+  asyncReceiveIntoBuffer: (void *)buffer
+                  length: (size_t)length
+             runLoopMode: (OFRunLoopMode)runLoopMode
+                   block: (OFSequencedPacketSocketAsyncReceiveBlock)block
+{
+    OFSequencedPacketSocketPacketReceivedHandler handler = ^ (
+      OFSequencedPacketSocket *socket, void *buffer_, size_t length_,
+      id exception) {
+        return block(length_, exception);
+    };
+
+    [OFRunLoop of_addAsyncReceiveForSequencedPacketSocket: self
+                                                   buffer: buffer
+                                                   length: length
+                                                     mode: runLoopMode
+                                                  handler: handler
+                                                 delegate: nil];
+}
+
+- (void)
+  asyncReceiveIntoBuffer: (void *)buffer
+                  length: (size_t)length
+             runLoopMode: (OFRunLoopMode)runLoopMode
+                 handler: (OFSequencedPacketSocketPacketReceivedHandler)handler
 
 {
-	[OFRunLoop of_addAsyncReceiveForSequencedPacketSocket: self
-						       buffer: buffer
-						       length: length
-							 mode: runLoopMode
-						      handler: handler
-						     delegate: nil];
+    [OFRunLoop of_addAsyncReceiveForSequencedPacketSocket: self
+                                                   buffer: buffer
+                                                   length: length
+                                                     mode: runLoopMode
+                                                  handler: handler
+                                                 delegate: nil];
 }
 #endif
 
 - (void)sendBuffer: (const void *)buffer length: (size_t)length
 {
-	if (_socket == OFInvalidSocketHandle)
-		@throw [OFNotOpenException exceptionWithObject: self];
+    if (_socket == OFInvalidSocketHandle)
+        @throw [OFNotOpenException exceptionWithObject: self];
 
 #ifndef OF_WINDOWS
-	ssize_t bytesWritten;
+    if (length > SSIZE_MAX)
+        @throw [OFOutOfRangeException exception];
 
-	if (length > SSIZE_MAX)
-		@throw [OFOutOfRangeException exception];
+    ssize_t bytesWritten;
+    while ((bytesWritten = send(_socket, (void *)buffer, length, 0)) < 0) {
+        int errNo = _OFSocketErrNo();
 
-	while ((bytesWritten = send(_socket, (void *)buffer, length, 0)) < 0) {
-		int errNo = _OFSocketErrNo();
-
-		if (errNo != EINTR)
-			@throw [OFWriteFailedException
-			    exceptionWithObject: self
-				requestedLength: length
-				   bytesWritten: 0
-					  errNo: errNo];
-	}
+        if (errNo != EINTR)
+            @throw [OFWriteFailedException exceptionWithObject: self
+                                               requestedLength: length
+                                                  bytesWritten: 0
+                                                         errNo: errNo];
+    }
 #else
-	int bytesWritten;
+    if (length > INT_MAX)
+        @throw [OFOutOfRangeException exception];
 
-	if (length > INT_MAX)
-		@throw [OFOutOfRangeException exception];
-
-	if ((bytesWritten = send(_socket, buffer, (int)length, 0)) < 0)
-		@throw [OFWriteFailedException
-		    exceptionWithObject: self
-			requestedLength: length
-			   bytesWritten: 0
-				  errNo: _OFSocketErrNo()];
+    int bytesWritten = send(_socket, buffer, (int)length, 0);
+    if (bytesWritten < 0)
+        @throw [OFWriteFailedException exceptionWithObject: self
+                                           requestedLength: length
+                                              bytesWritten: 0
+                                                     errNo: _OFSocketErrNo()];
 #endif
 
-	if ((size_t)bytesWritten != length)
-		@throw [OFWriteFailedException exceptionWithObject: self
-						   requestedLength: length
-						      bytesWritten: bytesWritten
-							     errNo: 0];
+    if ((size_t)bytesWritten != length)
+        @throw [OFWriteFailedException exceptionWithObject: self
+                                           requestedLength: length
+                                              bytesWritten: bytesWritten
+                                                     errNo: 0];
 }
 
 - (void)asyncSendData: (OFData *)data
 {
-	[self asyncSendData: data runLoopMode: OFDefaultRunLoopMode];
+    [self asyncSendData: data runLoopMode: OFDefaultRunLoopMode];
 }
 
 - (void)asyncSendData: (OFData *)data runLoopMode: (OFRunLoopMode)runLoopMode
 {
-	[OFRunLoop of_addAsyncSendForSequencedPacketSocket: self
-						      data: data
-						      mode: runLoopMode
+    [OFRunLoop of_addAsyncSendForSequencedPacketSocket: self
+                                                  data: data
+                                                  mode: runLoopMode
 # ifdef OF_HAVE_BLOCKS
-						   handler: NULL
+                                               handler: NULL
 # endif
-						  delegate: _delegate];
+                                              delegate: _delegate];
 }
 
 #ifdef OF_HAVE_BLOCKS
 - (void)asyncSendData: (OFData *)data
-		block: (OFSequencedPacketSocketAsyncSendDataBlock)block
+                block: (OFSequencedPacketSocketAsyncSendDataBlock)block
 {
-	OFSequencedPacketSocketDataSentHandler handler = ^ (
-	    OFSequencedPacketSocket *socket, OFData *data_, id exception) {
-		return block(exception);
-	};
+    OFSequencedPacketSocketDataSentHandler handler = ^ (
+      OFSequencedPacketSocket *socket, OFData *data_, id exception) {
+        return block(exception);
+    };
 
-	[self asyncSendData: data
-		runLoopMode: OFDefaultRunLoopMode
-		    handler: handler];
+    [self asyncSendData: data
+            runLoopMode: OFDefaultRunLoopMode
+                handler: handler];
 }
 
 - (void)asyncSendData: (OFData *)data
-		handler: (OFSequencedPacketSocketDataSentHandler)handler
+              handler: (OFSequencedPacketSocketDataSentHandler)handler
 {
-	[self asyncSendData: data
-		runLoopMode: OFDefaultRunLoopMode
-		    handler: handler];
+    [self asyncSendData: data
+            runLoopMode: OFDefaultRunLoopMode
+                handler: handler];
 }
 
 - (void)asyncSendData: (OFData *)data
-	  runLoopMode: (OFRunLoopMode)runLoopMode
-		block: (OFSequencedPacketSocketAsyncSendDataBlock)block
+          runLoopMode: (OFRunLoopMode)runLoopMode
+                block: (OFSequencedPacketSocketAsyncSendDataBlock)block
 {
-	OFSequencedPacketSocketDataSentHandler handler = ^ (
-	    OFSequencedPacketSocket *socket, OFData *data_, id exception) {
-		return block(exception);
-	};
+    OFSequencedPacketSocketDataSentHandler handler = ^ (
+      OFSequencedPacketSocket *socket, OFData *data_, id exception) {
+        return block(exception);
+    };
 
-	[self asyncSendData: data
-		runLoopMode: runLoopMode
-		    handler: handler];
+    [self asyncSendData: data
+            runLoopMode: runLoopMode
+                handler: handler];
 }
 
 - (void)asyncSendData: (OFData *)data
-	  runLoopMode: (OFRunLoopMode)runLoopMode
-	      handler: (OFSequencedPacketSocketDataSentHandler)handler
+          runLoopMode: (OFRunLoopMode)runLoopMode
+              handler: (OFSequencedPacketSocketDataSentHandler)handler
 {
-	[OFRunLoop of_addAsyncSendForSequencedPacketSocket: self
-						      data: data
-						      mode: runLoopMode
-						   handler: handler
-						  delegate: nil];
+    [OFRunLoop of_addAsyncSendForSequencedPacketSocket: self
+                                                  data: data
+                                                  mode: runLoopMode
+                                               handler: handler
+                                              delegate: nil];
 }
 #endif
 
 - (void)listen
 {
-	[self listenWithBacklog: SOMAXCONN];
+    [self listenWithBacklog: SOMAXCONN];
 }
 
 - (void)listenWithBacklog: (int)backlog
 {
-	if (_socket == OFInvalidSocketHandle)
-		@throw [OFNotOpenException exceptionWithObject: self];
+    if (_socket == OFInvalidSocketHandle)
+        @throw [OFNotOpenException exceptionWithObject: self];
 
-	if (listen(_socket, backlog) == -1)
-		@throw [OFListenOnSocketFailedException
-		    exceptionWithSocket: self
-				backlog: backlog
-				  errNo: _OFSocketErrNo()];
+    if (listen(_socket, backlog) == -1)
+        @throw [OFListenOnSocketFailedException
+          exceptionWithSocket: self
+                      backlog: backlog
+                        errNo: _OFSocketErrNo()];
 
-	_listening = true;
+    _listening = true;
 }
 
 - (instancetype)accept
 {
-	OFSequencedPacketSocket *client;
-#if (!defined(HAVE_PACCEPT) && !defined(HAVE_ACCEPT4)) || !defined(SOCK_CLOEXEC)
-# if defined(HAVE_FCNTL) && defined(FD_CLOEXEC)
-	int flags;
-# endif
-#endif
+    if (_socket == OFInvalidSocketHandle)
+        @throw [OFNotOpenException exceptionWithObject: self];
 
-	if (_socket == OFInvalidSocketHandle)
-		@throw [OFNotOpenException exceptionWithObject: self];
-
-	client = objc_autorelease([[self.class alloc] init]);
-	client->_remoteAddress.length =
-	    (socklen_t)sizeof(client->_remoteAddress.sockaddr);
+    OFSequencedPacketSocket *client =
+      objc_autorelease([[self.class alloc] init]);
+    client->_remoteAddress.length =
+      (socklen_t)sizeof(client->_remoteAddress.sockaddr);
 
 #if defined(HAVE_PACCEPT) && defined(SOCK_CLOEXEC)
-	if ((client->_socket = paccept(_socket,
-	    (struct sockaddr *)&client->_remoteAddress.sockaddr,
-	    &client->_remoteAddress.length, NULL, SOCK_CLOEXEC)) ==
-	    OFInvalidSocketHandle)
-		@throw [OFAcceptSocketFailedException
-		    exceptionWithSocket: self
-				  errNo: _OFSocketErrNo()];
+    if ((client->_socket = paccept(_socket,
+      (struct sockaddr *)&client->_remoteAddress.sockaddr,
+      &client->_remoteAddress.length, NULL, SOCK_CLOEXEC)) ==
+      OFInvalidSocketHandle)
+        @throw [OFAcceptSocketFailedException
+          exceptionWithSocket: self
+                        errNo: _OFSocketErrNo()];
 #elif defined(HAVE_ACCEPT4) && defined(SOCK_CLOEXEC)
-	if ((client->_socket = accept4(_socket,
-	    (struct sockaddr *)&client->_remoteAddress.sockaddr,
-	    &client->_remoteAddress.length, SOCK_CLOEXEC)) ==
-	    OFInvalidSocketHandle)
-		@throw [OFAcceptSocketFailedException
-		    exceptionWithSocket: self
-				  errNo: _OFSocketErrNo()];
+    if ((client->_socket = accept4(_socket,
+      (struct sockaddr *)&client->_remoteAddress.sockaddr,
+      &client->_remoteAddress.length, SOCK_CLOEXEC)) == OFInvalidSocketHandle)
+        @throw [OFAcceptSocketFailedException
+          exceptionWithSocket: self
+                        errNo: _OFSocketErrNo()];
 #else
-	if ((client->_socket = accept(_socket,
-	    (struct sockaddr *)&client->_remoteAddress.sockaddr,
-	    &client->_remoteAddress.length)) == OFInvalidSocketHandle)
-		@throw [OFAcceptSocketFailedException
-		    exceptionWithSocket: self
-				  errNo: _OFSocketErrNo()];
+    if ((client->_socket = accept(_socket,
+      (struct sockaddr *)&client->_remoteAddress.sockaddr,
+      &client->_remoteAddress.length)) == OFInvalidSocketHandle)
+        @throw [OFAcceptSocketFailedException
+          exceptionWithSocket: self
+                        errNo: _OFSocketErrNo()];
 
 # if defined(HAVE_FCNTL) && defined(FD_CLOEXEC)
-	if ((flags = fcntl(client->_socket, F_GETFD, 0)) != -1)
-		fcntl(client->_socket, F_SETFD, flags | FD_CLOEXEC);
+    int flags;
+    if ((flags = fcntl(client->_socket, F_GETFD, 0)) != -1)
+        fcntl(client->_socket, F_SETFD, flags | FD_CLOEXEC);
 # endif
 #endif
 
-	OFAssert(client->_remoteAddress.length <=
-	    (socklen_t)sizeof(client->_remoteAddress.sockaddr));
+    OFAssert(client->_remoteAddress.length <=
+      (socklen_t)sizeof(client->_remoteAddress.sockaddr));
 
-	switch (((struct sockaddr *)&client->_remoteAddress.sockaddr)
-	    ->sa_family) {
-	case AF_INET:
-		client->_remoteAddress.family = OFSocketAddressFamilyIPv4;
-		break;
+    switch (((struct sockaddr *)&client->_remoteAddress.sockaddr)->sa_family) {
+    case AF_INET:
+        client->_remoteAddress.family = OFSocketAddressFamilyIPv4;
+        break;
 #ifdef OF_HAVE_IPV6
-	case AF_INET6:
-		client->_remoteAddress.family = OFSocketAddressFamilyIPv6;
-		break;
+    case AF_INET6:
+        client->_remoteAddress.family = OFSocketAddressFamilyIPv6;
+        break;
 #endif
 #ifdef OF_HAVE_UNIX_SOCKETS
-	case AF_UNIX:
-		client->_remoteAddress.family = OFSocketAddressFamilyUNIX;
-		break;
+    case AF_UNIX:
+        client->_remoteAddress.family = OFSocketAddressFamilyUNIX;
+        break;
 #endif
 #ifdef OF_HAVE_IPX
-	case AF_IPX:
-		client->_remoteAddress.family = OFSocketAddressFamilyIPX;
-		break;
+    case AF_IPX:
+        client->_remoteAddress.family = OFSocketAddressFamilyIPX;
+        break;
 #endif
-	default:
-		client->_remoteAddress.family = OFSocketAddressFamilyUnknown;
-		break;
-	}
+    default:
+        client->_remoteAddress.family = OFSocketAddressFamilyUnknown;
+        break;
+    }
 
-	return client;
+    return client;
 }
 
 - (void)asyncAccept
 {
-	[self asyncAcceptWithRunLoopMode: OFDefaultRunLoopMode];
+    [self asyncAcceptWithRunLoopMode: OFDefaultRunLoopMode];
 }
 
 - (void)asyncAcceptWithRunLoopMode: (OFRunLoopMode)runLoopMode
 {
-	[OFRunLoop of_addAsyncAcceptForSocket: self
-					 mode: runLoopMode
-				      handler: NULL
-				     delegate: _delegate];
+    [OFRunLoop of_addAsyncAcceptForSocket: self
+                                     mode: runLoopMode
+                                  handler: NULL
+                                 delegate: _delegate];
 }
 
 #ifdef OF_HAVE_BLOCKS
 - (void)asyncAcceptWithBlock: (OFSequencedPacketSocketAsyncAcceptBlock)block
 {
-	OFSequencedPacketSocketAcceptedHandler handler = ^ (
-	    OFSequencedPacketSocket *socket,
-	    OFSequencedPacketSocket *acceptedSocket, id exception) {
-		return block(acceptedSocket, exception);
-	};
+    OFSequencedPacketSocketAcceptedHandler handler = ^ (
+      OFSequencedPacketSocket *socket, OFSequencedPacketSocket *acceptedSocket,
+      id exception) {
+        return block(acceptedSocket, exception);
+    };
 
-	[self asyncAcceptWithRunLoopMode: OFDefaultRunLoopMode
-				 handler: handler];
+    [self asyncAcceptWithRunLoopMode: OFDefaultRunLoopMode handler: handler];
 }
 
 - (void)asyncAcceptWithHandler: (OFSequencedPacketSocketAcceptedHandler)handler
 {
-	[self asyncAcceptWithRunLoopMode: OFDefaultRunLoopMode
-				 handler: handler];
+    [self asyncAcceptWithRunLoopMode: OFDefaultRunLoopMode handler: handler];
 }
 
 - (void)
-    asyncAcceptWithRunLoopMode: (OFRunLoopMode)runLoopMode
-			 block: (OFSequencedPacketSocketAsyncAcceptBlock)block
+  asyncAcceptWithRunLoopMode: (OFRunLoopMode)runLoopMode
+                       block: (OFSequencedPacketSocketAsyncAcceptBlock)block
 {
-	OFSequencedPacketSocketAcceptedHandler handler = ^ (
-	    OFSequencedPacketSocket *socket,
-	    OFSequencedPacketSocket *acceptedSocket, id exception) {
-		return block(acceptedSocket, exception);
-	};
+    OFSequencedPacketSocketAcceptedHandler handler = ^ (
+      OFSequencedPacketSocket *socket, OFSequencedPacketSocket *acceptedSocket,
+      id exception) {
+        return block(acceptedSocket, exception);
+    };
 
-	[self asyncAcceptWithRunLoopMode: runLoopMode
-				 handler: handler];
+    [self asyncAcceptWithRunLoopMode: runLoopMode handler: handler];
 }
 
 - (void)
-    asyncAcceptWithRunLoopMode: (OFRunLoopMode)runLoopMode
-		       handler: (OFSequencedPacketSocketAcceptedHandler)handler
+  asyncAcceptWithRunLoopMode: (OFRunLoopMode)runLoopMode
+                     handler: (OFSequencedPacketSocketAcceptedHandler)handler
 {
-	[OFRunLoop of_addAsyncAcceptForSocket: self
-					 mode: runLoopMode
-				      handler: handler
-				     delegate: nil];
+    [OFRunLoop of_addAsyncAcceptForSocket: self
+                                     mode: runLoopMode
+                                  handler: handler
+                                 delegate: nil];
 }
 #endif
 
 - (const OFSocketAddress *)remoteAddress
 {
-	if (_socket == OFInvalidSocketHandle)
-		@throw [OFNotOpenException exceptionWithObject: self];
+    if (_socket == OFInvalidSocketHandle)
+        @throw [OFNotOpenException exceptionWithObject: self];
 
-	if (_remoteAddress.length == 0)
-		@throw [OFInvalidArgumentException exception];
+    if (_remoteAddress.length == 0)
+        @throw [OFInvalidArgumentException exception];
 
-	if (_remoteAddress.length > (socklen_t)sizeof(_remoteAddress.sockaddr))
-		@throw [OFOutOfRangeException exception];
+    if (_remoteAddress.length > (socklen_t)sizeof(_remoteAddress.sockaddr))
+        @throw [OFOutOfRangeException exception];
 
-	return &_remoteAddress;
+    return &_remoteAddress;
 }
 
 - (void)cancelAsyncRequests
 {
-	[OFRunLoop of_cancelAsyncRequestsForObject: self];
+    [OFRunLoop of_cancelAsyncRequestsForObject: self];
 }
 
 - (int)fileDescriptorForReading
 {
 #ifndef OF_WINDOWS
-	return _socket;
+    return _socket;
 #else
-	if (_socket == OFInvalidSocketHandle)
-		return -1;
+    if (_socket == OFInvalidSocketHandle)
+        return -1;
 
-	if (_socket > INT_MAX)
-		@throw [OFOutOfRangeException exception];
+    if (_socket > INT_MAX)
+        @throw [OFOutOfRangeException exception];
 
-	return (int)_socket;
+    return (int)_socket;
 #endif
 }
 
 - (int)fileDescriptorForWriting
 {
 #ifndef OF_WINDOWS
-	return _socket;
+    return _socket;
 #else
-	if (_socket == OFInvalidSocketHandle)
-		return -1;
+    if (_socket == OFInvalidSocketHandle)
+        return -1;
 
-	if (_socket > INT_MAX)
-		@throw [OFOutOfRangeException exception];
+    if (_socket > INT_MAX)
+        @throw [OFOutOfRangeException exception];
 
-	return (int)_socket;
+    return (int)_socket;
 #endif
 }
 
 - (void)releaseSocketFromCurrentThread
 {
-	/*
-	 * Currently a nop, as all supported OSes that have SOCK_SEQPACKET do
-	 * not need anything to move sockets between threads.
-	 */
+    /*
+     * Currently a nop, as all supported OSes that have SOCK_SEQPACKET do not
+     * need anything to move sockets between threads.
+     */
 }
 
 - (void)obtainSocketForCurrentThread
 {
-	/*
-	 * Currently a nop, as all supported OSes that have SOCK_SEQPACKET do
-	 * not need anything to move sockets between threads.
-	 */
+    /*
+     * Currently a nop, as all supported OSes that have SOCK_SEQPACKET do not
+     * need anything to move sockets between threads.
+     */
 }
 
 - (void)close
 {
-	if (_socket == OFInvalidSocketHandle)
-		@throw [OFNotOpenException exceptionWithObject: self];
+    if (_socket == OFInvalidSocketHandle)
+        @throw [OFNotOpenException exceptionWithObject: self];
 
-	_listening = false;
-	OFFillMemory(&_remoteAddress, 0, sizeof(_remoteAddress));
+    _listening = false;
+    OFFillMemory(&_remoteAddress, 0, sizeof(_remoteAddress));
 
-	closesocket(_socket);
-	_socket = OFInvalidSocketHandle;
+    closesocket(_socket);
+    _socket = OFInvalidSocketHandle;
 }
 @end

@@ -31,21 +31,21 @@ OF_ASSUME_NONNULL_BEGIN
 @interface OFSHA384Or512Hash: OFObject <OFCryptographicHash>
 {
 @private
-	OFSecureData *_ivarsData;
+    OFSecureData *_ivarsData;
 @protected
-	struct {
-		uint64_t state[8];
-		uint64_t bits[2];
-		union {
-			unsigned char bytes[128];
-			uint64_t words[80];
-		} buffer;
-		size_t bufferLength;
-	} *_ivars;
+    struct {
+        uint64_t state[8];
+        uint64_t bits[2];
+        union {
+            unsigned char bytes[128];
+            uint64_t words[80];
+        } buffer;
+        size_t bufferLength;
+    } *_ivars;
 @private
-	bool _allowsSwappableMemory;
-	bool _calculated;
-	OF_RESERVE_IVARS(OFSHA384Or512Hash, 4)
+    bool _allowsSwappableMemory;
+    bool _calculated;
+    OF_RESERVE_IVARS(OFSHA384Or512Hash, 4)
 }
 @end
 

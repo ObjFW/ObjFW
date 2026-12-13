@@ -60,13 +60,13 @@ typedef bool (^OFSetFilterBlock)(id object);
  * @brief An abstract class for an unordered set of unique objects.
  *
  * @warning Do not mutate objects that are in a set! Changing the hash of
- *	    objects in a set breaks the internal representation of the set!
+ *          objects in a set breaks the internal representation of the set!
  *
  * @note Subclasses must implement @ref count, @ref containsObject: and
- *	 @ref objectEnumerator.
+ *       @ref objectEnumerator.
  */
 @interface OFSet OF_GENERIC(ObjectType): OFObject <OFCollection, OFCopying,
-    OFMutableCopying>
+  OFMutableCopying>
 #if !defined(OF_HAVE_GENERICS) && !defined(DOXYGEN)
 # define ObjectType id
 #endif
@@ -119,7 +119,7 @@ typedef bool (^OFSetFilterBlock)(id object);
  * @return A new, autoreleased set with the specified objects
  */
 + (instancetype)setWithObjects: (ObjectType const _Nonnull *_Nonnull)objects
-			 count: (size_t)count;
+                         count: (size_t)count;
 
 /**
  * @brief Initializes an already allocated set to be empty.
@@ -154,14 +154,14 @@ typedef bool (^OFSetFilterBlock)(id object);
 
 /**
  * @brief Initializes an already allocated set with the specified object and
- *	  va_list.
+ *        `va_list`.
  *
  * @param firstObject The first object for the set
- * @param arguments A va_list with the other objects
- * @return An initialized set with the specified object and va_list
+ * @param arguments A `va_list` with the other objects
+ * @return An initialized set with the specified object and `va_list`
  */
 - (instancetype)initWithObject: (ObjectType)firstObject
-		     arguments: (va_list)arguments;
+                     arguments: (va_list)arguments;
 
 /**
  * @brief Initializes an already allocated set with the specified objects.
@@ -171,7 +171,7 @@ typedef bool (^OFSetFilterBlock)(id object);
  * @return An initialized set with the specified objects
  */
 - (instancetype)initWithObjects: (ObjectType const _Nonnull *_Nonnull)objects
-			  count: (size_t)count OF_DESIGNATED_INITIALIZER;
+                          count: (size_t)count OF_DESIGNATED_INITIALIZER;
 
 /**
  * @brief Returns an OFEnumerator to enumerate through all objects of the set.
@@ -189,25 +189,25 @@ typedef bool (^OFSetFilterBlock)(id object);
 
 /**
  * @brief Returns whether the receiver and the specified set have at least one
- *	  object in common.
+ *        object in common.
  *
  * @return Whether the receiver and the specified set have at least one object
- *	   in common
+ *         in common
  */
 - (bool)intersectsSet: (OFSet OF_GENERIC(ObjectType) *)set;
 
 /**
  * @brief Creates a new set by creating the union of the receiver and the
- *	  specified set.
+ *        specified set.
  *
  * @param set The set to create the union with
  */
-- (OFSet OF_GENERIC(ObjectType) *)setByAddingObjectsFromSet:
-    (OFSet OF_GENERIC(ObjectType) *)set;
+- (OFSet OF_GENERIC(ObjectType) *)
+  setByAddingObjectsFromSet: (OFSet OF_GENERIC(ObjectType) *)set;
 
 /**
  * @brief Checks whether the set contains an object equal to the specified
- *	  object.
+ *        object.
  *
  * @param object The object which is checked for being in the set
  * @return A boolean whether the set contains the specified object
@@ -248,13 +248,13 @@ typedef bool (^OFSetFilterBlock)(id object);
 
 /**
  * @brief Creates a new set, only containing the objects for which the block
- *	  returns true.
+ *        returns `true`.
  *
  * @param block A block which determines if the object should be in the new set
  * @return A new, autoreleased OFSet
  */
 - (OFSet OF_GENERIC(ObjectType) *)
-    filteredSetUsingBlock: (OFSetFilterBlock)block;
+  filteredSetUsingBlock: (OFSetFilterBlock)block;
 #endif
 #if !defined(OF_HAVE_GENERICS) && !defined(DOXYGEN)
 # undef ObjectType

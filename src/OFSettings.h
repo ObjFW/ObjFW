@@ -30,29 +30,29 @@ OF_ASSUME_NONNULL_BEGIN
  * Paths are delimited by dots, for example `category.subcategory.key`.
  *
  * @note The behavior when accessing a path with a different type than it has
- *	 been accessed with before is undefined! If you want to change the type
- *	 for a path, remove it and then set it with the new type.
+ *       been accessed with before is undefined! If you want to change the type
+ *       for a path, remove it and then set it with the new type.
  *
  * @brief A class for storing and retrieving settings
  */
 @interface OFSettings: OFObject
 {
-	OFString *_applicationName;
-	OF_RESERVE_IVARS(OFSettings, 4)
+    OFString *_applicationName;
+    OF_RESERVE_IVARS(OFSettings, 4)
 }
 
 /**
  * @brief The name of the application whose settings are accessed by the
- *	  instance.
+ *        instance.
  */
 @property (readonly, nonatomic) OFString *applicationName;
 
 /**
  * @brief Create a new OFSettings instance for the application with the
- *	  specified name.
+ *        specified name.
  *
  * @param applicationName The name of the application whose settings should be
- *			  accessed
+ *                        accessed
  * @return A new, autoreleased OFSettings instance
  */
 + (instancetype)settingsWithApplicationName: (OFString *)applicationName;
@@ -61,14 +61,14 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated OFSettings instance with the
- *	  specified application name.
+ *        specified application name.
  *
  * @param applicationName The name of the application whose settings should be
- *			  accessed
+ *                        accessed
  * @return An initialized OFSettings instance
  */
 - (instancetype)initWithApplicationName: (OFString *)applicationName
-    OF_DESIGNATED_INITIALIZER;
+  OF_DESIGNATED_INITIALIZER;
 
 /**
  * @brief Sets the specified path to the specified string.
@@ -93,7 +93,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @param path The path to store the `unsigned long long` at
  */
 - (void)setUnsignedLongLong: (unsigned long long)unsignedLongLong
-		    forPath: (OFString *)path;
+                    forPath: (OFString *)path;
 
 /**
  * @brief Sets the specified path to the specified bool.
@@ -126,11 +126,11 @@ OF_ASSUME_NONNULL_BEGIN
  * @param path The path to store the array of string at
  */
 - (void)setStringArray: (OFArray OF_GENERIC(OFString *) *)array
-	       forPath: (OFString *)path;
+               forPath: (OFString *)path;
 
 /**
  * @brief Returns the string for the specified path, or `nil` if the path does
- *	  not exist.
+ *        not exist.
  *
  * @param path The path for which the string should be returned
  * @return The string of the specified path
@@ -139,40 +139,40 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Returns the string for the specified path, or the default value if
- *	  the path does not exist.
+ *        the path does not exist.
  *
  * @param path The path for which the string should be returned
  * @param defaultValue The default value to return if the path does not exist
  * @return The string of the specified path
  */
 - (nullable OFString *)stringForPath: (OFString *)path
-			defaultValue: (nullable OFString *)defaultValue;
+                        defaultValue: (nullable OFString *)defaultValue;
 
 /**
  * @brief Returns the `long long` for the specified path, or the default value
- *	  if the path does not exist.
+ *        if the path does not exist.
  *
  * @param path The path for which the `long long` should be returned
  * @param defaultValue The default value to return if the path does not exist
  * @return The `long long` of the specified path
  */
 - (long long)longLongForPath: (OFString *)path
-		defaultValue: (long long)defaultValue;
+                defaultValue: (long long)defaultValue;
 
 /**
  * @brief Returns the `unsigned long long` for the specified path, or the
- *	  default value if the path does not exist.
+ *        default value if the path does not exist.
  *
  * @param path The path for which the `unsigned long long` should be returned
  * @param defaultValue The default value to return if the path does not exist
  * @return The `unsigned long long` of the specified path
  */
 - (unsigned long long)unsignedLongLongForPath: (OFString *)path
-				 defaultValue: (unsigned long long)defaultValue;
+                                 defaultValue: (unsigned long long)defaultValue;
 
 /**
  * @brief Returns the bool for the specified path, or the default value if the
- *	  path does not exist.
+ *        path does not exist.
  *
  * @param path The path for which the bool should be returned
  * @param defaultValue The default value to return if the path does not exist
@@ -182,7 +182,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Returns the float for the specified path, or the default value if the
- *	  path does not exist.
+ *        path does not exist.
  *
  * @param path The path for which the float should be returned
  * @param defaultValue The default value to return if the path does not exist
@@ -192,7 +192,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Returns the double for the specified path, or the default value if
- *	  the path does not exist.
+ *        the path does not exist.
  *
  * @param path The path for which the double should be returned
  * @param defaultValue The default value to return if the path does not exist
@@ -202,7 +202,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Returns the array of strings for the specified path, or an empty
- *	  array if the path does not exist.
+ *        array if the path does not exist.
  *
  * @param path The path for which the array of strings should be returned
  * @return The array of string values of the specified path
@@ -220,9 +220,9 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief Saves the settings to disk.
  *
  * @warning Some backends might save the settings instantly, others might not
- *	    save them before calling this method for performance reasons. You
- *	    should always call this method after doing a bunch of changes, no
- *	    matter which backend is used!
+ *          save them before calling this method for performance reasons. You
+ *          should always call this method after doing a bunch of changes, no
+ *          matter which backend is used!
  */
 - (void)save;
 @end

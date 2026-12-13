@@ -29,9 +29,9 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OFSOADNSResourceRecord: OFDNSResourceRecord
 {
-	OFString *_primaryNameServer, *_responsiblePerson;
-	uint32_t _serialNumber, _refreshInterval, _retryInterval;
-	uint32_t _expirationInterval, _minTTL;
+    OFString *_primaryNameServer, *_responsiblePerson;
+    uint32_t _serialNumber, _refreshInterval, _retryInterval;
+    uint32_t _expirationInterval, _minTTL;
 }
 
 /**
@@ -70,13 +70,13 @@ OF_SUBCLASSING_RESTRICTED
 @property (readonly, nonatomic) uint32_t minTTL;
 
 - (instancetype)initWithName: (OFString *)name
-		    DNSClass: (OFDNSClass)DNSClass
-		  recordType: (OFDNSRecordType)recordType
-			 TTL: (uint32_t)TTL OF_UNAVAILABLE;
+                    DNSClass: (OFDNSClass)DNSClass
+                  recordType: (OFDNSRecordType)recordType
+                         TTL: (uint32_t)TTL OF_UNAVAILABLE;
 
 /**
  * @brief Initializes an already allocated OFSOADNSResourceRecord with the
- *	  specified name, class, text data and time to live.
+ *        specified name, class, text data and time to live.
  *
  * @param name The name for the resource record
  * @param DNSClass The class code for the resource record
@@ -91,15 +91,15 @@ OF_SUBCLASSING_RESTRICTED
  * @return An initialized OFSOADNSResourceRecord
  */
 - (instancetype)initWithName: (OFString *)name
-		    DNSClass: (OFDNSClass)DNSClass
-	   primaryNameServer: (OFString *)primaryNameServer
-	   responsiblePerson: (OFString *)responsiblePerson
-		serialNumber: (uint32_t)serialNumber
-	     refreshInterval: (uint32_t)refreshInterval
-	       retryInterval: (uint32_t)retryInterval
-	  expirationInterval: (uint32_t)expirationInterval
-		      minTTL: (uint32_t)minTTL
-			 TTL: (uint32_t)TTL OF_DESIGNATED_INITIALIZER;
+                    DNSClass: (OFDNSClass)DNSClass
+           primaryNameServer: (OFString *)primaryNameServer
+           responsiblePerson: (OFString *)responsiblePerson
+                serialNumber: (uint32_t)serialNumber
+             refreshInterval: (uint32_t)refreshInterval
+               retryInterval: (uint32_t)retryInterval
+          expirationInterval: (uint32_t)expirationInterval
+                      minTTL: (uint32_t)minTTL
+                         TTL: (uint32_t)TTL OF_DESIGNATED_INITIALIZER;
 @end
 
 OF_ASSUME_NONNULL_END

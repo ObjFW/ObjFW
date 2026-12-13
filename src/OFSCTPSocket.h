@@ -41,7 +41,7 @@ typedef OFConstantString *OFSCTPMessageInfoKey;
 
 /**
  * @brief A dictionary mapping keys of type @ref OFSCTPMessageInfoKey to their
- *	  values.
+ *        values.
  */
 typedef OFDictionary OF_GENERIC(OFSCTPMessageInfoKey, id) *OFSCTPMessageInfo;
 
@@ -80,10 +80,10 @@ extern const OFSCTPMessageInfoKey OFSCTPUnordered;
  * @param host The host connected to
  * @param port The port on the host connected to
  * @param exception An exception which occurred while connecting the socket or
- *		    `nil` on success
+ *                  `nil` on success
  */
 typedef void (^OFSCTPSocketConnectedHandler)(OFSCTPSocket *socket,
-    OFString *host, uint16_t port, id _Nullable exception);
+  OFString *host, uint16_t port, id _Nullable exception);
 
 /**
  * @brief A handler which is called when a message has been received.
@@ -93,12 +93,12 @@ typedef void (^OFSCTPSocketConnectedHandler)(OFSCTPSocket *socket,
  * @param length The length of the message
  * @param info Information about the message, see @ref OFSCTPMessageInfo
  * @param exception An exception which occurred while receiving or `nil` on
- *		    success
+ *                  success
  * @return A bool whether the same handler should be used for the next receive
  */
 typedef bool (^OFSCTPSocketMessageReceivedHandler)(OFSCTPSocket *socket,
-    void *buffer, size_t length, OFSCTPMessageInfo _Nullable info,
-    id _Nullable exception);
+  void *buffer, size_t length, OFSCTPMessageInfo _Nullable info,
+  id _Nullable exception);
 
 /**
  * @brief A handler which is called when a message has been sent.
@@ -107,11 +107,11 @@ typedef bool (^OFSCTPSocketMessageReceivedHandler)(OFSCTPSocket *socket,
  * @param data The data which was sent
  * @param info Information about the message, see @ref OFSCTPMessageInfo
  * @param exception An exception which occurred while reading or `nil` on
- *		    success
+ *                  success
  * @return The data to repeat the send with or nil if it should not repeat
  */
 typedef OFData *_Nullable (^OFSCTPSocketDataSentHandler)(OFSCTPSocket *socket,
-    OFData *data, OFSCTPMessageInfo _Nullable info, id _Nullable exception);
+  OFData *data, OFSCTPMessageInfo _Nullable info, id _Nullable exception);
 #endif
 
 /**
@@ -128,12 +128,12 @@ typedef OFData *_Nullable (^OFSCTPSocketDataSentHandler)(OFSCTPSocket *socket,
  * @param host The host connected to
  * @param port The port on the host connected to
  * @param exception An exception that occurred while connecting, or nil on
- *		    success
+ *                  success
  */
 -     (void)socket: (OFSCTPSocket *)socket
   didConnectToHost: (OFString *)host
-	      port: (uint16_t)port
-	 exception: (nullable id)exception;
+              port: (uint16_t)port
+         exception: (nullable id)exception;
 
 /**
  * @brief This method is called when a message has been received.
@@ -143,14 +143,14 @@ typedef OFData *_Nullable (^OFSCTPSocketDataSentHandler)(OFSCTPSocket *socket,
  * @param length The length of the message
  * @param info Information about the message, see @ref OFSCTPMessageInfo
  * @param exception An exception that occurred while receiving, or nil on
- *		    success
+ *                  success
  * @return A bool whether the same handler should be used for the next receive
  */
--	  (bool)socket: (OFSCTPSocket *)socket
+-         (bool)socket: (OFSCTPSocket *)socket
   didReceiveIntoBuffer: (void *)buffer
-		length: (size_t)length
-		  info: (nullable OFSCTPMessageInfo)info
-	     exception: (nullable id)exception;
+                length: (size_t)length
+                  info: (nullable OFSCTPMessageInfo)info
+             exception: (nullable id)exception;
 
 /**
  * @brief This method is called when a message has been sent.
@@ -162,24 +162,24 @@ typedef OFData *_Nullable (^OFSCTPSocketDataSentHandler)(OFSCTPSocket *socket,
  * @return The data to repeat the send with or nil if it should not repeat
  */
 - (nullable OFData *)socket: (OFSCTPSocket *)socket
-		didSendData: (OFData *)data
-		       info: (nullable OFSCTPMessageInfo)info
-		  exception: (nullable id)exception;
+                didSendData: (OFData *)data
+                       info: (nullable OFSCTPMessageInfo)info
+                  exception: (nullable id)exception;
 @end
 
 /**
  * @class OFSCTPSocket OFSCTPSocket.h ObjFW/ObjFW.h
  *
  * @brief A class which provides methods to create and use SCTP sockets in
- *	  one-to-one mode.
+ *        one-to-one mode.
  *
  * To connect to a server, create a socket and connect it.
  * To create a server, create a socket, bind it and listen on it.
  */
 @interface OFSCTPSocket: OFSequencedPacketSocket <OFReadyForConnectingObserving>
 {
-	uintptr_t _flags;	/* Change to a smaller type on ABI bump */
-	OF_RESERVE_IVARS(OFSCTPSocket, 3)
+    uintptr_t _flags; /* Change to a smaller type on ABI bump */
+    OF_RESERVE_IVARS(OFSCTPSocket, 3)
 }
 
 /**
@@ -209,10 +209,10 @@ typedef OFData *_Nullable (^OFSCTPSocketDataSentHandler)(OFSCTPSocket *socket,
  * @brief The delegate for asynchronous operations on the socket.
  *
  * @note The delegate is retained for as long as asynchronous operations are
- *	 still ongoing.
+ *       still ongoing.
  */
 @property OF_NULLABLE_PROPERTY (assign, nonatomic)
-    id <OFSCTPSocketDelegate> delegate;
+  id <OFSCTPSocketDelegate> delegate;
 
 /**
  * @brief Connect the OFSCTPSocket to the specified destination.
@@ -240,8 +240,8 @@ typedef OFData *_Nullable (^OFSCTPSocketDataSentHandler)(OFSCTPSocket *socket,
  * @param runLoopMode The run loop mode in which to perform the async connect
  */
 - (void)asyncConnectToHost: (OFString *)host
-		      port: (uint16_t)port
-	       runLoopMode: (OFRunLoopMode)runLoopMode;
+                      port: (uint16_t)port
+               runLoopMode: (OFRunLoopMode)runLoopMode;
 
 #ifdef OF_HAVE_BLOCKS
 /**
@@ -250,11 +250,11 @@ typedef OFData *_Nullable (^OFSCTPSocketDataSentHandler)(OFSCTPSocket *socket,
  * @param host The host to connect to
  * @param port The port on the host to connect to
  * @param handler The handler to execute once the connection has been
- *		  established
+ *                established
  */
 - (void)asyncConnectToHost: (OFString *)host
-		      port: (uint16_t)port
-		   handler: (OFSCTPSocketConnectedHandler)handler;
+                      port: (uint16_t)port
+                   handler: (OFSCTPSocketConnectedHandler)handler;
 
 /**
  * @brief Asynchronously connect the OFSCTPSocket to the specified destination.
@@ -263,21 +263,21 @@ typedef OFData *_Nullable (^OFSCTPSocketDataSentHandler)(OFSCTPSocket *socket,
  * @param port The port on the host to connect to
  * @param runLoopMode The run loop mode in which to perform the async connect
  * @param handler The handler to execute once the connection has been
- *		  established
+ *                established
  */
 - (void)asyncConnectToHost: (OFString *)host
-		      port: (uint16_t)port
-	       runLoopMode: (OFRunLoopMode)runLoopMode
-		   handler: (OFSCTPSocketConnectedHandler)handler;
+                      port: (uint16_t)port
+               runLoopMode: (OFRunLoopMode)runLoopMode
+                   handler: (OFSCTPSocketConnectedHandler)handler;
 #endif
 
 /**
  * @brief Bind the socket to the specified host and port.
  *
  * @param host The host to bind to. Use `@"0.0.0.0"` for IPv4 or `@"::"` for
- *	       IPv6 to bind to all.
+ *             IPv6 to bind to all.
  * @param port The port to bind to. If the port is 0, an unused port will be
- *	       chosen, which can be obtained using the return value.
+ *             chosen, which can be obtained using the return value.
  * @return The address the socket was bound to
  * @throw OFBindIPSocketFailedException Binding failed
  * @throw OFAlreadyOpenException The socket is already connected or bound
@@ -286,7 +286,7 @@ typedef OFData *_Nullable (^OFSCTPSocketDataSentHandler)(OFSCTPSocket *socket,
 
 /**
  * @brief Receives a message for the specified stream ID and stores it into the
- *	  specified buffer.
+ *        specified buffer.
  *
  * If the buffer is too small, the message is truncated.
  *
@@ -298,13 +298,13 @@ typedef OFData *_Nullable (^OFSCTPSocketDataSentHandler)(OFSCTPSocket *socket,
  * @throw OFNotOpenException The socket is not open
  */
 - (size_t)receiveIntoBuffer: (void *)buffer
-		     length: (size_t)length
-		       info: (__autoreleasing _Nullable OFSCTPMessageInfo
-				 *_Nullable)info;
+                     length: (size_t)length
+                       info: (__autoreleasing _Nullable OFSCTPMessageInfo
+                               *_Nullable)info;
 
 /**
  * @brief Asynchronously receives a message and stores it into the specified
- *	  buffer.
+ *        buffer.
  *
  * If the buffer is too small, the message is truncated.
  *
@@ -312,66 +312,66 @@ typedef OFData *_Nullable (^OFSCTPSocketDataSentHandler)(OFSCTPSocket *socket,
  * @param length The length of the buffer
  */
 - (void)asyncReceiveWithInfoIntoBuffer: (void *)buffer
-				length: (size_t)length;
+                                length: (size_t)length;
 
 /**
  * @brief Asynchronously receives a message and stores it into the specified
- *	  buffer.
+ *        buffer.
  *
  * If the buffer is too small, the message is truncated.
  *
  * @param buffer The buffer to write the message to
  * @param length The length of the buffer
  * @param runLoopMode The run loop mode in which to perform the asynchronous
- *		      receive
+ *                    receive
  */
 - (void)asyncReceiveWithInfoIntoBuffer: (void *)buffer
-				length: (size_t)length
-			   runLoopMode: (OFRunLoopMode)runLoopMode;
+                                length: (size_t)length
+                           runLoopMode: (OFRunLoopMode)runLoopMode;
 
 #ifdef OF_HAVE_BLOCKS
 /**
  * @brief Asynchronously receives a message and stores it into the specified
- *	  buffer.
+ *        buffer.
  *
  * If the buffer is too small, the message is truncated.
  *
  * @param buffer The buffer to write the message to
  * @param length The length of the buffer
  * @param handler The handler to call when the message has been received. If the
- *		  handler returns true, it will be called again with the same
- *		  buffer and maximum length when more messages have been
- *		  received. If you want the next method in the queue to handle
- *		  the message received next, you need to return false from the
- *		  method.
+ *                handler returns true, it will be called again with the same
+ *                buffer and maximum length when more messages have been
+ *                received. If you want the next method in the queue to handle
+ *                the message received next, you need to return false from the
+ *                method.
  */
 - (void)
-    asyncReceiveWithInfoIntoBuffer: (void *)buffer
-			    length: (size_t)length
-			   handler: (OFSCTPSocketMessageReceivedHandler)handler;
+  asyncReceiveWithInfoIntoBuffer: (void *)buffer
+                          length: (size_t)length
+                         handler: (OFSCTPSocketMessageReceivedHandler)handler;
 
 /**
  * @brief Asynchronously receives a message and stores it into the specified
- *	  buffer.
+ *        buffer.
  *
  * If the buffer is too small, the message is truncated.
  *
  * @param buffer The buffer to write the message to
  * @param length The length of the buffer
  * @param runLoopMode The run loop mode in which to perform the asynchronous
- *		      receive
+ *                    receive
  * @param handler The handler to call when the message has been received. If the
- *		  handler returns true, it will be called again with the same
- *		  buffer and maximum length when more messages have been
- *		  received. If you want the next method in the queue to handle
- *		  the message received next, you need to return false from the
- *		  method.
+ *                handler returns true, it will be called again with the same
+ *                buffer and maximum length when more messages have been
+ *                received. If you want the next method in the queue to handle
+ *                the message received next, you need to return false from the
+ *                method.
  */
 - (void)
-    asyncReceiveWithInfoIntoBuffer: (void *)buffer
-			    length: (size_t)length
-		       runLoopMode: (OFRunLoopMode)runLoopMode
-			   handler: (OFSCTPSocketMessageReceivedHandler)handler;
+  asyncReceiveWithInfoIntoBuffer: (void *)buffer
+                          length: (size_t)length
+                     runLoopMode: (OFRunLoopMode)runLoopMode
+                         handler: (OFSCTPSocketMessageReceivedHandler)handler;
 #endif
 
 /**
@@ -384,8 +384,8 @@ typedef OFData *_Nullable (^OFSCTPSocketDataSentHandler)(OFSCTPSocket *socket,
  * @throw OFNotOpenException The socket is not open
  */
 - (void)sendBuffer: (const void *)buffer
-	    length: (size_t)length
-	      info: (nullable OFSCTPMessageInfo)info;
+            length: (size_t)length
+              info: (nullable OFSCTPMessageInfo)info;
 
 /**
  * @brief Asynchronously sends the specified message on the specified stream.
@@ -401,11 +401,11 @@ typedef OFData *_Nullable (^OFSCTPSocketDataSentHandler)(OFSCTPSocket *socket,
  * @param data The data to send as a message
  * @param info Information about the message, see @ref OFSCTPMessageInfo
  * @param runLoopMode The run loop mode in which to perform the asynchronous
- *		      send
+ *                    send
  */
 - (void)asyncSendData: (OFData *)data
-		 info: (nullable OFSCTPMessageInfo)info
-	  runLoopMode: (OFRunLoopMode)runLoopMode;
+                 info: (nullable OFSCTPMessageInfo)info
+          runLoopMode: (OFRunLoopMode)runLoopMode;
 
 #ifdef OF_HAVE_BLOCKS
 /**
@@ -414,12 +414,12 @@ typedef OFData *_Nullable (^OFSCTPSocketDataSentHandler)(OFSCTPSocket *socket,
  * @param data The data to send as a message
  * @param info Information about the message, see @ref OFSCTPMessageInfo
  * @param handler The handler to call when the message has been sent. It should
- *		  return the data for the next send with the same callback or
- *		  nil if it should not repeat.
+ *                return the data for the next send with the same callback or
+ *                `nil` if it should not repeat.
  */
 - (void)asyncSendData: (OFData *)data
-		 info: (nullable OFSCTPMessageInfo)info
-	      handler: (OFSCTPSocketDataSentHandler)handler;
+                 info: (nullable OFSCTPMessageInfo)info
+              handler: (OFSCTPSocketDataSentHandler)handler;
 
 /**
  * @brief Asynchronously sends the specified message on the specified stream.
@@ -427,15 +427,15 @@ typedef OFData *_Nullable (^OFSCTPSocketDataSentHandler)(OFSCTPSocket *socket,
  * @param data The data to send as a message
  * @param info Information about the message, see @ref OFSCTPMessageInfo
  * @param runLoopMode The run loop mode in which to perform the asynchronous
- *		      send
+ *                    send
  * @param handler The handler to call when the message has been sent. It should
- *		  return the data for the next send with the same callback or
- *		  nil if it should not repeat.
+ *                return the data for the next send with the same callback or
+ *                `nil` if it should not repeat.
  */
 - (void)asyncSendData: (OFData *)data
-		 info: (nullable OFSCTPMessageInfo)info
-	  runLoopMode: (OFRunLoopMode)runLoopMode
-	      handler: (OFSCTPSocketDataSentHandler)handler;
+                 info: (nullable OFSCTPMessageInfo)info
+          runLoopMode: (OFRunLoopMode)runLoopMode
+              handler: (OFSCTPSocketDataSentHandler)handler;
 #endif
 @end
 

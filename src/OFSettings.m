@@ -28,131 +28,131 @@
 
 + (instancetype)alloc
 {
-	if (self == [OFSettings class])
-		return [OFINIFileSettings alloc];
+    if (self == [OFSettings class])
+        return [OFINIFileSettings alloc];
 
-	return [super alloc];
+    return [super alloc];
 }
 
 + (instancetype)settingsWithApplicationName: (OFString *)applicationName
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithApplicationName: applicationName]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithApplicationName: applicationName]);
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)initWithApplicationName: (OFString *)applicationName
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_applicationName = [applicationName copy];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _applicationName = [applicationName copy];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_applicationName);
+    objc_release(_applicationName);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (void)setString: (OFString *)string forPath: (OFString *)path
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (void)setLongLong: (long long)longLong forPath: (OFString *)path
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (void)setUnsignedLongLong: (unsigned long long)unsignedLongLong
-		    forPath: (OFString *)path
+                    forPath: (OFString *)path
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (void)setBool: (bool)bool_ forPath: (OFString *)path
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (void)setFloat: (float)float_ forPath: (OFString *)path
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (void)setDouble: (double)double_ forPath: (OFString *)path
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (void)setStringArray: (OFArray OF_GENERIC(OFString *) *)array
-	       forPath: (OFString *)path
+               forPath: (OFString *)path
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (OFString *)stringForPath: (OFString *)path
 {
-	return [self stringForPath: path defaultValue: nil];
+    return [self stringForPath: path defaultValue: nil];
 }
 
 - (OFString *)stringForPath: (OFString *)path
-	       defaultValue: (OFString *)defaultValue
+               defaultValue: (OFString *)defaultValue
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (long long)longLongForPath: (OFString *)path
-		defaultValue: (long long)defaultValue
+                defaultValue: (long long)defaultValue
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (unsigned long long)unsignedLongLongForPath: (OFString *)path
-				 defaultValue: (unsigned long long)defaultValue
+                                 defaultValue: (unsigned long long)defaultValue
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (bool)boolForPath: (OFString *)path defaultValue: (bool)defaultValue
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (float)floatForPath: (OFString *)path defaultValue: (float)defaultValue
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (double)doubleForPath: (OFString *)path defaultValue: (double)defaultValue
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (OFArray OF_GENERIC(OFString *) *)stringArrayForPath: (OFString *)path
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (void)removeValueForPath: (OFString *)path
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (void)save
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 @end
