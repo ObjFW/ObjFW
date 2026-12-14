@@ -83,7 +83,6 @@ byteSwapVectorIfBE(uint32_t *vector, uint_fast8_t length)
 static void
 processBlock(uint32_t *state, uint32_t *buffer)
 {
-
     uint32_t new[5], new2[5];
     new[0] = new2[0] = state[0];
     new[1] = new2[1] = state[1];

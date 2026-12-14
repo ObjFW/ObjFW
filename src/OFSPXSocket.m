@@ -46,30 +46,30 @@ static const uint8_t SPXPacketType = 5;
 OF_DIRECT_MEMBERS
 @interface OFSPXSocket ()
 - (int)of_createSocketForAddress: (const OFSocketAddress *)address
-			   errNo: (int *)errNo;
+                           errNo: (int *)errNo;
 - (bool)of_connectSocketToAddress: (const OFSocketAddress *)address
-			    errNo: (int *)errNo;
+                            errNo: (int *)errNo;
 - (void)of_closeSocket;
 @end
 
 OF_DIRECT_MEMBERS
 @interface OFSPXSocketAsyncConnectDelegate: OFObject <OFRunLoopConnectDelegate>
 {
-	OFSPXSocket *_socket;
-	uint32_t _network;
-	unsigned char _node[IPX_NODE_LEN];
-	uint16_t _port;
+    OFSPXSocket *_socket;
+    uint32_t _network;
+    unsigned char _node[IPX_NODE_LEN];
+    uint16_t _port;
 #ifdef OF_HAVE_BLOCKS
-	OFSPXSocketConnectedHandler _handler;
+    OFSPXSocketConnectedHandler _handler;
 #endif
 }
 
 - (instancetype)initWithSocket: (OFSPXSocket *)socket
-		       network: (uint32_t)network
-			  node: (const unsigned char [IPX_NODE_LEN])node
-			  port: (uint16_t)port
+                       network: (uint32_t)network
+                          node: (const unsigned char [IPX_NODE_LEN])node
+                          port: (uint16_t)port
 #ifdef OF_HAVE_BLOCKS
-		       handler: (OFSPXSocketConnectedHandler)handler
+                       handler: (OFSPXSocketConnectedHandler)handler
 #endif
 ;
 - (void)startWithRunLoopMode: (OFRunLoopMode)runLoopMode;
@@ -77,110 +77,109 @@ OF_DIRECT_MEMBERS
 
 @implementation OFSPXSocketAsyncConnectDelegate
 - (instancetype)initWithSocket: (OFSPXSocket *)sock
-		       network: (uint32_t)network
-			  node: (const unsigned char [IPX_NODE_LEN])node
-			  port: (uint16_t)port
+                       network: (uint32_t)network
+                          node: (const unsigned char [IPX_NODE_LEN])node
+                          port: (uint16_t)port
 #ifdef OF_HAVE_BLOCKS
-		       handler: (OFSPXSocketConnectedHandler)handler
+                       handler: (OFSPXSocketConnectedHandler)handler
 #endif
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_socket = objc_retain(sock);
-		_network = network;
-		OFCopyMemory(_node, node, IPX_NODE_LEN);
-		_port = port;
+    @try {
+        _socket = objc_retain(sock);
+        _network = network;
+        OFCopyMemory(_node, node, IPX_NODE_LEN);
+        _port = port;
 #ifdef OF_HAVE_BLOCKS
-		_handler = [handler copy];
+        _handler = [handler copy];
 #endif
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_socket);
+    objc_release(_socket);
 #ifdef OF_HAVE_BLOCKS
-	objc_release(_handler);
+    objc_release(_handler);
 #endif
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (void)startWithRunLoopMode: (OFRunLoopMode)runLoopMode
 {
-	OFSocketAddress address =
-	    OFSocketAddressMakeIPX(_network, _node, _port);
-	id exception = nil;
-	int errNo;
+    OFSocketAddress address = OFSocketAddressMakeIPX(_network, _node, _port);
 
-	if (![_socket of_createSocketForAddress: &address errNo: &errNo]) {
-		exception = [self of_connectionFailedExceptionForErrNo: errNo];
-		goto inform_delegate;
-	}
+    id exception = nil;
+    int errNo;
+    if (![_socket of_createSocketForAddress: &address errNo: &errNo]) {
+        exception = [self of_connectionFailedExceptionForErrNo: errNo];
+        goto inform_delegate;
+    }
 
-	_socket.canBlock = false;
+    _socket.canBlock = false;
 
-	if (![_socket of_connectSocketToAddress: &address errNo: &errNo]) {
+    if (![_socket of_connectSocketToAddress: &address errNo: &errNo]) {
 #ifdef OF_WINDOWS
-		if (errNo == EINPROGRESS || errNo == EWOULDBLOCK) {
+        if (errNo == EINPROGRESS || errNo == EWOULDBLOCK) {
 #else
-		if (errNo == EINPROGRESS) {
+        if (errNo == EINPROGRESS) {
 #endif
-			[OFRunLoop of_addAsyncConnectForSocket: _socket
-							  mode: runLoopMode
-						      delegate: self];
-			return;
-		}
+            [OFRunLoop of_addAsyncConnectForSocket: _socket
+                                              mode: runLoopMode
+                                          delegate: self];
+            return;
+        }
 
-		[_socket of_closeSocket];
+        [_socket of_closeSocket];
 
-		exception = [self of_connectionFailedExceptionForErrNo: errNo];
-	}
+        exception = [self of_connectionFailedExceptionForErrNo: errNo];
+    }
 
 inform_delegate:
-	[self performSelector: @selector(of_socketDidConnect:exception:)
-		   withObject: _socket
-		   withObject: exception
-		   afterDelay: 0];
+    [self performSelector: @selector(of_socketDidConnect:exception:)
+               withObject: _socket
+               withObject: exception
+               afterDelay: 0];
 }
 
 - (void)of_socketDidConnect: (id)sock exception: (id)exception
 {
-	id <OFSPXSocketDelegate> delegate = ((OFSPXSocket *)sock).delegate;
-
-	if (exception == nil)
-		((OFSPXSocket *)sock).canBlock = true;
+    if (exception == nil)
+        ((OFSPXSocket *)sock).canBlock = true;
 
 #ifdef OF_HAVE_BLOCKS
-	if (_handler != NULL)
-		_handler(_socket, _network, _node, _port, exception);
-	else {
+    if (_handler != NULL)
+        _handler(_socket, _network, _node, _port, exception);
+    else {
 #endif
-		if ([delegate respondsToSelector:
-		    @selector(socket:didConnectToNetwork:node:port:exception:)])
-			[delegate	 socket: _socket
-			    didConnectToNetwork: _network
-					   node: _node
-					   port: _port
-				      exception: exception];
+        id <OFSPXSocketDelegate> delegate = ((OFSPXSocket *)sock).delegate;
+
+        if ([delegate respondsToSelector:
+          @selector(socket:didConnectToNetwork:node:port:exception:)])
+            [delegate      socket: _socket
+              didConnectToNetwork: _network
+                             node: _node
+                             port: _port
+                        exception: exception];
 #ifdef OF_HAVE_BLOCKS
-	}
+    }
 #endif
 }
 
 - (id)of_connectionFailedExceptionForErrNo: (int)errNo
 {
-	return [OFConnectSPXSocketFailedException exceptionWithNetwork: _network
-								  node: _node
-								  port: _port
-								socket: _socket
-								 errNo: errNo];
+    return [OFConnectSPXSocketFailedException exceptionWithNetwork: _network
+                                                              node: _node
+                                                              port: _port
+                                                            socket: _socket
+                                                             errNo: errNo];
 }
 @end
 
@@ -188,274 +187,260 @@ inform_delegate:
 @dynamic delegate;
 
 - (int)of_createSocketForAddress: (const OFSocketAddress *)address
-			   errNo: (int *)errNo
+                           errNo: (int *)errNo
 {
-#if SOCK_CLOEXEC == 0 && defined(HAVE_FCNTL) && defined(FD_CLOEXEC)
-	int flags;
-#endif
+    if (_socket != OFInvalidSocketHandle)
+        @throw [OFAlreadyOpenException exceptionWithObject: self];
 
-	if (_socket != OFInvalidSocketHandle)
-		@throw [OFAlreadyOpenException exceptionWithObject: self];
-
-	if ((_socket = socket(address->sockaddr.ipx.sipx_family,
-	    SOCK_SEQPACKET | SOCK_CLOEXEC, NSPROTO_SPX)) ==
-	    OFInvalidSocketHandle) {
-		*errNo = _OFSocketErrNo();
-		return false;
-	}
+    if ((_socket = socket(address->sockaddr.ipx.sipx_family,
+      SOCK_SEQPACKET | SOCK_CLOEXEC, NSPROTO_SPX)) == OFInvalidSocketHandle) {
+        *errNo = _OFSocketErrNo();
+        return false;
+    }
 
 #if SOCK_CLOEXEC == 0 && defined(HAVE_FCNTL) && defined(FD_CLOEXEC)
-	if ((flags = fcntl(_socket, F_GETFD, 0)) != -1)
-		fcntl(_socket, F_SETFD, flags | FD_CLOEXEC);
+    int flags;
+    if ((flags = fcntl(_socket, F_GETFD, 0)) != -1)
+        fcntl(_socket, F_SETFD, flags | FD_CLOEXEC);
 #endif
 
-	return true;
+    return true;
 }
 
 - (bool)of_connectSocketToAddress: (const OFSocketAddress *)address
-			    errNo: (int *)errNo
+                            errNo: (int *)errNo
 {
-	if (_socket == OFInvalidSocketHandle)
-		@throw [OFNotOpenException exceptionWithObject: self];
+    if (_socket == OFInvalidSocketHandle)
+        @throw [OFNotOpenException exceptionWithObject: self];
 
-	if (connect(_socket, (struct sockaddr *)&address->sockaddr,
-	    address->length) != 0) {
-		*errNo = _OFSocketErrNo();
-		return false;
-	}
+    if (connect(_socket, (struct sockaddr *)&address->sockaddr,
+      address->length) != 0) {
+        *errNo = _OFSocketErrNo();
+        return false;
+    }
 
-	return true;
+    return true;
 }
 
 - (void)of_closeSocket
 {
-	closesocket(_socket);
-	_socket = OFInvalidSocketHandle;
+    closesocket(_socket);
+    _socket = OFInvalidSocketHandle;
 }
 
 - (int)fileDescriptorForConnecting
 {
 #ifndef OF_WINDOWS
-	return _socket;
+    return _socket;
 #else
-	if (_socket == OFInvalidSocketHandle)
-		return -1;
+    if (_socket == OFInvalidSocketHandle)
+        return -1;
 
-	if (_socket > INT_MAX)
-		@throw [OFOutOfRangeException exception];
+    if (_socket > INT_MAX)
+        @throw [OFOutOfRangeException exception];
 
-	return (int)_socket;
+    return (int)_socket;
 #endif
 }
 
 - (void)connectToNetwork: (uint32_t)network
-		    node: (const unsigned char [IPX_NODE_LEN])node
-		    port: (uint16_t)port
+                    node: (const unsigned char [IPX_NODE_LEN])node
+                    port: (uint16_t)port
 {
-	OFSocketAddress address = OFSocketAddressMakeIPX(network, node, port);
-	int errNo;
+    OFSocketAddress address = OFSocketAddressMakeIPX(network, node, port);
+    int errNo;
+    if (![self of_createSocketForAddress: &address errNo: &errNo])
+        @throw [OFConnectSPXSocketFailedException exceptionWithNetwork: network
+                                                                  node: node
+                                                                  port: port
+                                                                socket: self
+                                                                 errNo: errNo];
 
-	if (![self of_createSocketForAddress: &address errNo: &errNo])
-		@throw [OFConnectSPXSocketFailedException
-		    exceptionWithNetwork: network
-				    node: node
-				    port: port
-				  socket: self
-				   errNo: errNo];
+    if (![self of_connectSocketToAddress: &address errNo: &errNo]) {
+        [self of_closeSocket];
 
-	if (![self of_connectSocketToAddress: &address errNo: &errNo]) {
-		[self of_closeSocket];
-
-		@throw [OFConnectSPXSocketFailedException
-		    exceptionWithNetwork: network
-				    node: node
-				    port: port
-				  socket: self
-				   errNo: errNo];
-	}
+        @throw [OFConnectSPXSocketFailedException exceptionWithNetwork: network
+                                                                  node: node
+                                                                  port: port
+                                                                socket: self
+                                                                 errNo: errNo];
+    }
 }
 
 - (void)asyncConnectToNetwork: (uint32_t)network
-			 node: (const unsigned char [IPX_NODE_LEN])node
-			 port: (uint16_t)port
+                         node: (const unsigned char [IPX_NODE_LEN])node
+                         port: (uint16_t)port
 {
-	[self asyncConnectToNetwork: network
-			       node: node
-			       port: port
-			runLoopMode: OFDefaultRunLoopMode];
+    [self asyncConnectToNetwork: network
+                           node: node
+                           port: port
+                    runLoopMode: OFDefaultRunLoopMode];
 }
 
 - (void)asyncConnectToNetwork: (uint32_t)network
-			 node: (const unsigned char [IPX_NODE_LEN])node
-			 port: (uint16_t)port
-		  runLoopMode: (OFRunLoopMode)runLoopMode
+                         node: (const unsigned char [IPX_NODE_LEN])node
+                         port: (uint16_t)port
+                  runLoopMode: (OFRunLoopMode)runLoopMode
 {
-	void *pool = objc_autoreleasePoolPush();
+    void *pool = objc_autoreleasePoolPush();
 
-	[[[[OFSPXSocketAsyncConnectDelegate alloc]
-	    initWithSocket: self
-		   network: network
-		      node: node
-		      port: port
+    [[[[OFSPXSocketAsyncConnectDelegate alloc] initWithSocket: self
+                                                      network: network
+                                                         node: node
+                                                         port: port
 #ifdef OF_HAVE_BLOCKS
-		   handler: NULL
+                                                      handler: NULL
 #endif
-	    ] autorelease] startWithRunLoopMode: runLoopMode];
+      ] autorelease] startWithRunLoopMode: runLoopMode];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 #ifdef OF_HAVE_BLOCKS
 - (void)asyncConnectToNetwork: (uint32_t)network
-			 node: (const unsigned char [IPX_NODE_LEN])node
-			 port: (uint16_t)port
-			block: (OFSPXSocketAsyncConnectBlock)block
+                         node: (const unsigned char [IPX_NODE_LEN])node
+                         port: (uint16_t)port
+                        block: (OFSPXSocketAsyncConnectBlock)block
 {
-	OFSPXSocketConnectedHandler handler = ^ (OFSPXSocket *socket,
-	    uint32_t network_, const unsigned char node_[IPX_NODE_LEN],
-	    uint16_t port_, id exception) {
-		block(exception);
-	};
+    OFSPXSocketConnectedHandler handler = ^ (OFSPXSocket *socket,
+      uint32_t network_, const unsigned char node_[IPX_NODE_LEN],
+      uint16_t port_, id exception) {
+        block(exception);
+    };
 
-	[self asyncConnectToNetwork: network
-			       node: node
-			       port: port
-			runLoopMode: OFDefaultRunLoopMode
-			    handler: handler];
+    [self asyncConnectToNetwork: network
+                           node: node
+                           port: port
+                    runLoopMode: OFDefaultRunLoopMode
+                        handler: handler];
 }
 
 - (void)asyncConnectToNetwork: (uint32_t)network
-			 node: (const unsigned char [IPX_NODE_LEN])node
-			 port: (uint16_t)port
-		      handler: (OFSPXSocketConnectedHandler)handler
+                         node: (const unsigned char [IPX_NODE_LEN])node
+                         port: (uint16_t)port
+                      handler: (OFSPXSocketConnectedHandler)handler
 {
-	[self asyncConnectToNetwork: network
-			       node: node
-			       port: port
-			runLoopMode: OFDefaultRunLoopMode
-			    handler: handler];
+    [self asyncConnectToNetwork: network
+                           node: node
+                           port: port
+                    runLoopMode: OFDefaultRunLoopMode
+                        handler: handler];
 }
 
 - (void)asyncConnectToNetwork: (uint32_t)network
-			 node: (const unsigned char [IPX_NODE_LEN])node
-			 port: (uint16_t)port
-		  runLoopMode: (OFRunLoopMode)runLoopMode
-			block: (OFSPXSocketAsyncConnectBlock)block
+                         node: (const unsigned char [IPX_NODE_LEN])node
+                         port: (uint16_t)port
+                  runLoopMode: (OFRunLoopMode)runLoopMode
+                        block: (OFSPXSocketAsyncConnectBlock)block
 {
-	OFSPXSocketConnectedHandler handler = ^ (OFSPXSocket *socket,
-	    uint32_t network_, const unsigned char node_[IPX_NODE_LEN],
-	    uint16_t port_, id exception) {
-		block(exception);
-	};
+    OFSPXSocketConnectedHandler handler = ^ (OFSPXSocket *socket,
+      uint32_t network_, const unsigned char node_[IPX_NODE_LEN],
+      uint16_t port_, id exception) {
+        block(exception);
+    };
 
-	[self asyncConnectToNetwork: network
-			       node: node
-			       port: port
-			runLoopMode: runLoopMode
-			    handler: handler];
+    [self asyncConnectToNetwork: network
+                           node: node
+                           port: port
+                    runLoopMode: runLoopMode
+                        handler: handler];
 }
 
 - (void)asyncConnectToNetwork: (uint32_t)network
-			 node: (const unsigned char [IPX_NODE_LEN])node
-			 port: (uint16_t)port
-		  runLoopMode: (OFRunLoopMode)runLoopMode
-		      handler: (OFSPXSocketConnectedHandler)handler
+                         node: (const unsigned char [IPX_NODE_LEN])node
+                         port: (uint16_t)port
+                  runLoopMode: (OFRunLoopMode)runLoopMode
+                      handler: (OFSPXSocketConnectedHandler)handler
 {
-	void *pool = objc_autoreleasePoolPush();
+    void *pool = objc_autoreleasePoolPush();
 
-	[[[[OFSPXSocketAsyncConnectDelegate alloc]
-	    initWithSocket: self
-		   network: network
-		      node: node
-		      port: port
-		   handler: handler
-	    ] autorelease] startWithRunLoopMode: runLoopMode];
+    [[[[OFSPXSocketAsyncConnectDelegate alloc]
+      initWithSocket: self
+             network: network
+                node: node
+                port: port
+             handler: handler] autorelease] startWithRunLoopMode: runLoopMode];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 #endif
 
 - (OFSocketAddress)bindToNetwork: (uint32_t)network
-			    node: (const unsigned char [IPX_NODE_LEN])node
-			    port: (uint16_t)port
+                            node: (const unsigned char [IPX_NODE_LEN])node
+                            port: (uint16_t)port
 {
-	OFSocketAddress address;
-#if SOCK_CLOEXEC == 0 && defined(HAVE_FCNTL_H) && defined(FD_CLOEXEC)
-	int flags;
-#endif
+    if (_socket != OFInvalidSocketHandle)
+        @throw [OFAlreadyOpenException exceptionWithObject: self];
 
-	if (_socket != OFInvalidSocketHandle)
-		@throw [OFAlreadyOpenException exceptionWithObject: self];
+    OFSocketAddress address = OFSocketAddressMakeIPX(network, node, port);
 
-	address = OFSocketAddressMakeIPX(network, node, port);
+    if ((_socket = socket(address.sockaddr.ipx.sipx_family,
+      SOCK_SEQPACKET | SOCK_CLOEXEC, NSPROTO_SPX)) == OFInvalidSocketHandle)
+        @throw [OFBindIPXSocketFailedException
+          exceptionWithNetwork: network
+                          node: node
+                          port: port
+                    packetType: SPXPacketType
+                        socket: self
+                         errNo: _OFSocketErrNo()];
 
-	if ((_socket = socket(address.sockaddr.ipx.sipx_family,
-	    SOCK_SEQPACKET | SOCK_CLOEXEC, NSPROTO_SPX)) ==
-	    OFInvalidSocketHandle)
-		@throw [OFBindIPXSocketFailedException
-		    exceptionWithNetwork: network
-				    node: node
-				    port: port
-			      packetType: SPXPacketType
-				  socket: self
-				   errNo: _OFSocketErrNo()];
-
-	_canBlock = true;
+    _canBlock = true;
 
 #if SOCK_CLOEXEC == 0 && defined(HAVE_FCNTL_H) && defined(FD_CLOEXEC)
-	if ((flags = fcntl(_socket, F_GETFD, 0)) != -1)
-		fcntl(_socket, F_SETFD, flags | FD_CLOEXEC);
+    int flags;
+    if ((flags = fcntl(_socket, F_GETFD, 0)) != -1)
+        fcntl(_socket, F_SETFD, flags | FD_CLOEXEC);
 #endif
 
-	if (bind(_socket, (struct sockaddr *)&address.sockaddr,
-	    address.length) != 0) {
-		int errNo = _OFSocketErrNo();
+    if (bind(_socket, (struct sockaddr *)&address.sockaddr, address.length) !=
+      0) {
+        int errNo = _OFSocketErrNo();
 
-		closesocket(_socket);
-		_socket = OFInvalidSocketHandle;
+        closesocket(_socket);
+        _socket = OFInvalidSocketHandle;
 
-		@throw [OFBindIPXSocketFailedException
-		    exceptionWithNetwork: network
-				    node: node
-				    port: port
-			      packetType: SPXPacketType
-				  socket: self
-				   errNo: errNo];
-	}
+        @throw [OFBindIPXSocketFailedException
+          exceptionWithNetwork: network
+                          node: node
+                          port: port
+                    packetType: SPXPacketType
+                        socket: self
+                         errNo: errNo];
+    }
 
-	OFFillMemory(&address, 0, sizeof(address));
-	address.family = OFSocketAddressFamilyIPX;
-	address.length = (socklen_t)sizeof(address.sockaddr);
+    OFFillMemory(&address, 0, sizeof(address));
+    address.family = OFSocketAddressFamilyIPX;
+    address.length = (socklen_t)sizeof(address.sockaddr);
 
-	if (_OFGetSockName(_socket, (struct sockaddr *)&address.sockaddr,
-	    &address.length) != 0) {
-		int errNo = _OFSocketErrNo();
+    if (_OFGetSockName(_socket, (struct sockaddr *)&address.sockaddr,
+      &address.length) != 0) {
+        int errNo = _OFSocketErrNo();
 
-		closesocket(_socket);
-		_socket = OFInvalidSocketHandle;
+        closesocket(_socket);
+        _socket = OFInvalidSocketHandle;
 
-		@throw [OFBindIPXSocketFailedException
-		    exceptionWithNetwork: network
-				    node: node
-				    port: port
-			      packetType: SPXPacketType
-				  socket: self
-				   errNo: errNo];
-	}
+        @throw [OFBindIPXSocketFailedException
+          exceptionWithNetwork: network
+                          node: node
+                          port: port
+                    packetType: SPXPacketType
+                        socket: self
+                         errNo: errNo];
+    }
 
-	if (address.sockaddr.ipx.sipx_family != AF_IPX) {
-		closesocket(_socket);
-		_socket = OFInvalidSocketHandle;
+    if (address.sockaddr.ipx.sipx_family != AF_IPX) {
+        closesocket(_socket);
+        _socket = OFInvalidSocketHandle;
 
-		@throw [OFBindIPXSocketFailedException
-		    exceptionWithNetwork: network
-				    node: node
-				    port: port
-			      packetType: SPXPacketType
-				  socket: self
-				   errNo: EAFNOSUPPORT];
-	}
+        @throw [OFBindIPXSocketFailedException
+          exceptionWithNetwork: network
+                          node: node
+                          port: port
+                    packetType: SPXPacketType
+                        socket: self
+                         errNo: EAFNOSUPPORT];
+    }
 
-	return address;
+    return address;
 }
 @end

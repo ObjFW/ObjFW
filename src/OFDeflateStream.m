@@ -480,8 +480,8 @@ start:
                 @throw [OFInvalidFormatException exception];
             }
 
-            if OF_UNLIKELY (i + count > CTX.litLenCodeCount +
-              CTX.distCodeCount + 258)
+            if OF_UNLIKELY (i + count >
+              CTX.litLenCodeCount + CTX.distCodeCount + 258)
                 @throw [OFInvalidFormatException exception];
 
             for (j = 0; j < count; j++)
@@ -493,8 +493,8 @@ start:
         _OFHuffmanTreeFree(CTX.codeLenTree);
         CTX.codeLenTree = NULL;
 
-        CTX.litLenTree = _OFHuffmanTreeNew(CTX.lengths, CTX.litLenCodeCount +
-          257);
+        CTX.litLenTree = _OFHuffmanTreeNew(CTX.lengths,
+          CTX.litLenCodeCount + 257);
         CTX.distTree = _OFHuffmanTreeNew(CTX.lengths + CTX.litLenCodeCount +
           257, CTX.distCodeCount + 1);
 

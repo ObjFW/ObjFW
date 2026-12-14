@@ -287,8 +287,7 @@ encodingForContentType(OFString *contentType)
 - (OFString *)protocolVersionString
 {
     return [OFString stringWithFormat: @"%hhu.%hhu",
-                                       _protocolVersion.major,
-                                       _protocolVersion.minor];
+      _protocolVersion.major, _protocolVersion.minor];
 }
 
 - (OFString *)readString

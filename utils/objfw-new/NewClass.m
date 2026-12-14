@@ -70,7 +70,7 @@ newClass(OFString *name, OFString *superclass, OFMutableArray *properties)
         [headerFile writeString: @"{\n"];
 
     for (Property *property in properties)
-        [headerFile writeFormat: @"\t%@_%@;\n", property.type, property.name];
+        [headerFile writeFormat: @"    %@_%@;\n", property.type, property.name];
 
     if (properties.count > 0)
         [headerFile writeString: @"}\n\n"];

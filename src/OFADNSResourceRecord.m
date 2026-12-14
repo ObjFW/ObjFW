@@ -61,13 +61,10 @@
 
     if (record->_name != _name && ![record->_name isEqual: _name])
         return false;
-
     if (record->_DNSClass != _DNSClass)
         return false;
-
     if (record->_recordType != _recordType)
         return false;
-
     if (!OFSocketAddressEqual(&record->_address, &_address))
         return false;
 

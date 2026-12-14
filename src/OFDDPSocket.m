@@ -89,14 +89,14 @@ struct ATInterfaceConfig {
     address = OFSocketAddressMakeAppleTalk(network, node, port);
 
 #if defined(OF_MACOS)
-    if ((_socket = socket(address.sockaddr.at.sat_family, SOCK_RAW |
-      SOCK_CLOEXEC, protocolType)) == OFInvalidSocketHandle)
+    if ((_socket = socket(address.sockaddr.at.sat_family,
+      SOCK_RAW | SOCK_CLOEXEC, protocolType)) == OFInvalidSocketHandle)
 #elif defined(OF_WINDOWS)
     if ((_socket = socket(address.sockaddr.at.sat_family, SOCK_DGRAM |
       SOCK_CLOEXEC, ATPROTO_BASE + protocolType)) == OFInvalidSocketHandle)
 #else
-    if ((_socket = socket(address.sockaddr.at.sat_family, SOCK_DGRAM |
-      SOCK_CLOEXEC, 0)) == OFInvalidSocketHandle)
+    if ((_socket = socket(address.sockaddr.at.sat_family,
+      SOCK_DGRAM | SOCK_CLOEXEC, 0)) == OFInvalidSocketHandle)
 #endif
         @throw [OFBindDDPSocketFailedException
           exceptionWithNetwork: network

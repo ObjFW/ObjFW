@@ -901,8 +901,8 @@ merge(OFString *base, OFString *path)
                 if ([path hasPrefix: @"/"])
                     _percentEncodedPath = [path copy];
                 else {
-                    _percentEncodedPath = [merge(IRI->_percentEncodedPath, path)
-                      copy];
+                    _percentEncodedPath =
+                      [merge(IRI->_percentEncodedPath, path) copy];
                     _OFIRIStandardizePath(self);
                 }
 

@@ -321,7 +321,7 @@ copyFDSet(fd_set *set, int maxFD)
         /*
          * We cast to int before assigning to tv_usec in order to avoid a
          * warning with Apple GCC on PowerPC. POSIX defines this as
-         * suseconds_t, however, this is not available on Win32.  As an int
+         * suseconds_t, however, this is not available on Win32. As an int
          * should always satisfy the required range, we just cast to int.
          */
         struct timeval timeout = {
@@ -348,7 +348,7 @@ copyFDSet(fd_set *set, int maxFD)
         _cancelSignal = cancelSignal;
 
         int events = WaitSelect(_maxFD + 1, readFDs, writeFDs, exceptFDs,
-          (void *)(timeInterval != 64060588800.0 ?  &timeout : NULL),
+          (void *)(timeInterval != 64060588800.0 ? &timeout : NULL),
           &execSignalMask);
 
         execSignalMask &= ~(1ul << cancelSignal);
@@ -371,7 +371,7 @@ copyFDSet(fd_set *set, int maxFD)
 #else
         int events;
         while ((events = select(_maxFD + 1, readFDs, writeFDs, exceptFDs,
-          (timeInterval != 64060588800.0 ?  &timeout : NULL))) < 0) {
+          (timeInterval != 64060588800.0 ? &timeout : NULL))) < 0) {
             int errNo = _OFSocketErrNo();
 
             if (errNo != EINTR)

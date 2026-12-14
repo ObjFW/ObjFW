@@ -315,8 +315,7 @@ freeMemory(struct Page *page, void *pointer, size_t bytes)
       (void *)(uintptr_t)numPreallocatedPages) == 0);
 # endif
 #else
-    @throw [OFNotImplementedException exceptionWithSelector: _cmd
-                                                     object: self];
+    @throw [OFNotImplementedException exceptionWithSelector: _cmd object: self];
 #endif
 }
 

@@ -56,8 +56,8 @@
     _packetType = address.sockaddr.ipx.sipx_type = packetType;
 #endif
 
-    if ((_socket = socket(address.sockaddr.ipx.sipx_family, SOCK_DGRAM |
-      SOCK_CLOEXEC, protocol)) == OFInvalidSocketHandle)
+    if ((_socket = socket(address.sockaddr.ipx.sipx_family,
+      SOCK_DGRAM | SOCK_CLOEXEC, protocol)) == OFInvalidSocketHandle)
         @throw [OFBindIPXSocketFailedException
           exceptionWithNetwork: network
                           node: node

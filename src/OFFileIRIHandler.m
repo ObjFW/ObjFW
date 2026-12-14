@@ -1707,8 +1707,8 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
     if ((lock = CreateDir([path cStringWithEncoding: [OFLocale encoding]])) ==
       0)
         @throw [OFCreateDirectoryFailedException
-            exceptionWithIRI: IRI
-                       errNo: _OFFileIoErrToErrNo()];
+          exceptionWithIRI: IRI
+                     errNo: _OFFileIoErrToErrNo()];
 
     UnLock(lock);
 #else
@@ -2208,9 +2208,9 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
     if (!Rename([source.fileSystemRepresentation cStringWithEncoding: encoding],
       [destination.fileSystemRepresentation cStringWithEncoding: encoding]))
         @throw [OFMoveItemFailedException
-            exceptionWithSourceIRI: source
-                    destinationIRI: destination
-                             errNo: _OFFileIoErrToErrNo()];
+          exceptionWithSourceIRI: source
+                  destinationIRI: destination
+                           errNo: _OFFileIoErrToErrNo()];
 #else
     if (rename([source.fileSystemRepresentation cStringWithEncoding: encoding],
       [destination.fileSystemRepresentation cStringWithEncoding: encoding]) !=
@@ -2501,9 +2501,8 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
                                                          object: self];
 
     const char *cName = [name cStringWithEncoding: encoding];
-    fd = attropen(cPath, cName, O_WRONLY | O_CREAT | O_TRUNC, 0666);
 
-    int fd;
+    int fd = attropen(cPath, cName, O_WRONLY | O_CREAT | O_TRUNC, 0666);
     if (fd == -1) {
         int errNo = errno;
 

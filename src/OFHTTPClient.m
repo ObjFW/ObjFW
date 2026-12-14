@@ -753,12 +753,12 @@ defaultShouldFollow(OFHTTPRequestMethod method, unsigned short statusCode)
     } else {
         sock.delegate = self;
 
-        OFTimer *timer = [OFTimer
-          timerWithTimeInterval: 0
-                         target: self
-                       selector: @selector(handleStream:)
-                         object: sock
-                        repeats: false];
+        OFTimer *timer =
+          [OFTimer timerWithTimeInterval: 0
+                                  target: self
+                                selector: @selector(handleStream:)
+                                  object: sock
+                                 repeats: false];
         [runLoop addTimer: timer forMode: runLoop.currentMode];
     }
 }

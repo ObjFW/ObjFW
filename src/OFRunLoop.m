@@ -1777,8 +1777,8 @@ stateForMode(OFRunLoop *self, OFRunLoopMode mode, bool create,
     @try {
         _states = [[OFMutableDictionary alloc] init];
 
-        OFRunLoopState *state = [[OFRunLoopState alloc]
-          initWithMode: OFDefaultRunLoopMode];
+        OFRunLoopState *state =
+          [[OFRunLoopState alloc] initWithMode: OFDefaultRunLoopMode];
         @try {
             [_states setObject: state forKey: OFDefaultRunLoopMode];
         } @finally {
@@ -2143,8 +2143,8 @@ stateForMode(OFRunLoop *self, OFRunLoopMode mode, bool create,
 {
     _stop = true;
 
-    OFRunLoopState *state = stateForMode(self, OFDefaultRunLoopMode, false,
-      false);
+    OFRunLoopState *state =
+      stateForMode(self, OFDefaultRunLoopMode, false, false);
     if (state == nil)
         return;
 

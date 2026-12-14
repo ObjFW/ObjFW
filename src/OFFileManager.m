@@ -543,7 +543,7 @@ attributeForKeyOrException(OFFileAttributes attributes, OFFileAttributeKey key)
     void *pool = objc_autoreleasePoolPush();
 
     bool ret = [self fileExistsAtIRI: [OFIRI fileIRIWithPath: path
-                         isDirectory: false]];
+                                                 isDirectory: false]];
 
     objc_autoreleasePoolPop(pool);
 

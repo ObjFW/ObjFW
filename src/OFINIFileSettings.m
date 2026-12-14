@@ -214,6 +214,7 @@
 
     OFString *section, *key;
     [self of_getSection: &section andKey: &key forPath: path];
+
     bool ret = [[_INIFile sectionForName: section]
       boolValueForKey: key defaultValue: defaultValue];
 

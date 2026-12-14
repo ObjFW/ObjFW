@@ -181,7 +181,7 @@ defaultShouldFollow(OFIRI *fromIRI, OFIRI *toIRI)
         TLSStream = [OFTLSStream streamWithStream: sock];
     } @catch (OFNotImplementedException *e) {
         [self raiseException: [OFUnsupportedProtocolException
-            exceptionWithIRI: _request.IRI]];
+          exceptionWithIRI: _request.IRI]];
         return;
     }
 

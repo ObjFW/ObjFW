@@ -24,7 +24,7 @@ OF_ASSUME_NONNULL_BEGIN
 @interface OFStdIOStream ()
 #if defined(OF_AMIGAOS)
 - (instancetype)of_initWithHandle: (BPTR)handle
-			 closable: (bool)closable OF_METHOD_FAMILY(init);
+                         closable: (bool)closable OF_METHOD_FAMILY(init);
 #elif defined(OF_WII_U)
 - (instancetype)of_init OF_METHOD_FAMILY(init);
 #else

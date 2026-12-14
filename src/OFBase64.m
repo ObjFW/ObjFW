@@ -115,8 +115,8 @@ _OFBase64Decode(OFMutableData *data, const char *string, size_t length)
           buffer[i + 3] > 0x7F)
             return false;
 
-        if (buffer[i] == '=' || buffer[i + 1] == '=' || (buffer[i + 2] == '=' &&
-          buffer[i + 3] != '='))
+        if (buffer[i] == '=' || buffer[i + 1] == '=' ||
+          (buffer[i + 2] == '=' && buffer[i + 3] != '='))
             return false;
 
         if (buffer[i + 2] == '=') {

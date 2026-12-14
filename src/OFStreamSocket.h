@@ -34,13 +34,13 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * @param acceptedSocket The socket which has been accepted
  * @param exception An exception which occurred while accepting the socket or
- *		    `nil` on success
+ *                  `nil` on success
  * @return A bool whether the same block should be used for the next incoming
- *	   connection
+ *         connection
  */
 typedef bool (^OFStreamSocketAsyncAcceptBlock)(OFStreamSocket *acceptedSocket,
-    id _Nullable exception)
-    OF_DEPRECATED(ObjFW, 1, 2, "Use OFStreamSocketAcceptedHandler instead");
+  id _Nullable exception)
+  OF_DEPRECATED(ObjFW, 1, 2, "Use OFStreamSocketAcceptedHandler instead");
 
 /**
  * @brief A handler which is called when the socket accepted a connection.
@@ -48,12 +48,12 @@ typedef bool (^OFStreamSocketAsyncAcceptBlock)(OFStreamSocket *acceptedSocket,
  * @param socket The socket which accepted the connection
  * @param acceptedSocket The socket which has been accepted
  * @param exception An exception which occurred while accepting the socket or
- *		    `nil` on success
+ *                  `nil` on success
  * @return A bool whether the same handler should be used for the next incoming
- *	   connection
+ *         connection
  */
 typedef bool (^OFStreamSocketAcceptedHandler)(OFStreamSocket *socket,
-    OFStreamSocket *acceptedSocket, id _Nullable exception);
+  OFStreamSocket *acceptedSocket, id _Nullable exception);
 #endif
 
 /**
@@ -69,12 +69,12 @@ typedef bool (^OFStreamSocketAcceptedHandler)(OFStreamSocket *socket,
  * @param socket The socket which accepted the connection
  * @param acceptedSocket The socket which has been accepted
  * @param exception An exception that occurred while accepting, or nil on
- *		    success
+ *                  success
  * @return A bool whether to accept the next incoming connection
  */
 -    (bool)socket: (OFStreamSocket *)socket
   didAcceptSocket: (OFStreamSocket *)acceptedSocket
-	exception: (nullable id)exception;
+        exception: (nullable id)exception;
 @end
 
 /**
@@ -83,16 +83,16 @@ typedef bool (^OFStreamSocketAcceptedHandler)(OFStreamSocket *socket,
  * @brief A class which provides methods to create and use stream sockets.
  */
 @interface OFStreamSocket: OFStream <OFReadyForReadingObserving,
-    OFReadyForWritingObserving>
+  OFReadyForWritingObserving>
 {
-	OFSocketHandle _socket;
+    OFSocketHandle _socket;
 #ifdef OF_AMIGAOS
-	LONG _socketID;
-	int _family;	/* unused, reserved for ABI stability */
+    LONG _socketID;
+    int _family; /* unused, reserved for ABI stability */
 #endif
-	bool _atEndOfStream, _listening;
-	OFSocketAddress _remoteAddress;
-	OF_RESERVE_IVARS(OFStreamSocket, 4)
+    bool _atEndOfStream, _listening;
+    OFSocketAddress _remoteAddress;
+    OF_RESERVE_IVARS(OFStreamSocket, 4)
 }
 
 /**
@@ -114,10 +114,10 @@ typedef bool (^OFStreamSocketAcceptedHandler)(OFStreamSocket *socket,
  * @brief The delegate for asynchronous operations on the socket.
  *
  * @note The delegate is retained for as long as asynchronous operations are
- *	 still ongoing.
+ *       still ongoing.
  */
 @property OF_NULLABLE_PROPERTY (assign, nonatomic)
-    id <OFStreamSocketDelegate> delegate;
+  id <OFStreamSocketDelegate> delegate;
 
 /**
  * @brief Returns a new, autoreleased OFStreamSocket.
@@ -177,11 +177,11 @@ typedef bool (^OFStreamSocketAcceptedHandler)(OFStreamSocket *socket,
  * @deprecated Use @ref asyncAcceptWithHandler: instead.
  *
  * @param block The block to execute when a new connection has been accepted.
- *		Returns whether the next incoming connection should be accepted
- *		by the specified block as well.
+ *              Returns whether the next incoming connection should be accepted
+ *              by the specified block as well.
  */
 - (void)asyncAcceptWithBlock: (OFStreamSocketAsyncAcceptBlock)block
-    OF_DEPRECATED(ObjFW, 1, 2, "Use -[asyncAcceptWithHandler:] instead");
+  OF_DEPRECATED(ObjFW, 1, 2, "Use -[asyncAcceptWithHandler:] instead");
 
 /**
  * @brief Asynchronously accept an incoming connection.
@@ -189,8 +189,8 @@ typedef bool (^OFStreamSocketAcceptedHandler)(OFStreamSocket *socket,
  * The accepted socket inherits @ref canBlock from the server socket.
  *
  * @param handler The handler to execute when a new connection has been
- *		  accepted. Returns whether the next incoming connection should
- *		  be accepted by the specified handler as well.
+ *                accepted. Returns whether the next incoming connection should
+ *                be accepted by the specified handler as well.
  */
 - (void)asyncAcceptWithHandler: (OFStreamSocketAcceptedHandler)handler;
 
@@ -201,13 +201,13 @@ typedef bool (^OFStreamSocketAcceptedHandler)(OFStreamSocket *socket,
  *
  * @param runLoopMode The run loop mode in which to perform the async accept
  * @param block The block to execute when a new connection has been accepted.
- *		Returns whether the next incoming connection should be accepted
- *		by the specified block as well.
+ *              Returns whether the next incoming connection should be accepted
+ *              by the specified block as well.
  */
 - (void)asyncAcceptWithRunLoopMode: (OFRunLoopMode)runLoopMode
-			     block: (OFStreamSocketAsyncAcceptBlock)block
-    OF_DEPRECATED(ObjFW, 1, 2,
-	"Use -[asyncAcceptWithRunLoopMode:handler:] instead");
+                             block: (OFStreamSocketAsyncAcceptBlock)block
+  OF_DEPRECATED(ObjFW, 1, 2,
+    "Use -[asyncAcceptWithRunLoopMode:handler:] instead");
 
 /**
  * @brief Asynchronously accept an incoming connection.
@@ -216,11 +216,11 @@ typedef bool (^OFStreamSocketAcceptedHandler)(OFStreamSocket *socket,
  *
  * @param runLoopMode The run loop mode in which to perform the async accept
  * @param handler The handler to execute when a new connection has been
- *		  accepted. Returns whether the next incoming connection
- *		  should be accepted by the specified handler as well.
+ *                accepted. Returns whether the next incoming connection should
+ *                be accepted by the specified handler as well.
  */
 - (void)asyncAcceptWithRunLoopMode: (OFRunLoopMode)runLoopMode
-			   handler: (OFStreamSocketAcceptedHandler)handler;
+                           handler: (OFStreamSocketAcceptedHandler)handler;
 #endif
 
 /**

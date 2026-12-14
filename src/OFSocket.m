@@ -174,7 +174,7 @@ _OFSocketInit(void)
 # else
     if (OFTLSKeyGet(_OFSocketBaseKey) != NULL)
 # endif
-            return true;
+        return true;
 
     struct Library *socketBase = OpenLibrary("bsdsocket.library", 4);
     if (socketBase == NULL)
@@ -377,8 +377,7 @@ OFSocketAddressParseIPv4(OFString *IPv4, uint16_t port)
     addrIn->sin_len = ret.length;
 #endif
 
-    OFArray OF_GENERIC(OFString *) *components =
-      [IPv4 componentsSeparatedByString: @"."];
+    OFArray *components = [IPv4 componentsSeparatedByString: @"."];
     if (components.count != 4)
         @throw [OFInvalidFormatException exception];
 

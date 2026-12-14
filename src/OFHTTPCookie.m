@@ -210,8 +210,8 @@ handleAttribute(OFHTTPCookie *cookie, OFString *name, OFString *value)
 
                 handleAttribute(ret.lastObject, name, value);
 
-                state = (characters[i] == ';'
-                  ? statePreAttrName : statePreName);
+                state =
+                  (characters[i] == ';' ? statePreAttrName : statePreName);
             }
             break;
         }
@@ -241,8 +241,8 @@ handleAttribute(OFHTTPCookie *cookie, OFString *name, OFString *value)
         break;
     case stateAttrName:
         if (last != length) {
-            name = [string substringWithRange:
-              OFMakeRange(last, length - last)];
+            name =
+              [string substringWithRange: OFMakeRange(last, length - last)];
 
             handleAttribute(ret.lastObject, name, nil);
         }

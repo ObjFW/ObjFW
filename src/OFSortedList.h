@@ -27,22 +27,22 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief A class which provides easy to use sorted double-linked lists.
  *
  * @warning Because the list is sorted, all methods inserting an object at a
- *	    specific place are unavailable, even though they exist in OFList!
+ *          specific place are unavailable, even though they exist in OFList!
  */
 @interface OFSortedList OF_GENERIC(ObjectType): OFList OF_GENERIC(ObjectType)
 #if !defined(OF_HAVE_GENERICS) && !defined(DOXYGEN)
 # define ObjectType id
 #endif
 {
-	OF_RESERVE_IVARS(OFSortedList, 4)
+    OF_RESERVE_IVARS(OFSortedList, 4)
 }
 
 - (OFListItem)appendObject: (ObjectType)object OF_UNAVAILABLE;
 - (OFListItem)prependObject: (ObjectType)object OF_UNAVAILABLE;
 - (OFListItem)insertObject: (ObjectType)object
-	    beforeListItem: (OFListItem)listItem OF_UNAVAILABLE;
+            beforeListItem: (OFListItem)listItem OF_UNAVAILABLE;
 - (OFListItem)insertObject: (ObjectType)object
-	     afterListItem: (OFListItem)listItem OF_UNAVAILABLE;
+             afterListItem: (OFListItem)listItem OF_UNAVAILABLE;
 
 /**
  * @brief Inserts the object to the list while keeping the list sorted.

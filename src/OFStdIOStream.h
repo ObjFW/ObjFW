@@ -40,21 +40,21 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFStdIOStream: OFStream
 #if !defined(OF_WINDOWS) && !defined(OF_AMIGAOS) && !defined(OF_WII_U)
-    <OFReadyForReadingObserving, OFReadyForWritingObserving>
+  <OFReadyForReadingObserving, OFReadyForWritingObserving>
 #endif
 {
 #if defined(OF_AMIGAOS)
-	BPTR _handle;
-	bool _closable;
+    BPTR _handle;
+    bool _closable;
 #elif !defined(OF_WII_U)
-	int _fd;
+    int _fd;
 #endif
-	bool _atEndOfStream;
-	int _colors;
-	OFColor *_Nullable _foregroundColor, *_Nullable _backgroundColor;
-	bool _bold, _italic, _underlined, _blinking;
-	uintptr_t _cursorVisible;  /* Change type on ABI bump */
-	OF_RESERVE_IVARS(OFStdIOStream, 3)
+    bool _atEndOfStream;
+    int _colors;
+    OFColor *_Nullable _foregroundColor, *_Nullable _backgroundColor;
+    bool _bold, _italic, _underlined, _blinking;
+    uintptr_t _cursorVisible; /* Change type on ABI bump */
+    OF_RESERVE_IVARS(OFStdIOStream, 3)
 }
 
 /**
@@ -64,19 +64,19 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief The number of columns, or -1 if there is no underlying terminal or
- *	  the number of columns could not be queried.
+ *        the number of columns could not be queried.
  */
 @property (readonly, nonatomic) int columns;
 
 /**
  * @brief The number of rows, or -1 if there is no underlying terminal or the
- *	  number of rows could not be queried.
+ *        number of rows could not be queried.
  */
 @property (readonly, nonatomic) int rows;
 
 /**
  * @brief The number of colors supported by the underlying terminal or -1 if
- *	  there is no underlying terminal.
+ *        there is no underlying terminal.
  */
 @property (readonly, nonatomic) int colors;
 
@@ -159,10 +159,10 @@ OF_ASSUME_NONNULL_BEGIN
 @property (nonatomic, getter=isCursorVisible) bool cursorVisible;
 
 #if defined(OF_WII) || defined(OF_NINTENDO_DS) || defined(OF_NINTENDO_3DS) || \
-    defined(DOXYGEN)
+  defined(DOXYGEN)
 /**
  * @brief Sets up a console for @ref OFStdOut / @ref OFStdErr output on systems
- *	  that don't have a console by default.
+ *        that don't have a console by default.
  *
  * @note This method is only available on Wii, Nintendo DS and Nintendo 3DS.
  */
@@ -173,25 +173,25 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Resets all attributes (color, bold, etc.). Does nothing if there is
- *	  no underlying terminal.
+ *        no underlying terminal.
  */
 - (void)reset;
 
 /**
  * @brief Clears the entire underlying terminal. Does nothing if there is no
- *	  underlying terminal.
+ *        underlying terminal.
  */
 - (void)clear;
 
 /**
  * @brief Erases the entire current line on the underlying terminal. Does
- *	  nothing if there is no underlying terminal.
+ *        nothing if there is no underlying terminal.
  */
 - (void)eraseLine;
 
 /**
  * @brief Moves the cursor to the specified column in the current row. Does
- *	  nothing if there is no underlying terminal.
+ *        nothing if there is no underlying terminal.
  *
  * @param column The column in the current row to move the cursor to
  */
@@ -199,7 +199,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Moves the cursor to the specified absolute position. Does nothing if
- *	  there is no underlying terminal.
+ *        there is no underlying terminal.
  *
  * @param position The position to move the cursor to
  */
@@ -207,7 +207,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Moves the cursor to the specified relative position. Does nothing if
- *	  there is no underlying terminal.
+ *        there is no underlying terminal.
  *
  * @param position The position to move the cursor to
  */

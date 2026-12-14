@@ -208,8 +208,8 @@ OF_ASSUME_NONNULL_BEGIN
  *                    observer being created is for a run loop mode. This can
  *                    be used by subclasses of @ref OFKernelEventObserver to
  *                    integrate @ref OFRunLoop with a foreign run loop. If the
- *                    @ref OFKernelEventObserver is not being created by @ref
- *                    OFRunLoop, it is `nil`.
+ *                    @ref OFKernelEventObserver is not being created by
+ *                    @ref OFRunLoop, it is `nil`.
  * @return An initialized @ref OFKernelEventObserver
  */
 - (instancetype)initWithRunLoopMode: (nullable OFRunLoopMode)runLoopMode;

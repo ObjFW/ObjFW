@@ -121,8 +121,8 @@ byteSwapLine(void *line, size_t length, size_t byteSwapSize)
     case 0:
         @throw [OFInvalidFormatException exception];
     default:;
-        OFString *version = [OFString stringWithFormat:
-          @"\"%u bits per pixel\"", bitsPerPixel];
+        OFString *version =
+          [OFString stringWithFormat: @"\"%u bits per pixel\"", bitsPerPixel];
         @throw [OFUnsupportedVersionException exceptionWithVersion: version];
     }
 

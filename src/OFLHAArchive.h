@@ -54,8 +54,8 @@ OF_SUBCLASSING_RESTRICTED
 /**
  * @brief Creates a new OFLHAArchive object with the specified stream.
  *
- * @param stream A stream from which the LHA archive will be read.  For read
- *               and append mode, this needs to be an OFSeekableStream.
+ * @param stream A stream from which the LHA archive will be read. For read
+ *               and append mode, this needs to be an @ref OFSeekableStream.
  * @param mode The mode for the LHA file. Valid modes are "r" for reading, "w"
  *             for creating a new file and "a" for appending to an existing
  *             archive.

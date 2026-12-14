@@ -67,1786 +67,1688 @@
 #if defined(SIGPIPE) && defined(SIG_IGN)
 + (void)initialize
 {
-	if (self == [OFStream class])
-		signal(SIGPIPE, SIG_IGN);
+    if (self == [OFStream class])
+        signal(SIGPIPE, SIG_IGN);
 }
 #endif
 
 - (instancetype)init
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		if (self.class == [OFStream class]) {
-			[self doesNotRecognizeSelector: _cmd];
-			abort();
-		}
+    @try {
+        if (self.class == [OFStream class]) {
+            [self doesNotRecognizeSelector: _cmd];
+            abort();
+        }
 
-		_canBlock = true;
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        _canBlock = true;
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	OFFreeMemory(_readBufferMemory);
-	OFFreeMemory(_writeBuffer);
+    OFFreeMemory(_readBufferMemory);
+    OFFreeMemory(_writeBuffer);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (size_t)lowlevelReadIntoBuffer: (void *)buffer length: (size_t)length
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (size_t)lowlevelWriteBuffer: (const void *)buffer length: (size_t)length
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (bool)lowlevelIsAtEndOfStream
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (bool)lowlevelHasDataInReadBuffer
 {
-	return false;
+    return false;
 }
 
 - (id)copy
 {
-	return objc_retain(self);
+    return objc_retain(self);
 }
 
 - (bool)isAtEndOfStream
 {
-	if (_readBufferLength > 0)
-		return false;
+    if (_readBufferLength > 0)
+        return false;
 
-	return [self lowlevelIsAtEndOfStream];
+    return [self lowlevelIsAtEndOfStream];
 }
 
 - (size_t)readIntoBuffer: (void *)buffer length: (size_t)length
 {
-	if (_readBufferLength == 0) {
-		/*
-		 * For small sizes, it is cheaper to read more and cache the
-		 * remainder - even if that means more copying of data - than
-		 * to do a syscall for every read.
-		 */
-		if (length < minReadSize) {
-			char tmp[minReadSize], *readBuffer;
-			size_t bytesRead;
-
+    if (_readBufferLength == 0) {
+        /*
+         * For small sizes, it is cheaper to read more and cache the remainder -
+         * even if that means more copying of data - than to do a syscall for
+         * every read.
+         */
+        if (length < minReadSize) {
+            size_t bytesRead;
+            char tmp[minReadSize];
 retry_1:
-			@try {
-				bytesRead = [self
-				    lowlevelReadIntoBuffer: tmp
-						    length: minReadSize];
-			} @catch (OFReadFailedException *e) {
-				if (e.errNo == EINTR)
-					goto retry_1;
+            @try {
+                bytesRead = [self lowlevelReadIntoBuffer: tmp
+                                                  length: minReadSize];
+            } @catch (OFReadFailedException *e) {
+                if (e.errNo == EINTR)
+                    goto retry_1;
 
-				@throw e;
-			}
+                @throw e;
+            }
 
-			if (bytesRead > length) {
-				OFCopyMemory(buffer, tmp, length);
+            if (bytesRead > length) {
+                OFCopyMemory(buffer, tmp, length);
 
-				readBuffer = OFAllocMemory(bytesRead - length,
-				    1);
-				OFCopyMemory(readBuffer, tmp + length,
-				    bytesRead - length);
+                char *readBuffer = OFAllocMemory(bytesRead - length, 1);
+                OFCopyMemory(readBuffer, tmp + length, bytesRead - length);
 
-				_readBuffer = _readBufferMemory = readBuffer;
-				_readBufferLength = bytesRead - length;
+                _readBuffer = _readBufferMemory = readBuffer;
+                _readBufferLength = bytesRead - length;
 
-				return length;
-			} else {
-				OFCopyMemory(buffer, tmp, bytesRead);
-				return bytesRead;
-			}
-		}
+                return length;
+            } else {
+                OFCopyMemory(buffer, tmp, bytesRead);
+                return bytesRead;
+            }
+        }
 
 retry_2:
-		@try {
-			return [self lowlevelReadIntoBuffer: buffer
-						     length: length];
-		} @catch (OFReadFailedException *e) {
-			if (e.errNo == EINTR)
-				goto retry_2;
+        @try {
+            return [self lowlevelReadIntoBuffer: buffer length: length];
+        } @catch (OFReadFailedException *e) {
+            if (e.errNo == EINTR)
+                goto retry_2;
 
-			@throw e;
-		}
-	}
+            @throw e;
+        }
+    }
 
-	if (length >= _readBufferLength) {
-		size_t ret = _readBufferLength;
-		OFCopyMemory(buffer, _readBuffer, _readBufferLength);
+    if (length >= _readBufferLength) {
+        size_t ret = _readBufferLength;
+        OFCopyMemory(buffer, _readBuffer, _readBufferLength);
 
-		OFFreeMemory(_readBufferMemory);
-		_readBuffer = _readBufferMemory = NULL;
-		_readBufferLength = 0;
+        OFFreeMemory(_readBufferMemory);
+        _readBuffer = _readBufferMemory = NULL;
+        _readBufferLength = 0;
 
-		return ret;
-	} else {
-		OFCopyMemory(buffer, _readBuffer, length);
+        return ret;
+    } else {
+        OFCopyMemory(buffer, _readBuffer, length);
 
-		_readBuffer += length;
-		_readBufferLength -= length;
+        _readBuffer += length;
+        _readBufferLength -= length;
 
-		return length;
-	}
+        return length;
+    }
 }
 
 - (void)readIntoBuffer: (void *)buffer exactLength: (size_t)length
 {
-	size_t readLength = 0;
+    size_t readLength = 0;
 
-	while (readLength < length) {
-		if (self.atEndOfStream)
-			@throw [OFTruncatedDataException exception];
+    while (readLength < length) {
+        if (self.atEndOfStream)
+            @throw [OFTruncatedDataException exception];
 
-		readLength += [self readIntoBuffer: (char *)buffer + readLength
-					    length: length - readLength];
-	}
+        readLength += [self readIntoBuffer: (char *)buffer + readLength
+                                    length: length - readLength];
+    }
 }
 
 #ifdef OF_HAVE_SOCKETS
 - (void)asyncReadIntoBuffer: (void *)buffer length: (size_t)length
 {
-	[self asyncReadIntoBuffer: buffer
-			   length: length
-		      runLoopMode: OFDefaultRunLoopMode];
+    [self asyncReadIntoBuffer: buffer
+                       length: length
+                  runLoopMode: OFDefaultRunLoopMode];
 }
 
 - (void)asyncReadIntoBuffer: (void *)buffer
-		     length: (size_t)length
-		runLoopMode: (OFRunLoopMode)runLoopMode
+                     length: (size_t)length
+                runLoopMode: (OFRunLoopMode)runLoopMode
 {
-	OFStream <OFReadyForReadingObserving> *stream =
-	    (OFStream <OFReadyForReadingObserving> *)self;
+    OFStream <OFReadyForReadingObserving> *stream =
+      (OFStream <OFReadyForReadingObserving> *)self;
 
-	[OFRunLoop of_addAsyncReadForStream: stream
-				     buffer: buffer
-				     length: length
-				       mode: runLoopMode
+    [OFRunLoop of_addAsyncReadForStream: stream
+                                 buffer: buffer
+                                 length: length
+                                   mode: runLoopMode
 # ifdef OF_HAVE_BLOCKS
-				    handler: NULL
+                                handler: NULL
 # endif
-				   delegate: _delegate];
+                               delegate: _delegate];
 }
 
 - (void)asyncReadIntoBuffer: (void *)buffer exactLength: (size_t)length
 {
-	[self asyncReadIntoBuffer: buffer
-		      exactLength: length
-		      runLoopMode: OFDefaultRunLoopMode];
+    [self asyncReadIntoBuffer: buffer
+                  exactLength: length
+                  runLoopMode: OFDefaultRunLoopMode];
 }
 
 - (void)asyncReadIntoBuffer: (void *)buffer
-		exactLength: (size_t)length
-		runLoopMode: (OFRunLoopMode)runLoopMode
+                exactLength: (size_t)length
+                runLoopMode: (OFRunLoopMode)runLoopMode
 {
-	OFStream <OFReadyForReadingObserving> *stream =
-	    (OFStream <OFReadyForReadingObserving> *)self;
+    OFStream <OFReadyForReadingObserving> *stream =
+      (OFStream <OFReadyForReadingObserving> *)self;
 
-	[OFRunLoop of_addAsyncReadForStream: stream
-				     buffer: buffer
-				exactLength: length
-				       mode: runLoopMode
+    [OFRunLoop of_addAsyncReadForStream: stream
+                                 buffer: buffer
+                            exactLength: length
+                                   mode: runLoopMode
 # ifdef OF_HAVE_BLOCKS
-				    handler: NULL
+                                handler: NULL
 # endif
-				   delegate: _delegate];
+                               delegate: _delegate];
 }
 
 # ifdef OF_HAVE_BLOCKS
 - (void)asyncReadIntoBuffer: (void *)buffer
-		     length: (size_t)length
-		      block: (OFStreamAsyncReadBlock)block
+                     length: (size_t)length
+                      block: (OFStreamAsyncReadBlock)block
 {
-	OFStreamReadHandler handler = ^ (OFStream *stream, void *buffer_,
-	    size_t length_, id exception) {
-		return block(length_, exception);
-	};
+    OFStreamReadHandler handler = ^ (OFStream *stream, void *buffer_,
+      size_t length_, id exception) {
+        return block(length_, exception);
+    };
 
-	[self asyncReadIntoBuffer: buffer
-			   length: length
-		      runLoopMode: OFDefaultRunLoopMode
-			  handler: handler];
+    [self asyncReadIntoBuffer: buffer
+                       length: length
+                  runLoopMode: OFDefaultRunLoopMode
+                      handler: handler];
 }
 
 - (void)asyncReadIntoBuffer: (void *)buffer
-		     length: (size_t)length
-		    handler: (OFStreamReadHandler)handler
+                     length: (size_t)length
+                    handler: (OFStreamReadHandler)handler
 {
-	[self asyncReadIntoBuffer: buffer
-			   length: length
-		      runLoopMode: OFDefaultRunLoopMode
-			  handler: handler];
+    [self asyncReadIntoBuffer: buffer
+                       length: length
+                  runLoopMode: OFDefaultRunLoopMode
+                      handler: handler];
 }
 
 - (void)asyncReadIntoBuffer: (void *)buffer
-		     length: (size_t)length
-		runLoopMode: (OFRunLoopMode)runLoopMode
-		      block: (OFStreamAsyncReadBlock)block
+                     length: (size_t)length
+                runLoopMode: (OFRunLoopMode)runLoopMode
+                      block: (OFStreamAsyncReadBlock)block
 {
-	OFStreamReadHandler handler = ^ (OFStream *stream, void *buffer_,
-	    size_t length_, id exception) {
-		return block(length_, exception);
-	};
+    OFStreamReadHandler handler = ^ (OFStream *stream, void *buffer_,
+      size_t length_, id exception) {
+        return block(length_, exception);
+    };
 
-	[self asyncReadIntoBuffer: buffer
-			   length: length
-		      runLoopMode: runLoopMode
-			  handler: handler];
+    [self asyncReadIntoBuffer: buffer
+                       length: length
+                  runLoopMode: runLoopMode
+                      handler: handler];
 }
 
 - (void)asyncReadIntoBuffer: (void *)buffer
-		     length: (size_t)length
-		runLoopMode: (OFRunLoopMode)runLoopMode
-		    handler: (OFStreamReadHandler)handler
+                     length: (size_t)length
+                runLoopMode: (OFRunLoopMode)runLoopMode
+                    handler: (OFStreamReadHandler)handler
 {
-	OFStream <OFReadyForReadingObserving> *stream =
-	    (OFStream <OFReadyForReadingObserving> *)self;
+    OFStream <OFReadyForReadingObserving> *stream =
+      (OFStream <OFReadyForReadingObserving> *)self;
 
-	[OFRunLoop of_addAsyncReadForStream: stream
-				     buffer: buffer
-				     length: length
-				       mode: runLoopMode
-				    handler: handler
-				   delegate: nil];
+    [OFRunLoop of_addAsyncReadForStream: stream
+                                 buffer: buffer
+                                 length: length
+                                   mode: runLoopMode
+                                handler: handler
+                               delegate: nil];
 }
 
 - (void)asyncReadIntoBuffer: (void *)buffer
-		exactLength: (size_t)length
-		      block: (OFStreamAsyncReadBlock)block
+                exactLength: (size_t)length
+                      block: (OFStreamAsyncReadBlock)block
 {
-	OFStreamReadHandler handler = ^ (OFStream *stream, void *buffer_,
-	    size_t length_, id exception) {
-		return block(length_, exception);
-	};
+    OFStreamReadHandler handler = ^ (OFStream *stream, void *buffer_,
+      size_t length_, id exception) {
+        return block(length_, exception);
+    };
 
-	[self asyncReadIntoBuffer: buffer
-		      exactLength: length
-		      runLoopMode: OFDefaultRunLoopMode
-			  handler: handler];
+    [self asyncReadIntoBuffer: buffer
+                  exactLength: length
+                  runLoopMode: OFDefaultRunLoopMode
+                      handler: handler];
 }
 
 - (void)asyncReadIntoBuffer: (void *)buffer
-		exactLength: (size_t)length
-		    handler: (OFStreamReadHandler)handler
+                exactLength: (size_t)length
+                    handler: (OFStreamReadHandler)handler
 {
-	[self asyncReadIntoBuffer: buffer
-		      exactLength: length
-		      runLoopMode: OFDefaultRunLoopMode
-			  handler: handler];
+    [self asyncReadIntoBuffer: buffer
+                  exactLength: length
+                  runLoopMode: OFDefaultRunLoopMode
+                      handler: handler];
 }
 
 - (void)asyncReadIntoBuffer: (void *)buffer
-		exactLength: (size_t)length
-		runLoopMode: (OFRunLoopMode)runLoopMode
-		      block: (OFStreamAsyncReadBlock)block
+                exactLength: (size_t)length
+                runLoopMode: (OFRunLoopMode)runLoopMode
+                      block: (OFStreamAsyncReadBlock)block
 {
-	OFStreamReadHandler handler = ^ (OFStream *stream, void *buffer_,
-	    size_t length_, id exception) {
-		return block(length_, exception);
-	};
+    OFStreamReadHandler handler = ^ (OFStream *stream, void *buffer_,
+      size_t length_, id exception) {
+        return block(length_, exception);
+    };
 
-	[self asyncReadIntoBuffer: buffer
-		      exactLength: length
-		      runLoopMode: runLoopMode
-			  handler: handler];
+    [self asyncReadIntoBuffer: buffer
+                  exactLength: length
+                  runLoopMode: runLoopMode
+                      handler: handler];
 }
 
 - (void)asyncReadIntoBuffer: (void *)buffer
-		exactLength: (size_t)length
-		runLoopMode: (OFRunLoopMode)runLoopMode
-		    handler: (OFStreamReadHandler)handler
+                exactLength: (size_t)length
+                runLoopMode: (OFRunLoopMode)runLoopMode
+                    handler: (OFStreamReadHandler)handler
 {
-	OFStream <OFReadyForReadingObserving> *stream =
-	    (OFStream <OFReadyForReadingObserving> *)self;
+    OFStream <OFReadyForReadingObserving> *stream =
+      (OFStream <OFReadyForReadingObserving> *)self;
 
-	[OFRunLoop of_addAsyncReadForStream: stream
-				     buffer: buffer
-				exactLength: length
-				       mode: runLoopMode
-				    handler: handler
-				   delegate: nil];
+    [OFRunLoop of_addAsyncReadForStream: stream
+                                 buffer: buffer
+                            exactLength: length
+                                   mode: runLoopMode
+                                handler: handler
+                               delegate: nil];
 }
 # endif
 #endif
 
 - (uint8_t)readInt8
 {
-	uint8_t ret;
-	[self readIntoBuffer: (char *)&ret exactLength: 1];
-	return ret;
+    uint8_t ret;
+    [self readIntoBuffer: (char *)&ret exactLength: 1];
+    return ret;
 }
 
 - (uint16_t)readBigEndianInt16
 {
-	uint16_t ret;
-	[self readIntoBuffer: (char *)&ret exactLength: 2];
-	return OFFromBigEndian16(ret);
+    uint16_t ret;
+    [self readIntoBuffer: (char *)&ret exactLength: 2];
+    return OFFromBigEndian16(ret);
 }
 
 - (uint32_t)readBigEndianInt32
 {
-	uint32_t ret;
-	[self readIntoBuffer: (char *)&ret exactLength: 4];
-	return OFFromBigEndian32(ret);
+    uint32_t ret;
+    [self readIntoBuffer: (char *)&ret exactLength: 4];
+    return OFFromBigEndian32(ret);
 }
 
 - (uint64_t)readBigEndianInt64
 {
-	uint64_t ret;
-	[self readIntoBuffer: (char *)&ret exactLength: 8];
-	return OFFromBigEndian64(ret);
+    uint64_t ret;
+    [self readIntoBuffer: (char *)&ret exactLength: 8];
+    return OFFromBigEndian64(ret);
 }
 
 - (float)readBigEndianFloat
 {
-	float ret;
-	[self readIntoBuffer: (char *)&ret exactLength: 4];
-	return OFFromBigEndianFloat(ret);
+    float ret;
+    [self readIntoBuffer: (char *)&ret exactLength: 4];
+    return OFFromBigEndianFloat(ret);
 }
 
 - (double)readBigEndianDouble
 {
-	double ret;
-	[self readIntoBuffer: (char *)&ret exactLength: 8];
-	return OFFromBigEndianDouble(ret);
+    double ret;
+    [self readIntoBuffer: (char *)&ret exactLength: 8];
+    return OFFromBigEndianDouble(ret);
 }
 
 - (uint16_t)readLittleEndianInt16
 {
-	uint16_t ret;
-	[self readIntoBuffer: (char *)&ret exactLength: 2];
-	return OFFromLittleEndian16(ret);
+    uint16_t ret;
+    [self readIntoBuffer: (char *)&ret exactLength: 2];
+    return OFFromLittleEndian16(ret);
 }
 
 - (uint32_t)readLittleEndianInt32
 {
-	uint32_t ret;
-	[self readIntoBuffer: (char *)&ret exactLength: 4];
-	return OFFromLittleEndian32(ret);
+    uint32_t ret;
+    [self readIntoBuffer: (char *)&ret exactLength: 4];
+    return OFFromLittleEndian32(ret);
 }
 
 - (uint64_t)readLittleEndianInt64
 {
-	uint64_t ret;
-	[self readIntoBuffer: (char *)&ret exactLength: 8];
-	return OFFromLittleEndian64(ret);
+    uint64_t ret;
+    [self readIntoBuffer: (char *)&ret exactLength: 8];
+    return OFFromLittleEndian64(ret);
 }
 
 - (float)readLittleEndianFloat
 {
-	float ret;
-	[self readIntoBuffer: (char *)&ret exactLength: 4];
-	return OFFromLittleEndianFloat(ret);
+    float ret;
+    [self readIntoBuffer: (char *)&ret exactLength: 4];
+    return OFFromLittleEndianFloat(ret);
 }
 
 - (double)readLittleEndianDouble
 {
-	double ret;
-	[self readIntoBuffer: (char *)&ret exactLength: 8];
-	return OFFromLittleEndianDouble(ret);
+    double ret;
+    [self readIntoBuffer: (char *)&ret exactLength: 8];
+    return OFFromLittleEndianDouble(ret);
 }
 
 - (OFData *)readDataWithCount: (size_t)count
 {
-	return [self readDataWithItemSize: 1 count: count];
+    return [self readDataWithItemSize: 1 count: count];
 }
 
 - (OFData *)readDataWithItemSize: (size_t)itemSize count: (size_t)count
 {
-	OFData *ret;
-	char *buffer;
+    if OF_UNLIKELY (itemSize == 0)
+        @throw [OFInvalidArgumentException exception];
 
-	if OF_UNLIKELY (itemSize == 0)
-		@throw [OFInvalidArgumentException exception];
+    if OF_UNLIKELY (count > SIZE_MAX / itemSize)
+        @throw [OFOutOfRangeException exception];
 
-	if OF_UNLIKELY (count > SIZE_MAX / itemSize)
-		@throw [OFOutOfRangeException exception];
+    char *buffer = OFAllocMemory(count, itemSize);
+    OFData *ret;
+    @try {
+        [self readIntoBuffer: buffer exactLength: count * itemSize];
+        ret = [OFData dataWithItemsNoCopy: buffer
+                                    count: count
+                                 itemSize: itemSize
+                             freeWhenDone: true];
+    } @catch (id e) {
+        OFFreeMemory(buffer);
+        @throw e;
+    }
 
-	buffer = OFAllocMemory(count, itemSize);
-	@try {
-		[self readIntoBuffer: buffer exactLength: count * itemSize];
-		ret = [OFData dataWithItemsNoCopy: buffer
-					    count: count
-					 itemSize: itemSize
-				     freeWhenDone: true];
-	} @catch (id e) {
-		OFFreeMemory(buffer);
-		@throw e;
-	}
-
-	return ret;
+    return ret;
 }
 
 - (OFData *)readDataUntilEndOfStream
 {
-	OFMutableData *data = [OFMutableData data];
-	const size_t bufferSize = 16384;
-	char *buffer = OFAllocMemory(1, bufferSize);
+    OFMutableData *data = [OFMutableData data];
+    const size_t bufferSize = 16384;
+    char *buffer = OFAllocMemory(1, bufferSize);
 
-	@try {
-		while (!self.atEndOfStream) {
-			size_t length =
-			    [self readIntoBuffer: buffer length: bufferSize];
-			[data addItems: buffer count: length];
-		}
-	} @finally {
-		OFFreeMemory(buffer);
-	}
+    @try {
+        while (!self.atEndOfStream) {
+            size_t length = [self readIntoBuffer: buffer length: bufferSize];
+            [data addItems: buffer count: length];
+        }
+    } @finally {
+        OFFreeMemory(buffer);
+    }
 
-	[data makeImmutable];
-	return data;
+    [data makeImmutable];
+    return data;
 }
 
 - (OFString *)readString
 {
-	return [self readStringWithEncoding: (OFStringEncoding)_encoding];
+    return [self readStringWithEncoding: (OFStringEncoding)_encoding];
 }
 
 - (OFString *)readStringWithEncoding: (OFStringEncoding)encoding
 {
-	OFString *string = nil;
+    OFString *string = nil;
 
-	while ((string = [self tryReadStringWithEncoding: encoding]) == nil)
-		if (self.atEndOfStream)
-			return nil;
+    while ((string = [self tryReadStringWithEncoding: encoding]) == nil)
+        if (self.atEndOfStream)
+            return nil;
 
-	return string;
+    return string;
 }
 
 - (OFString *)readStringWithLength: (size_t)length
 {
-	return [self readStringWithLength: length
-				 encoding: (OFStringEncoding)_encoding];
+    return [self readStringWithLength: length
+                             encoding: (OFStringEncoding)_encoding];
 }
 
 - (OFString *)readStringWithLength: (size_t)length
-			  encoding: (OFStringEncoding)encoding
+                          encoding: (OFStringEncoding)encoding
 {
-	OFString *ret;
-	char *buffer;
+    if (SIZE_MAX - length < 1)
+        @throw [OFOutOfRangeException exception];
 
-	if (SIZE_MAX - length < 1)
-		@throw [OFOutOfRangeException exception];
+    char *buffer = OFAllocMemory(length + 1, 1);
+    buffer[length] = 0;
+    OFString *ret;
+    @try {
+        [self readIntoBuffer: buffer exactLength: length];
+        ret = [OFString stringWithCString: buffer encoding: encoding];
+    } @finally {
+        OFFreeMemory(buffer);
+    }
 
-	buffer = OFAllocMemory(length + 1, 1);
-	buffer[length] = 0;
-	@try {
-		[self readIntoBuffer: buffer exactLength: length];
-		ret = [OFString stringWithCString: buffer encoding: encoding];
-	} @finally {
-		OFFreeMemory(buffer);
-	}
-
-	return ret;
+    return ret;
 }
 
 - (OFString *)tryReadLineWithEncoding: (OFStringEncoding)encoding
 {
-	size_t pageSize, bufferLength;
-	char *buffer, *readBuffer;
-	OFString *ret;
+    /* Look if there's a line or \0 in our buffer */
+    if (!_waitingForDelimiter && _readBuffer != NULL) {
+        for (size_t i = 0; i < _readBufferLength; i++) {
+            if OF_UNLIKELY (_readBuffer[i] == '\n' || _readBuffer[i] == '\0') {
+                size_t retLength = i;
 
-	/* Look if there's a line or \0 in our buffer */
-	if (!_waitingForDelimiter && _readBuffer != NULL) {
-		for (size_t i = 0; i < _readBufferLength; i++) {
-			if OF_UNLIKELY (_readBuffer[i] == '\n' ||
-			    _readBuffer[i] == '\0') {
-				size_t retLength = i;
+                if (i > 0 && _readBuffer[i - 1] == '\r')
+                    retLength--;
 
-				if (i > 0 && _readBuffer[i - 1] == '\r')
-					retLength--;
+                OFString *ret = [OFString stringWithCString: _readBuffer
+                                                   encoding: encoding
+                                                     length: retLength];
 
-				ret = [OFString stringWithCString: _readBuffer
-							 encoding: encoding
-							   length: retLength];
+                _readBuffer += i + 1;
+                _readBufferLength -= i + 1;
 
-				_readBuffer += i + 1;
-				_readBufferLength -= i + 1;
+                _waitingForDelimiter = false;
+                return ret;
+            }
+        }
+    }
 
-				_waitingForDelimiter = false;
-				return ret;
-			}
-		}
-	}
+    /* Read and see if we got a newline or \0 */
+    size_t pageSize = [OFSystemInfo pageSize];
+    char *buffer = OFAllocMemory(1, pageSize);
 
-	/* Read and see if we got a newline or \0 */
-	pageSize = [OFSystemInfo pageSize];
-	buffer = OFAllocMemory(1, pageSize);
+    @try {
+        if ([self lowlevelIsAtEndOfStream]) {
+            if (_readBuffer == NULL) {
+                _waitingForDelimiter = false;
+                return nil;
+            }
 
-	@try {
-		if ([self lowlevelIsAtEndOfStream]) {
-			size_t retLength;
+            size_t retLength = _readBufferLength;
 
-			if (_readBuffer == NULL) {
-				_waitingForDelimiter = false;
-				return nil;
-			}
+            if (retLength > 0 && _readBuffer[retLength - 1] == '\r')
+                retLength--;
 
-			retLength = _readBufferLength;
+            OFString *ret = [OFString stringWithCString: _readBuffer
+                                               encoding: encoding
+                                                 length: retLength];
 
-			if (retLength > 0 && _readBuffer[retLength - 1] == '\r')
-				retLength--;
+            OFFreeMemory(_readBufferMemory);
+            _readBuffer = _readBufferMemory = NULL;
+            _readBufferLength = 0;
 
-			ret = [OFString stringWithCString: _readBuffer
-						 encoding: encoding
-						   length: retLength];
-
-			OFFreeMemory(_readBufferMemory);
-			_readBuffer = _readBufferMemory = NULL;
-			_readBufferLength = 0;
-
-			_waitingForDelimiter = false;
-			return ret;
-		}
+            _waitingForDelimiter = false;
+            return ret;
+        }
 
 retry:
-		@try {
-			bufferLength = [self lowlevelReadIntoBuffer: buffer
-							     length: pageSize];
-		} @catch (OFReadFailedException *e) {
-			if (e.errNo == EINTR)
-				goto retry;
+        size_t bufferLength;
+        @try {
+            bufferLength = [self lowlevelReadIntoBuffer: buffer
+                                                 length: pageSize];
+        } @catch (OFReadFailedException *e) {
+            if (e.errNo == EINTR)
+                goto retry;
 
-			@throw e;
-		}
+            @throw e;
+        }
 
-		/* Look if there's a newline or \0 */
-		for (size_t i = 0; i < bufferLength; i++) {
-			if OF_UNLIKELY (buffer[i] == '\n' ||
-			    buffer[i] == '\0') {
-				size_t retLength = _readBufferLength + i;
-				char *retCString = OFAllocMemory(retLength, 1);
+        /* Look if there's a newline or \0 */
+        for (size_t i = 0; i < bufferLength; i++) {
+            if OF_UNLIKELY (buffer[i] == '\n' || buffer[i] == '\0') {
+                size_t retLength = _readBufferLength + i;
+                char *retCString = OFAllocMemory(retLength, 1);
 
-				if (_readBuffer != NULL)
-					OFCopyMemory(retCString, _readBuffer,
-					    _readBufferLength);
-				OFCopyMemory(retCString + _readBufferLength,
-				    buffer, i);
+                if (_readBuffer != NULL)
+                    OFCopyMemory(retCString, _readBuffer, _readBufferLength);
+                OFCopyMemory(retCString + _readBufferLength, buffer, i);
 
-				if (retLength > 0 &&
-				    retCString[retLength - 1] == '\r')
-					retLength--;
+                if (retLength > 0 && retCString[retLength - 1] == '\r')
+                    retLength--;
 
-				@try {
-					ret = [OFString
-					    stringWithCString: retCString
-						     encoding: encoding
-						       length: retLength];
-				} @catch (id e) {
-					if (bufferLength > 0) {
-						/*
-						 * Append data to _readBuffer
-						 * to prevent loss of data.
-						 */
-						readBuffer = OFAllocMemory(
-						    _readBufferLength +
-						    bufferLength, 1);
+                OFString *ret;
+                @try {
+                    ret = [OFString stringWithCString: retCString
+                                             encoding: encoding
+                                               length: retLength];
+                } @catch (id e) {
+                    if (bufferLength > 0) {
+                        /*
+                         * Append data to _readBuffer to prevent loss of data.
+                         */
+                        char *readBuffer = OFAllocMemory(
+                          _readBufferLength + bufferLength, 1);
 
-						OFCopyMemory(readBuffer,
-						    _readBuffer,
-						    _readBufferLength);
-						OFCopyMemory(readBuffer +
-						    _readBufferLength,
-						    buffer, bufferLength);
+                        OFCopyMemory(readBuffer, _readBuffer,
+                          _readBufferLength);
+                        OFCopyMemory(readBuffer + _readBufferLength, buffer,
+                          bufferLength);
 
-						OFFreeMemory(_readBufferMemory);
-						_readBuffer = readBuffer;
-						_readBufferMemory = readBuffer;
-						_readBufferLength +=
-						    bufferLength;
-					}
+                        OFFreeMemory(_readBufferMemory);
+                        _readBuffer = readBuffer;
+                        _readBufferMemory = readBuffer;
+                        _readBufferLength += bufferLength;
+                    }
 
-					@throw e;
-				} @finally {
-					OFFreeMemory(retCString);
-				}
+                    @throw e;
+                } @finally {
+                    OFFreeMemory(retCString);
+                }
 
-				readBuffer = OFAllocMemory(bufferLength - i - 1,
-				    1);
-				if (readBuffer != NULL)
-					OFCopyMemory(readBuffer, buffer + i + 1,
-					    bufferLength - i - 1);
+                char *readBuffer = OFAllocMemory(bufferLength - i - 1, 1);
+                if (readBuffer != NULL)
+                    OFCopyMemory(readBuffer, buffer + i + 1,
+                      bufferLength - i - 1);
 
-				OFFreeMemory(_readBufferMemory);
-				_readBuffer = _readBufferMemory = readBuffer;
-				_readBufferLength = bufferLength - i - 1;
+                OFFreeMemory(_readBufferMemory);
+                _readBuffer = _readBufferMemory = readBuffer;
+                _readBufferLength = bufferLength - i - 1;
 
-				_waitingForDelimiter = false;
-				return ret;
-			}
-		}
+                _waitingForDelimiter = false;
+                return ret;
+            }
+        }
 
-		/* There was no newline or \0 */
-		if (bufferLength > 0) {
-			if (SIZE_MAX - _readBufferLength < bufferLength)
-				@throw [OFOutOfRangeException exception];
+        /* There was no newline or \0 */
+        if (bufferLength > 0) {
+            if (SIZE_MAX - _readBufferLength < bufferLength)
+                @throw [OFOutOfRangeException exception];
 
-			if (_maxStringReadLength > 0 &&
-			    _readBufferLength + bufferLength >
-			    _maxStringReadLength)
-				@throw [OFOutOfRangeException exception];
+            if (_maxStringReadLength > 0 &&
+              _readBufferLength + bufferLength > _maxStringReadLength)
+                @throw [OFOutOfRangeException exception];
 
-			readBuffer = OFAllocMemory(
-			    _readBufferLength + bufferLength, 1);
+            char *readBuffer =
+              OFAllocMemory(_readBufferLength + bufferLength, 1);
 
-			OFCopyMemory(readBuffer, _readBuffer,
-			    _readBufferLength);
-			OFCopyMemory(readBuffer + _readBufferLength,
-			    buffer, bufferLength);
+            OFCopyMemory(readBuffer, _readBuffer, _readBufferLength);
+            OFCopyMemory(readBuffer + _readBufferLength, buffer, bufferLength);
 
-			OFFreeMemory(_readBufferMemory);
-			_readBuffer = _readBufferMemory = readBuffer;
-			_readBufferLength += bufferLength;
-		}
-	} @finally {
-		OFFreeMemory(buffer);
-	}
+            OFFreeMemory(_readBufferMemory);
+            _readBuffer = _readBufferMemory = readBuffer;
+            _readBufferLength += bufferLength;
+        }
+    } @finally {
+        OFFreeMemory(buffer);
+    }
 
-	_waitingForDelimiter = true;
-	return nil;
+    _waitingForDelimiter = true;
+    return nil;
 }
 
 - (OFString *)readLine
 {
-	return [self readLineWithEncoding: (OFStringEncoding)_encoding];
+    return [self readLineWithEncoding: (OFStringEncoding)_encoding];
 }
 
 - (OFString *)readLineWithEncoding: (OFStringEncoding)encoding
 {
-	OFString *line = nil;
+    OFString *line = nil;
 
-	while ((line = [self tryReadLineWithEncoding: encoding]) == nil)
-		if (self.atEndOfStream)
-			return nil;
+    while ((line = [self tryReadLineWithEncoding: encoding]) == nil)
+        if (self.atEndOfStream)
+            return nil;
 
-	return line;
+    return line;
 }
 
 #ifdef OF_HAVE_SOCKETS
 - (void)asyncReadString
 {
-	[self asyncReadStringWithEncoding: (OFStringEncoding)_encoding
-			      runLoopMode: OFDefaultRunLoopMode];
+    [self asyncReadStringWithEncoding: (OFStringEncoding)_encoding
+                          runLoopMode: OFDefaultRunLoopMode];
 }
 
 - (void)asyncReadStringWithEncoding: (OFStringEncoding)encoding
 {
-	[self asyncReadStringWithEncoding: encoding
-			      runLoopMode: OFDefaultRunLoopMode];
+    [self asyncReadStringWithEncoding: encoding
+                          runLoopMode: OFDefaultRunLoopMode];
 }
 
 - (void)asyncReadStringWithEncoding: (OFStringEncoding)encoding
-			runLoopMode: (OFRunLoopMode)runLoopMode
+                        runLoopMode: (OFRunLoopMode)runLoopMode
 {
-	OFStream <OFReadyForReadingObserving> *stream =
-	    (OFStream <OFReadyForReadingObserving> *)self;
+    OFStream <OFReadyForReadingObserving> *stream =
+      (OFStream <OFReadyForReadingObserving> *)self;
 
-	[OFRunLoop of_addAsyncReadStringForStream: stream
-					 encoding: encoding
-					     mode: runLoopMode
+    [OFRunLoop of_addAsyncReadStringForStream: stream
+                                     encoding: encoding
+                                         mode: runLoopMode
 # ifdef OF_HAVE_BLOCKS
-					  handler: NULL
+                                      handler: NULL
 # endif
-					 delegate: _delegate];
+                                     delegate: _delegate];
 }
 
 - (void)asyncReadLine
 {
-	[self asyncReadLineWithEncoding: (OFStringEncoding)_encoding
-			    runLoopMode: OFDefaultRunLoopMode];
+    [self asyncReadLineWithEncoding: (OFStringEncoding)_encoding
+                        runLoopMode: OFDefaultRunLoopMode];
 }
 
 - (void)asyncReadLineWithEncoding: (OFStringEncoding)encoding
 {
-	[self asyncReadLineWithEncoding: encoding
-			    runLoopMode: OFDefaultRunLoopMode];
+    [self asyncReadLineWithEncoding: encoding
+                        runLoopMode: OFDefaultRunLoopMode];
 }
 
 - (void)asyncReadLineWithEncoding: (OFStringEncoding)encoding
-		      runLoopMode: (OFRunLoopMode)runLoopMode
+                      runLoopMode: (OFRunLoopMode)runLoopMode
 {
 	OFStream <OFReadyForReadingObserving> *stream =
 	    (OFStream <OFReadyForReadingObserving> *)self;
 
-	[OFRunLoop of_addAsyncReadLineForStream: stream
-				       encoding: encoding
-					   mode: runLoopMode
+    [OFRunLoop of_addAsyncReadLineForStream: stream
+                                   encoding: encoding
+                                       mode: runLoopMode
 # ifdef OF_HAVE_BLOCKS
-					handler: NULL
+                                    handler: NULL
 # endif
-				       delegate: _delegate];
+                                   delegate: _delegate];
 }
 
 # ifdef OF_HAVE_BLOCKS
 - (void)asyncReadStringWithHandler: (OFStreamStringReadHandler)handler
 {
-	[self asyncReadStringWithEncoding: (OFStringEncoding)_encoding
-			      runLoopMode: OFDefaultRunLoopMode
-				  handler: handler];
+    [self asyncReadStringWithEncoding: (OFStringEncoding)_encoding
+                          runLoopMode: OFDefaultRunLoopMode
+                              handler: handler];
 }
 
 - (void)asyncReadStringWithEncoding: (OFStringEncoding)encoding
-			    handler: (OFStreamStringReadHandler)handler
+                            handler: (OFStreamStringReadHandler)handler
 {
-	[self asyncReadStringWithEncoding: encoding
-			      runLoopMode: OFDefaultRunLoopMode
-				  handler: handler];
+    [self asyncReadStringWithEncoding: encoding
+                          runLoopMode: OFDefaultRunLoopMode
+                              handler: handler];
 }
 
 - (void)asyncReadStringWithEncoding: (OFStringEncoding)encoding
-			runLoopMode: (OFRunLoopMode)runLoopMode
-			    handler: (OFStreamStringReadHandler)handler
+                        runLoopMode: (OFRunLoopMode)runLoopMode
+                            handler: (OFStreamStringReadHandler)handler
 {
-	OFStream <OFReadyForReadingObserving> *stream =
-	    (OFStream <OFReadyForReadingObserving> *)self;
+    OFStream <OFReadyForReadingObserving> *stream =
+      (OFStream <OFReadyForReadingObserving> *)self;
 
-	[OFRunLoop of_addAsyncReadStringForStream: stream
-					 encoding: encoding
-					     mode: runLoopMode
-					  handler: handler
-					 delegate: nil];
+    [OFRunLoop of_addAsyncReadStringForStream: stream
+                                     encoding: encoding
+                                         mode: runLoopMode
+                                      handler: handler
+                                     delegate: nil];
 }
 
 - (void)asyncReadLineWithBlock: (OFStreamAsyncReadLineBlock)block
 {
-	OFStreamStringReadHandler handler = ^ (OFStream *stream,
-	    OFString *string, id exception) {
-		return block(string, exception);
-	};
+    OFStreamStringReadHandler handler = ^ (OFStream *stream, OFString *string,
+      id exception) {
+        return block(string, exception);
+    };
 
-	[self asyncReadLineWithEncoding: (OFStringEncoding)_encoding
-			    runLoopMode: OFDefaultRunLoopMode
-				handler: handler];
+    [self asyncReadLineWithEncoding: (OFStringEncoding)_encoding
+                        runLoopMode: OFDefaultRunLoopMode
+                            handler: handler];
 }
 
 - (void)asyncReadLineWithHandler: (OFStreamStringReadHandler)handler
 {
-	[self asyncReadLineWithEncoding: (OFStringEncoding)_encoding
-			    runLoopMode: OFDefaultRunLoopMode
-				handler: handler];
+    [self asyncReadLineWithEncoding: (OFStringEncoding)_encoding
+                        runLoopMode: OFDefaultRunLoopMode
+                            handler: handler];
 }
 
 - (void)asyncReadLineWithEncoding: (OFStringEncoding)encoding
-			    block: (OFStreamAsyncReadLineBlock)block
+                            block: (OFStreamAsyncReadLineBlock)block
 {
-	OFStreamStringReadHandler handler = ^ (OFStream *stream,
-	    OFString *string, id exception) {
-		return block(string, exception);
-	};
+    OFStreamStringReadHandler handler = ^ (OFStream *stream, OFString *string,
+      id exception) {
+        return block(string, exception);
+    };
 
-	[self asyncReadLineWithEncoding: encoding
-			    runLoopMode: OFDefaultRunLoopMode
-				handler: handler];
+    [self asyncReadLineWithEncoding: encoding
+                        runLoopMode: OFDefaultRunLoopMode
+                            handler: handler];
 }
 
 - (void)asyncReadLineWithEncoding: (OFStringEncoding)encoding
-			  handler: (OFStreamStringReadHandler)handler
+                          handler: (OFStreamStringReadHandler)handler
 {
-	[self asyncReadLineWithEncoding: encoding
-			    runLoopMode: OFDefaultRunLoopMode
-				handler: handler];
+    [self asyncReadLineWithEncoding: encoding
+                        runLoopMode: OFDefaultRunLoopMode
+                            handler: handler];
 }
 
 - (void)asyncReadLineWithEncoding: (OFStringEncoding)encoding
-		      runLoopMode: (OFRunLoopMode)runLoopMode
-			    block: (OFStreamAsyncReadLineBlock)block
+                      runLoopMode: (OFRunLoopMode)runLoopMode
+                            block: (OFStreamAsyncReadLineBlock)block
 {
-	OFStreamStringReadHandler handler = ^ (OFStream *stream,
-	    OFString *string, id exception) {
-		return block(string, exception);
-	};
+    OFStreamStringReadHandler handler = ^ (OFStream *stream, OFString *string,
+      id exception) {
+        return block(string, exception);
+    };
 
-	[self asyncReadLineWithEncoding: encoding
-			    runLoopMode: runLoopMode
-				handler: handler];
+    [self asyncReadLineWithEncoding: encoding
+                        runLoopMode: runLoopMode
+                            handler: handler];
 }
 
 - (void)asyncReadLineWithEncoding: (OFStringEncoding)encoding
-		      runLoopMode: (OFRunLoopMode)runLoopMode
-			  handler: (OFStreamStringReadHandler)handler
+                      runLoopMode: (OFRunLoopMode)runLoopMode
+                          handler: (OFStreamStringReadHandler)handler
 {
-	OFStream <OFReadyForReadingObserving> *stream =
-	    (OFStream <OFReadyForReadingObserving> *)self;
+    OFStream <OFReadyForReadingObserving> *stream =
+      (OFStream <OFReadyForReadingObserving> *)self;
 
-	[OFRunLoop of_addAsyncReadLineForStream: stream
-				       encoding: encoding
-					   mode: runLoopMode
-					handler: handler
-				       delegate: nil];
+    [OFRunLoop of_addAsyncReadLineForStream: stream
+                                   encoding: encoding
+                                       mode: runLoopMode
+                                    handler: handler
+                                   delegate: nil];
 }
 # endif
 #endif
 
 - (OFString *)tryReadString
 {
-	return [self tryReadStringWithEncoding: (OFStringEncoding)_encoding];
+    return [self tryReadStringWithEncoding: (OFStringEncoding)_encoding];
 }
 
 - (OFString *)tryReadStringWithEncoding: (OFStringEncoding)encoding
 {
-	size_t pageSize, bufferLength;
-	char *buffer, *readBuffer;
-	OFString *ret;
+    /* Look if there's something in our buffer */
+    if (!_waitingForDelimiter && _readBuffer != NULL) {
+        for (size_t i = 0; i < _readBufferLength; i++) {
+            if (_readBuffer[i] == '\0') {
+                OFString *ret = [OFString stringWithCString: _readBuffer
+                                                   encoding: encoding
+                                                     length: i];
 
-	/* Look if there's something in our buffer */
-	if (!_waitingForDelimiter && _readBuffer != NULL) {
-		for (size_t i = 0; i < _readBufferLength; i++) {
-			if (_readBuffer[i] == '\0') {
-				ret = [OFString
-				    stringWithCString: _readBuffer
-					     encoding: encoding
-					       length: i];
+                _readBuffer += i + 1;
+                _readBufferLength -= i + 1;
 
-				_readBuffer += i + 1;
-				_readBufferLength -= i + 1;
+                _waitingForDelimiter = false;
+                return ret;
+            }
+        }
+    }
 
-				_waitingForDelimiter = false;
-				return ret;
-			}
-		}
-	}
+    /* Read and see if we got a \0 */
+    size_t pageSize = [OFSystemInfo pageSize];
+    char *buffer = OFAllocMemory(1, pageSize);
 
-	/* Read and see if we got a \0 */
-	pageSize = [OFSystemInfo pageSize];
-	buffer = OFAllocMemory(1, pageSize);
+    @try {
+        if ([self lowlevelIsAtEndOfStream]) {
+            if (_readBuffer == NULL) {
+                _waitingForDelimiter = false;
+                return nil;
+            }
 
-	@try {
-		if ([self lowlevelIsAtEndOfStream]) {
-			if (_readBuffer == NULL) {
-				_waitingForDelimiter = false;
-				return nil;
-			}
+            OFString *ret = [OFString stringWithCString: _readBuffer
+                                               encoding: encoding
+                                                 length: _readBufferLength];
 
-			ret = [OFString stringWithCString: _readBuffer
-						 encoding: encoding
-						   length: _readBufferLength];
+            OFFreeMemory(_readBufferMemory);
+            _readBuffer = _readBufferMemory = NULL;
+            _readBufferLength = 0;
 
-			OFFreeMemory(_readBufferMemory);
-			_readBuffer = _readBufferMemory = NULL;
-			_readBufferLength = 0;
+            _waitingForDelimiter = false;
+            return ret;
+        }
 
-			_waitingForDelimiter = false;
-			return ret;
-		}
-
+        size_t bufferLength;
 retry:
-		@try {
-			bufferLength = [self lowlevelReadIntoBuffer: buffer
-							     length: pageSize];
-		} @catch (OFReadFailedException *e) {
-			if (e.errNo == EINTR)
-				goto retry;
+        @try {
+            bufferLength = [self lowlevelReadIntoBuffer: buffer
+                                                 length: pageSize];
+        } @catch (OFReadFailedException *e) {
+            if (e.errNo == EINTR)
+                goto retry;
 
-			@throw e;
-		}
+            @throw e;
+        }
 
-		/* Look if there's a \0 */
-		for (size_t i = 0; i < bufferLength; i++) {
-			if (buffer[i] == '\0') {
-				size_t retLength;
-				char *retCString;
+        /* Look if there's a \0 */
+        for (size_t i = 0; i < bufferLength; i++) {
+            if (buffer[i] == '\0') {
+                size_t retLength = _readBufferLength + i;
+                char *retCString = OFAllocMemory(retLength, 1);
 
-				retLength = _readBufferLength + i;
-				retCString = OFAllocMemory(retLength, 1);
+                OFCopyMemory(retCString, _readBuffer, _readBufferLength);
+                OFCopyMemory(retCString + _readBufferLength, buffer, i);
 
-				OFCopyMemory(retCString, _readBuffer,
-				    _readBufferLength);
-				OFCopyMemory(retCString + _readBufferLength,
-				    buffer, i);
+                OFString *ret;
+                @try {
+                    ret = [OFString stringWithCString: retCString
+                                             encoding: encoding
+                                               length: retLength];
+                } @catch (id e) {
+                    if (bufferLength > 0) {
+                        /*
+                         * Append data to _readBuffer to prevent loss of data.
+                         */
+                        char *readBuffer = OFAllocMemory(
+                          _readBufferLength + bufferLength, 1);
 
-				@try {
-					ret = [OFString
-					    stringWithCString: retCString
-						     encoding: encoding
-						       length: retLength];
-				} @catch (id e) {
-					if (bufferLength > 0) {
-						/*
-						 * Append data to _readBuffer
-						 * to prevent loss of data.
-						 */
-						readBuffer = OFAllocMemory(
-						    _readBufferLength +
-						    bufferLength, 1);
+                        OFCopyMemory(readBuffer, _readBuffer,
+                          _readBufferLength);
+                        OFCopyMemory(readBuffer + _readBufferLength, buffer,
+                          bufferLength);
 
-						OFCopyMemory(readBuffer,
-						    _readBuffer,
-						    _readBufferLength);
-						OFCopyMemory(readBuffer +
-						    _readBufferLength,
-						    buffer, bufferLength);
+                        OFFreeMemory(_readBufferMemory);
+                        _readBuffer = readBuffer;
+                        _readBufferMemory = readBuffer;
+                        _readBufferLength += bufferLength;
+                    }
 
-						OFFreeMemory(_readBufferMemory);
-						_readBuffer = readBuffer;
-						_readBufferMemory = readBuffer;
-						_readBufferLength +=
-						    bufferLength;
-					}
+                    @throw e;
+                } @finally {
+                    OFFreeMemory(retCString);
+                }
 
-					@throw e;
-				} @finally {
-					OFFreeMemory(retCString);
-				}
+                char *readBuffer = OFAllocMemory(bufferLength - i - 1, 1);
+                if (readBuffer != NULL)
+                    OFCopyMemory(readBuffer, buffer + i + 1,
+                      bufferLength - i - 1);
 
-				readBuffer = OFAllocMemory(bufferLength - i - 1,
-				    1);
-				if (readBuffer != NULL)
-					OFCopyMemory(readBuffer, buffer + i + 1,
-					    bufferLength - i - 1);
+                OFFreeMemory(_readBufferMemory);
+                _readBuffer = _readBufferMemory = readBuffer;
+                _readBufferLength = bufferLength - i - 1;
 
-				OFFreeMemory(_readBufferMemory);
-				_readBuffer = _readBufferMemory = readBuffer;
-				_readBufferLength = bufferLength - i - 1;
+                _waitingForDelimiter = false;
+                return ret;
+            }
+        }
 
-				_waitingForDelimiter = false;
-				return ret;
-			}
-		}
+        /* No \0 was found */
+        if (bufferLength > 0) {
+            if (SIZE_MAX - _readBufferLength < bufferLength)
+                @throw [OFOutOfRangeException exception];
 
-		/* No \0 was found */
-		if (bufferLength > 0) {
-			if (SIZE_MAX - _readBufferLength < bufferLength)
-				@throw [OFOutOfRangeException exception];
+            if (_maxStringReadLength > 0 &&
+              _readBufferLength + bufferLength > _maxStringReadLength)
+                @throw [OFOutOfRangeException exception];
 
-			if (_maxStringReadLength > 0 &&
-			    _readBufferLength + bufferLength >
-			    _maxStringReadLength)
-				@throw [OFOutOfRangeException exception];
+            char *readBuffer =
+              OFAllocMemory(_readBufferLength + bufferLength, 1);
 
-			readBuffer = OFAllocMemory(
-			    _readBufferLength + bufferLength, 1);
+            OFCopyMemory(readBuffer, _readBuffer, _readBufferLength);
+            OFCopyMemory(readBuffer + _readBufferLength, buffer, bufferLength);
 
-			OFCopyMemory(readBuffer, _readBuffer,
-			    _readBufferLength);
-			OFCopyMemory(readBuffer + _readBufferLength,
-			    buffer, bufferLength);
+            OFFreeMemory(_readBufferMemory);
+            _readBuffer = _readBufferMemory = readBuffer;
+            _readBufferLength += bufferLength;
+        }
+    } @finally {
+        OFFreeMemory(buffer);
+    }
 
-			OFFreeMemory(_readBufferMemory);
-			_readBuffer = _readBufferMemory = readBuffer;
-			_readBufferLength += bufferLength;
-		}
-	} @finally {
-		OFFreeMemory(buffer);
-	}
-
-	_waitingForDelimiter = true;
-	return nil;
+    _waitingForDelimiter = true;
+    return nil;
 }
 
 - (OFString *)tryReadLine
 {
-	return [self tryReadLineWithEncoding: (OFStringEncoding)_encoding];
+    return [self tryReadLineWithEncoding: (OFStringEncoding)_encoding];
 }
 
 - (OFString *)tryReadUntilDelimiter: (OFString *)delimiter
-			   encoding: (OFStringEncoding)encoding
+                           encoding: (OFStringEncoding)encoding
 {
-	const char *delimiterCString;
-	size_t j, delimiterLength, pageSize, bufferLength;
-	char *buffer, *readBuffer;
-	OFString *ret;
+    const char *delimiterCString = [delimiter cStringWithEncoding: encoding];
+    size_t delimiterLength = [delimiter cStringLengthWithEncoding: encoding];
 
-	delimiterCString = [delimiter cStringWithEncoding: encoding];
-	delimiterLength = [delimiter cStringLengthWithEncoding: encoding];
-	j = 0;
+    if (delimiterLength == 0)
+        @throw [OFInvalidArgumentException exception];
 
-	if (delimiterLength == 0)
-		@throw [OFInvalidArgumentException exception];
+    size_t j = 0;
+    /* Look if there's something in our buffer */
+    if (!_waitingForDelimiter && _readBuffer != NULL) {
+        for (size_t i = 0; i < _readBufferLength; i++) {
+            if (_readBuffer[i] != delimiterCString[j++])
+                j = 0;
 
-	/* Look if there's something in our buffer */
-	if (!_waitingForDelimiter && _readBuffer != NULL) {
-		for (size_t i = 0; i < _readBufferLength; i++) {
-			if (_readBuffer[i] != delimiterCString[j++])
-				j = 0;
+            if (j == delimiterLength || _readBuffer[i] == '\0') {
+                if (_readBuffer[i] == '\0')
+                    delimiterLength = 1;
 
-			if (j == delimiterLength || _readBuffer[i] == '\0') {
-				if (_readBuffer[i] == '\0')
-					delimiterLength = 1;
+                OFString *ret =
+                  [OFString stringWithCString: _readBuffer
+                                     encoding: encoding
+                                       length: i + 1 - delimiterLength];
 
-				ret = [OFString
-				    stringWithCString: _readBuffer
-					     encoding: encoding
-					       length: i + 1 - delimiterLength];
+                _readBuffer += i + 1;
+                _readBufferLength -= i + 1;
 
-				_readBuffer += i + 1;
-				_readBufferLength -= i + 1;
+                _waitingForDelimiter = false;
+                return ret;
+            }
+        }
+    }
 
-				_waitingForDelimiter = false;
-				return ret;
-			}
-		}
-	}
+    /* Read and see if we got a delimiter or \0 */
+    size_t pageSize = [OFSystemInfo pageSize];
+    char *buffer = OFAllocMemory(1, pageSize);
 
-	/* Read and see if we got a delimiter or \0 */
-	pageSize = [OFSystemInfo pageSize];
-	buffer = OFAllocMemory(1, pageSize);
+    @try {
+        if ([self lowlevelIsAtEndOfStream]) {
+            if (_readBuffer == NULL) {
+                _waitingForDelimiter = false;
+                return nil;
+            }
 
-	@try {
-		if ([self lowlevelIsAtEndOfStream]) {
-			if (_readBuffer == NULL) {
-				_waitingForDelimiter = false;
-				return nil;
-			}
+            OFString *ret = [OFString stringWithCString: _readBuffer
+                                               encoding: encoding
+                                                 length: _readBufferLength];
 
-			ret = [OFString stringWithCString: _readBuffer
-						 encoding: encoding
-						   length: _readBufferLength];
+            OFFreeMemory(_readBufferMemory);
+            _readBuffer = _readBufferMemory = NULL;
+            _readBufferLength = 0;
 
-			OFFreeMemory(_readBufferMemory);
-			_readBuffer = _readBufferMemory = NULL;
-			_readBufferLength = 0;
+            _waitingForDelimiter = false;
+            return ret;
+        }
 
-			_waitingForDelimiter = false;
-			return ret;
-		}
-
+        size_t bufferLength;
 retry:
-		@try {
-			bufferLength = [self lowlevelReadIntoBuffer: buffer
-							     length: pageSize];
-		} @catch (OFReadFailedException *e) {
-			if (e.errNo == EINTR)
-				goto retry;
+        @try {
+            bufferLength = [self lowlevelReadIntoBuffer: buffer
+                                                 length: pageSize];
+        } @catch (OFReadFailedException *e) {
+            if (e.errNo == EINTR)
+                goto retry;
 
-			@throw e;
-		}
+            @throw e;
+        }
 
-		/* Look if there's a delimiter or \0 */
-		for (size_t i = 0; i < bufferLength; i++) {
-			if (buffer[i] != delimiterCString[j++])
-				j = 0;
+        /* Look if there's a delimiter or \0 */
+        for (size_t i = 0; i < bufferLength; i++) {
+            if (buffer[i] != delimiterCString[j++])
+                j = 0;
 
-			if (j == delimiterLength || buffer[i] == '\0') {
-				size_t retLength;
-				char *retCString;
+            if (j == delimiterLength || buffer[i] == '\0') {
+                if (buffer[i] == '\0')
+                    delimiterLength = 1;
 
-				if (buffer[i] == '\0')
-					delimiterLength = 1;
+                size_t retLength = _readBufferLength + i + 1 - delimiterLength;
+                char *retCString = OFAllocMemory(retLength, 1);
 
-				retLength = _readBufferLength + i + 1 -
-				    delimiterLength;
-				retCString = OFAllocMemory(retLength, 1);
+                if (_readBuffer != NULL && _readBufferLength <= retLength)
+                    OFCopyMemory(retCString, _readBuffer, _readBufferLength);
+                else if (_readBuffer != NULL)
+                    OFCopyMemory(retCString, _readBuffer, retLength);
+                if (i >= delimiterLength)
+                    OFCopyMemory(retCString + _readBufferLength, buffer,
+                      i + 1 - delimiterLength);
 
-				if (_readBuffer != NULL &&
-				    _readBufferLength <= retLength)
-					OFCopyMemory(retCString, _readBuffer,
-					    _readBufferLength);
-				else if (_readBuffer != NULL)
-					OFCopyMemory(retCString, _readBuffer,
-					    retLength);
-				if (i >= delimiterLength)
-					OFCopyMemory(
-					    retCString + _readBufferLength,
-					    buffer, i + 1 - delimiterLength);
+                OFString *ret;
+                @try {
+                    ret = [OFString stringWithCString: retCString
+                                             encoding: encoding
+                                               length: retLength];
+                } @catch (id e) {
+                    if (bufferLength > 0) {
+                        /*
+                         * Append data to _readBuffer to prevent loss of data.
+                         */
+                        char *readBuffer = OFAllocMemory(
+                          _readBufferLength + bufferLength, 1);
 
-				@try {
-					ret = [OFString
-					    stringWithCString: retCString
-						     encoding: encoding
-						       length: retLength];
-				} @catch (id e) {
-					if (bufferLength > 0) {
-						/*
-						 * Append data to _readBuffer
-						 * to prevent loss of data.
-						 */
-						readBuffer = OFAllocMemory(
-						    _readBufferLength +
-						    bufferLength, 1);
+                        OFCopyMemory(readBuffer, _readBuffer,
+                          _readBufferLength);
+                        OFCopyMemory(readBuffer + _readBufferLength, buffer,
+                          bufferLength);
 
-						OFCopyMemory(readBuffer,
-						    _readBuffer,
-						    _readBufferLength);
-						OFCopyMemory(readBuffer +
-						    _readBufferLength,
-						    buffer, bufferLength);
+                        OFFreeMemory(_readBufferMemory);
+                        _readBuffer = readBuffer;
+                        _readBufferMemory = readBuffer;
+                        _readBufferLength += bufferLength;
+                    }
 
-						OFFreeMemory(_readBufferMemory);
-						_readBuffer = readBuffer;
-						_readBufferMemory = readBuffer;
-						_readBufferLength +=
-						    bufferLength;
-					}
+                    @throw e;
+                } @finally {
+                    OFFreeMemory(retCString);
+                }
 
-					@throw e;
-				} @finally {
-					OFFreeMemory(retCString);
-				}
+                char *readBuffer = OFAllocMemory(bufferLength - i - 1, 1);
+                if (readBuffer != NULL)
+                    OFCopyMemory(readBuffer, buffer + i + 1,
+                      bufferLength - i - 1);
 
-				readBuffer = OFAllocMemory(bufferLength - i - 1,
-				    1);
-				if (readBuffer != NULL)
-					OFCopyMemory(readBuffer, buffer + i + 1,
-					    bufferLength - i - 1);
+                OFFreeMemory(_readBufferMemory);
+                _readBuffer = _readBufferMemory = readBuffer;
+                _readBufferLength = bufferLength - i - 1;
 
-				OFFreeMemory(_readBufferMemory);
-				_readBuffer = _readBufferMemory = readBuffer;
-				_readBufferLength = bufferLength - i - 1;
+                _waitingForDelimiter = false;
+                return ret;
+            }
+        }
 
-				_waitingForDelimiter = false;
-				return ret;
-			}
-		}
+        /* Neither the delimiter nor \0 was found */
+        if (bufferLength > 0) {
+            if (SIZE_MAX - _readBufferLength < bufferLength)
+                @throw [OFOutOfRangeException exception];
 
-		/* Neither the delimiter nor \0 was found */
-		if (bufferLength > 0) {
-			if (SIZE_MAX - _readBufferLength < bufferLength)
-				@throw [OFOutOfRangeException exception];
+            if (_maxStringReadLength > 0 &&
+              _readBufferLength + bufferLength > _maxStringReadLength)
+                @throw [OFOutOfRangeException exception];
 
-			if (_maxStringReadLength > 0 &&
-			    _readBufferLength + bufferLength >
-			    _maxStringReadLength)
-				@throw [OFOutOfRangeException exception];
+            char *readBuffer =
+              OFAllocMemory(_readBufferLength + bufferLength, 1);
 
-			readBuffer = OFAllocMemory(
-			    _readBufferLength + bufferLength, 1);
+            OFCopyMemory(readBuffer, _readBuffer, _readBufferLength);
+            OFCopyMemory(readBuffer + _readBufferLength, buffer, bufferLength);
 
-			OFCopyMemory(readBuffer, _readBuffer,
-			    _readBufferLength);
-			OFCopyMemory(readBuffer + _readBufferLength,
-			    buffer, bufferLength);
+            OFFreeMemory(_readBufferMemory);
+            _readBuffer = _readBufferMemory = readBuffer;
+            _readBufferLength += bufferLength;
+        }
+    } @finally {
+        OFFreeMemory(buffer);
+    }
 
-			OFFreeMemory(_readBufferMemory);
-			_readBuffer = _readBufferMemory = readBuffer;
-			_readBufferLength += bufferLength;
-		}
-	} @finally {
-		OFFreeMemory(buffer);
-	}
-
-	_waitingForDelimiter = true;
-	return nil;
+    _waitingForDelimiter = true;
+    return nil;
 }
 
 - (OFString *)readUntilDelimiter: (OFString *)delimiter
 {
-	return [self readUntilDelimiter: delimiter
-			       encoding: (OFStringEncoding)_encoding];
+    return [self readUntilDelimiter: delimiter
+                           encoding: (OFStringEncoding)_encoding];
 }
 
 - (OFString *)readUntilDelimiter: (OFString *)delimiter
-			encoding: (OFStringEncoding)encoding
+                        encoding: (OFStringEncoding)encoding
 {
-	OFString *ret = nil;
+    OFString *ret = nil;
 
-	while ((ret = [self tryReadUntilDelimiter: delimiter
-					 encoding: encoding]) == nil)
-		if (self.atEndOfStream)
-			return nil;
+    while ((ret = [self tryReadUntilDelimiter: delimiter
+                                     encoding: encoding]) == nil)
+        if (self.atEndOfStream)
+            return nil;
 
-	return ret;
+    return ret;
 }
 
 - (OFString *)tryReadUntilDelimiter: (OFString *)delimiter
 {
-	return [self tryReadUntilDelimiter: delimiter
-				  encoding: (OFStringEncoding)_encoding];
+    return [self tryReadUntilDelimiter: delimiter
+                              encoding: (OFStringEncoding)_encoding];
 }
 
 - (bool)flushWriteBuffer
 {
-	size_t bytesWritten;
+    if (_writeBuffer == NULL)
+        return true;
 
-	if (_writeBuffer == NULL)
-		return true;
-
+    size_t bytesWritten;
 retry:
-	@try {
-		bytesWritten = [self lowlevelWriteBuffer: _writeBuffer
-						  length: _writeBufferLength];
-	} @catch (OFWriteFailedException *e) {
-		if (e.errNo == EINTR)
-			goto retry;
+    @try {
+        bytesWritten = [self lowlevelWriteBuffer: _writeBuffer
+                                          length: _writeBufferLength];
+    } @catch (OFWriteFailedException *e) {
+        if (e.errNo == EINTR)
+            goto retry;
 
-		@throw e;
-	}
+        @throw e;
+    }
 
-	if (bytesWritten == 0)
-		return false;
+    if (bytesWritten == 0)
+        return false;
 
-	if (bytesWritten == _writeBufferLength) {
-		OFFreeMemory(_writeBuffer);
-		_writeBuffer = NULL;
-		_writeBufferLength = 0;
+    if (bytesWritten == _writeBufferLength) {
+        OFFreeMemory(_writeBuffer);
+        _writeBuffer = NULL;
+        _writeBufferLength = 0;
 
-		return true;
-	}
+        return true;
+    }
 
-	OFEnsure(bytesWritten <= _writeBufferLength);
+    OFEnsure(bytesWritten <= _writeBufferLength);
 
-	OFMoveMemory(_writeBuffer, _writeBuffer + bytesWritten,
-	    _writeBufferLength - bytesWritten);
-	_writeBufferLength -= bytesWritten;
-	@try {
-		_writeBuffer = OFResizeMemory(_writeBuffer,
-		    _writeBufferLength, 1);
-	} @catch (OFOutOfMemoryException *e) {
-		/* We don't care, as we only made it smaller. */
-	}
+    OFMoveMemory(_writeBuffer, _writeBuffer + bytesWritten,
+      _writeBufferLength - bytesWritten);
+    _writeBufferLength -= bytesWritten;
+    @try {
+        _writeBuffer = OFResizeMemory(_writeBuffer, _writeBufferLength, 1);
+    } @catch (OFOutOfMemoryException *e) {
+        /* We don't care, as we only made it smaller. */
+    }
 
-	return false;
+    return false;
 }
 
 - (void)writeBuffer: (const void *)buffer length: (size_t)length
 {
-	if (!_buffersWrites) {
-		size_t bytesWritten;
-
+    if (!_buffersWrites) {
+        size_t bytesWritten;
 retry:
-		@try {
-			bytesWritten = [self lowlevelWriteBuffer: buffer
-							  length: length];
-		} @catch (OFWriteFailedException *e) {
-			if (e.errNo == EINTR)
-				goto retry;
+        @try {
+            bytesWritten = [self lowlevelWriteBuffer: buffer length: length];
+        } @catch (OFWriteFailedException *e) {
+            if (e.errNo == EINTR)
+                goto retry;
 
-			@throw e;
-		}
+            @throw e;
+        }
 
-		if (bytesWritten < length)
-			@throw [OFWriteFailedException
-			    exceptionWithObject: self
-				requestedLength: length
-				   bytesWritten: bytesWritten
-					  errNo: 0];
-	} else {
-		if (SIZE_MAX - _writeBufferLength < length)
-			@throw [OFOutOfRangeException exception];
+        if (bytesWritten < length)
+            @throw [OFWriteFailedException exceptionWithObject: self
+                                               requestedLength: length
+                                                  bytesWritten: bytesWritten
+                                                         errNo: 0];
+    } else {
+        if (SIZE_MAX - _writeBufferLength < length)
+            @throw [OFOutOfRangeException exception];
 
-		_writeBuffer = OFResizeMemory(_writeBuffer,
-		    _writeBufferLength + length, 1);
-		OFCopyMemory(_writeBuffer + _writeBufferLength, buffer, length);
-		_writeBufferLength += length;
-	}
+        _writeBuffer = OFResizeMemory(_writeBuffer, _writeBufferLength + length,
+          1);
+        OFCopyMemory(_writeBuffer + _writeBufferLength, buffer, length);
+        _writeBufferLength += length;
+    }
 }
 
 #ifdef OF_HAVE_SOCKETS
 - (void)asyncWriteData: (OFData *)data
 {
-	[self asyncWriteData: data runLoopMode: OFDefaultRunLoopMode];
+    [self asyncWriteData: data runLoopMode: OFDefaultRunLoopMode];
 }
 
 - (void)asyncWriteData: (OFData *)data runLoopMode: (OFRunLoopMode)runLoopMode
 {
-	OFStream <OFReadyForWritingObserving> *stream =
-	    (OFStream <OFReadyForWritingObserving> *)self;
+    OFStream <OFReadyForWritingObserving> *stream =
+      (OFStream <OFReadyForWritingObserving> *)self;
 
-	[OFRunLoop of_addAsyncWriteForStream: stream
-					data: data
-					mode: runLoopMode
+    [OFRunLoop of_addAsyncWriteForStream: stream
+                                    data: data
+                                    mode: runLoopMode
 # ifdef OF_HAVE_BLOCKS
-				     handler: NULL
+                                 handler: NULL
 # endif
-				    delegate: _delegate];
+                                delegate: _delegate];
 }
 
 - (void)asyncWriteString: (OFString *)string
 {
-	[self asyncWriteString: string
-		      encoding: (OFStringEncoding)_encoding
-		   runLoopMode: OFDefaultRunLoopMode];
+    [self asyncWriteString: string
+                  encoding: (OFStringEncoding)_encoding
+               runLoopMode: OFDefaultRunLoopMode];
 }
 
 - (void)asyncWriteString: (OFString *)string
-		encoding: (OFStringEncoding)encoding
+                encoding: (OFStringEncoding)encoding
 {
-	[self asyncWriteString: string
-		      encoding: encoding
-		   runLoopMode: OFDefaultRunLoopMode];
+    [self asyncWriteString: string
+                  encoding: encoding
+               runLoopMode: OFDefaultRunLoopMode];
 }
 
 - (void)asyncWriteString: (OFString *)string
-		encoding: (OFStringEncoding)encoding
-	     runLoopMode: (OFRunLoopMode)runLoopMode
+                encoding: (OFStringEncoding)encoding
+             runLoopMode: (OFRunLoopMode)runLoopMode
 {
-	OFStream <OFReadyForWritingObserving> *stream =
-	    (OFStream <OFReadyForWritingObserving> *)self;
+    OFStream <OFReadyForWritingObserving> *stream =
+      (OFStream <OFReadyForWritingObserving> *)self;
 
-	[OFRunLoop of_addAsyncWriteForStream: stream
-				      string: string
-				    encoding: encoding
-					mode: runLoopMode
+    [OFRunLoop of_addAsyncWriteForStream: stream
+                                  string: string
+                                encoding: encoding
+                                    mode: runLoopMode
 # ifdef OF_HAVE_BLOCKS
-				     handler: NULL
+                                 handler: NULL
 # endif
-				    delegate: _delegate];
+                                delegate: _delegate];
 }
 
 # ifdef OF_HAVE_BLOCKS
 - (void)asyncWriteData: (OFData *)data block: (OFStreamAsyncWriteDataBlock)block
 {
-	OFStreamDataWrittenHandler handler = ^ (OFStream *stream, OFData *data_,
-	    size_t bytesWritten, id exception) {
-		return block(bytesWritten, exception);
-	};
+    OFStreamDataWrittenHandler handler = ^ (OFStream *stream, OFData *data_,
+      size_t bytesWritten, id exception) {
+        return block(bytesWritten, exception);
+    };
 
-	[self asyncWriteData: data
-		 runLoopMode: OFDefaultRunLoopMode
-		     handler: handler];
+    [self asyncWriteData: data
+             runLoopMode: OFDefaultRunLoopMode
+                 handler: handler];
 }
 
 - (void)asyncWriteData: (OFData *)data
-	       handler: (OFStreamDataWrittenHandler)handler
+               handler: (OFStreamDataWrittenHandler)handler
 {
-	[self asyncWriteData: data
-		 runLoopMode: OFDefaultRunLoopMode
-		     handler: handler];
+    [self asyncWriteData: data
+             runLoopMode: OFDefaultRunLoopMode
+                 handler: handler];
 }
 
 - (void)asyncWriteData: (OFData *)data
-	   runLoopMode: (OFRunLoopMode)runLoopMode
-		 block: (OFStreamAsyncWriteDataBlock)block
+           runLoopMode: (OFRunLoopMode)runLoopMode
+                 block: (OFStreamAsyncWriteDataBlock)block
 {
-	OFStreamDataWrittenHandler handler = ^ (OFStream *stream, OFData *data_,
-	    size_t bytesWritten, id exception) {
-		return block(bytesWritten, exception);
-	};
+    OFStreamDataWrittenHandler handler = ^ (OFStream *stream, OFData *data_,
+      size_t bytesWritten, id exception) {
+        return block(bytesWritten, exception);
+    };
 
-	[self asyncWriteData: data
-		 runLoopMode: runLoopMode
-		     handler: handler];
+    [self asyncWriteData: data
+             runLoopMode: runLoopMode
+                 handler: handler];
 }
 
 - (void)asyncWriteData: (OFData *)data
-	   runLoopMode: (OFRunLoopMode)runLoopMode
-	       handler: (OFStreamDataWrittenHandler)handler
+           runLoopMode: (OFRunLoopMode)runLoopMode
+               handler: (OFStreamDataWrittenHandler)handler
 {
-	OFStream <OFReadyForWritingObserving> *stream =
-	    (OFStream <OFReadyForWritingObserving> *)self;
+    OFStream <OFReadyForWritingObserving> *stream =
+      (OFStream <OFReadyForWritingObserving> *)self;
 
-	[OFRunLoop of_addAsyncWriteForStream: stream
-					data: data
-					mode: runLoopMode
-				     handler: handler
-				    delegate: nil];
+    [OFRunLoop of_addAsyncWriteForStream: stream
+                                    data: data
+                                    mode: runLoopMode
+                                 handler: handler
+                                delegate: nil];
 }
 
 - (void)asyncWriteString: (OFString *)string
-		   block: (OFStreamAsyncWriteStringBlock)block
+                   block: (OFStreamAsyncWriteStringBlock)block
 {
-	OFStreamStringWrittenHandler handler = ^ (OFStream *stream,
-	    OFString *string_, OFStringEncoding encoding_, size_t bytesWritten,
-	    id exception) {
-		return block(bytesWritten, exception);
-	};
+    OFStreamStringWrittenHandler handler = ^ (OFStream *stream,
+      OFString *string_, OFStringEncoding encoding_, size_t bytesWritten,
+      id exception) {
+        return block(bytesWritten, exception);
+    };
 
-	[self asyncWriteString: string
-		      encoding: (OFStringEncoding)_encoding
-		   runLoopMode: OFDefaultRunLoopMode
-		       handler: handler];
+    [self asyncWriteString: string
+                  encoding: (OFStringEncoding)_encoding
+               runLoopMode: OFDefaultRunLoopMode
+                   handler: handler];
 }
 
 - (void)asyncWriteString: (OFString *)string
-		 handler: (OFStreamStringWrittenHandler)handler
+                 handler: (OFStreamStringWrittenHandler)handler
 {
-	[self asyncWriteString: string
-		      encoding: (OFStringEncoding)_encoding
-		   runLoopMode: OFDefaultRunLoopMode
-		       handler: handler];
+    [self asyncWriteString: string
+                  encoding: (OFStringEncoding)_encoding
+               runLoopMode: OFDefaultRunLoopMode
+                   handler: handler];
 }
 
 - (void)asyncWriteString: (OFString *)string
-		encoding: (OFStringEncoding)encoding
-		   block: (OFStreamAsyncWriteStringBlock)block
+                encoding: (OFStringEncoding)encoding
+                   block: (OFStreamAsyncWriteStringBlock)block
 {
-	OFStreamStringWrittenHandler handler = ^ (OFStream *stream,
-	    OFString *string_, OFStringEncoding encoding_, size_t bytesWritten,
-	    id exception) {
-		return block(bytesWritten, exception);
-	};
+    OFStreamStringWrittenHandler handler = ^ (OFStream *stream,
+      OFString *string_, OFStringEncoding encoding_, size_t bytesWritten,
+      id exception) {
+        return block(bytesWritten, exception);
+    };
 
-	[self asyncWriteString: string
-		      encoding: encoding
-		   runLoopMode: OFDefaultRunLoopMode
-		       handler: handler];
+    [self asyncWriteString: string
+                  encoding: encoding
+               runLoopMode: OFDefaultRunLoopMode
+                   handler: handler];
 }
 
 - (void)asyncWriteString: (OFString *)string
-		encoding: (OFStringEncoding)encoding
-		 handler: (OFStreamStringWrittenHandler)handler
+                encoding: (OFStringEncoding)encoding
+                 handler: (OFStreamStringWrittenHandler)handler
 {
-	[self asyncWriteString: string
-		      encoding: encoding
-		   runLoopMode: OFDefaultRunLoopMode
-		       handler: handler];
+    [self asyncWriteString: string
+                  encoding: encoding
+               runLoopMode: OFDefaultRunLoopMode
+                   handler: handler];
 }
 
 - (void)asyncWriteString: (OFString *)string
-		encoding: (OFStringEncoding)encoding
-	     runLoopMode: (OFRunLoopMode)runLoopMode
-		   block: (OFStreamAsyncWriteStringBlock)block
+                encoding: (OFStringEncoding)encoding
+             runLoopMode: (OFRunLoopMode)runLoopMode
+                   block: (OFStreamAsyncWriteStringBlock)block
 {
-	OFStreamStringWrittenHandler handler = ^ (OFStream *stream,
-	    OFString *string_, OFStringEncoding encoding_, size_t bytesWritten,
-	    id exception) {
-		return block(bytesWritten, exception);
-	};
+    OFStreamStringWrittenHandler handler = ^ (OFStream *stream,
+      OFString *string_, OFStringEncoding encoding_, size_t bytesWritten,
+      id exception) {
+        return block(bytesWritten, exception);
+    };
 
-	[self asyncWriteString: string
-		      encoding: encoding
-		   runLoopMode: runLoopMode
-		       handler: handler];
+    [self asyncWriteString: string
+                  encoding: encoding
+               runLoopMode: runLoopMode
+                   handler: handler];
 }
 
 - (void)asyncWriteString: (OFString *)string
-		encoding: (OFStringEncoding)encoding
-	     runLoopMode: (OFRunLoopMode)runLoopMode
-		 handler: (OFStreamStringWrittenHandler)handler
+                encoding: (OFStringEncoding)encoding
+             runLoopMode: (OFRunLoopMode)runLoopMode
+                 handler: (OFStreamStringWrittenHandler)handler
 {
-	OFStream <OFReadyForWritingObserving> *stream =
-	    (OFStream <OFReadyForWritingObserving> *)self;
+    OFStream <OFReadyForWritingObserving> *stream =
+      (OFStream <OFReadyForWritingObserving> *)self;
 
-	[OFRunLoop of_addAsyncWriteForStream: stream
-				      string: string
-				    encoding: encoding
-					mode: runLoopMode
-				     handler: handler
-				    delegate: nil];
+    [OFRunLoop of_addAsyncWriteForStream: stream
+                                  string: string
+                                encoding: encoding
+                                    mode: runLoopMode
+                                 handler: handler
+                                delegate: nil];
 }
 # endif
 #endif
 
 - (void)writeInt8: (uint8_t)int8
 {
-	[self writeBuffer: (char *)&int8 length: 1];
+    [self writeBuffer: (char *)&int8 length: 1];
 }
 
 - (void)writeBigEndianInt16: (uint16_t)int16
 {
-	int16 = OFToBigEndian16(int16);
-	[self writeBuffer: (char *)&int16 length: 2];
+    int16 = OFToBigEndian16(int16);
+    [self writeBuffer: (char *)&int16 length: 2];
 }
 
 - (void)writeBigEndianInt32: (uint32_t)int32
 {
-	int32 = OFToBigEndian32(int32);
-	[self writeBuffer: (char *)&int32 length: 4];
+    int32 = OFToBigEndian32(int32);
+    [self writeBuffer: (char *)&int32 length: 4];
 }
 
 - (void)writeBigEndianInt64: (uint64_t)int64
 {
-	int64 = OFToBigEndian64(int64);
-	[self writeBuffer: (char *)&int64 length: 8];
+    int64 = OFToBigEndian64(int64);
+    [self writeBuffer: (char *)&int64 length: 8];
 }
 
 - (void)writeBigEndianFloat: (float)float_
 {
-	float_ = OFToBigEndianFloat(float_);
-	[self writeBuffer: (char *)&float_ length: 4];
+    float_ = OFToBigEndianFloat(float_);
+    [self writeBuffer: (char *)&float_ length: 4];
 }
 
 - (void)writeBigEndianDouble: (double)double_
 {
-	double_ = OFToBigEndianDouble(double_);
-	[self writeBuffer: (char *)&double_ length: 8];
+    double_ = OFToBigEndianDouble(double_);
+    [self writeBuffer: (char *)&double_ length: 8];
 }
 
 - (void)writeLittleEndianInt16: (uint16_t)int16
 {
-	int16 = OFToLittleEndian16(int16);
-	[self writeBuffer: (char *)&int16 length: 2];
+    int16 = OFToLittleEndian16(int16);
+    [self writeBuffer: (char *)&int16 length: 2];
 }
 
 - (void)writeLittleEndianInt32: (uint32_t)int32
 {
-	int32 = OFToLittleEndian32(int32);
-	[self writeBuffer: (char *)&int32 length: 4];
+    int32 = OFToLittleEndian32(int32);
+    [self writeBuffer: (char *)&int32 length: 4];
 }
 
 - (void)writeLittleEndianInt64: (uint64_t)int64
 {
-	int64 = OFToLittleEndian64(int64);
-	[self writeBuffer: (char *)&int64 length: 8];
+    int64 = OFToLittleEndian64(int64);
+    [self writeBuffer: (char *)&int64 length: 8];
 }
 
 - (void)writeLittleEndianFloat: (float)float_
 {
-	float_ = OFToLittleEndianFloat(float_);
-	[self writeBuffer: (char *)&float_ length: 4];
+    float_ = OFToLittleEndianFloat(float_);
+    [self writeBuffer: (char *)&float_ length: 4];
 }
 
 - (void)writeLittleEndianDouble: (double)double_
 {
-	double_ = OFToLittleEndianDouble(double_);
-	[self writeBuffer: (char *)&double_ length: 8];
+    double_ = OFToLittleEndianDouble(double_);
+    [self writeBuffer: (char *)&double_ length: 8];
 }
 
 - (void)writeData: (OFData *)data
 {
-	void *pool;
-	size_t length;
+    if (data == nil)
+        @throw [OFInvalidArgumentException exception];
 
-	if (data == nil)
-		@throw [OFInvalidArgumentException exception];
+    void *pool = objc_autoreleasePoolPush();
 
-	pool = objc_autoreleasePoolPush();
+    size_t length = data.count * data.itemSize;
+    [self writeBuffer: data.items length: length];
 
-	length = data.count * data.itemSize;
-	[self writeBuffer: data.items length: length];
-
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)writeString: (OFString *)string
 {
-	[self writeString: string encoding: (OFStringEncoding)_encoding];
+    [self writeString: string encoding: (OFStringEncoding)_encoding];
 }
 
 - (void)writeString: (OFString *)string encoding: (OFStringEncoding)encoding
 {
-	void *pool;
-	size_t length;
+    if (string == nil)
+        @throw [OFInvalidArgumentException exception];
 
-	if (string == nil)
-		@throw [OFInvalidArgumentException exception];
+    void *pool = objc_autoreleasePoolPush();
+    size_t length = [string cStringLengthWithEncoding: encoding];
 
-	pool = objc_autoreleasePoolPush();
-	length = [string cStringLengthWithEncoding: encoding];
+    if (_allowsLossyEncoding)
+        [self writeBuffer: [string lossyCStringWithEncoding: encoding]
+                   length: length];
+    else
+        [self writeBuffer: [string cStringWithEncoding: encoding]
+                   length: length];
 
-	if (_allowsLossyEncoding)
-		[self writeBuffer: [string lossyCStringWithEncoding: encoding]
-			   length: length];
-	else
-		[self writeBuffer: [string cStringWithEncoding: encoding]
-			   length: length];
-
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)writeLine: (OFString *)string
 {
-	[self writeLine: string encoding: (OFStringEncoding)_encoding];
+    [self writeLine: string encoding: (OFStringEncoding)_encoding];
 }
 
 - (void)writeLine: (OFString *)string encoding: (OFStringEncoding)encoding
 {
-	size_t stringLength = [string cStringLengthWithEncoding: encoding];
-	char *buffer;
+    size_t stringLength = [string cStringLengthWithEncoding: encoding];
+    char *buffer = OFAllocMemory(stringLength + 1, 1);
 
-	buffer = OFAllocMemory(stringLength + 1, 1);
+    @try {
+        if (_allowsLossyEncoding)
+            OFCopyMemory(buffer, [string lossyCStringWithEncoding: encoding],
+              stringLength);
+        else
+            OFCopyMemory(buffer, [string cStringWithEncoding: encoding],
+              stringLength);
 
-	@try {
-		if (_allowsLossyEncoding)
-			OFCopyMemory(buffer, [string lossyCStringWithEncoding:
-			    encoding], stringLength);
-		else
-			OFCopyMemory(buffer,
-			    [string cStringWithEncoding: encoding],
-			    stringLength);
+        buffer[stringLength] = '\n';
 
-		buffer[stringLength] = '\n';
-
-		[self writeBuffer: buffer length: stringLength + 1];
-	} @finally {
-		OFFreeMemory(buffer);
-	}
+        [self writeBuffer: buffer length: stringLength + 1];
+    } @finally {
+        OFFreeMemory(buffer);
+    }
 }
 
 - (void)writeFormat: (OFConstantString *)format, ...
 {
-	va_list arguments;
+    va_list arguments;
 
-	va_start(arguments, format);
-	[self writeFormat: format arguments: arguments];
-	va_end(arguments);
+    va_start(arguments, format);
+    [self writeFormat: format arguments: arguments];
+    va_end(arguments);
 }
 
 - (void)writeFormat: (OFConstantString *)format arguments: (va_list)arguments
 {
-	if (format == nil)
-		@throw [OFInvalidArgumentException exception];
+    if (format == nil)
+        @throw [OFInvalidArgumentException exception];
 
-	if (_encoding == OFStringEncodingUTF8) {
-		char *UTF8String;
-		int length;
+    if (_encoding == OFStringEncodingUTF8) {
+        char *UTF8String;
+        int length = _OFVASPrintF(&UTF8String, format.UTF8String, arguments);
+        if (length == -1)
+            @throw [OFInvalidFormatException exception];
 
-		if ((length = _OFVASPrintF(&UTF8String, format.UTF8String,
-		    arguments)) == -1)
-			@throw [OFInvalidFormatException exception];
+        @try {
+            [self writeBuffer: UTF8String length: length];
+        } @finally {
+            free(UTF8String);
+        }
+    } else {
+        OFString *string = [[OFString alloc] initWithFormat: format
+                                                  arguments: arguments];
 
-		@try {
-			[self writeBuffer: UTF8String length: length];
-		} @finally {
-			free(UTF8String);
-		}
-	} else {
-		OFString *string = [[OFString alloc] initWithFormat: format
-							  arguments: arguments];
-
-		@try {
-			[self writeString: string];
-		} @finally {
-			objc_release(string);
-		}
-	}
+        @try {
+            [self writeString: string];
+        } @finally {
+            objc_release(string);
+        }
+    }
 }
 
 - (bool)hasDataInReadBuffer
 {
-	return (_readBufferLength > 0 || [self lowlevelHasDataInReadBuffer]);
+    return (_readBufferLength > 0 || [self lowlevelHasDataInReadBuffer]);
 }
 
 - (OFStringEncoding)encoding
 {
-	return (OFStringEncoding)_encoding;
+    return (OFStringEncoding)_encoding;
 }
 
 - (void)setEncoding: (OFStringEncoding)encoding
 {
-	_encoding = encoding;
+    _encoding = encoding;
 }
 
 - (bool)allowsLossyEncoding
 {
-	return _allowsLossyEncoding;
+    return _allowsLossyEncoding;
 }
 
 - (void)setAllowsLossyEncoding: (bool)allowsLossyEncoding
 {
-	_allowsLossyEncoding = allowsLossyEncoding;
+    _allowsLossyEncoding = allowsLossyEncoding;
 }
 
 - (size_t)maxStringReadLength
 {
-	return _maxStringReadLength;
+    return _maxStringReadLength;
 }
 
 - (void)setMaxStringReadLength: (size_t)maxStringReadLength
 {
-	_maxStringReadLength = maxStringReadLength;
+    _maxStringReadLength = maxStringReadLength;
 }
 
 - (bool)canBlock
 {
-	return _canBlock;
+    return _canBlock;
 }
 
 - (void)setCanBlock: (bool)canBlock
 {
 #if defined(HAVE_FCNTL) && !defined(OF_AMIGAOS)
-	bool readImplemented = false, writeImplemented = false;
+    bool readImplemented = true;
+    @try {
+        int readFlags = fcntl(((id <OFReadyForReadingObserving>)self)
+          .fileDescriptorForReading, F_GETFL, 0);
+        if (readFlags == -1)
+            @throw [OFSetOptionFailedException exceptionWithObject: self
+                                                             errNo: errno];
 
-	@try {
-		int readFlags;
+        if (canBlock)
+            readFlags &= ~O_NONBLOCK;
+        else
+            readFlags |= O_NONBLOCK;
 
-		readFlags = fcntl(((id <OFReadyForReadingObserving>)self)
-		    .fileDescriptorForReading, F_GETFL, 0);
+        if (fcntl(((id <OFReadyForReadingObserving>)self)
+          .fileDescriptorForReading, F_SETFL, readFlags) == -1)
+            @throw [OFSetOptionFailedException exceptionWithObject: self
+                                                             errNo: errno];
+    } @catch (OFNotImplementedException *e) {
+        readImplemented = false;
+    }
 
-		readImplemented = true;
+    bool writeImplemented = true;
+    @try {
+        int writeFlags = fcntl(((id <OFReadyForWritingObserving>)self)
+          .fileDescriptorForWriting, F_GETFL, 0);
+        if (writeFlags == -1)
+            @throw [OFSetOptionFailedException exceptionWithObject: self
+                                                             errNo: errno];
 
-		if (readFlags == -1)
-			@throw [OFSetOptionFailedException
-			    exceptionWithObject: self
-					  errNo: errno];
+        if (canBlock)
+            writeFlags &= ~O_NONBLOCK;
+        else
+            writeFlags |= O_NONBLOCK;
 
-		if (canBlock)
-			readFlags &= ~O_NONBLOCK;
-		else
-			readFlags |= O_NONBLOCK;
+        if (fcntl(((id <OFReadyForWritingObserving>)self)
+          .fileDescriptorForWriting, F_SETFL, writeFlags) == -1)
+            @throw [OFSetOptionFailedException exceptionWithObject: self
+                                                             errNo: errno];
+    } @catch (OFNotImplementedException *e) {
+        writeImplemented = false;
+    }
 
-		if (fcntl(((id <OFReadyForReadingObserving>)self)
-		    .fileDescriptorForReading, F_SETFL, readFlags) == -1)
-			@throw [OFSetOptionFailedException
-			    exceptionWithObject: self
-					  errNo: errno];
-	} @catch (OFNotImplementedException *e) {
-	}
+    if (!readImplemented && !writeImplemented)
+        @throw [OFNotImplementedException exceptionWithSelector: _cmd
+                                                         object: self];
 
-	@try {
-		int writeFlags;
-
-		writeFlags = fcntl(((id <OFReadyForWritingObserving>)self)
-		    .fileDescriptorForWriting, F_GETFL, 0);
-
-		writeImplemented = true;
-
-		if (writeFlags == -1)
-			@throw [OFSetOptionFailedException
-			    exceptionWithObject: self
-					  errNo: errno];
-
-		if (canBlock)
-			writeFlags &= ~O_NONBLOCK;
-		else
-			writeFlags |= O_NONBLOCK;
-
-		if (fcntl(((id <OFReadyForWritingObserving>)self)
-		    .fileDescriptorForWriting, F_SETFL, writeFlags) == -1)
-			@throw [OFSetOptionFailedException
-			    exceptionWithObject: self
-					  errNo: errno];
-	} @catch (OFNotImplementedException *e) {
-	}
-
-	if (!readImplemented && !writeImplemented)
-		@throw [OFNotImplementedException exceptionWithSelector: _cmd
-								 object: self];
-
-	_canBlock = canBlock;
+    _canBlock = canBlock;
 #else
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 #endif
 }
 
 - (int)fileDescriptorForReading
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (int)fileDescriptorForWriting
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 #ifdef OF_HAVE_SOCKETS
 - (void)cancelAsyncRequests
 {
-	[OFRunLoop of_cancelAsyncRequestsForObject: self];
+    [OFRunLoop of_cancelAsyncRequestsForObject: self];
 }
 #endif
 
 - (void)unreadFromBuffer: (const void *)buffer length: (size_t)length
 {
-	char *readBuffer;
+    if (length > SIZE_MAX - _readBufferLength)
+        @throw [OFOutOfRangeException exception];
 
-	if (length > SIZE_MAX - _readBufferLength)
-		@throw [OFOutOfRangeException exception];
+    char *readBuffer = OFAllocMemory(_readBufferLength + length, 1);
+    OFCopyMemory(readBuffer, buffer, length);
+    OFCopyMemory(readBuffer + length, _readBuffer, _readBufferLength);
 
-	readBuffer = OFAllocMemory(_readBufferLength + length, 1);
-	OFCopyMemory(readBuffer, buffer, length);
-	OFCopyMemory(readBuffer + length, _readBuffer, _readBufferLength);
-
-	OFFreeMemory(_readBufferMemory);
-	_readBuffer = _readBufferMemory = readBuffer;
-	_readBufferLength += length;
+    OFFreeMemory(_readBufferMemory);
+    _readBuffer = _readBufferMemory = readBuffer;
+    _readBufferLength += length;
 }
 
 - (void)close
 {
-	OFFreeMemory(_readBufferMemory);
-	_readBuffer = _readBufferMemory = NULL;
-	_readBufferLength = 0;
+    OFFreeMemory(_readBufferMemory);
+    _readBuffer = _readBufferMemory = NULL;
+    _readBufferLength = 0;
 
-	OFFreeMemory(_writeBuffer);
-	_writeBuffer = NULL;
-	_writeBufferLength = 0;
-	_buffersWrites = false;
+    OFFreeMemory(_writeBuffer);
+    _writeBuffer = NULL;
+    _writeBufferLength = 0;
+    _buffersWrites = false;
 
-	_waitingForDelimiter = false;
+    _waitingForDelimiter = false;
 }
 @end

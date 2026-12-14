@@ -294,8 +294,7 @@ parseResourceRecord(OFString *name, OFDNSClass DNSClass,
         if (dataLength < 2)
             @throw [OFInvalidServerResponseException exception];
 
-        uint16_t preference =
-          ((uint16_t)buffer[i] << 8) | buffer[i + 1];
+        uint16_t preference = ((uint16_t)buffer[i] << 8) | buffer[i + 1];
 
         size_t j = i + 2;
         OFString *mailExchange = parseName(buffer, length, &j,
@@ -390,16 +389,16 @@ parseResourceRecord(OFString *name, OFDNSClass DNSClass,
           ((uint32_t)buffer[i + 13] << 16) | ((uint32_t)buffer[i + 14] << 8) |
           buffer[i + 15];
 
-        return objc_autoreleaseReturnValue([[OFLOCDNSResourceRecord alloc]
-                 initWithName: name
-                     DNSClass: DNSClass
-                         size: size
-          horizontalPrecision: horizontalPrecision
-            verticalPrecision: verticalPrecision
-                     latitude: latitude
-                    longitude: longitude
-                     altitude: altitude
-                          TTL: TTL]);
+        return objc_autoreleaseReturnValue(
+          [[OFLOCDNSResourceRecord alloc] initWithName: name
+                                              DNSClass: DNSClass
+                                                  size: size
+                                   horizontalPrecision: horizontalPrecision
+                                     verticalPrecision: verticalPrecision
+                                              latitude: latitude
+                                             longitude: longitude
+                                              altitude: altitude
+                                                   TTL: TTL]);
     } else if (recordType == OFDNSRecordTypeSRV && DNSClass == OFDNSClassIN) {
         if (dataLength < 6)
             @throw [OFInvalidServerResponseException exception];
@@ -1296,8 +1295,7 @@ containsExpiredRecord(OFDNSResponseRecords responseRecords, uint32_t age)
 
         OFEnsure(length == 2);
 
-        context->_responseLength =
-          ((uint16_t)ucBuffer[0] << 8) | ucBuffer[1];
+        context->_responseLength = ((uint16_t)ucBuffer[0] << 8) | ucBuffer[1];
 
         if (context->_responseLength > maxDNSResponseLength)
             @throw [OFOutOfRangeException exception];

@@ -43,129 +43,129 @@ OF_ASSUME_NONNULL_BEGIN
 #if defined(OF_HAVE_SOCKETS) && defined(OF_HAVE_BLOCKS)
 /**
  * @brief A block which is called when data was read asynchronously from a
- *	  stream.
+ *        stream.
  *
  * @deprecated Use @ref OFStreamReadHandler instead.
  *
  * @param length The length of the data that has been read
  * @param exception An exception which occurred while reading or `nil` on
- *		    success
+ *                  success
  * @return A bool whether the same block should be used for the next read
  */
 typedef bool (^OFStreamAsyncReadBlock)(size_t length, id _Nullable exception)
-    OF_DEPRECATED(ObjFW, 1, 2, "Use OFStreamReadHandler instead");
+  OF_DEPRECATED(ObjFW, 1, 2, "Use OFStreamReadHandler instead");
 
 /**
  * @brief A handler which is called when data was read asynchronously from a
- *	  stream.
+ *        stream.
  *
  * @param stream The stream on which data was read
  * @param buffer A buffer with the data that has been read
  * @param length The length of the data that has been read
  * @param exception An exception which occurred while reading or `nil` on
- *		    success
+ *                  success
  * @return A bool whether the same handler should be used for the next read
  */
 typedef bool (^OFStreamReadHandler)(OFStream *stream, void *buffer,
-    size_t length, id _Nullable exception);
+  size_t length, id _Nullable exception);
 
 /**
  * @brief A block which is called when a string was read asynchronously from a
- *	  stream.
+ *        stream.
  *
  * @param stream The stream on which a string was read
  * @param string The string which has been read or `nil` when the end of stream
- *		 occurred
+ *               occurred
  * @param exception An exception which occurred while reading or `nil` on
- *		    success
+ *                  success
  * @return A bool whether the same block should be used for the next read
  */
 typedef bool (^OFStreamStringReadHandler)(OFStream *stream,
-    OFString *_Nullable string, id _Nullable exception);
+  OFString *_Nullable string, id _Nullable exception);
 
 /**
  * @brief A block which is called when a line was read asynchronously from a
- *	  stream.
+ *        stream.
  *
  * @deprecated Use @ref OFStreamStringReadHandler instead.
  *
  * @param line The line which has been read or `nil` when the end of stream
- *	       occurred
+ *             occurred
  * @param exception An exception which occurred while reading or `nil` on
- *		    success
+ *                  success
  * @return A bool whether the same block should be used for the next read
  */
 typedef bool (^OFStreamAsyncReadLineBlock)(OFString *_Nullable line,
-    id _Nullable exception)
-    OF_DEPRECATED(ObjFW, 1, 2, "Use OFStreamStringReadHandler instead");
+  id _Nullable exception)
+  OF_DEPRECATED(ObjFW, 1, 2, "Use OFStreamStringReadHandler instead");
 
 /**
  * @brief A block which is called when data was written asynchronously to a
- *	  stream.
+ *        stream.
  *
  * @deprecated Use @ref OFStreamDataWrittenHandler instead.
  *
  * @param bytesWritten The number of bytes which have been written. This
- *		       matches the length of the specified data on the
- *		       asynchronous write if no exception was encountered.
+ *                     matches the length of the specified data on the
+ *                     asynchronous write if no exception was encountered.
  * @param exception An exception which occurred while writing or `nil` on
- *		    success
+ *                  success
  * @return The data to repeat the write with or nil if it should not repeat
  */
 typedef OFData *_Nullable (^OFStreamAsyncWriteDataBlock)(size_t bytesWritten,
-    id _Nullable exception)
-    OF_DEPRECATED(ObjFW, 1, 2, "Use OFStreamDataWrittenHandler instead");
+  id _Nullable exception)
+  OF_DEPRECATED(ObjFW, 1, 2, "Use OFStreamDataWrittenHandler instead");
 
 /**
  * @brief A handler which is called when data was written asynchronously to a
- *	  stream.
+ *        stream.
  *
  * @param stream The stream to which data was written
  * @param data The data which was written to the stream
  * @param bytesWritten The number of bytes which have been written. This
- *		       matches the length of the specified data on the
- *		       asynchronous write if no exception was encountered.
+ *                     matches the length of the specified data on the
+ *                     asynchronous write if no exception was encountered.
  * @param exception An exception which occurred while writing or `nil` on
- *		    success
+ *                  success
  * @return The data to repeat the write with or nil if it should not repeat
  */
 typedef OFData *_Nullable (^OFStreamDataWrittenHandler)(OFStream *stream,
-    OFData *data, size_t bytesWritten, id _Nullable exception);
+  OFData *data, size_t bytesWritten, id _Nullable exception);
 
 /**
  * @brief A block which is called when a string was written asynchronously to a
- *	  stream.
+ *        stream.
  *
  * @deprecated Use @ref OFStreamStringWrittenHandler instead.
  *
  * @param bytesWritten The number of bytes which have been written. This
- *		       matches the length of the specified data on the
- *		       asynchronous write if no exception was encountered.
+ *                     matches the length of the specified data on the
+ *                     asynchronous write if no exception was encountered.
  * @param exception An exception which occurred while writing or `nil` on
- *		    success
+ *                  success
  * @return The string to repeat the write with or nil if it should not repeat
  */
 typedef OFString *_Nullable (^OFStreamAsyncWriteStringBlock)(
-    size_t bytesWritten, id _Nullable exception)
-    OF_DEPRECATED(ObjFW, 1, 2, "Use OFStreamStringWrittenHandler instead");
+  size_t bytesWritten, id _Nullable exception)
+  OF_DEPRECATED(ObjFW, 1, 2, "Use OFStreamStringWrittenHandler instead");
 
 /**
  * @brief A handler which is called when a string was written asynchronously to
- *	  a stream.
+ *        a stream.
  *
  * @param stream The stream to which a string was written
  * @param string The string which was written to the stream
  * @param encoding The encoding in which the string was written
  * @param bytesWritten The number of bytes which have been written. This
- *		       matches the length of the specified data on the
- *		       asynchronous write if no exception was encountered.
+ *                     matches the length of the specified data on the
+ *                     asynchronous write if no exception was encountered.
  * @param exception An exception which occurred while writing or `nil` on
- *		    success
+ *                  success
  * @return The string to repeat the write with or nil if it should not repeat
  */
 typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
-    OFString *string, OFStringEncoding encoding, size_t bytesWritten,
-    id _Nullable exception);
+  OFString *string, OFStringEncoding encoding, size_t bytesWritten,
+  id _Nullable exception);
 #endif
 
 /**
@@ -177,7 +177,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
 @optional
 /**
  * @brief This method is called when data was read asynchronously from a
- *	  stream.
+ *        stream.
  *
  * @param stream The stream on which data was read
  * @param buffer A buffer with the data that has been read
@@ -187,16 +187,16 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
  */
 -      (bool)stream: (OFStream *)stream
   didReadIntoBuffer: (void *)buffer
-	     length: (size_t)length
-	  exception: (nullable id)exception;
+             length: (size_t)length
+          exception: (nullable id)exception;
 
 /**
  * @brief This method is called when a string was read asynchronously from a
- *	  stream.
+ *        stream.
  *
  * @param stream The stream on which a string was read
  * @param string The string which has been read or `nil` when the end of stream
- *	       occurred
+ *               occurred
  * @param exception An exception that occurred while reading, or nil on success
  * @return A bool whether the read should be repeated
  */
@@ -206,11 +206,11 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
 
 /**
  * @brief This method is called when a line was read asynchronously from a
- *	  stream.
+ *        stream.
  *
  * @param stream The stream on which a line was read
  * @param line The line which has been read or `nil` when the end of stream
- *	       occurred
+ *             occurred
  * @param exception An exception that occurred while reading, or nil on success
  * @return A bool whether the read should be repeated
  */
@@ -220,39 +220,39 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
 
 /**
  * @brief This method is called when data was written asynchronously to a
- *	  stream.
+ *        stream.
  *
  * @param stream The stream to which data was written
  * @param data The data which was written to the stream
  * @param bytesWritten The number of bytes which have been written. This
- *		       matches the length of the specified data on the
- *		       asynchronous write if no exception was encountered.
+ *                     matches the length of the specified data on the
+ *                     asynchronous write if no exception was encountered.
  * @param exception An exception that occurred while writing, or nil on success
  * @return The data to repeat the write with or nil if it should not repeat
  */
 - (nullable OFData *)stream: (OFStream *)stream
-	       didWriteData: (OFData *)data
-	       bytesWritten: (size_t)bytesWritten
-		  exception: (nullable id)exception;
+               didWriteData: (OFData *)data
+               bytesWritten: (size_t)bytesWritten
+                  exception: (nullable id)exception;
 
 /**
  * @brief This method is called when a string was written asynchronously to a
- *	  stream.
+ *        stream.
  *
  * @param stream The stream to which a string was written
  * @param string The string which was written to the stream
  * @param encoding The encoding in which the string was written
  * @param bytesWritten The number of bytes which have been written. This
- *		       matches the length of the specified data on the
- *		       asynchronous write if no exception was encountered.
+ *                     matches the length of the specified data on the
+ *                     asynchronous write if no exception was encountered.
  * @param exception An exception that occurred while writing, or nil on success
  * @return The string to repeat the write with or nil if it should not repeat
  */
 - (nullable OFString *)stream: (OFStream *)stream
-	       didWriteString: (OFString *)string
-		     encoding: (OFStringEncoding)encoding
-		 bytesWritten: (size_t)bytesWritten
-		    exception: (nullable id)exception;
+               didWriteString: (OFString *)string
+                     encoding: (OFStringEncoding)encoding
+                 bytesWritten: (size_t)bytesWritten
+                    exception: (nullable id)exception;
 @end
 
 /**
@@ -261,36 +261,36 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
  * @brief A base class for different types of streams.
  *
  * @warning Even though the OFCopying protocol is implemented, it does *not*
- *	    return an independent copy of the stream, but instead retains it.
- *	    This is so that the stream can be used as a key for a dictionary,
- *	    so context can be associated with a stream. Using a stream in more
- *	    than one thread at the same time is not thread-safe, even if copy
- *	    was called to create one "instance" for every thread!
+ *          return an independent copy of the stream, but instead retains it.
+ *          This is so that the stream can be used as a key for a dictionary,
+ *          so context can be associated with a stream. Using a stream in more
+ *          than one thread at the same time is not thread-safe, even if copy
+ *          was called to create one "instance" for every thread!
  *
  * @note If you want to subclass this, override
- *	 @ref lowlevelReadIntoBuffer:length:, @ref lowlevelWriteBuffer:length:
- *	 and @ref lowlevelIsAtEndOfStream, but nothing else, as those are the
- *	 methods that do the actual work. OFStream uses those for all other
- *	 methods and does all the caching and other stuff for you. If you
- *	 override these methods without the `lowlevel` prefix, you *will* break
- *	 caching and get broken results!
+ *       @ref lowlevelReadIntoBuffer:length:, @ref lowlevelWriteBuffer:length:
+ *       and @ref lowlevelIsAtEndOfStream, but nothing else, as those are the
+ *       methods that do the actual work. OFStream uses those for all other
+ *       methods and does all the caching and other stuff for you. If you
+ *       override these methods without the `lowlevel` prefix, you *will* break
+ *       caching and get broken results!
  */
 @interface OFStream: OFObject <OFCopying>
 {
-	bool _canBlock;
-	id _Nullable _delegate;
+    bool _canBlock;
+    id _Nullable _delegate;
 #ifndef OF_SEEKABLE_STREAM_M
 @private
 #endif
-	char *_Nullable _readBuffer, *_Nullable _readBufferMemory;
-	char *_Nullable _writeBuffer;
-	size_t _readBufferLength, _writeBufferLength;
-	bool _buffersWrites, _waitingForDelimiter;
+    char *_Nullable _readBuffer, *_Nullable _readBufferMemory;
+    char *_Nullable _writeBuffer;
+    size_t _readBufferLength, _writeBufferLength;
+    bool _buffersWrites, _waitingForDelimiter;
 @private
-	uintptr_t _encoding;
-	uintptr_t _allowsLossyEncoding;
-	uintptr_t _maxStringReadLength;
-	OF_RESERVE_IVARS(OFStream, 1)
+    uintptr_t _encoding;
+    uintptr_t _allowsLossyEncoding;
+    uintptr_t _maxStringReadLength;
+    OF_RESERVE_IVARS(OFStream, 1)
 }
 
 /**
@@ -322,7 +322,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
 
 /**
  * @brief The encoding to use for reading / writing strings to / from the
- *	  stream if none has been specified.
+ *        stream if none has been specified.
  *
  * Defaults to UTF-8.
  */
@@ -340,7 +340,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
 
 /**
  * @brief The maximum length of a string when using string-based read methods,
- *	  e.g. @ref readLine.
+ *        e.g. @ref readLine.
  *
  * The default is 0.
  *
@@ -351,8 +351,8 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
  * parameter.
  *
  * @note This should be set to a value other than 0 to prevent an attacker from
- *	 exhausting memory by never sending what would cause the method to
- *	 return.
+ *       exhausting memory by never sending what would cause the method to
+ *       return.
  */
 @property (nonatomic) size_t maxStringReadLength;
 
@@ -371,10 +371,10 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
  * @brief The delegate for asynchronous operations on the stream.
  *
  * @note The delegate is retained for as long as asynchronous operations are
- *	 still ongoing.
+ *       still ongoing.
  */
 @property OF_NULLABLE_PROPERTY (assign, nonatomic)
-    id <OFStreamDelegate> delegate;
+  id <OFStreamDelegate> delegate;
 
 /**
  * @brief Reads *at most* `length` bytes from the stream into a buffer.
@@ -389,7 +389,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
  *
  * @param buffer The buffer into which the data is read
  * @param length The length of the data that should be read at most.
- *		 The buffer *must* be *at least* this big!
+ *               The buffer *must* be *at least* this big!
  * @return The number of bytes read
  * @throw OFReadFailedException Reading failed
  * @throw OFNotOpenException The stream is not open
@@ -398,21 +398,21 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
 
 /**
  * @brief Reads exactly the specified `length` bytes from the stream into a
- *	  buffer.
+ *        buffer.
  *
  * Unlike @ref readIntoBuffer:length:, this method does not return when less
  * than the specified length has been read - instead, it waits until it got
  * exactly the specified length.
  *
  * @warning Only call this when you know that specified amount of data is
- *	    available! Otherwise you will get an exception!
+ *          available! Otherwise you will get an exception!
  *
  * @param buffer The buffer into which the data is read
  * @param length The length of the data that should be read.
- *		 The buffer *must* be *at least* this big!
+ *               The buffer *must* be *at least* this big!
  * @throw OFReadFailedException Reading failed
  * @throw OFTruncatedDataException The end of the stream was reached before
- *				   reading the specified amount
+ *                                 reading the specified amount
  * @throw OFNotOpenException The stream is not open
  */
  - (void)readIntoBuffer: (void *)buffer exactLength: (size_t)length;
@@ -420,7 +420,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
 #ifdef OF_HAVE_SOCKETS
 /**
  * @brief Asynchronously reads *at most* `length` bytes from the stream into a
- *	  buffer.
+ *        buffer.
  *
  * On network streams, this might read less than the specified number of bytes.
  * If you want to read exactly the specified number of bytes, use
@@ -431,18 +431,18 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
  * has a result of 0 bytes.
  *
  * @note The stream must conform to @ref OFReadyForReadingObserving in order
- *	 for this to work!
+ *       for this to work!
  *
  * @param buffer The buffer into which the data is read.
- *		 The buffer must not be freed before the async read completed!
+ *               The buffer must not be freed before the async read completed!
  * @param length The length of the data that should be read at most.
- *		 The buffer *must* be *at least* this big!
+ *               The buffer *must* be *at least* this big!
  */
 - (void)asyncReadIntoBuffer: (void *)buffer length: (size_t)length;
 
 /**
  * @brief Asynchronously reads *at most* `length` bytes from the stream into a
- *	  buffer.
+ *        buffer.
  *
  * On network streams, this might read less than the specified number of bytes.
  * If you want to read exactly the specified number of bytes, use
@@ -453,21 +453,21 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
  * has a result of 0 bytes.
  *
  * @note The stream must conform to @ref OFReadyForReadingObserving in order
- *	 for this to work!
+ *       for this to work!
  *
  * @param buffer The buffer into which the data is read.
- *		 The buffer must not be freed before the async read completed!
+ *               The buffer must not be freed before the async read completed!
  * @param length The length of the data that should be read at most.
- *		 The buffer *must* be *at least* this big!
+ *               The buffer *must* be *at least* this big!
  * @param runLoopMode The run loop mode in which to perform the async read
  */
 - (void)asyncReadIntoBuffer: (void *)buffer
-		     length: (size_t)length
-		runLoopMode: (OFRunLoopMode)runLoopMode;
+                     length: (size_t)length
+                runLoopMode: (OFRunLoopMode)runLoopMode;
 
 /**
  * @brief Asynchronously reads exactly the specified `length` bytes from the
- *	  stream into a buffer.
+ *        stream into a buffer.
  *
  * Unlike @ref asyncReadIntoBuffer:length:, this method does not call the
  * method when less than the specified length has been read - instead, it waits
@@ -475,17 +475,17 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
  * exception occurred.
  *
  * @note The stream must conform to @ref OFReadyForReadingObserving in order
- *	 for this to work!
+ *       for this to work!
  *
  * @param buffer The buffer into which the data is read
  * @param length The length of the data that should be read.
- *		 The buffer *must* be *at least* this big!
+ *               The buffer *must* be *at least* this big!
  */
 - (void)asyncReadIntoBuffer: (void *)buffer exactLength: (size_t)length;
 
 /**
  * @brief Asynchronously reads exactly the specified `length` bytes from the
- *	  stream into a buffer.
+ *        stream into a buffer.
  *
  * Unlike @ref asyncReadIntoBuffer:length:, this method does not call the
  * method when less than the specified length has been read - instead, it waits
@@ -493,21 +493,21 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
  * exception occurred.
  *
  * @note The stream must conform to @ref OFReadyForReadingObserving in order
- *	 for this to work!
+ *       for this to work!
  *
  * @param buffer The buffer into which the data is read
  * @param length The length of the data that should be read.
- *		 The buffer *must* be *at least* this big!
+ *               The buffer *must* be *at least* this big!
  * @param runLoopMode The run loop mode in which to perform the async read
  */
 - (void)asyncReadIntoBuffer: (void *)buffer
-		exactLength: (size_t)length
-		runLoopMode: (OFRunLoopMode)runLoopMode;
+                exactLength: (size_t)length
+                runLoopMode: (OFRunLoopMode)runLoopMode;
 
 # ifdef OF_HAVE_BLOCKS
 /**
  * @brief Asynchronously reads *at most* `length` bytes from the stream into a
- *	  buffer.
+ *        buffer.
  *
  * @deprecated Use @ref asyncReadIntoBuffer:length:handler: instead.
  *
@@ -520,27 +520,27 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
  * processing that has a result of 0 bytes.
  *
  * @note The stream must conform to @ref OFReadyForReadingObserving in order
- *	 for this to work!
+ *       for this to work!
  *
  * @param buffer The buffer into which the data is read.
- *		 The buffer must not be freed before the async read completed!
+ *               The buffer must not be freed before the async read completed!
  * @param length The length of the data that should be read at most.
- *		 The buffer *must* be *at least* this big!
+ *               The buffer *must* be *at least* this big!
  * @param block The block to call when the data has been received.
- *		If the block returns true, it will be called again with the same
- *		buffer and maximum length when more data has been received. If
- *		you want the next block in the queue to handle the data
- *		received next, you need to return false from the block.
+ *              If the block returns true, it will be called again with the same
+ *              buffer and maximum length when more data has been received. If
+ *              you want the next block in the queue to handle the data
+ *              received next, you need to return false from the block.
  */
 - (void)asyncReadIntoBuffer: (void *)buffer
-		     length: (size_t)length
-		      block: (OFStreamAsyncReadBlock)block
-    OF_DEPRECATED(ObjFW, 1, 2,
-	"Use -[asyncReadIntoBuffer:length:handler:] instead");
+                     length: (size_t)length
+                      block: (OFStreamAsyncReadBlock)block
+  OF_DEPRECATED(ObjFW, 1, 2,
+    "Use -[asyncReadIntoBuffer:length:handler:] instead");
 
 /**
  * @brief Asynchronously reads *at most* `length` bytes from the stream into a
- *	  buffer.
+ *        buffer.
  *
  * On network streams, this might read less than the specified number of bytes.
  * If you want to read exactly the specified number of bytes, use
@@ -551,26 +551,26 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
  * processing that has a result of 0 bytes.
  *
  * @note The stream must conform to @ref OFReadyForReadingObserving in order
- *	 for this to work!
+ *       for this to work!
  *
  * @param buffer The buffer into which the data is read.
- *		 The buffer must not be freed before the async read completed!
+ *               The buffer must not be freed before the async read completed!
  * @param length The length of the data that should be read at most.
- *		 The buffer *must* be *at least* this big!
+ *               The buffer *must* be *at least* this big!
  * @param handler The handler to call when the data has been received.
- *		  If the handler returns true, it will be called again with the
- *		  same buffer and maximum length when more data has been
- *		  received. If you want the next handler in the queue to handle
- *		  the data received next, you need to return false from the
- *		  handler.
+ *                If the handler returns true, it will be called again with the
+ *                same buffer and maximum length when more data has been
+ *                received. If you want the next handler in the queue to handle
+ *                the data received next, you need to return false from the
+ *                handler.
  */
 - (void)asyncReadIntoBuffer: (void *)buffer
-		     length: (size_t)length
-		    handler: (OFStreamReadHandler)handler;
+                     length: (size_t)length
+                    handler: (OFStreamReadHandler)handler;
 
 /**
  * @brief Asynchronously reads *at most* `length` bytes from the stream into a
- *	  buffer.
+ *        buffer.
  *
  * @deprecated Use @ref asyncReadIntoBuffer:length:runLoopMode:handler: instead.
  *
@@ -583,29 +583,29 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
  * processing that has a result of 0 bytes.
  *
  * @note The stream must conform to @ref OFReadyForReadingObserving in order
- *	 for this to work!
+ *       for this to work!
  *
  * @param buffer The buffer into which the data is read.
- *		 The buffer must not be freed before the async read completed!
+ *               The buffer must not be freed before the async read completed!
  * @param length The length of the data that should be read at most.
- *		 The buffer *must* be *at least* this big!
+ *               The buffer *must* be *at least* this big!
  * @param runLoopMode The run loop mode in which to perform the async read
  * @param block The block to call when the data has been received.
- *		If the block returns true, it will be called again with the same
- *		buffer and maximum length when more data has been received. If
- *		you want the next block in the queue to handle the data
- *		received next, you need to return false from the block.
+ *              If the block returns true, it will be called again with the same
+ *              buffer and maximum length when more data has been received. If
+ *              you want the next block in the queue to handle the data
+ *              received next, you need to return false from the block.
  */
 - (void)asyncReadIntoBuffer: (void *)buffer
-		     length: (size_t)length
-		runLoopMode: (OFRunLoopMode)runLoopMode
-		      block: (OFStreamAsyncReadBlock)block
-    OF_DEPRECATED(ObjFW, 1, 2,
-	"Use -[asyncReadIntoBuffer:length:runLoopMode:handler:] instead");
+                     length: (size_t)length
+                runLoopMode: (OFRunLoopMode)runLoopMode
+                      block: (OFStreamAsyncReadBlock)block
+  OF_DEPRECATED(ObjFW, 1, 2,
+    "Use -[asyncReadIntoBuffer:length:runLoopMode:handler:] instead");
 
 /**
  * @brief Asynchronously reads *at most* `length` bytes from the stream into a
- *	  buffer.
+ *        buffer.
  *
  * On network streams, this might read less than the specified number of bytes.
  * If you want to read exactly the specified number of bytes, use
@@ -616,28 +616,28 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
  * processing that has a result of 0 bytes.
  *
  * @note The stream must conform to @ref OFReadyForReadingObserving in order
- *	 for this to work!
+ *       for this to work!
  *
  * @param buffer The buffer into which the data is read.
- *		 The buffer must not be freed before the async read completed!
+ *               The buffer must not be freed before the async read completed!
  * @param length The length of the data that should be read at most.
- *		 The buffer *must* be *at least* this big!
+ *               The buffer *must* be *at least* this big!
  * @param runLoopMode The run loop mode in which to perform the async read
  * @param handler The handler to call when the data has been received.
- *		  If the handler returns true, it will be called again with the
- *		  same buffer and maximum length when more data has been
- *		  received. If you want the next handler in the queue to handle
- *		  the data received next, you need to return false from the
- *		  handler.
+ *                If the handler returns true, it will be called again with the
+ *                same buffer and maximum length when more data has been
+ *                received. If you want the next handler in the queue to handle
+ *                the data received next, you need to return false from the
+ *                handler.
  */
 - (void)asyncReadIntoBuffer: (void *)buffer
-		     length: (size_t)length
-		runLoopMode: (OFRunLoopMode)runLoopMode
-		    handler: (OFStreamReadHandler)handler;
+                     length: (size_t)length
+                runLoopMode: (OFRunLoopMode)runLoopMode
+                    handler: (OFStreamReadHandler)handler;
 
 /**
  * @brief Asynchronously reads exactly the specified `length` bytes from the
- *	  stream into a buffer.
+ *        stream into a buffer.
  *
  * @deprecated Use @ref asyncReadIntoBuffer:exactLength:handler: instead.
  *
@@ -647,26 +647,26 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
  * exception occurred.
  *
  * @note The stream must conform to @ref OFReadyForReadingObserving in order
- *	 for this to work!
+ *       for this to work!
  *
  * @param buffer The buffer into which the data is read
  * @param length The length of the data that should be read.
- *		 The buffer *must* be *at least* this big!
+ *               The buffer *must* be *at least* this big!
  * @param block The block to call when the data has been received.
- *		If the block returns true, it will be called again with the same
- *		buffer and exact length when more data has been received. If
- *		you want the next block in the queue to handle the data
- *		received next, you need to return false from the block.
+ *              If the block returns true, it will be called again with the same
+ *              buffer and exact length when more data has been received. If
+ *              you want the next block in the queue to handle the data
+ *              received next, you need to return false from the block.
  */
 - (void)asyncReadIntoBuffer: (void *)buffer
-		exactLength: (size_t)length
-		      block: (OFStreamAsyncReadBlock)block
-    OF_DEPRECATED(ObjFW, 1, 2,
-	"Use -[asyncReadIntoBuffer:exactLength:handler:] instead");
+                exactLength: (size_t)length
+                      block: (OFStreamAsyncReadBlock)block
+  OF_DEPRECATED(ObjFW, 1, 2,
+    "Use -[asyncReadIntoBuffer:exactLength:handler:] instead");
 
 /**
  * @brief Asynchronously reads exactly the specified `length` bytes from the
- *	  stream into a buffer.
+ *        stream into a buffer.
  *
  * Unlike @ref asyncReadIntoBuffer:length:handler:, this method does not invoke
  * the handler when less than the specified length has been read - instead, it
@@ -674,28 +674,28 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
  * exception occurred.
  *
  * @note The stream must conform to @ref OFReadyForReadingObserving in order
- *	 for this to work!
+ *       for this to work!
  *
  * @param buffer The buffer into which the data is read
  * @param length The length of the data that should be read.
- *		 The buffer *must* be *at least* this big!
+ *               The buffer *must* be *at least* this big!
  * @param handler The handler to call when the data has been received.
- *		  If the handler returns true, it will be called again with the
- *		  same buffer and exact length when more data has been
- *		  received. If you want the next handler in the queue to handle
- *		  the data received next, you need to return false from the
- *		  handler.
+ *                If the handler returns true, it will be called again with the
+ *                same buffer and exact length when more data has been
+ *                received. If you want the next handler in the queue to handle
+ *                the data received next, you need to return false from the
+ *                handler.
  */
 - (void)asyncReadIntoBuffer: (void *)buffer
-		exactLength: (size_t)length
-		    handler: (OFStreamReadHandler)handler;
+                exactLength: (size_t)length
+                    handler: (OFStreamReadHandler)handler;
 
 /**
  * @brief Asynchronously reads exactly the specified `length` bytes from the
- *	  stream into a buffer.
+ *        stream into a buffer.
  *
  * @deprecated Use @ref asyncReadIntoBuffer:exactLength:runLoopMode:handler:
- *	       instead.
+ *             instead.
  *
  * Unlike @ref asyncReadIntoBuffer:length:block:, this method does not invoke
  * the block when less than the specified length has been read - instead, it
@@ -703,28 +703,28 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
  * exception occurred.
  *
  * @note The stream must conform to @ref OFReadyForReadingObserving in order
- *	 for this to work!
+ *       for this to work!
  *
  * @param buffer The buffer into which the data is read
  * @param length The length of the data that should be read.
- *		 The buffer *must* be *at least* this big!
+ *               The buffer *must* be *at least* this big!
  * @param runLoopMode The run loop mode in which to perform the async read
  * @param block The block to call when the data has been received.
- *		If the block returns true, it will be called again with the same
- *		buffer and exact length when more data has been received. If
- *		you want the next block in the queue to handle the data
- *		received next, you need to return false from the block.
+ *              If the block returns true, it will be called again with the same
+ *              buffer and exact length when more data has been received. If
+ *              you want the next block in the queue to handle the data
+ *              received next, you need to return false from the block.
  */
 - (void)asyncReadIntoBuffer: (void *)buffer
-		exactLength: (size_t)length
-		runLoopMode: (OFRunLoopMode)runLoopMode
-		      block: (OFStreamAsyncReadBlock)block
-    OF_DEPRECATED(ObjFW, 1, 2,
-	"Use -[asyncReadIntoBuffer:exactLength:runLoopMode:handler:] instead");
+                exactLength: (size_t)length
+                runLoopMode: (OFRunLoopMode)runLoopMode
+                      block: (OFStreamAsyncReadBlock)block
+  OF_DEPRECATED(ObjFW, 1, 2,
+    "Use -[asyncReadIntoBuffer:exactLength:runLoopMode:handler:] instead");
 
 /**
  * @brief Asynchronously reads exactly the specified `length` bytes from the
- *	  stream into a buffer.
+ *        stream into a buffer.
  *
  * Unlike @ref asyncReadIntoBuffer:length:handler:, this method does not invoke
  * the handler when less than the specified length has been read - instead, it
@@ -732,209 +732,209 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
  * exception occurred.
  *
  * @note The stream must conform to @ref OFReadyForReadingObserving in order
- *	 for this to work!
+ *       for this to work!
  *
  * @param buffer The buffer into which the data is read
  * @param length The length of the data that should be read.
- *		 The buffer *must* be *at least* this big!
+ *               The buffer *must* be *at least* this big!
  * @param runLoopMode The run loop mode in which to perform the async read
  * @param handler The handler to call when the data has been received.
- *		  If the handler returns true, it will be called again with the
- *		  same buffer and exact length when more data has been
- *		  received. If you want the next handler in the queue to handle
- *		  the data received next, you need to return false from the
- *		  handler.
+ *                If the handler returns true, it will be called again with the
+ *                same buffer and exact length when more data has been
+ *                received. If you want the next handler in the queue to handle
+ *                the data received next, you need to return false from the
+ *                handler.
  */
 - (void)asyncReadIntoBuffer: (void *)buffer
-		exactLength: (size_t)length
-		runLoopMode: (OFRunLoopMode)runLoopMode
-		    handler: (OFStreamReadHandler)handler;
+                exactLength: (size_t)length
+                runLoopMode: (OFRunLoopMode)runLoopMode
+                    handler: (OFStreamReadHandler)handler;
 # endif
 #endif
 
 /**
- * @brief Reads a uint8_t from the stream.
+ * @brief Reads a `uint8_t` from the stream.
  *
  * @warning Only call this when you know that enough data is available!
- *	    Otherwise you will get an exception!
+ *          Otherwise you will get an exception!
  *
- * @return A uint8_t from the stream
+ * @return A `uint8_t` from the stream
  * @throw OFReadFailedException Reading failed
  * @throw OFTruncatedDataException The end of the stream was reached before
- *				   reading enough bytes
+ *                                 reading enough bytes
  * @throw OFNotOpenException The stream is not open
  */
 - (uint8_t)readInt8;
 
 /**
- * @brief Reads a uint16_t from the stream which is encoded in big endian.
+ * @brief Reads a `uint16_t` from the stream which is encoded in big endian.
  *
  * @warning Only call this when you know that enough data is available!
- *	    Otherwise you will get an exception!
+ *          Otherwise you will get an exception!
  *
- * @return A uint16_t from the stream in big endian
+ * @return A `uint16_t` from the stream in big endian
  * @throw OFReadFailedException Reading failed
  * @throw OFTruncatedDataException The end of the stream was reached before
- *				   reading enough bytes
+ *                                 reading enough bytes
  * @throw OFNotOpenException The stream is not open
  */
 - (uint16_t)readBigEndianInt16;
 
 /**
- * @brief Reads a uint32_t from the stream which is encoded in big endian.
+ * @brief Reads a `uint32_t` from the stream which is encoded in big endian.
  *
  * @warning Only call this when you know that enough data is available!
- *	    Otherwise you will get an exception!
+ *          Otherwise you will get an exception!
  *
- * @return A uint32_t from the stream in big endian
+ * @return A `uint32_t` from the stream in big endian
  * @throw OFReadFailedException Reading failed
  * @throw OFTruncatedDataException The end of the stream was reached before
- *				   reading enough bytes
+ *                                 reading enough bytes
  * @throw OFNotOpenException The stream is not open
  */
 - (uint32_t)readBigEndianInt32;
 
 /**
- * @brief Reads a uint64_t from the stream which is encoded in big endian.
+ * @brief Reads a `uint64_t` from the stream which is encoded in big endian.
  *
  * @warning Only call this when you know that enough data is available!
- *	    Otherwise you will get an exception!
+ *          Otherwise you will get an exception!
  *
- * @return A uint64_t from the stream in big endian
+ * @return A `uint64_t` from the stream in big endian
  * @throw OFReadFailedException Reading failed
  * @throw OFTruncatedDataException The end of the stream was reached before
- *				   reading enough bytes
+ *                                 reading enough bytes
  * @throw OFNotOpenException The stream is not open
  */
 - (uint64_t)readBigEndianInt64;
 
 /**
- * @brief Reads a float from the stream which is encoded in big endian.
+ * @brief Reads a `float` from the stream which is encoded in big endian.
  *
  * @warning Only call this when you know that enough data is available!
- *	    Otherwise you will get an exception!
+ *          Otherwise you will get an exception!
  *
- * @return A float from the stream in big endian
+ * @return A `float` from the stream in big endian
  * @throw OFReadFailedException Reading failed
  * @throw OFTruncatedDataException The end of the stream was reached before
- *				   reading enough bytes
+ *                                 reading enough bytes
  * @throw OFNotOpenException The stream is not open
  */
 - (float)readBigEndianFloat;
 
 /**
- * @brief Reads a double from the stream which is encoded in big endian.
+ * @brief Reads a `double` from the stream which is encoded in big endian.
  *
  * @warning Only call this when you know that enough data is available!
- *	    Otherwise you will get an exception!
+ *          Otherwise you will get an exception!
  *
- * @return A double from the stream in big endian
+ * @return A `double` from the stream in big endian
  * @throw OFReadFailedException Reading failed
  * @throw OFTruncatedDataException The end of the stream was reached before
- *				   reading enough bytes
+ *                                 reading enough bytes
  * @throw OFNotOpenException The stream is not open
  */
 - (double)readBigEndianDouble;
 
 /**
- * @brief Reads a uint16_t from the stream which is encoded in little endian.
+ * @brief Reads a `uint16_t` from the stream which is encoded in little endian.
  *
  * @warning Only call this when you know that enough data is available!
- *	    Otherwise you will get an exception!
+ *          Otherwise you will get an exception!
  *
- * @return A uint16_t from the stream in little endian
+ * @return A `uint16_t` from the stream in little endian
  * @throw OFReadFailedException Reading failed
  * @throw OFTruncatedDataException The end of the stream was reached before
- *				   reading enough bytes
+ *                                 reading enough bytes
  * @throw OFNotOpenException The stream is not open
  */
 - (uint16_t)readLittleEndianInt16;
 
 /**
- * @brief Reads a uint32_t from the stream which is encoded in little endian.
+ * @brief Reads a `uint32_t` from the stream which is encoded in little endian.
  *
  * @warning Only call this when you know that enough data is available!
- *	    Otherwise you will get an exception!
+ *          Otherwise you will get an exception!
  *
- * @return A uint32_t from the stream in little endian
+ * @return A `uint32_t` from the stream in little endian
  * @throw OFReadFailedException Reading failed
  * @throw OFTruncatedDataException The end of the stream was reached before
- *				   reading enough bytes
+ *                                 reading enough bytes
  * @throw OFNotOpenException The stream is not open
  */
 - (uint32_t)readLittleEndianInt32;
 
 /**
- * @brief Reads a uint64_t from the stream which is encoded in little endian.
+ * @brief Reads a `uint64_t` from the stream which is encoded in little endian.
  *
  * @warning Only call this when you know that enough data is available!
- *	    Otherwise you will get an exception!
+ *          Otherwise you will get an exception!
  *
- * @return A uint64_t from the stream in little endian
+ * @return A `uint64_t` from the stream in little endian
  * @throw OFReadFailedException Reading failed
  * @throw OFTruncatedDataException The end of the stream was reached before
- *				   reading enough bytes
+ *                                 reading enough bytes
  * @throw OFNotOpenException The stream is not open
  */
 - (uint64_t)readLittleEndianInt64;
 
 /**
- * @brief Reads a float from the stream which is encoded in little endian.
+ * @brief Reads a `float` from the stream which is encoded in little endian.
  *
  * @warning Only call this when you know that enough data is available!
- *	    Otherwise you will get an exception!
+ *          Otherwise you will get an exception!
  *
- * @return A float from the stream in little endian
+ * @return A `float` from the stream in little endian
  * @throw OFReadFailedException Reading failed
  * @throw OFTruncatedDataException The end of the stream was reached before
- *				   reading enough bytes
+ *                                 reading enough bytes
  * @throw OFNotOpenException The stream is not open
  */
 - (float)readLittleEndianFloat;
 
 /**
- * @brief Reads a double from the stream which is encoded in little endian.
+ * @brief Reads a `double` from the stream which is encoded in little endian.
  *
  * @warning Only call this when you know that enough data is available!
- *	    Otherwise you will get an exception!
+ *          Otherwise you will get an exception!
  *
- * @return A double from the stream in little endian
+ * @return A `double` from the stream in little endian
  * @throw OFReadFailedException Reading failed
  * @throw OFTruncatedDataException The end of the stream was reached before
- *				   reading enough bytes
+ *                                 reading enough bytes
  * @throw OFNotOpenException The stream is not open
  */
 - (double)readLittleEndianDouble;
 
 /**
  * @brief Reads the specified number of items with an item size of 1 from the
- *	  stream and returns them as OFData.
+ *        stream and returns them as OFData.
  *
  * @warning Only call this when you know that enough data is available!
- *	    Otherwise you will get an exception!
+ *          Otherwise you will get an exception!
  *
  * @param count The number of items to read
  * @return OFData with count items.
  * @throw OFReadFailedException Reading failed
  * @throw OFTruncatedDataException The end of the stream was reached before
- *				   reading enough bytes
+ *                                 reading enough bytes
  * @throw OFNotOpenException The stream is not open
  */
 - (OFData *)readDataWithCount: (size_t)count;
 
 /**
  * @brief Reads the specified number of items with the specified item size from
- *	  the stream and returns them as OFData.
+ *        the stream and returns them as OFData.
  *
  * @warning Only call this when you know that enough data is available!
- *	    Otherwise you will get an exception!
+ *          Otherwise you will get an exception!
  *
  * @param itemSize The size of each item
  * @param count The number of items to read
  * @return OFData with count items.
  * @throw OFReadFailedException Reading failed
  * @throw OFTruncatedDataException The end of the stream was reached before
- *				   reading enough bytes
+ *                                 reading enough bytes
  * @throw OFNotOpenException The stream is not open
  */
 - (OFData *)readDataWithItemSize: (size_t)itemSize count: (size_t)count;
@@ -943,7 +943,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
  * @brief Returns OFData with all the remaining data of the stream.
  *
  * @return OFData with an item size of 1 with all the data of the stream until
- *	   the end of the stream is reached.
+ *         the end of the stream is reached.
  * @throw OFReadFailedException Reading failed
  * @throw OFNotOpenException The stream is not open
  */
@@ -951,25 +951,25 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
 
 /**
  * @brief Reads a string until a `\0` appears in the stream or the end of the
- *	  stream is reached.
+ *        stream is reached.
  *
  * @return The string read or `nil` if the end of the stream has been reached
  * @throw OFReadFailedException Reading failed
  * @throw OFInvalidEncodingException The string read from the stream has
- *				     invalid encoding
+ *                                   invalid encoding
  * @throw OFNotOpenException The stream is not open
  */
 - (nullable OFString *)readString;
 
 /**
  * @brief Reads a string with the specified encoding until a `\0` appears in
- *	  the stream or the end of the stream is reached.
+ *        the stream or the end of the stream is reached.
  *
  * @return The string read or `nil` if the end of the stream has been reached
  * @param encoding The encoding of the string to read from the stream
  * @throw OFReadFailedException Reading failed
  * @throw OFInvalidEncodingException The string read from the stream has
- *				     invalid encoding
+ *                                   invalid encoding
  * @throw OFNotOpenException The stream is not open
  */
 - (nullable OFString *)readStringWithEncoding: (OFStringEncoding)encoding;
@@ -983,15 +983,15 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
  * bytes is still being read and only the string gets truncated.
  *
  * @warning Only call this when you know that enough data is available!
- *	    Otherwise you will get an exception!
+ *          Otherwise you will get an exception!
  *
  * @param length The length (in bytes) of the string to read from the stream
  * @return A string with the specified length
  * @throw OFReadFailedException Reading failed
  * @throw OFInvalidEncodingException The string read from the stream has
- *				     invalid encoding
+ *                                   invalid encoding
  * @throw OFTruncatedDataException The end of the stream was reached before
- *				   reading enough bytes
+ *                                 reading enough bytes
  * @throw OFNotOpenException The stream is not open
  */
 - (OFString *)readStringWithLength: (size_t)length;
@@ -1005,43 +1005,43 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
  * bytes is still being read and only the string gets truncated.
  *
  * @warning Only call this when you know that enough data is available!
- *	    Otherwise you will get an exception!
+ *          Otherwise you will get an exception!
  *
  * @param encoding The encoding of the string to read from the stream
  * @param length The length (in bytes) of the string to read from the stream
  * @return A string with the specified length
  * @throw OFReadFailedException Reading failed
  * @throw OFInvalidEncodingException The string read from the stream has
- *				     invalid encoding
+ *                                   invalid encoding
  * @throw OFTruncatedDataException The end of the stream was reached before
- *				   reading enough bytes
+ *                                 reading enough bytes
  * @throw OFNotOpenException The stream is not open
  */
 - (OFString *)readStringWithLength: (size_t)length
-			  encoding: (OFStringEncoding)encoding;
+                          encoding: (OFStringEncoding)encoding;
 
 /**
  * @brief Reads until a newline, `\0` or end of stream occurs.
  *
  * @return The line that was read, autoreleased, or `nil` if the end of the
- *	   stream has been reached.
+ *         stream has been reached.
  * @throw OFReadFailedException Reading failed
  * @throw OFInvalidEncodingException The string read from the stream has
- *				     invalid encoding
+ *                                   invalid encoding
  * @throw OFNotOpenException The stream is not open
  */
 - (nullable OFString *)readLine;
 
 /**
  * @brief Reads with the specified encoding until a newline, `\0` or end of
- *	  stream occurs.
+ *        stream occurs.
  *
  * @param encoding The encoding used by the stream
  * @return The line that was read, autoreleased, or `nil` if the end of the
- *	   stream has been reached.
+ *         stream has been reached.
  * @throw OFReadFailedException Reading failed
  * @throw OFInvalidEncodingException The string read from the stream has
- *				     invalid encoding
+ *                                   invalid encoding
  * @throw OFNotOpenException The stream is not open
  */
 - (nullable OFString *)readLineWithEncoding: (OFStringEncoding)encoding;
@@ -1049,19 +1049,19 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
 #ifdef OF_HAVE_SOCKETS
 /**
  * @brief Asynchronously reads until a `\0`, end of stream or an exception
- *	  occurs.
+ *        occurs.
  *
  * @note The stream must conform to @ref OFReadyForReadingObserving in order
- *	 for this to work!
+ *       for this to work!
  */
 - (void)asyncReadString;
 
 /**
  * @brief Asynchronously reads with the specified encoding until a `\0`, end of
- *	  stream or an exception occurs.
+ *        stream or an exception occurs.
  *
  * @note The stream must conform to @ref OFReadyForReadingObserving in order
- *	 for this to work!
+ *       for this to work!
  *
  * @param encoding The encoding used by the stream
  */
@@ -1069,32 +1069,32 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
 
 /**
  * @brief Asynchronously reads with the specified encoding until a `\0`, end of
- *	  stream or an exception occurs.
+ *        stream or an exception occurs.
  *
  * @note The stream must conform to @ref OFReadyForReadingObserving in order
- *	 for this to work!
+ *       for this to work!
  *
  * @param encoding The encoding used by the stream
  * @param runLoopMode The run loop mode in which to perform the async read
  */
 - (void)asyncReadStringWithEncoding: (OFStringEncoding)encoding
-			runLoopMode: (OFRunLoopMode)runLoopMode;
+                        runLoopMode: (OFRunLoopMode)runLoopMode;
 
 /**
  * @brief Asynchronously reads until a newline, `\0`, end of stream or an
- *	  exception occurs.
+ *        exception occurs.
  *
  * @note The stream must conform to @ref OFReadyForReadingObserving in order
- *	 for this to work!
+ *       for this to work!
  */
 - (void)asyncReadLine;
 
 /**
  * @brief Asynchronously reads with the specified encoding until a newline,
- *	  `\0`, end of stream or an exception occurs.
+ *        `\0`, end of stream or an exception occurs.
  *
  * @note The stream must conform to @ref OFReadyForReadingObserving in order
- *	 for this to work!
+ *       for this to work!
  *
  * @param encoding The encoding used by the stream
  */
@@ -1102,305 +1102,305 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
 
 /**
  * @brief Asynchronously reads with the specified encoding until a newline,
- *	  `\0`, end of stream or an exception occurs.
+ *        `\0`, end of stream or an exception occurs.
  *
  * @note The stream must conform to @ref OFReadyForReadingObserving in order
- *	 for this to work!
+ *       for this to work!
  *
  * @param encoding The encoding used by the stream
  * @param runLoopMode The run loop mode in which to perform the async read
  */
 - (void)asyncReadLineWithEncoding: (OFStringEncoding)encoding
-		      runLoopMode: (OFRunLoopMode)runLoopMode;
+                      runLoopMode: (OFRunLoopMode)runLoopMode;
 
 # ifdef OF_HAVE_BLOCKS
 /**
  * @brief Asynchronously reads until a `\0`, end of stream or an exception
- *	  occurs.
+ *        occurs.
  *
  * @note The stream must conform to @ref OFReadyForReadingObserving in order
- *	 for this to work!
+ *       for this to work!
  *
  * @param handler The handler to call when the data has been received.
- *		  If the handler returns true, it will be called again when the
- *		  next string has been received. If you want the next handler
- *		  in the queue to handle the next string, you need to return
- *		  false from the handler.
+ *                If the handler returns true, it will be called again when the
+ *                next string has been received. If you want the next handler
+ *                in the queue to handle the next string, you need to return
+ *                false from the handler.
  */
 - (void)asyncReadStringWithHandler: (OFStreamStringReadHandler)handler;
 
 /**
  * @brief Asynchronously reads with the specified encoding until a `\0`, end of
- *	  stream or an exception occurs.
+ *        stream or an exception occurs.
  *
  * @note The stream must conform to @ref OFReadyForReadingObserving in order
- *	 for this to work!
+ *       for this to work!
  *
  * @param encoding The encoding used by the stream
  * @param handler The handler to call when the data has been received.
- *		  If the handler returns true, it will be called again when the
- *		  next string has been received. If you want the next handler
- *		  in the queue to handle the next string, you need to return
- *		  false from the handler.
+ *                If the handler returns true, it will be called again when the
+ *                next string has been received. If you want the next handler
+ *                in the queue to handle the next string, you need to return
+ *                false from the handler.
  */
 - (void)asyncReadStringWithEncoding: (OFStringEncoding)encoding
-			    handler: (OFStreamStringReadHandler)handler;
+                            handler: (OFStreamStringReadHandler)handler;
 
 /**
  * @brief Asynchronously reads with the specified encoding until a `\0`, end of
- *	  stream or an exception occurs.
+ *        stream or an exception occurs.
  *
  * @note The stream must conform to @ref OFReadyForReadingObserving in order
- *	 for this to work!
+ *       for this to work!
  *
  * @param encoding The encoding used by the stream
  * @param runLoopMode The run loop mode in which to perform the async read
  * @param handler The handler to call when the data has been received.
- *		  If the handler returns true, it will be called again when the
- *		  next string has been received. If you want the next handler
- *		  in the queue to handle the next string, you need to return
- *		  false from the handler.
+ *                If the handler returns true, it will be called again when the
+ *                next string has been received. If you want the next handler
+ *                in the queue to handle the next string, you need to return
+ *                false from the handler.
  */
 - (void)asyncReadStringWithEncoding: (OFStringEncoding)encoding
-			runLoopMode: (OFRunLoopMode)runLoopMode
-			    handler: (OFStreamStringReadHandler)handler;
+                        runLoopMode: (OFRunLoopMode)runLoopMode
+                            handler: (OFStreamStringReadHandler)handler;
 
 /**
  * @brief Asynchronously reads until a newline, `\0`, end of stream or an
- *	  exception occurs.
+ *        exception occurs.
  *
  * @deprecated Use @ref asyncReadLineWithHandler: instead.
  *
  * @note The stream must conform to @ref OFReadyForReadingObserving in order
- *	 for this to work!
+ *       for this to work!
  *
  * @param block The block to call when the data has been received.
- *		If the block returns true, it will be called again when the next
- *		line has been received. If you want the next block in the queue
- *		to handle the next line, you need to return false from the
- *		block.
+ *              If the block returns true, it will be called again when the next
+ *              line has been received. If you want the next block in the queue
+ *              to handle the next line, you need to return false from the
+ *              block.
  */
 - (void)asyncReadLineWithBlock: (OFStreamAsyncReadLineBlock)block
-    OF_DEPRECATED(ObjFW, 1, 2, "Use -[asyncReadLineWithHandler:] instead");
+  OF_DEPRECATED(ObjFW, 1, 2, "Use -[asyncReadLineWithHandler:] instead");
 
 /**
  * @brief Asynchronously reads until a newline, `\0`, end of stream or an
- *	  exception occurs.
+ *        exception occurs.
  *
  * @note The stream must conform to @ref OFReadyForReadingObserving in order
- *	 for this to work!
+ *       for this to work!
  *
  * @param handler The handler to call when the data has been received.
- *		  If the handler returns true, it will be called again when the
- *		  next line has been received. If you want the next handler in
- *		  the queue to handle the next line, you need to return false
- *		  from the handler.
+ *                If the handler returns true, it will be called again when the
+ *                next line has been received. If you want the next handler in
+ *                the queue to handle the next line, you need to return false
+ *                from the handler.
  */
 - (void)asyncReadLineWithHandler: (OFStreamStringReadHandler)handler;
 
 /**
  * @brief Asynchronously reads with the specified encoding until a newline,
- *	  `\0`, end of stream or an exception occurs.
+ *        `\0`, end of stream or an exception occurs.
  *
  * @deprecated Use @ref asyncReadLineWithEncoding:handler: instead.
  *
  * @note The stream must conform to @ref OFReadyForReadingObserving in order
- *	 for this to work!
+ *       for this to work!
  *
  * @param encoding The encoding used by the stream
  * @param block The block to call when the data has been received.
- *		If the block returns true, it will be called again when the next
- *		line has been received. If you want the next block in the queue
- *		to handle the next line, you need to return false from the
- *		block.
+ *              If the block returns true, it will be called again when the next
+ *              line has been received. If you want the next block in the queue
+ *              to handle the next line, you need to return false from the
+ *              block.
  */
 - (void)asyncReadLineWithEncoding: (OFStringEncoding)encoding
-			    block: (OFStreamAsyncReadLineBlock)block
-    OF_DEPRECATED(ObjFW, 1, 2,
-	"Use -[asyncReadLineWithEncoding:handler:] instead");
+                            block: (OFStreamAsyncReadLineBlock)block
+  OF_DEPRECATED(ObjFW, 1, 2,
+    "Use -[asyncReadLineWithEncoding:handler:] instead");
 
 /**
  * @brief Asynchronously reads with the specified encoding until a newline,
- *	  `\0`, end of stream or an exception occurs.
+ *        `\0`, end of stream or an exception occurs.
  *
  * @note The stream must conform to @ref OFReadyForReadingObserving in order
- *	 for this to work!
+ *       for this to work!
  *
  * @param encoding The encoding used by the stream
  * @param handler The handler to call when the data has been received.
- *		  If the handler returns true, it will be called again when the
- *		  next line has been received. If you want the next handler in
- *		  the queue to handle the next line, you need to return false
- *		  from the handler.
+ *                If the handler returns true, it will be called again when the
+ *                next line has been received. If you want the next handler in
+ *                the queue to handle the next line, you need to return false
+ *                from the handler.
  */
 - (void)asyncReadLineWithEncoding: (OFStringEncoding)encoding
-			  handler: (OFStreamStringReadHandler)handler;
+                          handler: (OFStreamStringReadHandler)handler;
 
 /**
  * @brief Asynchronously reads with the specified encoding until a newline,
- *	  `\0`, end of stream or an exception occurs.
+ *        `\0`, end of stream or an exception occurs.
  *
  * @deprecated Use @ref asyncReadLineWithEncoding:runLoopMode:handler: instead.
  *
  * @note The stream must conform to @ref OFReadyForReadingObserving in order
- *	 for this to work!
+ *       for this to work!
  *
  * @param encoding The encoding used by the stream
  * @param runLoopMode The run loop mode in which to perform the async read
  * @param block The block to call when the data has been received.
- *		If the block returns true, it will be called again when the next
- *		line has been received. If you want the next block in the queue
- *		to handle the next line, you need to return false from the
- *		block.
+ *              If the block returns true, it will be called again when the next
+ *              line has been received. If you want the next block in the queue
+ *              to handle the next line, you need to return false from the
+ *              block.
  */
 - (void)asyncReadLineWithEncoding: (OFStringEncoding)encoding
-		      runLoopMode: (OFRunLoopMode)runLoopMode
-			    block: (OFStreamAsyncReadLineBlock)block
-    OF_DEPRECATED(ObjFW, 1, 2,
-	"Use -[asyncReadLineWithEncoding:runLoopMode:handler:] instead");
+                      runLoopMode: (OFRunLoopMode)runLoopMode
+                            block: (OFStreamAsyncReadLineBlock)block
+  OF_DEPRECATED(ObjFW, 1, 2,
+    "Use -[asyncReadLineWithEncoding:runLoopMode:handler:] instead");
 
 /**
  * @brief Asynchronously reads with the specified encoding until a newline,
- *	  `\0`, end of stream or an exception occurs.
+ *        `\0`, end of stream or an exception occurs.
  *
  * @note The stream must conform to @ref OFReadyForReadingObserving in order
- *	 for this to work!
+ *       for this to work!
  *
  * @param encoding The encoding used by the stream
  * @param runLoopMode The run loop mode in which to perform the async read
  * @param handler The handler to call when the data has been received.
- *		  If the handler returns true, it will be called again when the
- *		  next line has been received. If you want the next handler in
- *		  the queue to handle the next line, you need to return false
- *		  from the handler.
+ *                If the handler returns true, it will be called again when the
+ *                next line has been received. If you want the next handler in
+ *                the queue to handle the next line, you need to return false
+ *                from the handler.
  */
 - (void)asyncReadLineWithEncoding: (OFStringEncoding)encoding
-		      runLoopMode: (OFRunLoopMode)runLoopMode
-			  handler: (OFStreamStringReadHandler)handler;
+                      runLoopMode: (OFRunLoopMode)runLoopMode
+                          handler: (OFStreamStringReadHandler)handler;
 # endif
 #endif
 
 /**
  * @brief Tries to read a string until a `\0` appears in the stream or the end
- *	  of the stream is reached.
+ *        of the stream is reached.
  *
  * @return The string read or `nil` if the string is not complete yet
  * @throw OFReadFailedException Reading failed
  * @throw OFInvalidEncodingException The string read from the stream has
- *				     invalid encoding
+ *                                   invalid encoding
  * @throw OFNotOpenException The stream is not open
  */
 - (nullable OFString *)tryReadString;
 
 /**
  * @brief Tries to read a string with the specified encoding until a `\0`
- *	  appears in the stream or the end of the stream is reached.
+ *        appears in the stream or the end of the stream is reached.
  *
  * @return The string read or `nil` if the string is not complete yet
  * @param encoding The encoding of the string to read from the stream
  * @throw OFReadFailedException Reading failed
  * @throw OFInvalidEncodingException The string read from the stream has
- *				     invalid encoding
+ *                                   invalid encoding
  * @throw OFNotOpenException The stream is not open
  */
 - (nullable OFString *)tryReadStringWithEncoding: (OFStringEncoding)encoding;
 
 /**
  * @brief Tries to read a line from the stream (see @ref readLine) and returns
- *	  `nil` if no complete line has been received yet.
+ *        `nil` if no complete line has been received yet.
  *
  * @return The line that was read, autoreleased, or `nil` if the line is not
- *	   complete yet
+ *         complete yet
  * @throw OFReadFailedException Reading failed
  * @throw OFInvalidEncodingException The string read from the stream has
- *				     invalid encoding
+ *                                   invalid encoding
  * @throw OFNotOpenException The stream is not open
  */
 - (nullable OFString *)tryReadLine;
 
 /**
  * @brief Tries to read a line from the stream with the specified encoding (see
- *	  @ref readLineWithEncoding:) and returns `nil` if no complete line has
- *	  been received yet.
+ *        @ref readLineWithEncoding:) and returns `nil` if no complete line has
+ *        been received yet.
  *
  * @param encoding The encoding used by the stream
  * @return The line that was read, autoreleased, or `nil` if the line is not
- *	   complete yet
+ *         complete yet
  * @throw OFReadFailedException Reading failed
  * @throw OFInvalidEncodingException The string read from the stream has
- *				     invalid encoding
+ *                                   invalid encoding
  * @throw OFNotOpenException The stream is not open
  */
 - (nullable OFString *)tryReadLineWithEncoding: (OFStringEncoding)encoding;
 
 /**
  * @brief Reads until the specified string or `\0` is found or the end of
- *	  stream occurs.
+ *        stream occurs.
  *
  * @param delimiter The delimiter
  * @return The string that was read, autoreleased, or `nil` if the end of the
- *	   stream has been reached.
+ *         stream has been reached.
  * @throw OFReadFailedException Reading failed
  * @throw OFInvalidEncodingException The string read from the stream has
- *				     invalid encoding
+ *                                   invalid encoding
  * @throw OFNotOpenException The stream is not open
  */
 - (nullable OFString *)readUntilDelimiter: (OFString *)delimiter;
 
 /**
  * @brief Reads until the specified string or `\0` is found or the end of
- *	  stream occurs.
+ *        stream occurs.
  *
  * @param delimiter The delimiter
  * @param encoding The encoding used by the stream
  * @return The string that was read, autoreleased, or `nil` if the end of the
- *	   stream has been reached.
+ *         stream has been reached.
  * @throw OFReadFailedException Reading failed
  * @throw OFInvalidEncodingException The string read from the stream has
- *				     invalid encoding
+ *                                   invalid encoding
  * @throw OFNotOpenException The stream is not open
  */
 - (nullable OFString *)readUntilDelimiter: (OFString *)delimiter
-				 encoding: (OFStringEncoding)encoding;
+                                 encoding: (OFStringEncoding)encoding;
 
 /**
  * @brief Tries to read until the specified string or `\0` is found or the end
- *	  of stream (see @ref readUntilDelimiter:) and returns `nil` if not
- *	  enough data has been received yet.
+ *        of stream (see @ref readUntilDelimiter:) and returns `nil` if not
+ *        enough data has been received yet.
  *
  * @param delimiter The delimiter
  * @return The string that was read, autoreleased, or `nil` if the end of the
- *	   stream has been reached.
+ *         stream has been reached.
  * @throw OFReadFailedException Reading failed
  * @throw OFInvalidEncodingException The string read from the stream has
- *				     invalid encoding
+ *                                   invalid encoding
  * @throw OFNotOpenException The stream is not open
  */
 - (nullable OFString *)tryReadUntilDelimiter: (OFString *)delimiter;
 
 /**
  * @brief Tries to read until the specified string or `\0` is found or the end
- *	  of stream occurs (see @ref readUntilDelimiter:encoding:) and returns
- *	  `nil` if not enough data has been received yet.
+ *        of stream occurs (see @ref readUntilDelimiter:encoding:) and returns
+ *        `nil` if not enough data has been received yet.
  *
  * @param delimiter The delimiter
  * @param encoding The encoding used by the stream
  * @return The string that was read, autoreleased, or `nil` if the end of the
- *	   stream has been reached.
+ *         stream has been reached.
  * @throw OFReadFailedException Reading failed
  * @throw OFInvalidEncodingException The string read from the stream has
- *				     invalid encoding
+ *                                   invalid encoding
  * @throw OFNotOpenException The stream is not open
  */
 - (nullable OFString *)tryReadUntilDelimiter: (OFString *)delimiter
-				    encoding: (OFStringEncoding)encoding;
+                                    encoding: (OFStringEncoding)encoding;
 
 /**
  * @brief Writes everything in the write buffer to the stream.
  *
  * @return Whether the write buffer was flushed entirely. On non-blocking
- *	   sockets, this can return `false` if flushing the write buffer in its
- *	   entirety would block.
+ *         sockets, this can return `false` if flushing the write buffer in its
+ *         entirety would block.
  */
 - (bool)flushWriteBuffer;
 
@@ -1426,7 +1426,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
  * @brief Asynchronously writes data into the stream.
  *
  * @note The stream must conform to @ref OFReadyForWritingObserving in order
- *	 for this to work!
+ *       for this to work!
  *
  * @param data The data which is written into the stream
  */
@@ -1436,19 +1436,19 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
  * @brief Asynchronously writes data into the stream.
  *
  * @note The stream must conform to @ref OFReadyForWritingObserving in order
- *	 for this to work!
+ *       for this to work!
  *
  * @param data The data which is written into the stream
  * @param runLoopMode The run loop mode in which to perform the async write
  */
 - (void)asyncWriteData: (OFData *)data
-	   runLoopMode: (OFRunLoopMode)runLoopMode;
+           runLoopMode: (OFRunLoopMode)runLoopMode;
 
 /**
  * @brief Asynchronously writes a string into the stream.
  *
  * @note The stream must conform to @ref OFReadyForWritingObserving in order
- *	 for this to work!
+ *       for this to work!
  *
  * @param string The string which is written into the stream
  */
@@ -1456,33 +1456,33 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
 
 /**
  * @brief Asynchronously writes a string in the specified encoding into the
- *	  stream.
+ *        stream.
  *
  * @note The stream must conform to @ref OFReadyForWritingObserving in order
- *	 for this to work!
+ *       for this to work!
  *
  * @param string The string which is written into the stream
  * @param encoding The encoding in which the string should be written to the
- *		   stream
+ *                 stream
  */
 - (void)asyncWriteString: (OFString *)string
-		encoding: (OFStringEncoding)encoding;
+                encoding: (OFStringEncoding)encoding;
 
 /**
  * @brief Asynchronously writes a string in the specified encoding into the
- *	  stream.
+ *        stream.
  *
  * @note The stream must conform to @ref OFReadyForWritingObserving in order
- *	 for this to work!
+ *       for this to work!
  *
  * @param string The string which is written into the stream
  * @param encoding The encoding in which the string should be written to the
- *		   stream
+ *                 stream
  * @param runLoopMode The run loop mode in which to perform the async write
  */
 - (void)asyncWriteString: (OFString *)string
-		encoding: (OFStringEncoding)encoding
-	     runLoopMode: (OFRunLoopMode)runLoopMode;
+                encoding: (OFStringEncoding)encoding
+             runLoopMode: (OFRunLoopMode)runLoopMode;
 
 # ifdef OF_HAVE_BLOCKS
 /**
@@ -1491,30 +1491,30 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
  * @deprecated Use @ref asyncWriteData:handler: instead.
  *
  * @note The stream must conform to @ref OFReadyForWritingObserving in order
- *	 for this to work!
+ *       for this to work!
  *
  * @param data The data which is written into the stream
  * @param block The block to call when the data has been written. It should
- *		return the data for the next write with the same callback or
- *		nil if it should not repeat.
+ *              return the data for the next write with the same callback or
+ *              `nil` if it should not repeat.
  */
 - (void)asyncWriteData: (OFData *)data
-		 block: (OFStreamAsyncWriteDataBlock)block
-    OF_DEPRECATED(ObjFW, 1, 2, "Use -[asyncWriteData:handler:] instead");
+                 block: (OFStreamAsyncWriteDataBlock)block
+  OF_DEPRECATED(ObjFW, 1, 2, "Use -[asyncWriteData:handler:] instead");
 
 /**
  * @brief Asynchronously writes data into the stream.
  *
  * @note The stream must conform to @ref OFReadyForWritingObserving in order
- *	 for this to work!
+ *       for this to work!
  *
  * @param data The data which is written into the stream
  * @param handler The handler to call when the data has been written. It should
- *		  return the data for the next write with the same callback or
- *		  nil if it should not repeat.
+ *                return the data for the next write with the same callback or
+ *                `nil` if it should not repeat.
  */
 - (void)asyncWriteData: (OFData *)data
-	       handler: (OFStreamDataWrittenHandler)handler;
+               handler: (OFStreamDataWrittenHandler)handler;
 
 /**
  * @brief Asynchronously writes data into the stream.
@@ -1522,35 +1522,35 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
  * @deprecated Use @ref asyncWriteData:runLoopMode:handler: instead.
  *
  * @note The stream must conform to @ref OFReadyForWritingObserving in order
- *	 for this to work!
+ *       for this to work!
  *
  * @param data The data which is written into the stream
  * @param runLoopMode The run loop mode in which to perform the async write
  * @param block The block to call when the data has been written. It should
- *		return the data for the next write with the same callback or
- *		nil if it should not repeat.
+ *              return the data for the next write with the same callback or
+ *              `nil` if it should not repeat.
  */
 - (void)asyncWriteData: (OFData *)data
-	   runLoopMode: (OFRunLoopMode)runLoopMode
-		 block: (OFStreamAsyncWriteDataBlock)block
-    OF_DEPRECATED(ObjFW, 1, 2,
-	"Use -[asyncWriteData:runLoopMode:handler:] instead");
+           runLoopMode: (OFRunLoopMode)runLoopMode
+                 block: (OFStreamAsyncWriteDataBlock)block
+  OF_DEPRECATED(ObjFW, 1, 2,
+    "Use -[asyncWriteData:runLoopMode:handler:] instead");
 
 /**
  * @brief Asynchronously writes data into the stream.
  *
  * @note The stream must conform to @ref OFReadyForWritingObserving in order
- *	 for this to work!
+ *       for this to work!
  *
  * @param data The data which is written into the stream
  * @param runLoopMode The run loop mode in which to perform the async write
  * @param handler The handler to call when the data has been written. It should
- *		  return the data for the next write with the same callback or
- *		  nil if it should not repeat.
+ *                return the data for the next write with the same callback or
+ *                `nil` if it should not repeat.
  */
 - (void)asyncWriteData: (OFData *)data
-	   runLoopMode: (OFRunLoopMode)runLoopMode
-	       handler: (OFStreamDataWrittenHandler)handler;
+           runLoopMode: (OFRunLoopMode)runLoopMode
+               handler: (OFStreamDataWrittenHandler)handler;
 
 /**
  * @brief Asynchronously writes a string into the stream.
@@ -1558,233 +1558,233 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
  * @deprecated Use @ref asyncWriteString:handler: instead.
  *
  * @note The stream must conform to @ref OFReadyForWritingObserving in order
- *	 for this to work!
+ *       for this to work!
  *
  * @param string The string which is written into the stream
  * @param block The block to call when the string has been written. It should
- *		return the string for the next write with the same callback or
- *		nil if it should not repeat.
+ *              return the string for the next write with the same callback or
+ *              `nil` if it should not repeat.
  */
 - (void)asyncWriteString: (OFString *)string
-		   block: (OFStreamAsyncWriteStringBlock)block
-    OF_DEPRECATED(ObjFW, 1, 2, "Use -[asyncWriteString:handler:] instead");
+                   block: (OFStreamAsyncWriteStringBlock)block
+  OF_DEPRECATED(ObjFW, 1, 2, "Use -[asyncWriteString:handler:] instead");
 
 /**
  * @brief Asynchronously writes a string into the stream.
  *
  * @note The stream must conform to @ref OFReadyForWritingObserving in order
- *	 for this to work!
+ *       for this to work!
  *
  * @param string The string which is written into the stream
  * @param handler The handler to call when the string has been written. It
- *		  should return the string for the next write with the same
- *		  callback or nil if it should not repeat.
+ *                should return the string for the next write with the same
+ *                callback or `nil` if it should not repeat.
  */
-- (void)asyncWriteString: (OFString *)string
-		 handler: (OFStreamStringWrittenHandler)handler;
+  - (void)asyncWriteString: (OFString *)string
+                   handler: (OFStreamStringWrittenHandler)handler;
 
 /**
  * @brief Asynchronously writes a string in the specified encoding into the
- *	  stream.
+ *        stream.
  *
  * @deprecated Use @ref asyncWriteString:encoding:handler: instead.
  *
  * @note The stream must conform to @ref OFReadyForWritingObserving in order
- *	 for this to work!
+ *       for this to work!
  *
  * @param string The string which is written into the stream
  * @param encoding The encoding in which the string should be written to the
- *		   stream
+ *                 stream
  * @param block The block to call when the string has been written. It should
- *		return the string for the next write with the same callback or
- *		nil if it should not repeat.
+ *              return the string for the next write with the same callback or
+ *              `nil` if it should not repeat.
  */
 - (void)asyncWriteString: (OFString *)string
-		encoding: (OFStringEncoding)encoding
-		   block: (OFStreamAsyncWriteStringBlock)block
-    OF_DEPRECATED(ObjFW, 1, 2,
-	"Use -[asyncWriteString:encoding:handler:] instead");
+                encoding: (OFStringEncoding)encoding
+                   block: (OFStreamAsyncWriteStringBlock)block
+  OF_DEPRECATED(ObjFW, 1, 2,
+    "Use -[asyncWriteString:encoding:handler:] instead");
 
 /**
  * @brief Asynchronously writes a string in the specified encoding into the
- *	  stream.
+ *        stream.
  *
  * @note The stream must conform to @ref OFReadyForWritingObserving in order
- *	 for this to work!
+ *       for this to work!
  *
  * @param string The string which is written into the stream
  * @param encoding The encoding in which the string should be written to the
- *		   stream
+ *                 stream
  * @param handler The handler to call when the string has been written. It
- *		  should return the string for the next write with the same
- *		  callback or nil if it should not repeat.
+ *                should return the string for the next write with the same
+ *                callback or `nil` if it should not repeat.
  */
 - (void)asyncWriteString: (OFString *)string
-		encoding: (OFStringEncoding)encoding
-		 handler: (OFStreamStringWrittenHandler)handler;
+                encoding: (OFStringEncoding)encoding
+                 handler: (OFStreamStringWrittenHandler)handler;
 
 /**
  * @brief Asynchronously writes a string in the specified encoding into the
- *	  stream.
+ *        stream.
  *
  * @deprecated Use @ref asyncWriteString:encoding:runLoopMode:handler: instead.
  *
  * @note The stream must conform to @ref OFReadyForWritingObserving in order
- *	 for this to work!
+ *       for this to work!
  *
  * @param string The string which is written into the stream
  * @param encoding The encoding in which the string should be written to the
- *		   stream
+ *                 stream
  * @param runLoopMode The run loop mode in which to perform the async write
  * @param block The block to call when the string has been written. It should
- *		return the string for the next write with the same callback or
- *		nil if it should not repeat.
+ *              return the string for the next write with the same callback or
+ *              `nil` if it should not repeat.
  */
 - (void)asyncWriteString: (OFString *)string
-		encoding: (OFStringEncoding)encoding
-	     runLoopMode: (OFRunLoopMode)runLoopMode
-		   block: (OFStreamAsyncWriteStringBlock)block
-    OF_DEPRECATED(ObjFW, 1, 2,
-	"Use -[asyncWriteString:encoding:runLoopMode:handler:] instead");
+                encoding: (OFStringEncoding)encoding
+             runLoopMode: (OFRunLoopMode)runLoopMode
+                   block: (OFStreamAsyncWriteStringBlock)block
+  OF_DEPRECATED(ObjFW, 1, 2,
+    "Use -[asyncWriteString:encoding:runLoopMode:handler:] instead");
 
 /**
  * @brief Asynchronously writes a string in the specified encoding into the
- *	  stream.
+ *        stream.
  *
  * @note The stream must conform to @ref OFReadyForWritingObserving in order
- *	 for this to work!
+ *       for this to work!
  *
  * @param string The string which is written into the stream
  * @param encoding The encoding in which the string should be written to the
- *		   stream
+ *                 stream
  * @param runLoopMode The run loop mode in which to perform the async write
  * @param handler The handler to call when the string has been written. It
- *		  should return the string for the next write with the same
- *		  callback or nil if it should not repeat.
+ *                should return the string for the next write with the same
+ *                callback or `nil` if it should not repeat.
  */
 - (void)asyncWriteString: (OFString *)string
-		encoding: (OFStringEncoding)encoding
-	     runLoopMode: (OFRunLoopMode)runLoopMode
-		 handler: (OFStreamStringWrittenHandler)handler;
+                encoding: (OFStringEncoding)encoding
+             runLoopMode: (OFRunLoopMode)runLoopMode
+                 handler: (OFStreamStringWrittenHandler)handler;
 # endif
 #endif
 
 /**
- * @brief Writes a uint8_t into the stream.
+ * @brief Writes a `uint8_t` into the stream.
  *
  * In non-blocking mode, the behavior is the same as @ref writeBuffer:length:.
  *
- * @param int8 A uint8_t
+ * @param int8 A `uint8_t`
  * @throw OFWriteFailedException Writing failed
  * @throw OFNotOpenException The stream is not open
  */
 - (void)writeInt8: (uint8_t)int8;
 
 /**
- * @brief Writes a uint16_t into the stream, encoded in big endian.
+ * @brief Writes a `uint16_t` into the stream, encoded in big endian.
  *
  * In non-blocking mode, the behavior is the same as @ref writeBuffer:length:.
  *
- * @param int16 A uint16_t
+ * @param int16 A `uint16_t`
  * @throw OFWriteFailedException Writing failed
  * @throw OFNotOpenException The stream is not open
  */
 - (void)writeBigEndianInt16: (uint16_t)int16;
 
 /**
- * @brief Writes a uint32_t into the stream, encoded in big endian.
+ * @brief Writes a `uint32_t` into the stream, encoded in big endian.
  *
  * In non-blocking mode, the behavior is the same as @ref writeBuffer:length:.
  *
- * @param int32 A uint32_t
+ * @param int32 A `uint32_t`
  * @throw OFWriteFailedException Writing failed
  * @throw OFNotOpenException The stream is not open
  */
 - (void)writeBigEndianInt32: (uint32_t)int32;
 
 /**
- * @brief Writes a uint64_t into the stream, encoded in big endian.
+ * @brief Writes a `uint64_t` into the stream, encoded in big endian.
  *
  * In non-blocking mode, the behavior is the same as @ref writeBuffer:length:.
  *
- * @param int64 A uint64_t
+ * @param int64 A `uint64_t`
  * @throw OFWriteFailedException Writing failed
  * @throw OFNotOpenException The stream is not open
  */
 - (void)writeBigEndianInt64: (uint64_t)int64;
 
 /**
- * @brief Writes a float into the stream, encoded in big endian.
+ * @brief Writes a `float` into the stream, encoded in big endian.
  *
  * In non-blocking mode, the behavior is the same as @ref writeBuffer:length:.
  *
- * @param float_ A float
+ * @param float_ A `float`
  * @throw OFWriteFailedException Writing failed
  * @throw OFNotOpenException The stream is not open
  */
 - (void)writeBigEndianFloat: (float)float_;
 
 /**
- * @brief Writes a double into the stream, encoded in big endian.
+ * @brief Writes a `double` into the stream, encoded in big endian.
  *
  * In non-blocking mode, the behavior is the same as @ref writeBuffer:length:.
  *
- * @param double_ A double
+ * @param double_ A `double`
  * @throw OFWriteFailedException Writing failed
  * @throw OFNotOpenException The stream is not open
  */
 - (void)writeBigEndianDouble: (double)double_;
 
 /**
- * @brief Writes a uint16_t into the stream, encoded in little endian.
+ * @brief Writes a `uint16_t` into the stream, encoded in little endian.
  *
  * In non-blocking mode, the behavior is the same as @ref writeBuffer:length:.
  *
- * @param int16 A uint16_t
+ * @param int16 A `uint16_t`
  * @throw OFWriteFailedException Writing failed
  * @throw OFNotOpenException The stream is not open
  */
 - (void)writeLittleEndianInt16: (uint16_t)int16;
 
 /**
- * @brief Writes a uint32_t into the stream, encoded in little endian.
+ * @brief Writes a `uint32_t` into the stream, encoded in little endian.
  *
  * In non-blocking mode, the behavior is the same as @ref writeBuffer:length:.
  *
- * @param int32 A uint32_t
+ * @param int32 A `uint32_t`
  * @throw OFWriteFailedException Writing failed
  * @throw OFNotOpenException The stream is not open
  */
 - (void)writeLittleEndianInt32: (uint32_t)int32;
 
 /**
- * @brief Writes a uint64_t into the stream, encoded in little endian.
+ * @brief Writes a `uint64_t` into the stream, encoded in little endian.
  *
  * In non-blocking mode, the behavior is the same as @ref writeBuffer:length:.
  *
- * @param int64 A uint64_t
+ * @param int64 A `uint64_t`
  * @throw OFWriteFailedException Writing failed
  * @throw OFNotOpenException The stream is not open
  */
 - (void)writeLittleEndianInt64: (uint64_t)int64;
 
 /**
- * @brief Writes a float into the stream, encoded in little endian.
+ * @brief Writes a `float` into the stream, encoded in little endian.
  *
  * In non-blocking mode, the behavior is the same as @ref writeBuffer:length:.
  *
- * @param float_ A float
+ * @param float_ A `float`
  * @throw OFWriteFailedException Writing failed
  * @throw OFNotOpenException The stream is not open
  */
 - (void)writeLittleEndianFloat: (float)float_;
 
 /**
- * @brief Writes a double into the stream, encoded in little endian.
+ * @brief Writes a `double` into the stream, encoded in little endian.
  *
  * In non-blocking mode, the behavior is the same as @ref writeBuffer:length:.
  *
- * @param double_ A double
+ * @param double_ A `double`
  * @throw OFWriteFailedException Writing failed
  * @throw OFNotOpenException The stream is not open
  */
@@ -1814,7 +1814,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
 
 /**
  * @brief Writes a string into the stream in the specified encoding, without
- *	  the trailing zero.
+ *        the trailing zero.
  *
  * In non-blocking mode, the behavior is the same as @ref writeBuffer:length:.
  *
@@ -1838,7 +1838,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
 
 /**
  * @brief Writes a string into the stream in the specified encoding with a
- *	  trailing newline.
+ *        trailing newline.
  *
  * In non-blocking mode, the behavior is the same as @ref writeBuffer:length:.
  *
@@ -1885,14 +1885,14 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
 #ifdef OF_HAVE_SOCKETS
 /**
  * @brief Cancels all pending asynchronous requests on the stream in all run
- *	  loop modes.
+ *        loop modes.
  */
 - (void)cancelAsyncRequests;
 #endif
 
 /**
  * @brief "Reverses" a read operation, meaning the bytes from the specified
- *	  buffer will be returned on the next read operation.
+ *        buffer will be returned on the next read operation.
  *
  * This is useful for reading into a buffer, parsing the data and then giving
  * back the data which does not need to be processed. This can be used to
@@ -1928,7 +1928,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
  * @warning Do not call this directly!
  *
  * @note Override this method with your actual read implementation when
- *	 subclassing!
+ *       subclassing!
  *
  * @param buffer The buffer for the data to read
  * @param length The length of the buffer
@@ -1944,7 +1944,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
  * @warning Do not call this directly!
  *
  * @note Override this method with your actual write implementation when
- *	 subclassing!
+ *       subclassing!
  *
  * @param buffer The buffer with the data to write
  * @param length The length of the data to write
@@ -1960,7 +1960,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
  * @warning Do not call this directly!
  *
  * @note Override this method with your actual end of stream checking
- *	 implementation when subclassing!
+ *       implementation when subclassing!
  *
  * @return Whether the lowlevel is at the end of the stream
  */
@@ -1972,8 +1972,8 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
  * @warning Do not call this directly!
  *
  * @note Override this method in case your stream can buffer data itself, such
- *	 as when implementing @ref OFTLSStream. If not overridden, it always
- *	 returns false.
+ *       as when implementing @ref OFTLSStream. If not overridden, it always
+ *       returns false.
  *
  * @return Whether the lowlevel has data in the read buffer
  */

@@ -141,7 +141,7 @@ OF_SUBCLASSING_RESTRICTED
  * @return An initialized OFOptionsParser
  */
 - (instancetype)initWithOptions: (const OFOptionsParserOption *)options
-    OF_DESIGNATED_INITIALIZER;
+  OF_DESIGNATED_INITIALIZER;
 
 /**
  * @brief Returns the next option.

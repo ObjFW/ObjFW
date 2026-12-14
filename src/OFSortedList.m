@@ -24,35 +24,31 @@
 @implementation OFSortedList
 - (OFListItem)appendObject: (id)object
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (OFListItem)prependObject: (id)object
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (OFListItem)insertObject: (id)object beforeListItem: (OFListItem)listItem
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (OFListItem)insertObject: (id)object afterListItem: (OFListItem)listItem
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (OFListItem)insertObject: (id <OFComparing>)object
 {
-	OFListItem iter;
+    for (OFListItem iter = _lastListItem; iter != NULL;
+      iter = OFListItemPrevious(iter))
+        if ([object compare: OFListItemObject(iter)] != OFOrderedAscending)
+            return [super insertObject: object afterListItem: iter];
 
-	for (iter = _lastListItem; iter != NULL;
-	    iter = OFListItemPrevious(iter)) {
-		if ([object compare: OFListItemObject(iter)] !=
-		    OFOrderedAscending)
-			return [super insertObject: object afterListItem: iter];
-	}
-
-	return [super prependObject: object];
+    return [super prependObject: object];
 }
 @end

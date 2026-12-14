@@ -29,9 +29,9 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OFSRVDNSResourceRecord: OFDNSResourceRecord
 {
-	uint16_t _priority, _weight;
-	OFString *_target;
-	uint16_t _port;
+    uint16_t _priority, _weight;
+    OFString *_target;
+    uint16_t _port;
 }
 
 /**
@@ -55,13 +55,13 @@ OF_SUBCLASSING_RESTRICTED
 @property (readonly, nonatomic) uint16_t port;
 
 - (instancetype)initWithName: (OFString *)name
-		    DNSClass: (OFDNSClass)DNSClass
-		  recordType: (OFDNSRecordType)recordType
-			 TTL: (uint32_t)TTL OF_UNAVAILABLE;
+                    DNSClass: (OFDNSClass)DNSClass
+                  recordType: (OFDNSRecordType)recordType
+                         TTL: (uint32_t)TTL OF_UNAVAILABLE;
 
 /**
  * @brief Initializes an already allocated OFSRVDNSResourceRecord with the
- *	  specified name, priority, weight, target, port and time to live.
+ *        specified name, priority, weight, target, port and time to live.
  *
  * @param name The name for the resource record
  * @param priority The priority for the resource record
@@ -72,11 +72,11 @@ OF_SUBCLASSING_RESTRICTED
  * @return An initialized OFSRVDNSResourceRecord
  */
 - (instancetype)initWithName: (OFString *)name
-		    priority: (uint16_t)priority
-		      weight: (uint16_t)weight
-		      target: (OFString *)target
-			port: (uint16_t)port
-			 TTL: (uint32_t)TTL OF_DESIGNATED_INITIALIZER;
+                    priority: (uint16_t)priority
+                      weight: (uint16_t)weight
+                      target: (OFString *)target
+                        port: (uint16_t)port
+                         TTL: (uint32_t)TTL OF_DESIGNATED_INITIALIZER;
 @end
 
 OF_ASSUME_NONNULL_END

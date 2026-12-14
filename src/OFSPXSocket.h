@@ -34,10 +34,10 @@ OF_ASSUME_NONNULL_BEGIN
  * @deprecated Use @ref OFSPXSocketConnectedHandler instead.
  *
  * @param exception An exception which occurred while connecting the socket or
- *		    `nil` on success
+ *                  `nil` on success
  */
 typedef void (^OFSPXSocketAsyncConnectBlock)(id _Nullable exception)
-    OF_DEPRECATED(ObjFW, 1, 2, "Use OFSPXSocketConnectedHandler instead");
+  OF_DEPRECATED(ObjFW, 1, 2, "Use OFSPXSocketConnectedHandler instead");
 
 /**
  * @brief A handler which is called when the socket connected.
@@ -47,11 +47,11 @@ typedef void (^OFSPXSocketAsyncConnectBlock)(id _Nullable exception)
  * @param node The node the socket connected to
  * @param port The port of the node to which the socket connected
  * @param exception An exception which occurred while connecting the socket or
- *		    `nil` on success
+ *                  `nil` on success
  */
 typedef void (^OFSPXSocketConnectedHandler)(OFSPXSocket *socket,
-    uint32_t network, const unsigned char node[_Nonnull IPX_NODE_LEN],
-    uint16_t port, id _Nullable exception);
+  uint32_t network, const unsigned char node[_Nonnull IPX_NODE_LEN],
+  uint16_t port, id _Nullable exception);
 #endif
 
 /**
@@ -69,13 +69,13 @@ typedef void (^OFSPXSocketConnectedHandler)(OFSPXSocket *socket,
  * @param node The node the socket connected to
  * @param port The port of the node to which the socket connected
  * @param exception An exception that occurred while connecting, or nil on
- *		    success
+ *                  success
  */
--	 (void)socket: (OFSPXSocket *)socket
+-        (void)socket: (OFSPXSocket *)socket
   didConnectToNetwork: (uint32_t)network
-		 node: (const unsigned char [_Nonnull IPX_NODE_LEN])node
-		 port: (uint16_t)port
-	    exception: (nullable id)exception;
+                 node: (const unsigned char [_Nonnull IPX_NODE_LEN])node
+                 port: (uint16_t)port
+            exception: (nullable id)exception;
 @end
 
 /**
@@ -84,24 +84,24 @@ typedef void (^OFSPXSocketConnectedHandler)(OFSPXSocket *socket,
  * @brief A class which provides methods to create and use SPX sockets.
  *
  * @note If you want to use SPX in streaming mode instead of in message mode,
- *	 use @ref OFSPXStreamSocket instead.
+ *       use @ref OFSPXStreamSocket instead.
  *
  * To connect to a server, create a socket and connect it.
  * To create a server, create a socket, bind it and listen on it.
  */
 @interface OFSPXSocket: OFSequencedPacketSocket
 {
-	OF_RESERVE_IVARS(OFSPXSocket, 4)
+    OF_RESERVE_IVARS(OFSPXSocket, 4)
 }
 
 /**
  * @brief The delegate for asynchronous operations on the socket.
  *
  * @note The delegate is retained for as long as asynchronous operations are
- *	 still ongoing.
+ *       still ongoing.
  */
 @property OF_NULLABLE_PROPERTY (assign, nonatomic)
-    id <OFSPXSocketDelegate> delegate;
+  id <OFSPXSocketDelegate> delegate;
 
 /**
  * @brief Connect the OFSPXSocket to the specified destination.
@@ -109,13 +109,13 @@ typedef void (^OFSPXSocketConnectedHandler)(OFSPXSocket *socket,
  * @param network The network on which the node to connect to is
  * @param node The node to connect to
  * @param port The port (sometimes also called socket number) on the node to
- *	       connect to
+ *             connect to
  * @throw OFConnectSPXSocketFailedException Connecting failed
  * @throw OFAlreadyOpenException The socket is already connected or bound
  */
 - (void)connectToNetwork: (uint32_t)network
-		    node: (const unsigned char [_Nonnull IPX_NODE_LEN])node
-		    port: (uint16_t)port;
+                    node: (const unsigned char [_Nonnull IPX_NODE_LEN])node
+                    port: (uint16_t)port;
 
 /**
  * @brief Asynchronously connect the OFSPXSocket to the specified destination.
@@ -123,11 +123,11 @@ typedef void (^OFSPXSocketConnectedHandler)(OFSPXSocket *socket,
  * @param network The network on which the node to connect to is
  * @param node The node to connect to
  * @param port The port (sometimes also called socket number) on the node to
- *	       connect to
+ *             connect to
  */
 - (void)asyncConnectToNetwork: (uint32_t)network
-			 node: (const unsigned char [_Nonnull IPX_NODE_LEN])node
-			 port: (uint16_t)port;
+                         node: (const unsigned char [_Nonnull IPX_NODE_LEN])node
+                         port: (uint16_t)port;
 
 /**
  * @brief Asynchronously connect the OFSPXSocket to the specified destination.
@@ -135,14 +135,14 @@ typedef void (^OFSPXSocketConnectedHandler)(OFSPXSocket *socket,
  * @param network The network on which the node to connect to is
  * @param node The node to connect to
  * @param port The port (sometimes also called socket number) on the node to
- *	       connect to
+ *             connect to
  * @param runLoopMode The run loop mode in which to perform the asynchronous
- *		      connect
+ *                    connect
  */
 - (void)asyncConnectToNetwork: (uint32_t)network
-			 node: (const unsigned char [_Nonnull IPX_NODE_LEN])node
-			 port: (uint16_t)port
-		  runLoopMode: (OFRunLoopMode)runLoopMode;
+                         node: (const unsigned char [_Nonnull IPX_NODE_LEN])node
+                         port: (uint16_t)port
+                  runLoopMode: (OFRunLoopMode)runLoopMode;
 
 #ifdef OF_HAVE_BLOCKS
 /**
@@ -153,15 +153,15 @@ typedef void (^OFSPXSocketConnectedHandler)(OFSPXSocket *socket,
  * @param node The node to connect to
  * @param network The network on which the node to connect to is
  * @param port The port (sometimes also called socket number) on the node to
- *	       connect to
+ *             connect to
  * @param block The block to execute once the connection has been established
  */
 - (void)asyncConnectToNetwork: (uint32_t)network
-			 node: (const unsigned char [_Nonnull IPX_NODE_LEN])node
-			 port: (uint16_t)port
-			block: (OFSPXSocketAsyncConnectBlock)block
-    OF_DEPRECATED(ObjFW, 1, 2,
-	"Use -[asyncConnectToNetwork:node:port:handler:] instead");
+                         node: (const unsigned char [_Nonnull IPX_NODE_LEN])node
+                         port: (uint16_t)port
+                        block: (OFSPXSocketAsyncConnectBlock)block
+  OF_DEPRECATED(ObjFW, 1, 2,
+    "Use -[asyncConnectToNetwork:node:port:handler:] instead");
 
 /**
  * @brief Asynchronously connect the OFSPXSocket to the specified destination.
@@ -169,35 +169,35 @@ typedef void (^OFSPXSocketConnectedHandler)(OFSPXSocket *socket,
  * @param node The node to connect to
  * @param network The network on which the node to connect to is
  * @param port The port (sometimes also called socket number) on the node to
- *	       connect to
+ *             connect to
  * @param handler The handler to call once the connection has been established
  */
 - (void)asyncConnectToNetwork: (uint32_t)network
-			 node: (const unsigned char [_Nonnull IPX_NODE_LEN])node
-			 port: (uint16_t)port
-		      handler: (OFSPXSocketConnectedHandler)handler;
+                         node: (const unsigned char [_Nonnull IPX_NODE_LEN])node
+                         port: (uint16_t)port
+                      handler: (OFSPXSocketConnectedHandler)handler;
 
 /**
  * @brief Asynchronously connect the OFSPXSocket to the specified destination.
  *
  * @deprecated Use @ref asyncConnectToNetwork:node:port:runLoopMode:handler:
- *	       instead.
+ *             instead.
  *
  * @param node The node to connect to
  * @param network The network on which the node to connect to is
  * @param port The port (sometimes also called socket number) on the node to
- *	       connect to
+ *             connect to
  * @param runLoopMode The run loop mode in which to perform the asynchronous
- *		      connect
+ *                    connect
  * @param block The block to execute once the connection has been established
  */
 - (void)asyncConnectToNetwork: (uint32_t)network
-			 node: (const unsigned char [_Nonnull IPX_NODE_LEN])node
-			 port: (uint16_t)port
-		  runLoopMode: (OFRunLoopMode)runLoopMode
-			block: (OFSPXSocketAsyncConnectBlock)block
-    OF_DEPRECATED(ObjFW, 1, 2,
-	"Use -[asyncConnectToNetwork:node:port:runLoopMode:handler:] instead");
+                         node: (const unsigned char [_Nonnull IPX_NODE_LEN])node
+                         port: (uint16_t)port
+                  runLoopMode: (OFRunLoopMode)runLoopMode
+                        block: (OFSPXSocketAsyncConnectBlock)block
+  OF_DEPRECATED(ObjFW, 1, 2,
+    "Use -[asyncConnectToNetwork:node:port:runLoopMode:handler:] instead");
 
 /**
  * @brief Asynchronously connect the OFSPXSocket to the specified destination.
@@ -205,16 +205,16 @@ typedef void (^OFSPXSocketConnectedHandler)(OFSPXSocket *socket,
  * @param node The node to connect to
  * @param network The network on which the node to connect to is
  * @param port The port (sometimes also called socket number) on the node to
- *	       connect to
+ *             connect to
  * @param runLoopMode The run loop mode in which to perform the asynchronous
- *		      connect
+ *                    connect
  * @param handler The handler to call once the connection has been established
  */
 - (void)asyncConnectToNetwork: (uint32_t)network
-			 node: (const unsigned char [_Nonnull IPX_NODE_LEN])node
-			 port: (uint16_t)port
-		  runLoopMode: (OFRunLoopMode)runLoopMode
-		      handler: (OFSPXSocketConnectedHandler)handler;
+                         node: (const unsigned char [_Nonnull IPX_NODE_LEN])node
+                         port: (uint16_t)port
+                  runLoopMode: (OFRunLoopMode)runLoopMode
+                      handler: (OFSPXSocketConnectedHandler)handler;
 #endif
 
 /**
@@ -222,17 +222,17 @@ typedef void (^OFSPXSocketConnectedHandler)(OFSPXSocket *socket,
  *
  * @param network The IPX network to bind to. 0 means the current network.
  * @param node The IPX network to bind to. An all zero node means the
- *	       computer's node.
+ *             computer's node.
  * @param port The port (sometimes called socket number) to bind to. 0 means to
- *	       pick one and return via the returned socket address.
+ *             pick one and return via the returned socket address.
  * @return The address on which this socket can be reached
  * @throw OFBindIPXSocketFailedException Binding failed
  * @throw OFAlreadyOpenException The socket is already connected or bound
  */
 - (OFSocketAddress)
-    bindToNetwork: (uint32_t)network
-	     node: (const unsigned char [_Nonnull IPX_NODE_LEN])node
-	     port: (uint16_t)port;
+  bindToNetwork: (uint32_t)network
+           node: (const unsigned char [_Nonnull IPX_NODE_LEN])node
+           port: (uint16_t)port;
 @end
 
 OF_ASSUME_NONNULL_END

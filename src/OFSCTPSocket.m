@@ -147,7 +147,7 @@ static const OFRunLoopMode connectRunLoopMode =
     }
 
 #if SOCK_CLOEXEC == 0 && defined(HAVE_FCNTL) && defined(FD_CLOEXEC)
-	int flags;
+    int flags;
     if ((flags = fcntl(_socket, F_GETFD, 0)) != -1)
         fcntl(_socket, F_SETFD, flags | FD_CLOEXEC);
 #endif
@@ -597,7 +597,6 @@ static const OFRunLoopMode connectRunLoopMode =
             length: (size_t)length
               info: (OFSCTPMessageInfo)info
 {
-
     if (_socket == OFInvalidSocketHandle)
         @throw [OFNotOpenException exceptionWithObject: self];
 

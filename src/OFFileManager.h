@@ -273,8 +273,8 @@ extern const OFFileAttributeKey OFFileCreationDate;
 extern const OFFileAttributeKey OFFileSymbolicLinkDestination;
 
 /**
- * @brief The names of the extended attributes as an @ref OFArray of @ref
- *        OFString.
+ * @brief The names of the extended attributes as an @ref OFArray of
+ *        @ref OFString.
  *
  * For convenience, a category on @ref OFDictionary is provided to access this
  * via @ref OFDictionary#fileExtendedAttributesNames.
@@ -874,7 +874,7 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief Gets the extended attribute data and type for the specified name of
- * the item at the specified path.
+ *        the item at the specified path.
  *
  * This method is not available on some systems.
  *

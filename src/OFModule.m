@@ -77,8 +77,8 @@
             if ([OFSystemInfo isWindowsNT])
                 _handle = LoadLibraryW(path.UTF16String);
             else
-                _handle = LoadLibraryA([path
-                  cStringWithEncoding: [OFLocale encoding]]);
+                _handle =
+                  LoadLibraryA([path cStringWithEncoding: [OFLocale encoding]]);
 
             _freeWhenDone = true;
         } else

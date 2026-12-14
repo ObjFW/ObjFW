@@ -40,7 +40,7 @@ static const float identityValues[4][4] = {
 # endif
 static void
 transformVectors_SSE(OFMatrix4x4 *self, SEL _cmd, OFVector4D *vectors,
-    size_t count)
+  size_t count)
 {
     OF_ALIGN(16) float tmp[4];
 
@@ -354,9 +354,9 @@ transformVectors_3DNow(OFMatrix4x4 *self, SEL _cmd, OFVector4D *vectors,
     OFMatrix4x4 *scale = [[OFMatrix4x4 alloc] initWithValues:
       (const float [4][4]){
         { vector.x, 0.0f, 0.0f, 0.0f },
-          { 0.0f, vector.y, 0.0f, 0.0f },
-          { 0.0f, 0.0f, vector.z, 0.0f },
-          { 0.0f, 0.0f, 0.0f, 1.0f }
+        { 0.0f, vector.y, 0.0f, 0.0f },
+        { 0.0f, 0.0f, vector.z, 0.0f },
+        { 0.0f, 0.0f, 0.0f, 1.0f }
     }];
     [self multiplyWithMatrix: scale];
     objc_release(scale);

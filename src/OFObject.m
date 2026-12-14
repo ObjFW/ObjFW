@@ -473,8 +473,8 @@ OFAllocObject(Class class, size_t extraSize, size_t extraAlignment,
     size_t instanceSize = class_getInstanceSize(class);
 
     if OF_UNLIKELY (extraAlignment > 1)
-        extraAlignment = OFRoundUpToPowerOf2(extraAlignment,
-          instanceSize) - instanceSize;
+        extraAlignment =
+          OFRoundUpToPowerOf2(extraAlignment, instanceSize) - instanceSize;
 
     if (SIZE_MAX - extraAlignment < extraSize)
         @throw [OFOutOfRangeException exception];
@@ -827,8 +827,7 @@ _references_to_categories_of_OFObject(void)
     id (*imp)(id, SEL, id, id, id) =
       (id (*)(id, SEL, id, id, id))objc_msg_lookup(self, selector);
 #elif defined(OF_APPLE_RUNTIME)
-    id (*imp)(id, SEL, id, id, id) =
-      (id (*)(id, SEL, id, id, id))objc_msgSend;
+    id (*imp)(id, SEL, id, id, id) = (id (*)(id, SEL, id, id, id))objc_msgSend;
 #endif
 
     return imp(self, selector, object1, object2, object3);
