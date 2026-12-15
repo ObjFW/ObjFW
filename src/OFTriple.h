@@ -27,36 +27,36 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief A class for storing a triple of three objects.
  */
 @interface OFTriple OF_GENERIC(FirstType, SecondType, ThirdType):
-    OFObject <OFCopying, OFMutableCopying>
+  OFObject <OFCopying, OFMutableCopying>
 #if !defined(OF_HAVE_GENERICS) && !defined(DOXYGEN)
 # define FirstType id
 # define SecondType id
 # define ThirdType id
 #endif
 {
-	FirstType _Nullable _firstObject;
-	SecondType _Nullable _secondObject;
-	ThirdType _Nullable _thirdObject;
-	OF_RESERVE_IVARS(OFTriple, 4)
+    FirstType _Nullable _firstObject;
+    SecondType _Nullable _secondObject;
+    ThirdType _Nullable _thirdObject;
+    OF_RESERVE_IVARS(OFTriple, 4)
 }
 
 /**
  * @brief The first object of the triple.
  */
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic, retain)
-    FirstType firstObject;
+  FirstType firstObject;
 
 /**
  * @brief The second object of the triple.
  */
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic, retain)
-    SecondType secondObject;
+  SecondType secondObject;
 
 /**
  * @brief The third object of the triple.
  */
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic, retain)
-    ThirdType thirdObject;
+  ThirdType thirdObject;
 
 /**
  * @brief Creates a new OFTriple with the specified objects.
@@ -67,8 +67,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased OFTriple
  */
 + (instancetype)tripleWithFirstObject: (nullable FirstType)firstObject
-			 secondObject: (nullable SecondType)secondObject
-			  thirdObject: (nullable ThirdType)thirdObject;
+                         secondObject: (nullable SecondType)secondObject
+                          thirdObject: (nullable ThirdType)thirdObject;
 
 /**
  * @brief Initializes an already allocated OFTriple with the specified objects.
@@ -79,9 +79,9 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized OFTriple
  */
 - (instancetype)initWithFirstObject: (nullable FirstType)firstObject
-		       secondObject: (nullable SecondType)secondObject
-			thirdObject: (nullable ThirdType)thirdObject
-    OF_DESIGNATED_INITIALIZER;
+                       secondObject: (nullable SecondType)secondObject
+                        thirdObject: (nullable ThirdType)thirdObject
+  OF_DESIGNATED_INITIALIZER;
 #if !defined(OF_HAVE_GENERICS) && !defined(DOXYGEN)
 # undef FirstType
 # undef SecondType

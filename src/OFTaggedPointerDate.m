@@ -25,23 +25,21 @@ static int dateTag;
 @implementation OFTaggedPointerDate
 + (void)initialize
 {
-	if (self == [OFTaggedPointerDate class])
-		dateTag = objc_registerTaggedPointerClass(self);
+    if (self == [OFTaggedPointerDate class])
+        dateTag = objc_registerTaggedPointerClass(self);
 }
 
 + (OFTaggedPointerDate *)dateWithUInt64TimeIntervalSince1970: (uint64_t)value
 {
-	return objc_createTaggedPointer(dateTag, value & ~(UINT64_C(4) << 60));
+    return objc_createTaggedPointer(dateTag, value & ~(UINT64_C(4) << 60));
 }
 
 - (OFTimeInterval)timeIntervalSince1970
 {
-	uint64_t value = (uint64_t)object_getTaggedPointerValue(self);
-
-	value |= UINT64_C(4) << 60;
-
-	return OFFromBigEndianDouble(OFBitConvertUInt64ToDouble(OFToBigEndian64(
-	    value)));
+    uint64_t value = (uint64_t)object_getTaggedPointerValue(self) |
+      UINT64_C(4) << 60;
+    return OFFromBigEndianDouble(OFBitConvertUInt64ToDouble(OFToBigEndian64(
+      value)));
 }
 
 OF_SINGLETON_METHODS

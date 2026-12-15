@@ -23,8 +23,8 @@ OF_ASSUME_NONNULL_BEGIN
 
 @interface OFTaggedPointerColor: OFColor
 + (OFTaggedPointerColor *)colorWithRed: (uint8_t)red
-				 green: (uint8_t)green
-				  blue: (uint8_t)blue;
+                                 green: (uint8_t)green
+                                  blue: (uint8_t)blue;
 @end
 
 OF_ASSUME_NONNULL_END

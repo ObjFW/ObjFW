@@ -29,7 +29,7 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OFTXTDNSResourceRecord: OFDNSResourceRecord
 {
-	OFArray OF_GENERIC(OFData *) *_textStrings;
+    OFArray OF_GENERIC(OFData *) *_textStrings;
 }
 
 /**
@@ -38,13 +38,13 @@ OF_SUBCLASSING_RESTRICTED
 @property (readonly, nonatomic) OFArray OF_GENERIC(OFData *) *textStrings;
 
 - (instancetype)initWithName: (OFString *)name
-		    DNSClass: (OFDNSClass)DNSClass
-		  recordType: (OFDNSRecordType)recordType
-			 TTL: (uint32_t)TTL OF_UNAVAILABLE;
+                    DNSClass: (OFDNSClass)DNSClass
+                  recordType: (OFDNSRecordType)recordType
+                         TTL: (uint32_t)TTL OF_UNAVAILABLE;
 
 /**
  * @brief Initializes an already allocated OFTXTDNSResourceRecord with the
- *	  specified name, class, text data and time to live.
+ *        specified name, class, text data and time to live.
  *
  * @param name The name for the resource record
  * @param DNSClass The class code for the resource record
@@ -53,9 +53,9 @@ OF_SUBCLASSING_RESTRICTED
  * @return An initialized OFTXTDNSResourceRecord
  */
 - (instancetype)initWithName: (OFString *)name
-		    DNSClass: (OFDNSClass)DNSClass
-		 textStrings: (OFArray OF_GENERIC(OFData *) *)textStrings
-			 TTL: (uint32_t)TTL OF_DESIGNATED_INITIALIZER;
+                    DNSClass: (OFDNSClass)DNSClass
+                 textStrings: (OFArray OF_GENERIC(OFData *) *)textStrings
+                         TTL: (uint32_t)TTL OF_DESIGNATED_INITIALIZER;
 @end
 
 OF_ASSUME_NONNULL_END

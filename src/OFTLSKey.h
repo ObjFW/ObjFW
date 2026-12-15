@@ -24,7 +24,7 @@
 #include "platform.h"
 
 #if !defined(OF_HAVE_THREADS) || \
-    (!defined(OF_HAVE_PTHREADS) && !defined(OF_WINDOWS) && !defined(OF_AMIGAOS))
+  (!defined(OF_HAVE_PTHREADS) && !defined(OF_WINDOWS) && !defined(OF_AMIGAOS))
 # error No thread-local storage available!
 #endif
 
@@ -43,8 +43,8 @@ typedef DWORD OFTLSKey;
 typedef ULONG OFTLSKey;
 #elif defined(OF_AMIGAOS)
 typedef struct _OFTLSKey {
-	struct objc_hashtable *table;
-	struct _OFTLSKey *next, *previous;
+    struct objc_hashtable *table;
+    struct _OFTLSKey *next, *previous;
 } *OFTLSKey;
 #endif
 
@@ -82,7 +82,7 @@ extern int OFTLSKeyFree(OFTLSKey key);
 static OF_INLINE void *
 OFTLSKeyGet(OFTLSKey key)
 {
-	return pthread_getspecific(key);
+    return pthread_getspecific(key);
 }
 
 /**
@@ -94,31 +94,31 @@ OFTLSKeyGet(OFTLSKey key)
 static OF_INLINE int
 OFTLSKeySet(OFTLSKey key, void *value)
 {
-	return pthread_setspecific(key, value);
+    return pthread_setspecific(key, value);
 }
 #elif defined(OF_WINDOWS)
 static OF_INLINE void *
 OFTLSKeyGet(OFTLSKey key)
 {
-	return TlsGetValue(key);
+    return TlsGetValue(key);
 }
 
 static OF_INLINE int
 OFTLSKeySet(OFTLSKey key, void *value)
 {
-	return (TlsSetValue(key, value) ? 0 : EINVAL);
+    return (TlsSetValue(key, value) ? 0 : EINVAL);
 }
 #elif defined(OF_MORPHOS)
 static OF_INLINE void *
 OFTLSKeyGet(OFTLSKey key)
 {
-	return (void *)TLSGetValue(key);
+    return (void *)TLSGetValue(key);
 }
 
 static OF_INLINE int
 OFTLSKeySet(OFTLSKey key, void *value)
 {
-	return (TLSSetValue(key, (APTR)value) ? 0 : EINVAL);
+    return (TLSSetValue(key, (APTR)value) ? 0 : EINVAL);
 }
 #elif defined(OF_AMIGAOS)
 /* Those are too big too inline. */

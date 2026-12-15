@@ -48,7 +48,7 @@ typedef OFString *_Nullable (^OFStringXMLUnescapingBlock)(OFString *string,
  * @protocol OFStringXMLUnescapingDelegate OFString.h ObjFW/ObjFW.h
  *
  * @brief A protocol that needs to be implemented by delegates for
- *        @ref OFString#stringByXMLUnescapingWithBlock:.
+ *        @ref OFString#stringByXMLUnescapingWithDelegate:.
  */
 @protocol OFStringXMLUnescapingDelegate <OFObject>
 /**

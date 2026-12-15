@@ -34,10 +34,10 @@ OF_ASSUME_NONNULL_BEGIN
  * @deprecated Use @ref OFTCPSocketConnectedHandler instead.
  *
  * @param exception An exception which occurred while connecting the socket or
- *		    `nil` on success
+ *                  `nil` on success
  */
 typedef void (^OFTCPSocketAsyncConnectBlock)(id _Nullable exception)
-    OF_DEPRECATED(ObjFW, 1, 2, "Use OFTCPSocketConnectedHandler instead");
+  OF_DEPRECATED(ObjFW, 1, 2, "Use OFTCPSocketConnectedHandler instead");
 
 /**
  * @brief A handler which is called when the socket connected.
@@ -46,10 +46,10 @@ typedef void (^OFTCPSocketAsyncConnectBlock)(id _Nullable exception)
  * @param host The host connected to
  * @param port The port on the host connected to
  * @param exception An exception which occurred while connecting the socket or
- *		    `nil` on success
+ *                  `nil` on success
  */
 typedef void (^OFTCPSocketConnectedHandler)(OFTCPSocket *socket,
-    OFString *host, uint16_t port, id _Nullable exception);
+  OFString *host, uint16_t port, id _Nullable exception);
 #endif
 
 /**
@@ -66,12 +66,12 @@ typedef void (^OFTCPSocketConnectedHandler)(OFTCPSocket *socket,
  * @param host The host connected to
  * @param port The port on the host connected to
  * @param exception An exception that occurred while connecting, or nil on
- *		    success
+ *                  success
  */
 -     (void)socket: (OFTCPSocket *)socket
   didConnectToHost: (OFString *)host
-	      port: (uint16_t)port
-	 exception: (nullable id)exception;
+              port: (uint16_t)port
+         exception: (nullable id)exception;
 @end
 
 /**
@@ -84,13 +84,13 @@ typedef void (^OFTCPSocketConnectedHandler)(OFTCPSocket *socket,
  */
 @interface OFTCPSocket: OFStreamSocket <OFReadyForConnectingObserving>
 {
-	OFString *_Nullable _SOCKS5Host;
-	uint16_t _SOCKS5Port;
+    OFString *_Nullable _SOCKS5Host;
+    uint16_t _SOCKS5Port;
 #ifdef OF_WII
-	uint16_t _port;
+    uint16_t _port;
 #endif
-	uintptr_t _flags;	/* Change to a smaller type on ABI bump */
-	OF_RESERVE_IVARS(OFTCPSocket, 3)
+    uintptr_t _flags; /* Change to a smaller type on ABI bump */
+    OF_RESERVE_IVARS(OFTCPSocket, 3)
 }
 
 #ifdef OF_HAVE_CLASS_PROPERTIES
@@ -158,16 +158,16 @@ typedef void (^OFTCPSocketConnectedHandler)(OFTCPSocket *socket,
  * @brief The delegate for asynchronous operations on the socket.
  *
  * @note The delegate is retained for as long as asynchronous operations are
- *	 still ongoing.
+ *       still ongoing.
  */
 @property OF_NULLABLE_PROPERTY (assign, nonatomic)
-    id <OFTCPSocketDelegate> delegate;
+  id <OFTCPSocketDelegate> delegate;
 
 /**
  * @brief Sets the global SOCKS5 proxy host to use when creating a new socket
  *
  * @param SOCKS5Host The host to use as a SOCKS5 proxy when creating a new
- *		     socket
+ *                   socket
  */
 + (void)setSOCKS5Host: (nullable OFString *)SOCKS5Host;
 
@@ -181,7 +181,8 @@ typedef void (^OFTCPSocketConnectedHandler)(OFTCPSocket *socket,
 /**
  * @brief Sets the global SOCKS5 proxy port to use when creating a new socket
  *
- * @param SOCKS5Port The port to use as a SOCKS5 proxy when creating a new socket
+ * @param SOCKS5Port The port to use as a SOCKS5 proxy when creating a new
+ *                   socket
  */
 + (void)setSOCKS5Port: (uint16_t)SOCKS5Port;
 
@@ -216,11 +217,11 @@ typedef void (^OFTCPSocketConnectedHandler)(OFTCPSocket *socket,
  * @param host The host to connect to
  * @param port The port on the host to connect to
  * @param runLoopMode The run loop mode in which to perform the asynchronous
- *		      connect
+ *                    connect
  */
 - (void)asyncConnectToHost: (OFString *)host
-		      port: (uint16_t)port
-	       runLoopMode: (OFRunLoopMode)runLoopMode;
+                      port: (uint16_t)port
+               runLoopMode: (OFRunLoopMode)runLoopMode;
 
 #ifdef OF_HAVE_BLOCKS
 /**
@@ -233,10 +234,9 @@ typedef void (^OFTCPSocketConnectedHandler)(OFTCPSocket *socket,
  * @param block The block to execute once the connection has been established
  */
 - (void)asyncConnectToHost: (OFString *)host
-		      port: (uint16_t)port
-		     block: (OFTCPSocketAsyncConnectBlock)block
-    OF_DEPRECATED(ObjFW, 1, 2,
-	"Use -[asyncConnectToHost:port:handler:] instead");
+                      port: (uint16_t)port
+                     block: (OFTCPSocketAsyncConnectBlock)block
+  OF_DEPRECATED(ObjFW, 1, 2, "Use -[asyncConnectToHost:port:handler:] instead");
 
 /**
  * @brief Asynchronously connects the OFTCPSocket to the specified destination.
@@ -246,8 +246,8 @@ typedef void (^OFTCPSocketConnectedHandler)(OFTCPSocket *socket,
  * @param handler The handler to call once the connection has been established
  */
 - (void)asyncConnectToHost: (OFString *)host
-		      port: (uint16_t)port
-		   handler: (OFTCPSocketConnectedHandler)handler;
+                      port: (uint16_t)port
+                   handler: (OFTCPSocketConnectedHandler)handler;
 
 /**
  * @brief Asynchronously connects the OFTCPSocket to the specified destination.
@@ -257,15 +257,15 @@ typedef void (^OFTCPSocketConnectedHandler)(OFTCPSocket *socket,
  * @param host The host to connect to
  * @param port The port on the host to connect to
  * @param runLoopMode The run loop mode in which to perform the asynchronous
- *		      connect
+ *                    connect
  * @param block The block to execute once the connection has been established
  */
 - (void)asyncConnectToHost: (OFString *)host
-		      port: (uint16_t)port
-	       runLoopMode: (OFRunLoopMode)runLoopMode
-		     block: (OFTCPSocketAsyncConnectBlock)block
-    OF_DEPRECATED(ObjFW, 1, 2,
-	"Use -[asyncConnectToHost:port:runLoopMode:handler:] instead");
+                      port: (uint16_t)port
+               runLoopMode: (OFRunLoopMode)runLoopMode
+                     block: (OFTCPSocketAsyncConnectBlock)block
+  OF_DEPRECATED(ObjFW, 1, 2,
+    "Use -[asyncConnectToHost:port:runLoopMode:handler:] instead");
 
 /**
  * @brief Asynchronously connects the OFTCPSocket to the specified destination.
@@ -273,22 +273,22 @@ typedef void (^OFTCPSocketConnectedHandler)(OFTCPSocket *socket,
  * @param host The host to connect to
  * @param port The port on the host to connect to
  * @param runLoopMode The run loop mode in which to perform the asynchronous
- *		      connect
+ *                    connect
  * @param handler The handler to call once the connection has been established
  */
 - (void)asyncConnectToHost: (OFString *)host
-		      port: (uint16_t)port
-	       runLoopMode: (OFRunLoopMode)runLoopMode
-		   handler: (OFTCPSocketConnectedHandler)handler;
+                      port: (uint16_t)port
+               runLoopMode: (OFRunLoopMode)runLoopMode
+                   handler: (OFTCPSocketConnectedHandler)handler;
 #endif
 
 /**
  * @brief Binds the socket to the specified host and port.
  *
  * @param host The host to bind to. Use `@"0.0.0.0"` for IPv4 or `@"::"` for
- *	       IPv6 to bind to all.
+ *             IPv6 to bind to all.
  * @param port The port to bind to. If the port is 0, an unused port will be
- *	       chosen, which can be obtained using the return value.
+ *             chosen, which can be obtained using the return value.
  * @return The address the socket was bound to
  * @throw OFBindIPSocketFailedException Binding failed
  * @throw OFAlreadyOpenException The socket is already connected or bound

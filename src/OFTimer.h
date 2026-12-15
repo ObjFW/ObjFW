@@ -47,28 +47,28 @@ typedef void (^OFTimerBlock)(OFTimer *timer);
 OF_SUBCLASSING_RESTRICTED
 @interface OFTimer: OFObject <OFComparing>
 {
-	OFDate *_fireDate;
-	OFTimeInterval _interval;
-	id _target;
-	id _Nullable _object1, _object2, _object3, _object4;
-	SEL _selector;
-	unsigned char _arguments;
-	bool _repeats;
+    OFDate *_fireDate;
+    OFTimeInterval _interval;
+    id _target;
+    id _Nullable _object1, _object2, _object3, _object4;
+    SEL _selector;
+    unsigned char _arguments;
+    bool _repeats;
 #ifdef OF_HAVE_BLOCKS
-	OFTimerBlock _block;
+    OFTimerBlock _block;
 #endif
-	bool _valid;
+    bool _valid;
 #ifdef OF_HAVE_THREADS
-	OFCondition *_condition;
-	bool _done;
+    OFCondition *_condition;
+    bool _done;
 #endif
-	OFRunLoop *_Nullable _inRunLoop;
-	OFRunLoopMode _Nullable _inRunLoopMode;
+    OFRunLoop *_Nullable _inRunLoop;
+    OFRunLoopMode _Nullable _inRunLoopMode;
 }
 
 /**
  * @brief The time interval in which the timer will repeat, if it is a
- *	  repeating timer.
+ *        repeating timer.
  */
 @property (readonly, nonatomic) OFTimeInterval timeInterval;
 
@@ -102,9 +102,9 @@ OF_SUBCLASSING_RESTRICTED
  * @return A new, autoreleased timer
  */
 + (instancetype)scheduledTimerWithTimeInterval: (OFTimeInterval)timeInterval
-					target: (id)target
-				      selector: (SEL)selector
-				       repeats: (bool)repeats;
+                                        target: (id)target
+                                      selector: (SEL)selector
+                                       repeats: (bool)repeats;
 
 /**
  * @brief Creates and schedules a new timer with the specified time interval.
@@ -117,10 +117,10 @@ OF_SUBCLASSING_RESTRICTED
  * @return A new, autoreleased timer
  */
 + (instancetype)scheduledTimerWithTimeInterval: (OFTimeInterval)timeInterval
-					target: (id)target
-				      selector: (SEL)selector
-					object: (nullable id)object
-				       repeats: (bool)repeats;
+                                        target: (id)target
+                                      selector: (SEL)selector
+                                        object: (nullable id)object
+                                       repeats: (bool)repeats;
 
 /**
  * @brief Creates and schedules a new timer with the specified time interval.
@@ -129,18 +129,18 @@ OF_SUBCLASSING_RESTRICTED
  * @param target The target on which to call the selector
  * @param selector The selector to call on the target
  * @param object1 The first object to pass when calling the selector on the
- *		  target
+ *                target
  * @param object2 The second object to pass when calling the selector on the
- *		  target
+ *                target
  * @param repeats Whether the timer repeats after it has been executed
  * @return A new, autoreleased timer
  */
 + (instancetype)scheduledTimerWithTimeInterval: (OFTimeInterval)timeInterval
-					target: (id)target
-				      selector: (SEL)selector
-					object: (nullable id)object1
-					object: (nullable id)object2
-				       repeats: (bool)repeats;
+                                        target: (id)target
+                                      selector: (SEL)selector
+                                        object: (nullable id)object1
+                                        object: (nullable id)object2
+                                       repeats: (bool)repeats;
 
 /**
  * @brief Creates and schedules a new timer with the specified time interval.
@@ -149,21 +149,21 @@ OF_SUBCLASSING_RESTRICTED
  * @param target The target on which to call the selector
  * @param selector The selector to call on the target
  * @param object1 The first object to pass when calling the selector on the
- *		  target
+ *                target
  * @param object2 The second object to pass when calling the selector on the
- *		  target
+ *                target
  * @param object3 The third object to pass when calling the selector on the
- *		  target
+ *                target
  * @param repeats Whether the timer repeats after it has been executed
  * @return A new, autoreleased timer
  */
 + (instancetype)scheduledTimerWithTimeInterval: (OFTimeInterval)timeInterval
-					target: (id)target
-				      selector: (SEL)selector
-					object: (nullable id)object1
-					object: (nullable id)object2
-					object: (nullable id)object3
-				       repeats: (bool)repeats;
+                                        target: (id)target
+                                      selector: (SEL)selector
+                                        object: (nullable id)object1
+                                        object: (nullable id)object2
+                                        object: (nullable id)object3
+                                       repeats: (bool)repeats;
 
 /**
  * @brief Creates and schedules a new timer with the specified time interval.
@@ -172,24 +172,24 @@ OF_SUBCLASSING_RESTRICTED
  * @param target The target on which to call the selector
  * @param selector The selector to call on the target
  * @param object1 The first object to pass when calling the selector on the
- *		  target
+ *                target
  * @param object2 The second object to pass when calling the selector on the
- *		  target
+ *                target
  * @param object3 The third object to pass when calling the selector on the
- *		  target
+ *                target
  * @param object4 The fourth object to pass when calling the selector on the
- *		  target
+ *                target
  * @param repeats Whether the timer repeats after it has been executed
  * @return A new, autoreleased timer
  */
 + (instancetype)scheduledTimerWithTimeInterval: (OFTimeInterval)timeInterval
-					target: (id)target
-				      selector: (SEL)selector
-					object: (nullable id)object1
-					object: (nullable id)object2
-					object: (nullable id)object3
-					object: (nullable id)object4
-				       repeats: (bool)repeats;
+                                        target: (id)target
+                                      selector: (SEL)selector
+                                        object: (nullable id)object1
+                                        object: (nullable id)object2
+                                        object: (nullable id)object3
+                                        object: (nullable id)object4
+                                       repeats: (bool)repeats;
 
 #ifdef OF_HAVE_BLOCKS
 /**
@@ -201,8 +201,8 @@ OF_SUBCLASSING_RESTRICTED
  * @return A new, autoreleased timer
  */
 + (instancetype)scheduledTimerWithTimeInterval: (OFTimeInterval)timeInterval
-				       repeats: (bool)repeats
-					 block: (OFTimerBlock)block;
+                                       repeats: (bool)repeats
+                                         block: (OFTimerBlock)block;
 #endif
 
 /**
@@ -215,9 +215,9 @@ OF_SUBCLASSING_RESTRICTED
  * @return A new, autoreleased timer
  */
 + (instancetype)timerWithTimeInterval: (OFTimeInterval)timeInterval
-			       target: (id)target
-			     selector: (SEL)selector
-			      repeats: (bool)repeats;
+                               target: (id)target
+                             selector: (SEL)selector
+                              repeats: (bool)repeats;
 
 /**
  * @brief Creates a new timer with the specified time interval.
@@ -230,10 +230,10 @@ OF_SUBCLASSING_RESTRICTED
  * @return A new, autoreleased timer
  */
 + (instancetype)timerWithTimeInterval: (OFTimeInterval)timeInterval
-			       target: (id)target
-			     selector: (SEL)selector
-			       object: (nullable id)object
-			      repeats: (bool)repeats;
+                               target: (id)target
+                             selector: (SEL)selector
+                               object: (nullable id)object
+                              repeats: (bool)repeats;
 
 /**
  * @brief Creates a new timer with the specified time interval.
@@ -242,18 +242,18 @@ OF_SUBCLASSING_RESTRICTED
  * @param target The target on which to call the selector
  * @param selector The selector to call on the target
  * @param object1 The first object to pass when calling the selector on the
- *		  target
+ *                target
  * @param object2 The second object to pass when calling the selector on the
- *		  target
+ *                target
  * @param repeats Whether the timer repeats after it has been executed
  * @return A new, autoreleased timer
  */
 + (instancetype)timerWithTimeInterval: (OFTimeInterval)timeInterval
-			       target: (id)target
-			     selector: (SEL)selector
-			       object: (nullable id)object1
-			       object: (nullable id)object2
-			      repeats: (bool)repeats;
+                               target: (id)target
+                             selector: (SEL)selector
+                               object: (nullable id)object1
+                               object: (nullable id)object2
+                              repeats: (bool)repeats;
 
 /**
  * @brief Creates a new timer with the specified time interval.
@@ -262,21 +262,21 @@ OF_SUBCLASSING_RESTRICTED
  * @param target The target on which to call the selector
  * @param selector The selector to call on the target
  * @param object1 The first object to pass when calling the selector on the
- *		  target
+ *                target
  * @param object2 The second object to pass when calling the selector on the
- *		  target
+ *                target
  * @param object3 The third object to pass when calling the selector on the
- *		  target
+ *                target
  * @param repeats Whether the timer repeats after it has been executed
  * @return A new, autoreleased timer
  */
 + (instancetype)timerWithTimeInterval: (OFTimeInterval)timeInterval
-			       target: (id)target
-			     selector: (SEL)selector
-			       object: (nullable id)object1
-			       object: (nullable id)object2
-			       object: (nullable id)object3
-			      repeats: (bool)repeats;
+                               target: (id)target
+                             selector: (SEL)selector
+                               object: (nullable id)object1
+                               object: (nullable id)object2
+                               object: (nullable id)object3
+                              repeats: (bool)repeats;
 
 /**
  * @brief Creates a new timer with the specified time interval.
@@ -285,24 +285,24 @@ OF_SUBCLASSING_RESTRICTED
  * @param target The target on which to call the selector
  * @param selector The selector to call on the target
  * @param object1 The first object to pass when calling the selector on the
- *		  target
+ *                target
  * @param object2 The second object to pass when calling the selector on the
- *		  target
+ *                target
  * @param object3 The third object to pass when calling the selector on the
- *		  target
+ *                target
  * @param object4 The fourth object to pass when calling the selector on the
- *		  target
+ *                target
  * @param repeats Whether the timer repeats after it has been executed
  * @return A new, autoreleased timer
  */
 + (instancetype)timerWithTimeInterval: (OFTimeInterval)timeInterval
-			       target: (id)target
-			     selector: (SEL)selector
-			       object: (nullable id)object1
-			       object: (nullable id)object2
-			       object: (nullable id)object3
-			       object: (nullable id)object4
-			      repeats: (bool)repeats;
+                               target: (id)target
+                             selector: (SEL)selector
+                               object: (nullable id)object1
+                               object: (nullable id)object2
+                               object: (nullable id)object3
+                               object: (nullable id)object4
+                              repeats: (bool)repeats;
 
 #ifdef OF_HAVE_BLOCKS
 /**
@@ -314,37 +314,37 @@ OF_SUBCLASSING_RESTRICTED
  * @return A new, autoreleased timer
  */
 + (instancetype)timerWithTimeInterval: (OFTimeInterval)timeInterval
-			      repeats: (bool)repeats
-				block: (OFTimerBlock)block;
+                              repeats: (bool)repeats
+                                block: (OFTimerBlock)block;
 #endif
 
 - (instancetype)init OF_UNAVAILABLE;
 
 /**
  * @brief Initializes an already allocated timer with the specified time
- *	  interval.
+ *        interval.
  *
  * @param fireDate The date at which the timer should fire
  * @param interval The time interval after which to repeat the timer, if it is
- *		   a repeating timer
+ *                 a repeating timer
  * @param target The target on which to call the selector
  * @param selector The selector to call on the target
  * @param repeats Whether the timer repeats after it has been executed
  * @return An initialized timer
  */
 - (instancetype)initWithFireDate: (OFDate *)fireDate
-			interval: (OFTimeInterval)interval
-			  target: (id)target
-			selector: (SEL)selector
-			 repeats: (bool)repeats;
+                        interval: (OFTimeInterval)interval
+                          target: (id)target
+                        selector: (SEL)selector
+                         repeats: (bool)repeats;
 
 /**
  * @brief Initializes an already allocated timer with the specified time
- *	  interval.
+ *        interval.
  *
  * @param fireDate The date at which the timer should fire
  * @param interval The time interval after which to repeat the timer, if it is
- *		   a repeating timer
+ *                 a repeating timer
  * @param target The target on which to call the selector
  * @param selector The selector to call on the target
  * @param object An object to pass when calling the selector on the target
@@ -352,109 +352,109 @@ OF_SUBCLASSING_RESTRICTED
  * @return An initialized timer
  */
 - (instancetype)initWithFireDate: (OFDate *)fireDate
-			interval: (OFTimeInterval)interval
-			  target: (id)target
-			selector: (SEL)selector
-			  object: (nullable id)object
-			 repeats: (bool)repeats;
+                        interval: (OFTimeInterval)interval
+                          target: (id)target
+                        selector: (SEL)selector
+                          object: (nullable id)object
+                         repeats: (bool)repeats;
 
 /**
  * @brief Initializes an already allocated timer with the specified time
- *	  interval.
+ *        interval.
  *
  * @param fireDate The date at which the timer should fire
  * @param interval The time interval after which to repeat the timer, if it is
- *		   a repeating timer
+ *                 a repeating timer
  * @param target The target on which to call the selector
  * @param selector The selector to call on the target
  * @param object1 The first object to pass when calling the selector on the
- *		  target
+ *                target
  * @param object2 The second object to pass when calling the selector on the
- *		  target
+ *                target
  * @param repeats Whether the timer repeats after it has been executed
  * @return An initialized timer
  */
 - (instancetype)initWithFireDate: (OFDate *)fireDate
-			interval: (OFTimeInterval)interval
-			  target: (id)target
-			selector: (SEL)selector
-			  object: (nullable id)object1
-			  object: (nullable id)object2
-			 repeats: (bool)repeats;
+                        interval: (OFTimeInterval)interval
+                          target: (id)target
+                        selector: (SEL)selector
+                          object: (nullable id)object1
+                          object: (nullable id)object2
+                         repeats: (bool)repeats;
 
 /**
  * @brief Initializes an already allocated timer with the specified time
- *	  interval.
+ *        interval.
  *
  * @param fireDate The date at which the timer should fire
  * @param interval The time interval after which to repeat the timer, if it is
- *		   a repeating timer
+ *                 a repeating timer
  * @param target The target on which to call the selector
  * @param selector The selector to call on the target
  * @param object1 The first object to pass when calling the selector on the
- *		  target
+ *                target
  * @param object2 The second object to pass when calling the selector on the
- *		  target
+ *                target
  * @param object3 The third object to pass when calling the selector on the
- *		  target
+ *                target
  * @param repeats Whether the timer repeats after it has been executed
  * @return An initialized timer
  */
 - (instancetype)initWithFireDate: (OFDate *)fireDate
-			interval: (OFTimeInterval)interval
-			  target: (id)target
-			selector: (SEL)selector
-			  object: (nullable id)object1
-			  object: (nullable id)object2
-			  object: (nullable id)object3
-			 repeats: (bool)repeats;
+                        interval: (OFTimeInterval)interval
+                          target: (id)target
+                        selector: (SEL)selector
+                          object: (nullable id)object1
+                          object: (nullable id)object2
+                          object: (nullable id)object3
+                         repeats: (bool)repeats;
 
 /**
  * @brief Initializes an already allocated timer with the specified time
- *	  interval.
+ *        interval.
  *
  * @param fireDate The date at which the timer should fire
  * @param interval The time interval after which to repeat the timer, if it is
- *		   a repeating timer
+ *                 a repeating timer
  * @param target The target on which to call the selector
  * @param selector The selector to call on the target
  * @param object1 The first object to pass when calling the selector on the
- *		  target
+ *                target
  * @param object2 The second object to pass when calling the selector on the
- *		  target
+ *                target
  * @param object3 The third object to pass when calling the selector on the
- *		  target
+ *                target
  * @param object4 The fourth object to pass when calling the selector on the
- *		  target
+ *                target
  * @param repeats Whether the timer repeats after it has been executed
  * @return An initialized timer
  */
 - (instancetype)initWithFireDate: (OFDate *)fireDate
-			interval: (OFTimeInterval)interval
-			  target: (id)target
-			selector: (SEL)selector
-			  object: (nullable id)object1
-			  object: (nullable id)object2
-			  object: (nullable id)object3
-			  object: (nullable id)object4
-			 repeats: (bool)repeats;
+                        interval: (OFTimeInterval)interval
+                          target: (id)target
+                        selector: (SEL)selector
+                          object: (nullable id)object1
+                          object: (nullable id)object2
+                          object: (nullable id)object3
+                          object: (nullable id)object4
+                         repeats: (bool)repeats;
 
 #ifdef OF_HAVE_BLOCKS
 /**
  * @brief Initializes an already allocated timer with the specified time
- *	  interval.
+ *        interval.
  *
  * @param fireDate The date at which the timer should fire
  * @param interval The time interval after which to repeat the timer, if it is
- *		   a repeating timer
+ *                 a repeating timer
  * @param repeats Whether the timer repeats after it has been executed
  * @param block The block to invoke when the timer fires
  * @return An initialized timer
  */
 - (instancetype)initWithFireDate: (OFDate *)fireDate
-			interval: (OFTimeInterval)interval
-			 repeats: (bool)repeats
-			   block: (OFTimerBlock)block;
+                        interval: (OFTimeInterval)interval
+                         repeats: (bool)repeats
+                           block: (OFTimerBlock)block;
 #endif
 
 /**

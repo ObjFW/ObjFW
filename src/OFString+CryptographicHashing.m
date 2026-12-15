@@ -36,8 +36,7 @@ static OFString *
 stringByHashing(Class <OFCryptographicHash> class, OFString *self)
 {
     void *pool = objc_autoreleasePoolPush();
-    id <OFCryptographicHash> hash =
-      [class hashWithAllowsSwappableMemory: true];
+    id <OFCryptographicHash> hash = [class hashWithAllowsSwappableMemory: true];
     size_t digestSize = [class digestSize];
 
     [hash updateWithBuffer: self.UTF8String length: self.UTF8StringLength];

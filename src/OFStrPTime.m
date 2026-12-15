@@ -190,8 +190,7 @@ _OFStrPTime(const char *buffer, const char *format, struct tm *tm, short *tz)
                     if (bufferLen < j + 3)
                         return NULL;
 
-                    if (buffer[j + 1] != 'M' ||
-                      buffer[j + 2] != 'T')
+                    if (buffer[j + 1] != 'M' || buffer[j + 2] != 'T')
                         return NULL;
 
                     if (tz != NULL)

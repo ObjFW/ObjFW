@@ -53,43 +53,43 @@ typedef id _Nullable (^OFThreadBlock)(void);
  * main.
  *
  * @warning Some operating systems such as AmigaOS need special per-thread
- *	    initialization of sockets. If you intend to use sockets in the
- *	    thread, set the @ref supportsSockets property to true before
- *	    starting it.
+ *          initialization of sockets. If you intend to use sockets in the
+ *          thread, set the @ref supportsSockets property to true before
+ *          starting it.
  *
  * @warning Even though the OFCopying protocol is implemented, it does *not*
- *	    return an independent copy of the thread, but instead retains it.
- *	    This is so that the thread can be used as a key for a dictionary,
- *	    so context can be associated with a thread.
+ *          return an independent copy of the thread, but instead retains it.
+ *          This is so that the thread can be used as a key for a dictionary,
+ *          so context can be associated with a thread.
  */
 @interface OFThread: OFObject
 #ifdef OF_HAVE_THREADS
-    <OFCopying>
+  <OFCopying>
 {
 @private
-	OFPlainThread _thread;
-	OFPlainThreadAttributes _attr;
-	enum _OFThreadState {
-		OFThreadStateNotRunning,
-		OFThreadStateRunning,
-		OFThreadStateWaitingForJoin
-	} _running;
+    OFPlainThread _thread;
+    OFPlainThreadAttributes _attr;
+    enum _OFThreadState {
+        OFThreadStateNotRunning,
+        OFThreadStateRunning,
+        OFThreadStateWaitingForJoin
+    } _running;
 # ifndef OF_OBJFW_RUNTIME
-	void *_pool;
+    void *_pool;
 # endif
 # ifdef OF_HAVE_BLOCKS
-	OFThreadBlock _Nullable _block;
+    OFThreadBlock _Nullable _block;
 # endif
-	jmp_buf _exitEnv;
-	id _returnValue;
-	bool _supportsSockets;
-	OFRunLoop *_Nullable _runLoop;
-	OFMutableDictionary *_threadDictionary;
-	OFString *_Nullable _name;
+    jmp_buf _exitEnv;
+    id _returnValue;
+    bool _supportsSockets;
+    OFRunLoop *_Nullable _runLoop;
+    OFMutableDictionary *_threadDictionary;
+    OFString *_Nullable _name;
 # ifdef OF_HAVE_SOCKETS
-	OFDNSResolver *_DNSResolver;
+    OFDNSResolver *_DNSResolver;
 # endif
-	OF_RESERVE_IVARS(OFThread, 4)
+    OF_RESERVE_IVARS(OFThread, 4)
 }
 #endif
 
@@ -99,7 +99,7 @@ typedef id _Nullable (^OFThreadBlock)(void);
 @property (class, readonly, nullable, nonatomic) OFThread *mainThread;
 @property (class, readonly, nonatomic) bool isMainThread;
 @property (class, readonly, nullable, nonatomic)
-    OFMutableDictionary *threadDictionary;
+  OFMutableDictionary *threadDictionary;
 @property (class, nullable, copy, nonatomic) OFString *name;
 # endif
 # ifdef OF_HAVE_SOCKETS
@@ -112,9 +112,9 @@ typedef id _Nullable (^OFThreadBlock)(void);
  * @brief The name for the thread to use when starting it.
  *
  * @note While this can be changed after the thread has been started, it will
- *	 have no effect once the thread started. If you want to change the name
- *	 of the current thread after it has been started, look at the class
- *	 method @ref setName:.
+ *       have no effect once the thread started. If you want to change the name
+ *       of the current thread after it has been started, look at the class
+ *       method @ref setName:.
  */
 @property OF_NULLABLE_PROPERTY (copy) OFString *name;
 
@@ -139,8 +139,8 @@ typedef id _Nullable (^OFThreadBlock)(void);
  * and +1.0 (meaning highest priority that still allows getting preempted)
  * with normal priority being 0.0.
  *
- * @throw OFThreadStillRunningException The thread is already/still running and
- *					thus the priority cannot be changed
+ * @throw OFThreadStillRunningException The thread is already / still running
+ *                                      and thus the priority cannot be changed
  */
 @property (nonatomic) float priority;
 
@@ -149,8 +149,9 @@ typedef id _Nullable (^OFThreadBlock)(void);
  *
  * @note This has to be set before the thread is started!
  *
- * @throw OFThreadStillRunningException The thread is already/still running and
- *					thus the stack size cannot be changed
+ * @throw OFThreadStillRunningException The thread is already / still running
+ *                                      and thus the stack size cannot be
+ *                                      changed
  */
 @property (nonatomic) size_t stackSize;
 
@@ -161,9 +162,9 @@ typedef id _Nullable (^OFThreadBlock)(void);
  * initialization of sockets. If you intend to use sockets in the thread, set
  * this property to true before starting the thread.
  *
- * @throw OFThreadStillRunningException The thread is already/still running and
- *					thus the sockets support cannot be
- *					enabled/disabled
+ * @throw OFThreadStillRunningException The thread is already / still running
+ *                                      and thus the sockets support cannot be
+ *                                      enabled / disabled
  */
 @property (nonatomic) bool supportsSockets;
 
@@ -207,7 +208,7 @@ typedef id _Nullable (^OFThreadBlock)(void);
 
 /**
  * @brief Returns a dictionary to store thread-specific data, meaning it
- *	  returns a different dictionary for every thread.
+ *        returns a different dictionary for every thread.
  *
  * @return A dictionary to store thread-specific data
  */
@@ -228,7 +229,7 @@ typedef id _Nullable (^OFThreadBlock)(void);
 
 /**
  * @brief Suspends execution of the current thread for the specified time
- *	  interval.
+ *        interval.
  *
  * @param timeInterval The number of seconds to sleep
  */
@@ -243,12 +244,12 @@ typedef id _Nullable (^OFThreadBlock)(void);
 
 /**
  * @brief Yields a processor voluntarily and moves the thread to the end of the
- *	  queue for its priority.
+ *        queue for its priority.
  */
 + (void)yield;
 
 #if defined(OF_WII) || defined(OF_NINTENDO_DS) || defined(OF_NINTENDO_3DS) || \
-    defined(DOXYGEN)
+  defined(DOXYGEN)
 /**
  * @brief Waits for the vertical blank.
  *
@@ -307,7 +308,7 @@ typedef id _Nullable (^OFThreadBlock)(void);
 
 /**
  * @brief This routine is executed when the thread's main method has finished
- *	  executing or terminate has been called.
+ *        executing or terminate has been called.
  *
  * @note Make sure to call `[super handleTermination]`!
  */

@@ -24,7 +24,7 @@ OF_ASSUME_NONNULL_BEGIN
 OF_DIRECT_MEMBERS
 @interface OFTimer ()
 - (void)of_setInRunLoop: (nullable OFRunLoop *)runLoop
-		   mode: (nullable OFRunLoopMode)mode;
+                   mode: (nullable OFRunLoopMode)mode;
 - (void)of_reschedule;
 @end
 

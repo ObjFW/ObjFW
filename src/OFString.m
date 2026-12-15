@@ -1286,282 +1286,282 @@ OF_SINGLETON_METHODS
     size_t i;
     switch (encoding) {
     case OFStringEncodingUTF8:;
-      size_t j = 0;
-      for (i = 0; i < length; i++) {
-          if OF_UNLIKELY (!insecure && characters[i] == 0)
-              @throw [OFInvalidEncodingException exception];
+        size_t j = 0;
+        for (i = 0; i < length; i++) {
+            if OF_UNLIKELY (!insecure && characters[i] == 0)
+                @throw [OFInvalidEncodingException exception];
 
-          char buffer[4];
-          size_t len = _OFUTF8StringEncode(characters[i], buffer);
+            char buffer[4];
+            size_t len = _OFUTF8StringEncode(characters[i], buffer);
 
-          /*
-           * Check for one more than the current index, as we need one for the
-           * terminating zero.
-           */
-          if (j + len >= maxLength)
-              @throw [OFOutOfRangeException exception];
+            /*
+             * Check for one more than the current index, as we need one for
+             * the terminating zero.
+             */
+            if (j + len >= maxLength)
+                @throw [OFOutOfRangeException exception];
 
-          switch (len) {
-          case 1:
-              cString[j++] = buffer[0];
-              break;
-          case 2:
-          case 3:
-          case 4:
-              OFCopyMemory(cString + j, buffer, len);
-              j += len;
-              break;
-          default:
-              @throw [OFInvalidEncodingException exception];
-          }
-      }
+            switch (len) {
+            case 1:
+                cString[j++] = buffer[0];
+                break;
+            case 2:
+            case 3:
+            case 4:
+                OFCopyMemory(cString + j, buffer, len);
+                j += len;
+                break;
+            default:
+                @throw [OFInvalidEncodingException exception];
+            }
+        }
 
-      cString[j] = '\0';
+        cString[j] = '\0';
 
-      objc_autoreleasePoolPop(pool);
+        objc_autoreleasePoolPop(pool);
 
-      return j;
+        return j;
     case OFStringEncodingASCII:
-      if (length + 1 > maxLength)
-          @throw [OFOutOfRangeException exception];
+        if (length + 1 > maxLength)
+            @throw [OFOutOfRangeException exception];
 
-      for (i = 0; i < length; i++) {
-          if OF_UNLIKELY (!insecure && characters[i] == 0)
-              @throw [OFInvalidEncodingException exception];
+        for (i = 0; i < length; i++) {
+            if OF_UNLIKELY (!insecure && characters[i] == 0)
+                @throw [OFInvalidEncodingException exception];
 
-          if OF_UNLIKELY (characters[i] >= 0x80) {
-              if (lossy)
-                  cString[i] = '?';
-              else
-                  @throw [OFInvalidEncodingException exception];
-          } else
-              cString[i] = (unsigned char)characters[i];
-      }
+            if OF_UNLIKELY (characters[i] >= 0x80) {
+                if (lossy)
+                    cString[i] = '?';
+                else
+                    @throw [OFInvalidEncodingException exception];
+            } else
+                cString[i] = (unsigned char)characters[i];
+        }
 
-      cString[i] = '\0';
+        cString[i] = '\0';
 
-      objc_autoreleasePoolPop(pool);
+        objc_autoreleasePoolPop(pool);
 
-      return length;
+        return length;
     case OFStringEncodingISO8859_1:
-      if (length + 1 > maxLength)
-          @throw [OFOutOfRangeException exception];
+        if (length + 1 > maxLength)
+            @throw [OFOutOfRangeException exception];
 
-      for (i = 0; i < length; i++) {
-          if OF_UNLIKELY (!insecure && characters[i] == 0)
-              @throw [OFInvalidEncodingException exception];
+        for (i = 0; i < length; i++) {
+            if OF_UNLIKELY (!insecure && characters[i] == 0)
+                @throw [OFInvalidEncodingException exception];
 
-          if OF_UNLIKELY (characters[i] > 0xFF) {
-              if (lossy)
-                  cString[i] = '?';
-              else
-                  @throw [OFInvalidEncodingException exception];
-          } else
-              cString[i] = (unsigned char)characters[i];
-      }
+            if OF_UNLIKELY (characters[i] > 0xFF) {
+                if (lossy)
+                    cString[i] = '?';
+                else
+                    @throw [OFInvalidEncodingException exception];
+            } else
+                cString[i] = (unsigned char)characters[i];
+        }
 
-      cString[i] = '\0';
+        cString[i] = '\0';
 
-      objc_autoreleasePoolPop(pool);
+        objc_autoreleasePoolPop(pool);
 
-      return length;
+        return length;
 #ifdef HAVE_ISO_8859_2
     case OFStringEncodingISO8859_2:
-      if (length + 1 > maxLength)
-          @throw [OFOutOfRangeException exception];
+        if (length + 1 > maxLength)
+            @throw [OFOutOfRangeException exception];
 
-      if (!_OFUnicodeToISO8859_2(characters, (unsigned char *)cString, length,
-        lossy, insecure))
-          @throw [OFInvalidEncodingException exception];
+        if (!_OFUnicodeToISO8859_2(characters, (unsigned char *)cString, length,
+          lossy, insecure))
+            @throw [OFInvalidEncodingException exception];
 
-      cString[length] = '\0';
+        cString[length] = '\0';
 
-      objc_autoreleasePoolPop(pool);
+        objc_autoreleasePoolPop(pool);
 
-      return length;
+        return length;
 #endif
 #ifdef HAVE_ISO_8859_3
     case OFStringEncodingISO8859_3:
-      if (length + 1 > maxLength)
-          @throw [OFOutOfRangeException exception];
+        if (length + 1 > maxLength)
+            @throw [OFOutOfRangeException exception];
 
-      if (!_OFUnicodeToISO8859_3(characters, (unsigned char *)cString, length,
-        lossy, insecure))
-          @throw [OFInvalidEncodingException exception];
+        if (!_OFUnicodeToISO8859_3(characters, (unsigned char *)cString, length,
+          lossy, insecure))
+            @throw [OFInvalidEncodingException exception];
 
-      cString[length] = '\0';
+        cString[length] = '\0';
 
-      objc_autoreleasePoolPop(pool);
+        objc_autoreleasePoolPop(pool);
 
-      return length;
+        return length;
 #endif
 #ifdef HAVE_ISO_8859_15
     case OFStringEncodingISO8859_15:
-      if (length + 1 > maxLength)
-          @throw [OFOutOfRangeException exception];
+        if (length + 1 > maxLength)
+            @throw [OFOutOfRangeException exception];
 
-      if (!_OFUnicodeToISO8859_15(characters, (unsigned char *)cString, length,
-        lossy, insecure))
-          @throw [OFInvalidEncodingException exception];
+        if (!_OFUnicodeToISO8859_15(characters, (unsigned char *)cString,
+          length, lossy, insecure))
+            @throw [OFInvalidEncodingException exception];
 
-      cString[length] = '\0';
+        cString[length] = '\0';
 
-      objc_autoreleasePoolPop(pool);
+        objc_autoreleasePoolPop(pool);
 
-      return length;
+        return length;
 #endif
 #ifdef HAVE_WINDOWS_1250
     case OFStringEncodingWindows1250:
-      if (length + 1 > maxLength)
-          @throw [OFOutOfRangeException exception];
+        if (length + 1 > maxLength)
+            @throw [OFOutOfRangeException exception];
 
-      if (!_OFUnicodeToWindows1250(characters, (unsigned char *)cString, length,
-        lossy, insecure))
-          @throw [OFInvalidEncodingException exception];
+        if (!_OFUnicodeToWindows1250(characters, (unsigned char *)cString,
+          length, lossy, insecure))
+            @throw [OFInvalidEncodingException exception];
 
-      cString[length] = '\0';
+        cString[length] = '\0';
 
-      objc_autoreleasePoolPop(pool);
+        objc_autoreleasePoolPop(pool);
 
-      return length;
+        return length;
 #endif
 #ifdef HAVE_WINDOWS_1251
     case OFStringEncodingWindows1251:
-      if (length + 1 > maxLength)
-          @throw [OFOutOfRangeException exception];
+        if (length + 1 > maxLength)
+            @throw [OFOutOfRangeException exception];
 
-      if (!_OFUnicodeToWindows1251(characters, (unsigned char *)cString, length,
-        lossy, insecure))
-          @throw [OFInvalidEncodingException exception];
+        if (!_OFUnicodeToWindows1251(characters, (unsigned char *)cString,
+          length, lossy, insecure))
+            @throw [OFInvalidEncodingException exception];
 
-      cString[length] = '\0';
+        cString[length] = '\0';
 
-      objc_autoreleasePoolPop(pool);
+        objc_autoreleasePoolPop(pool);
 
-      return length;
+        return length;
 #endif
 #ifdef HAVE_WINDOWS_1252
     case OFStringEncodingWindows1252:
-      if (length + 1 > maxLength)
-          @throw [OFOutOfRangeException exception];
+        if (length + 1 > maxLength)
+            @throw [OFOutOfRangeException exception];
 
-      if (!_OFUnicodeToWindows1252(characters, (unsigned char *)cString, length,
-        lossy, insecure))
-          @throw [OFInvalidEncodingException exception];
+        if (!_OFUnicodeToWindows1252(characters, (unsigned char *)cString,
+          length, lossy, insecure))
+            @throw [OFInvalidEncodingException exception];
 
-      cString[length] = '\0';
+        cString[length] = '\0';
 
-      objc_autoreleasePoolPop(pool);
+        objc_autoreleasePoolPop(pool);
 
-      return length;
+        return length;
 #endif
 #ifdef HAVE_CODEPAGE_437
     case OFStringEncodingCodepage437:
-      if (length + 1 > maxLength)
-          @throw [OFOutOfRangeException exception];
+        if (length + 1 > maxLength)
+            @throw [OFOutOfRangeException exception];
 
-      if (!_OFUnicodeToCodepage437(characters, (unsigned char *)cString, length,
-        lossy, insecure))
-          @throw [OFInvalidEncodingException exception];
+        if (!_OFUnicodeToCodepage437(characters, (unsigned char *)cString,
+          length, lossy, insecure))
+            @throw [OFInvalidEncodingException exception];
 
-      cString[length] = '\0';
+        cString[length] = '\0';
 
-      objc_autoreleasePoolPop(pool);
+        objc_autoreleasePoolPop(pool);
 
-      return length;
+        return length;
 #endif
 #ifdef HAVE_CODEPAGE_850
     case OFStringEncodingCodepage850:
-      if (length + 1 > maxLength)
-          @throw [OFOutOfRangeException exception];
+        if (length + 1 > maxLength)
+            @throw [OFOutOfRangeException exception];
 
-      if (!_OFUnicodeToCodepage850(characters, (unsigned char *)cString, length,
-        lossy, insecure))
-          @throw [OFInvalidEncodingException exception];
+        if (!_OFUnicodeToCodepage850(characters, (unsigned char *)cString,
+          length, lossy, insecure))
+            @throw [OFInvalidEncodingException exception];
 
-      cString[length] = '\0';
+        cString[length] = '\0';
 
-      objc_autoreleasePoolPop(pool);
+        objc_autoreleasePoolPop(pool);
 
-      return length;
+        return length;
 #endif
 #ifdef HAVE_CODEPAGE_852
     case OFStringEncodingCodepage852:
-      if (length + 1 > maxLength)
-          @throw [OFOutOfRangeException exception];
+        if (length + 1 > maxLength)
+            @throw [OFOutOfRangeException exception];
 
-      if (!_OFUnicodeToCodepage852(characters, (unsigned char *)cString, length,
-        lossy, insecure))
-          @throw [OFInvalidEncodingException exception];
+        if (!_OFUnicodeToCodepage852(characters, (unsigned char *)cString,
+          length, lossy, insecure))
+            @throw [OFInvalidEncodingException exception];
 
-      cString[length] = '\0';
+        cString[length] = '\0';
 
-      objc_autoreleasePoolPop(pool);
+        objc_autoreleasePoolPop(pool);
 
-      return length;
+        return length;
 #endif
 #ifdef HAVE_CODEPAGE_858
     case OFStringEncodingCodepage858:
-      if (length + 1 > maxLength)
-          @throw [OFOutOfRangeException exception];
+        if (length + 1 > maxLength)
+            @throw [OFOutOfRangeException exception];
 
-      if (!_OFUnicodeToCodepage858(characters, (unsigned char *)cString, length,
-        lossy, insecure))
-          @throw [OFInvalidEncodingException exception];
+        if (!_OFUnicodeToCodepage858(characters, (unsigned char *)cString,
+          length, lossy, insecure))
+            @throw [OFInvalidEncodingException exception];
 
-      cString[length] = '\0';
+        cString[length] = '\0';
 
-      objc_autoreleasePoolPop(pool);
+        objc_autoreleasePoolPop(pool);
 
-      return length;
+        return length;
 #endif
 #ifdef HAVE_MAC_ROMAN
     case OFStringEncodingMacRoman:
-      if (length + 1 > maxLength)
-          @throw [OFOutOfRangeException exception];
+        if (length + 1 > maxLength)
+            @throw [OFOutOfRangeException exception];
 
-      if (!_OFUnicodeToMacRoman(characters, (unsigned char *)cString, length,
-        lossy, insecure))
-          @throw [OFInvalidEncodingException exception];
+        if (!_OFUnicodeToMacRoman(characters, (unsigned char *)cString, length,
+          lossy, insecure))
+            @throw [OFInvalidEncodingException exception];
 
-      cString[length] = '\0';
+        cString[length] = '\0';
 
-      objc_autoreleasePoolPop(pool);
+        objc_autoreleasePoolPop(pool);
 
-      return length;
+        return length;
 #endif
 #ifdef HAVE_KOI8_R
     case OFStringEncodingKOI8R:
-      if (length + 1 > maxLength)
-          @throw [OFOutOfRangeException exception];
+        if (length + 1 > maxLength)
+            @throw [OFOutOfRangeException exception];
 
-      if (!_OFUnicodeToKOI8R(characters, (unsigned char *)cString, length,
-        lossy, insecure))
-          @throw [OFInvalidEncodingException exception];
+        if (!_OFUnicodeToKOI8R(characters, (unsigned char *)cString, length,
+          lossy, insecure))
+            @throw [OFInvalidEncodingException exception];
 
-      cString[length] = '\0';
+        cString[length] = '\0';
 
-      objc_autoreleasePoolPop(pool);
+        objc_autoreleasePoolPop(pool);
 
-      return length;
+        return length;
 #endif
 #ifdef HAVE_KOI8_U
     case OFStringEncodingKOI8U:
-      if (length + 1 > maxLength)
-          @throw [OFOutOfRangeException exception];
+        if (length + 1 > maxLength)
+            @throw [OFOutOfRangeException exception];
 
-      if (!_OFUnicodeToKOI8U(characters, (unsigned char *)cString, length,
-        lossy, insecure))
-          @throw [OFInvalidEncodingException exception];
+        if (!_OFUnicodeToKOI8U(characters, (unsigned char *)cString, length,
+          lossy, insecure))
+            @throw [OFInvalidEncodingException exception];
 
-      cString[length] = '\0';
+        cString[length] = '\0';
 
-      objc_autoreleasePoolPop(pool);
+        objc_autoreleasePoolPop(pool);
 
-      return length;
+        return length;
 #endif
     default:
-      @throw [OFInvalidArgumentException exception];
+        @throw [OFInvalidArgumentException exception];
     }
 }
 
@@ -1634,7 +1634,7 @@ OF_SINGLETON_METHODS
     case OFStringEncodingCodepage858:
     case OFStringEncodingMacRoman:
     case OFStringEncodingKOI8R:
-    case OFStringEncodingKOI8U:;
+    case OFStringEncodingKOI8U:
         cString = OFAllocMemory(length + 1, 1);
         @try {
             cStringLength = [self of_getCString: cString

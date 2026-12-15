@@ -27,132 +27,126 @@
 @synthesize textStrings = _textStrings;
 
 - (instancetype)initWithName: (OFString *)name
-		    DNSClass: (OFDNSClass)DNSClass
-		  recordType: (OFDNSRecordType)recordType
-			 TTL: (uint32_t)TTL
+                    DNSClass: (OFDNSClass)DNSClass
+                  recordType: (OFDNSRecordType)recordType
+                         TTL: (uint32_t)TTL
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)initWithName: (OFString *)name
-		    DNSClass: (OFDNSClass)DNSClass
-		 textStrings: (OFArray OF_GENERIC(OFData *) *)textStrings
-			 TTL: (uint32_t)TTL
+                    DNSClass: (OFDNSClass)DNSClass
+                 textStrings: (OFArray OF_GENERIC(OFData *) *)textStrings
+                         TTL: (uint32_t)TTL
 {
-	self = [super initWithName: name
-			  DNSClass: DNSClass
-			recordType: OFDNSRecordTypeTXT
-			       TTL: TTL];
+    self = [super initWithName: name
+                      DNSClass: DNSClass
+                    recordType: OFDNSRecordTypeTXT
+                           TTL: TTL];
 
-	@try {
-		_textStrings = [textStrings copy];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _textStrings = [textStrings copy];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_textStrings);
+    objc_release(_textStrings);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (bool)isEqual: (id)object
 {
-	OFTXTDNSResourceRecord *record;
+    if (object == self)
+        return true;
 
-	if (object == self)
-		return true;
+    if (![object isKindOfClass: [OFTXTDNSResourceRecord class]])
+        return false;
 
-	if (![object isKindOfClass: [OFTXTDNSResourceRecord class]])
-		return false;
+    OFTXTDNSResourceRecord *record = object;
 
-	record = object;
+    if (record->_name != _name && ![record->_name isEqual: _name])
+        return false;
+    if (record->_DNSClass != _DNSClass)
+        return false;
+    if (record->_recordType != _recordType)
+        return false;
+    if (record->_textStrings != _textStrings &&
+      ![record->_textStrings isEqual: _textStrings])
+        return false;
 
-	if (record->_name != _name && ![record->_name isEqual: _name])
-		return false;
-
-	if (record->_DNSClass != _DNSClass)
-		return false;
-
-	if (record->_recordType != _recordType)
-		return false;
-
-	if (record->_textStrings != _textStrings &&
-	    ![record->_textStrings isEqual: _textStrings])
-		return false;
-
-	return true;
+    return true;
 }
 
 - (unsigned long)hash
 {
-	unsigned long hash;
+    unsigned long hash;
 
-	OFHashInit(&hash);
+    OFHashInit(&hash);
 
-	OFHashAddHash(&hash, _name.hash);
-	OFHashAddByte(&hash, _DNSClass >> 8);
-	OFHashAddByte(&hash, _DNSClass);
-	OFHashAddByte(&hash, _recordType >> 8);
-	OFHashAddByte(&hash, _recordType);
-	OFHashAddHash(&hash, _textStrings.hash);
+    OFHashAddHash(&hash, _name.hash);
+    OFHashAddByte(&hash, _DNSClass >> 8);
+    OFHashAddByte(&hash, _DNSClass);
+    OFHashAddByte(&hash, _recordType >> 8);
+    OFHashAddByte(&hash, _recordType);
+    OFHashAddHash(&hash, _textStrings.hash);
 
-	OFHashFinalize(&hash);
+    OFHashFinalize(&hash);
 
-	return hash;
+    return hash;
 }
 
 - (OFString *)description
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFMutableString *text = [OFMutableString string];
-	bool first = true;
-	OFString *ret;
+    void *pool = objc_autoreleasePoolPush();
 
-	for (OFData *string in _textStrings) {
-		const unsigned char *stringItems = string.items;
-		size_t stringCount = string.count;
+    OFMutableString *text = [OFMutableString string];
 
-		if (first) {
-			first = false;
-			[text appendString: @"\""];
-		} else
-			[text appendString: @" \""];
+    bool first = true;
+    for (OFData *string in _textStrings) {
+        if (first) {
+            first = false;
+            [text appendString: @"\""];
+        } else
+            [text appendString: @" \""];
 
-		for (size_t i = 0; i < stringCount; i++) {
-			if (stringItems[i] == '\\')
-				[text appendString: @"\\\\"];
-			else if (stringItems[i] == '"')
-				[text appendString: @"\\\""];
-			else if (stringItems[i] < 0x20)
-				[text appendFormat: @"\\x%02X", stringItems[i]];
-			else if (stringItems[i] < 0x7F)
-				[text appendFormat: @"%c", stringItems[i]];
-			else
-				[text appendFormat: @"\\x%02X", stringItems[i]];
-		}
+        const unsigned char *stringItems = string.items;
+        size_t stringCount = string.count;
+        for (size_t i = 0; i < stringCount; i++) {
+            if (stringItems[i] == '\\')
+                [text appendString: @"\\\\"];
+            else if (stringItems[i] == '"')
+                [text appendString: @"\\\""];
+            else if (stringItems[i] < 0x20)
+                [text appendFormat: @"\\x%02X", stringItems[i]];
+            else if (stringItems[i] < 0x7F)
+                [text appendFormat: @"%c", stringItems[i]];
+            else
+                [text appendFormat: @"\\x%02X", stringItems[i]];
+        }
 
-		[text appendString: @"\""];
-	}
+        [text appendString: @"\""];
+    }
 
-	ret = [OFString stringWithFormat:
-	    @"<%@:\n"
-	    @"\tName = %@\n"
-	    @"\tClass = %@\n"
-	    @"\tText strings = %@\n"
-	    @"\tTTL = %" PRIu32 "\n"
-	    @">",
-	    self.className, _name, OFDNSClassName(_DNSClass), text, _TTL];
+    OFString *ret = [OFString stringWithFormat:
+      @"<%@:\n"
+      @"\tName = %@\n"
+      @"\tClass = %@\n"
+      @"\tText strings = %@\n"
+      @"\tTTL = %" PRIu32 "\n"
+      @">",
+      self.className, _name, OFDNSClassName(_DNSClass), text, _TTL];
 
-	objc_retain(ret);
+    objc_retain(ret);
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return objc_autoreleaseReturnValue(ret);
+    return objc_autoreleaseReturnValue(ret);
 }
 @end

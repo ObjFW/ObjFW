@@ -32,7 +32,7 @@ OF_SUBCLASSING_RESTRICTED
  * @brief The upload path of the Titan request.
  *
  * @throw OFInvalidArgumentException The IRI of the request is not a valid
- *				     Titan IRI
+ *                                   Titan IRI
  */
 @property (copy, nonatomic) OFString *uploadPath;
 
@@ -40,9 +40,9 @@ OF_SUBCLASSING_RESTRICTED
  * @brief The upload size of the Titan request.
  *
  * @throw OFInvalidArgumentException The IRI of the request is not a valid
- *				     Titan IRI
+ *                                   Titan IRI
  * @throw OFInvalidFormatException The upload size inside the IRI is not a
- *				   valid number
+ *                                 valid number
  * @throw OFOutOfRangeException The upload size inside the IRI is too big
  */
 @property (nonatomic) unsigned long long uploadSize;
@@ -51,7 +51,7 @@ OF_SUBCLASSING_RESTRICTED
  * @brief The upload MIME type of the Titan request.
  *
  * @throw OFInvalidArgumentException The IRI of the request is not a valid
- *				     Titan IRI
+ *                                   Titan IRI
  */
 @property OF_NULLABLE_PROPERTY (copy, nonatomic) OFString *uploadMIMEType;
 
@@ -59,7 +59,7 @@ OF_SUBCLASSING_RESTRICTED
  * @brief The upload token of the Titan request.
  *
  * @throw OFInvalidArgumentException The IRI of the request is not a valid
- *				     Titan IRI
+ *                                   Titan IRI
  */
 @property OF_NULLABLE_PROPERTY (copy, nonatomic) OFString *uploadToken;
 @end

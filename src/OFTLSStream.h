@@ -34,20 +34,20 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief An enum representing an error of an OFTLSStream.
  */
 typedef enum {
-	/** @brief An unknown error. */
-	OFTLSStreamErrorCodeUnknown,
-	/** @brief Initialization of the TLS context failed. */
-	OFTLSStreamErrorCodeInitializationFailed,
-	/** @brief Failed to verify certificate. */
-	OFTLSStreamErrorCodeCertificateVerificationFailed,
-	/** @brief The certificate has an untrusted or unknown issuer. */
-	OFTLSStreamErrorCodeCertificateIssuerUntrusted,
-	/** @brief The certificate is for a different name. */
-	OFTLSStreamErrorCodeCertificateNameMismatch,
-	/** @brief The certificate has expired or is not yet valid. */
-	OFTLSStreamErrorCodeCertificatedExpired,
-	/** @brief The certificate has been revoked. */
-	OFTLSStreamErrorCodeCertificateRevoked
+    /** @brief An unknown error. */
+    OFTLSStreamErrorCodeUnknown,
+    /** @brief Initialization of the TLS context failed. */
+    OFTLSStreamErrorCodeInitializationFailed,
+    /** @brief Failed to verify certificate. */
+    OFTLSStreamErrorCodeCertificateVerificationFailed,
+    /** @brief The certificate has an untrusted or unknown issuer. */
+    OFTLSStreamErrorCodeCertificateIssuerUntrusted,
+    /** @brief The certificate is for a different name. */
+    OFTLSStreamErrorCodeCertificateNameMismatch,
+    /** @brief The certificate has expired or is not yet valid. */
+    OFTLSStreamErrorCodeCertificatedExpired,
+    /** @brief The certificate has been revoked. */
+    OFTLSStreamErrorCodeCertificateRevoked
 } OFTLSStreamErrorCode;
 
 /**
@@ -59,27 +59,27 @@ typedef enum {
 @optional
 /**
  * @brief A method which is called when a TLS stream performed the client
- *	  handshake.
+ *        handshake.
  *
  * @param stream The TLS stream which performed the handshake
  * @param host The host for which the handshake was performed
  * @param exception An exception that occurred during the handshake, or nil on
- *		    success
+ *                  success
  */
--		       (void)stream: (OFTLSStream *)stream
+-                      (void)stream: (OFTLSStream *)stream
   didPerformClientHandshakeWithHost: (OFString *)host
-			  exception: (nullable id)exception;
+                          exception: (nullable id)exception;
 
 /**
  * @brief A method which is called when a TLS stream performed the server
- *	  handshake.
+ *        handshake.
  *
  * @param stream The TLS stream which performed the handshake
  * @param exception An exception that occurred during the handshake, or nil on
- *		    success
+ *                  success
  */
 - (void)streamDidPerformServerHandshake: (OFTLSStream *)stream
-			      exception: (nullable id)exception;
+                              exception: (nullable id)exception;
 @end
 
 /**
@@ -99,31 +99,31 @@ typedef enum {
  * be used.
  */
 @interface OFTLSStream: OFStream <OFReadyForReadingObserving,
-    OFReadyForWritingObserving>
+  OFReadyForWritingObserving>
 {
-	OFStream <OFReadyForReadingObserving, OFReadyForWritingObserving>
-	    *_underlyingStream;
-	bool _verifiesCertificates;
-	OFArray OF_GENERIC(OFX509Certificate *) *_Nullable _certificateChain;
-	OFPKCS8PrivateKey *_Nullable _privateKey;
-	uintptr_t _atEndOfStream;	/* Change type on ABI bump */
-	OF_RESERVE_IVARS(OFTLSStream, 1)
+    OFStream <OFReadyForReadingObserving, OFReadyForWritingObserving>
+      *_underlyingStream;
+    bool _verifiesCertificates;
+    OFArray OF_GENERIC(OFX509Certificate *) *_Nullable _certificateChain;
+    OFPKCS8PrivateKey *_Nullable _privateKey;
+    uintptr_t _atEndOfStream; /* Change type on ABI bump */
+    OF_RESERVE_IVARS(OFTLSStream, 1)
 }
 
 /**
  * @brief The underlying stream.
  */
 @property (readonly, nonatomic) OFStream <OFReadyForReadingObserving,
-    OFReadyForWritingObserving> *underlyingStream;
+  OFReadyForWritingObserving> *underlyingStream;
 
 /**
  * @brief The delegate for asynchronous operations on the stream.
  *
  * @note The delegate is retained for as long as asynchronous operations are
- *	 still ongoing.
+ *       still ongoing.
  */
 @property OF_NULLABLE_PROPERTY (assign, nonatomic)
-    id <OFTLSStreamDelegate> delegate;
+  id <OFTLSStreamDelegate> delegate;
 
 /**
  * @brief Whether certificates are verified. Default is true.
@@ -134,13 +134,13 @@ typedef enum {
  * @brief The certificate chain to use.
  */
 @property OF_NULLABLE_PROPERTY (copy, nonatomic)
-    OFArray OF_GENERIC(OFX509Certificate *) *certificateChain;
+  OFArray OF_GENERIC(OFX509Certificate *) *certificateChain;
 
 /**
  * @brief The private key to use.
  */
 @property OF_NULLABLE_PROPERTY (retain, nonatomic)
-    OFPKCS8PrivateKey *privateKey;
+  OFPKCS8PrivateKey *privateKey;
 
 /**
  * @brief The certificate of the peer.
@@ -148,39 +148,39 @@ typedef enum {
  * @warning The returned certificate chain is not verified!
  */
 @property OF_NULLABLE_PROPERTY (readonly, copy, nonatomic)
-    OFArray OF_GENERIC(OFX509Certificate *) *peerCertificateChain;
+  OFArray OF_GENERIC(OFX509Certificate *) *peerCertificateChain;
 
 - (instancetype)init OF_UNAVAILABLE;
 
 /**
  * @brief Creates a new TLS stream with the specified stream as its underlying
- *	  stream.
+ *        stream.
  *
  * @param stream The stream to use as underlying stream. Must not be closed
- *		 before the TLS stream is closed.
+ *               before the TLS stream is closed.
  * @return A new, autoreleased TLS stream
  */
 + (instancetype)streamWithStream: (OFStream <OFReadyForReadingObserving,
-				      OFReadyForWritingObserving> *)stream;
+  OFReadyForWritingObserving> *)stream;
 
 /**
  * @brief Initializes the TLS stream with the specified stream as its
- *	  underlying stream.
+ *        underlying stream.
  *
  * @note The delegate of the specified stream will be changed to the TLS
- *	 stream. You must not change this before the TLS session is completed.
+ *       stream. You must not change this before the TLS session is completed.
  *
  * @param stream The stream to use as underlying stream. Must not be closed
- *		 before the TLS stream is closed.
+ *               before the TLS stream is closed.
  * @return An initialized TLS stream
  */
 - (instancetype)initWithStream: (OFStream <OFReadyForReadingObserving,
-				    OFReadyForWritingObserving> *)stream
-    OF_DESIGNATED_INITIALIZER;
+                                  OFReadyForWritingObserving> *)stream
+  OF_DESIGNATED_INITIALIZER;
 
 /**
  * @brief Asynchronously performs the TLS client handshake for the specified
- *	  host and calls the delegate afterwards.
+ *       host and calls the delegate afterwards.
  *
  * @param host The host to perform the handshake with
  * @throw OFTLSHandshakeFailedException The TLS handshake failed
@@ -190,7 +190,7 @@ typedef enum {
 
 /**
  * @brief Asynchronously performs the TLS client handshake for the specified
- *	  host and calls the delegate afterwards.
+ *        host and calls the delegate afterwards.
  *
  * @param host The host to perform the handshake with
  * @param runLoopMode The run loop mode in which to perform the async handshake
@@ -198,7 +198,7 @@ typedef enum {
  * @throw OFAlreadyOpenException The handshake was already performed
  */
 - (void)asyncPerformClientHandshakeWithHost: (OFString *)host
-				runLoopMode: (OFRunLoopMode)runLoopMode;
+                                runLoopMode: (OFRunLoopMode)runLoopMode;
 
 /**
  * @brief Performs the TLS client handshake for the specified host.
@@ -213,7 +213,7 @@ typedef enum {
 
 /**
  * @brief Asynchronously performs the TLS server handshake and calls the
- *	  delegate afterwards.
+ *        delegate afterwards.
  *
  * @throw OFTLSHandshakeFailedException The TLS handshake failed
  * @throw OFAlreadyOpenException The handshake was already performed
@@ -222,7 +222,7 @@ typedef enum {
 
 /**
  * @brief Asynchronously performs the TLS server handshake and calls the
- *	  delegate afterwards.
+ *        delegate afterwards.
  *
  * @param runLoopMode The run loop mode in which to perform the async handshake
  *
@@ -266,7 +266,7 @@ extern Class _Nonnull *_Nullable OFTLSStreamImplementationRef(void);
  * @return A string description for the TLS stream error code
  */
 extern OFString *OFTLSStreamErrorCodeDescription(
-    OFTLSStreamErrorCode errorCode);
+  OFTLSStreamErrorCode errorCode);
 #ifdef __cplusplus
 }
 #endif

@@ -26,36 +26,36 @@ static int colorTag;
 @implementation OFTaggedPointerColor
 + (void)initialize
 {
-	if (self == [OFTaggedPointerColor class])
-		colorTag = objc_registerTaggedPointerClass(self);
+    if (self == [OFTaggedPointerColor class])
+        colorTag = objc_registerTaggedPointerClass(self);
 }
 
 + (OFTaggedPointerColor *)colorWithRed: (uint8_t)red
-				 green: (uint8_t)green
-				  blue: (uint8_t)blue
+                                 green: (uint8_t)green
+                                  blue: (uint8_t)blue
 {
-	return objc_createTaggedPointer(colorTag,
-	    (uintptr_t)red << 16 | (uintptr_t)green << 8 | (uintptr_t)blue);
+    return objc_createTaggedPointer(colorTag,
+      (uintptr_t)red << 16 | (uintptr_t)green << 8 | (uintptr_t)blue);
 }
 
 - (void)getRed: (float *)red
-	 green: (float *)green
-	  blue: (float *)blue
-	 alpha: (float *)alpha
+         green: (float *)green
+          blue: (float *)blue
+         alpha: (float *)alpha
 {
-	uintptr_t value = object_getTaggedPointerValue(self);
+    uintptr_t value = object_getTaggedPointerValue(self);
 
-	*red = (float)(value >> 16) / 255;
-	*green = (float)((value >> 8) & 0xFF) / 255;
-	*blue = (float)(value & 0xFF) / 255;
+    *red = (float)(value >> 16) / 255;
+    *green = (float)((value >> 8) & 0xFF) / 255;
+    *blue = (float)(value & 0xFF) / 255;
 
-	if (alpha != NULL)
-		*alpha = 1;
+    if (alpha != NULL)
+        *alpha = 1;
 }
 
 - (OFColorSpace *)colorSpace
 {
-	return [OFColorSpace sRGBColorSpace];
+    return [OFColorSpace sRGBColorSpace];
 }
 
 OF_SINGLETON_METHODS

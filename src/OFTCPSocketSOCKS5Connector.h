@@ -25,28 +25,28 @@ OF_ASSUME_NONNULL_BEGIN
 
 @interface OFTCPSocketSOCKS5Connector: OFObject <OFTCPSocketDelegate>
 {
-	OFTCPSocket *_socket;
-	OFString *_host;
-	uint16_t _port;
-	id <OFTCPSocketDelegate> _Nullable _delegate;
+    OFTCPSocket *_socket;
+    OFString *_host;
+    uint16_t _port;
+    id <OFTCPSocketDelegate> _Nullable _delegate;
 #ifdef OF_HAVE_BLOCKS
-	OFTCPSocketConnectedHandler _Nullable _handler;
+    OFTCPSocketConnectedHandler _Nullable _handler;
 #endif
-	id _Nullable _exception;
-	uint_least8_t _SOCKS5State;
-	/* Longest read is domain name (max 255 bytes) + port */
-	unsigned char _buffer[257];
-	OFMutableData *_Nullable _request;
+    id _Nullable _exception;
+    uint_least8_t _SOCKS5State;
+    /* Longest read is domain name (max 255 bytes) + port */
+    unsigned char _buffer[257];
+    OFMutableData *_Nullable _request;
 }
 
 - (instancetype)initWithSocket: (OFTCPSocket *)sock
-			  host: (OFString *)host
-			  port: (uint16_t)port
-		      delegate: (nullable id <OFTCPSocketDelegate>)delegate
+                          host: (OFString *)host
+                          port: (uint16_t)port
+                      delegate: (nullable id <OFTCPSocketDelegate>)delegate
 #ifdef OF_HAVE_BLOCKS
-		       handler: (nullable OFTCPSocketConnectedHandler)handler
+                       handler: (nullable OFTCPSocketConnectedHandler)handler
 #endif
-;
+  ;
 - (void)didConnect;
 @end
 

@@ -230,7 +230,7 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  *
  * @throw OFInvalidFormatException The string contains non-number characters
  * @throw OFOutOfRangeException The value is too big or too small to fit into a
- *i                             `long long`
+ *                              `long long`
  */
 @property (readonly, nonatomic) long long longLongValue;
 

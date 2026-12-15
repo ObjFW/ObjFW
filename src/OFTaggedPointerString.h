@@ -23,7 +23,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 @interface OFTaggedPointerString: OFString
 + (OFTaggedPointerString *)stringWithASCIIString: (const char *)ASCIIString
-					  length: (size_t)length;
+                                          length: (size_t)length;
 @end
 
 OF_ASSUME_NONNULL_END

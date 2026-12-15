@@ -425,8 +425,7 @@ parseIdentifier(const char **pointer, const char *stop)
             buffer[i++] = **pointer;
             (*pointer)++;
         } else if (**pointer == '\\') {
-            if OF_UNLIKELY (++(*pointer) >= stop ||
-              **pointer != 'u') {
+            if OF_UNLIKELY (++(*pointer) >= stop || **pointer != 'u') {
                 OFFreeMemory(buffer);
                 return nil;
             }

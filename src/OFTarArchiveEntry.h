@@ -36,7 +36,7 @@ OF_ASSUME_NONNULL_BEGIN
  */
 typedef OFArchiveEntryFileType OFTarArchiveEntryType
 #if defined(__clang__) || OF_GCC_VERSION >= 405
-    OF_DEPRECATED(ObjFW, 1, 5, "Use OFArchiveEntryFileType instead")
+  OF_DEPRECATED(ObjFW, 1, 5, "Use OFArchiveEntryFileType instead")
 #endif
 ;
 
@@ -50,8 +50,8 @@ typedef OFArchiveEntryFileType OFTarArchiveEntryType
  * @deprecated Use @ref OFArchiveEntryFileTypeRegular instead.
  */
 static const OFTarArchiveEntryType OFTarArchiveEntryTypeFile
-    OF_DEPRECATED(ObjFW, 1, 5, "Use OFArchiveFileEntryTypeRegular instead") =
-    (OFTarArchiveEntryType)'0';
+  OF_DEPRECATED(ObjFW, 1, 5, "Use OFArchiveFileEntryTypeRegular instead") =
+  (OFTarArchiveEntryType)'0';
 
 /**
  * @brief Hard link.
@@ -59,8 +59,8 @@ static const OFTarArchiveEntryType OFTarArchiveEntryTypeFile
  * @deprecated Use @ref OFArchiveEntryFileTypeLink instead.
  */
 static const OFTarArchiveEntryType OFTarArchiveEntryTypeLink
-    OF_DEPRECATED(ObjFW, 1, 5, "Use OFArchiveEntryFileTypeLink instead") =
-    (OFTarArchiveEntryType)'1';
+  OF_DEPRECATED(ObjFW, 1, 5, "Use OFArchiveEntryFileTypeLink instead") =
+  (OFTarArchiveEntryType)'1';
 
 /**
  * @brief Symbolic link.
@@ -68,9 +68,8 @@ static const OFTarArchiveEntryType OFTarArchiveEntryTypeLink
  * @deprecated Use @ref OFArchiveEntryFileTypeSymbolicLink instead.
  */
 static const OFTarArchiveEntryType OFTarArchiveEntryTypeSymlink
-    OF_DEPRECATED(ObjFW, 1, 5,
-	"Use OFArchiveEntryFileTypeSymbolicLink instead") =
-    (OFTarArchiveEntryType)'2';
+  OF_DEPRECATED(ObjFW, 1, 5, "Use OFArchiveEntryFileTypeSymbolicLink instead") =
+  (OFTarArchiveEntryType)'2';
 
 /**
  * @brief Character device.
@@ -78,9 +77,9 @@ static const OFTarArchiveEntryType OFTarArchiveEntryTypeSymlink
  * @deprecated Use @ref OFArchiveEntryFileTypeCharacterDevice instead.
  */
 static const OFTarArchiveEntryType OFTarArchiveEntryTypeCharacterDevice
-    OF_DEPRECATED(ObjFW, 1, 5,
-	"Use OFArchiveEntryFileTypeCharacterDevice instead") =
-    (OFTarArchiveEntryType)'3';
+  OF_DEPRECATED(ObjFW, 1, 5,
+  "Use OFArchiveEntryFileTypeCharacterDevice instead") =
+  (OFTarArchiveEntryType)'3';
 
 /**
  * @brief Block device.
@@ -88,9 +87,8 @@ static const OFTarArchiveEntryType OFTarArchiveEntryTypeCharacterDevice
  * @deprecated Use @ref OFArchiveEntryFileTypeBlockDevice instead.
  */
 static const OFTarArchiveEntryType OFTarArchiveEntryTypeBlockDevice
-    OF_DEPRECATED(ObjFW, 1, 5,
-	"Use OFArchiveEntryFileTypeBlockDevice instead") =
-    (OFTarArchiveEntryType)'4';
+  OF_DEPRECATED(ObjFW, 1, 5, "Use OFArchiveEntryFileTypeBlockDevice instead") =
+  (OFTarArchiveEntryType)'4';
 
 /**
  * @brief Directory.
@@ -98,8 +96,8 @@ static const OFTarArchiveEntryType OFTarArchiveEntryTypeBlockDevice
  * @deprecated Use @ref OFArchiveEntryFileTypeDirectory instead.
  */
 static const OFTarArchiveEntryType OFTarArchiveEntryTypeDirectory
-    OF_DEPRECATED(ObjFW, 1, 5, "Use OFArchiveEntryFileTypeDirectory instead") =
-    (OFTarArchiveEntryType)'5';
+  OF_DEPRECATED(ObjFW, 1, 5, "Use OFArchiveEntryFileTypeDirectory instead") =
+  (OFTarArchiveEntryType)'5';
 
 /**
  * @brief FIFO.
@@ -107,8 +105,8 @@ static const OFTarArchiveEntryType OFTarArchiveEntryTypeDirectory
  * @deprecated Use @ref OFArchiveEntryFileTypeFIFO instead.
  */
 static const OFTarArchiveEntryType OFTarArchiveEntryTypeFIFO
-    OF_DEPRECATED(ObjFW, 1, 5, "Use OFArchiveEntryFileTypeFIFO instead") =
-    (OFTarArchiveEntryType)'6';
+  OF_DEPRECATED(ObjFW, 1, 5, "Use OFArchiveEntryFileTypeFIFO instead") =
+  (OFTarArchiveEntryType)'6';
 
 /**
  * @brief Contiguous file.
@@ -116,9 +114,9 @@ static const OFTarArchiveEntryType OFTarArchiveEntryTypeFIFO
  * @deprecated Use @ref OFArchiveEntryFileTypeContiguousFile instead.
  */
 static const OFTarArchiveEntryType OFTarArchiveEntryTypeContiguousFile
-    OF_DEPRECATED(ObjFW, 1, 5,
-	"Use OFArchiveEntryFileTypeContiguousFile instead") =
-    (OFTarArchiveEntryType)'7';
+  OF_DEPRECATED(ObjFW, 1, 5,
+  "Use OFArchiveEntryFileTypeContiguousFile instead") =
+  (OFTarArchiveEntryType)'7';
 #if OF_GCC_VERSION >= 405
 # pragma GCC diagnostic pop
 #endif
@@ -129,19 +127,19 @@ static const OFTarArchiveEntryType OFTarArchiveEntryTypeContiguousFile
  * @brief A class which represents an entry of a tar archive.
  */
 @interface OFTarArchiveEntry: OFObject <OFArchiveEntry, OFCopying,
-    OFMutableCopying>
+  OFMutableCopying>
 {
-	OFString *_fileName;
-	OFNumber *_POSIXPermissions, *_ownerAccountID, *_groupOwnerAccountID;
-	unsigned long long _compressedSize, _uncompressedSize;
-	OFDate *_modificationDate;
-	OFArchiveEntryFileType _fileType;
-	OFString *_Nullable _targetFileName;
-	OFString *_Nullable _ownerAccountName;
-	OFString *_Nullable _groupOwnerAccountName;
-	unsigned long _deviceMajor, _deviceMinor;
-	OFMutableDictionary OF_GENERIC(OFString *, OFData *) *_extendedHeader;
-	OF_RESERVE_IVARS(OFTarArchiveEntry, 3)
+    OFString *_fileName;
+    OFNumber *_POSIXPermissions, *_ownerAccountID, *_groupOwnerAccountID;
+    unsigned long long _compressedSize, _uncompressedSize;
+    OFDate *_modificationDate;
+    OFArchiveEntryFileType _fileType;
+    OFString *_Nullable _targetFileName;
+    OFString *_Nullable _ownerAccountName;
+    OFString *_Nullable _groupOwnerAccountName;
+    unsigned long _deviceMajor, _deviceMinor;
+    OFMutableDictionary OF_GENERIC(OFString *, OFData *) *_extendedHeader;
+    OF_RESERVE_IVARS(OFTarArchiveEntry, 3)
 }
 
 /**
@@ -154,7 +152,7 @@ static const OFTarArchiveEntryType OFTarArchiveEntryTypeContiguousFile
 # pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 #endif
 @property (readonly, nonatomic) OFTarArchiveEntryType type
-    OF_DEPRECATED(ObjFW, 1, 5, "Use -[OFArchiveEntry fileType] instead");
+  OF_DEPRECATED(ObjFW, 1, 5, "Use -[OFArchiveEntry fileType] instead");
 #if OF_GCC_VERSION >= 405
 # pragma GCC diagnostic pop
 #endif
@@ -165,19 +163,19 @@ static const OFTarArchiveEntryType OFTarArchiveEntryTypeContiguousFile
  * This is a map of @ref OFString to @ref OFData.
  */
 @property OF_NULLABLE_PROPERTY (readonly, copy, nonatomic)
-    OFDictionary OF_GENERIC(OFString *, OFData *) *extendedHeader;
+  OFDictionary OF_GENERIC(OFString *, OFData *) *extendedHeader;
 
 /**
  * @brief The Amiga Protection of the file (see @ref OFFileAmigaProtectionMask).
  */
 @property OF_NULLABLE_PROPERTY (readonly, retain, nonatomic)
-    OFNumber *amigaProtection;
+  OFNumber *amigaProtection;
 
 /**
  * @brief The Amiga comment of the file.
  */
 @property OF_NULLABLE_PROPERTY (readonly, copy, nonatomic)
-    OFString *amigaComment;
+  OFString *amigaComment;
 
 - (instancetype)init OF_UNAVAILABLE;
 @end
