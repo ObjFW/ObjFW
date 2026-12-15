@@ -153,7 +153,7 @@ OFLog(OFConstantString *format, ...)
 void
 OFLogV(OFConstantString *format, va_list arguments)
 {
-	void *pool = objc_autoreleasePoolPush();
+    void *pool = objc_autoreleasePoolPush();
 
     OFDate *date = [OFDate date];
     OFString *dateString =

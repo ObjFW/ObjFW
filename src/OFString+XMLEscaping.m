@@ -32,94 +32,90 @@ int _OFString_XMLEscaping_reference;
 @implementation OFString (XMLEscaping)
 - (OFString *)stringByXMLEscaping
 {
-	void *pool = objc_autoreleasePoolPush();
-	char *retCString;
-	const char *string, *append;
-	size_t length, retLength, appendLen;
-	size_t j;
-	OFString *ret;
+    void *pool = objc_autoreleasePoolPush();
 
-	string = self.UTF8String;
-	length = self.UTF8StringLength;
+    const char *string = self.UTF8String;
+    size_t length = self.UTF8StringLength;
 
-	j = 0;
-	retLength = length;
-	retCString = OFAllocMemory(retLength, 1);
+    size_t retLength = length;
+    char *retCString = OFAllocMemory(retLength, 1);
 
-	for (size_t i = 0; i < length; i++) {
-		switch (string[i]) {
-		case '<':
-			append = "&lt;";
-			appendLen = 4;
-			break;
-		case '>':
-			append = "&gt;";
-			appendLen = 4;
-			break;
-		case '"':
-			append = "&quot;";
-			appendLen = 6;
-			break;
-		case '\'':
-			append = "&apos;";
-			appendLen = 6;
-			break;
-		case '&':
-			append = "&amp;";
-			appendLen = 5;
-			break;
-		case '\r':
-			append = "&#xD;";
-			appendLen = 5;
-			break;
-		case '\xEF':
-			/* Reject U+FFFE and U+FFFF */
-			if (i + 2 < length && string[i + 1] == '\xBF' &&
-			    ((unsigned char)string[i + 2] & 0xFE) == 0xBE) {
-				OFFreeMemory(retCString);
-				@throw [OFInvalidEncodingException exception];
-			}
-			/* Fall through */
-		default:
-			if ((unsigned char)string[i] < 0x20 &&
-			    string[i] != '\t' && string[i] != '\n') {
-				OFFreeMemory(retCString);
-				@throw [OFInvalidEncodingException exception];
-			}
+    size_t j = 0;
+    const char *append;
+    size_t appendLen;
+    for (size_t i = 0; i < length; i++) {
+        switch (string[i]) {
+        case '<':
+            append = "&lt;";
+            appendLen = 4;
+            break;
+        case '>':
+            append = "&gt;";
+            appendLen = 4;
+            break;
+        case '"':
+            append = "&quot;";
+            appendLen = 6;
+            break;
+        case '\'':
+            append = "&apos;";
+            appendLen = 6;
+            break;
+        case '&':
+            append = "&amp;";
+            appendLen = 5;
+            break;
+        case '\r':
+            append = "&#xD;";
+            appendLen = 5;
+            break;
+        case '\xEF':
+            /* Reject U+FFFE and U+FFFF */
+            if (i + 2 < length && string[i + 1] == '\xBF' &&
+              ((unsigned char)string[i + 2] & 0xFE) == 0xBE) {
+                OFFreeMemory(retCString);
+                @throw [OFInvalidEncodingException exception];
+            }
+            /* Fall through */
+        default:
+            if ((unsigned char)string[i] < 0x20 && string[i] != '\t' &&
+              string[i] != '\n') {
+                OFFreeMemory(retCString);
+                @throw [OFInvalidEncodingException exception];
+            }
 
-			append = NULL;
-			appendLen = 0;
-		}
+            append = NULL;
+            appendLen = 0;
+        }
 
-		if (append != NULL) {
-			@try {
-				if (SIZE_MAX - retLength < appendLen)
-					@throw [OFOutOfRangeException
-					    exception];
+        if (append != NULL) {
+            @try {
+                if (SIZE_MAX - retLength < appendLen)
+                    @throw [OFOutOfRangeException exception];
 
-				retCString = OFResizeMemory(retCString, 1,
-				    retLength + appendLen);
-			} @catch (id e) {
-				OFFreeMemory(retCString);
-				@throw e;
-			}
-			retLength += appendLen - 1;
+                retCString = OFResizeMemory(retCString, 1,
+                  retLength + appendLen);
+            } @catch (id e) {
+                OFFreeMemory(retCString);
+                @throw e;
+            }
+            retLength += appendLen - 1;
 
-			OFCopyMemory(retCString + j, append, appendLen);
-			j += appendLen;
-		} else
-			retCString[j++] = string[i];
-	}
-	OFAssert(j == retLength);
+            OFCopyMemory(retCString + j, append, appendLen);
+            j += appendLen;
+        } else
+            retCString[j++] = string[i];
+    }
+    OFAssert(j == retLength);
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	@try {
-		ret = [OFString stringWithUTF8String: retCString
-					      length: retLength];
-	} @finally {
-		OFFreeMemory(retCString);
-	}
-	return ret;
+    OFString *ret;
+    @try {
+        ret = [OFString stringWithUTF8String: retCString length: retLength];
+    } @finally {
+        OFFreeMemory(retCString);
+    }
+    return ret;
 }
 @end

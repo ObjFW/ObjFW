@@ -91,9 +91,9 @@ extern int _OFString_PathAdditions_reference OF_VISIBILITY_HIDDEN;
 
 - (bool)of_isDirectoryPath;
 - (OFString *)of_pathToIRIPathWithPercentEncodedHost:
-    (OFString *__autoreleasing _Nullable *_Nonnull)percentEncodedHost;
+  (OFString *__autoreleasing _Nullable *_Nonnull)percentEncodedHost;
 - (OFString *)of_IRIPathToPathWithPercentEncodedHost:
-    (nullable OFString *)percentEncodedHost;
+  (nullable OFString *)percentEncodedHost;
 - (OFString *)of_pathComponentToIRIPathComponent;
 @end
 

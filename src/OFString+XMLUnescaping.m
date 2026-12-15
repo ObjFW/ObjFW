@@ -32,205 +32,186 @@ int _OFString_XMLUnescaping_reference;
 static OF_INLINE OFString *
 parseNumericEntity(const char *entity, size_t length)
 {
-	OFUnichar c;
-	size_t i;
-	char buffer[5];
+    if (length == 1 || *entity != '#')
+        return nil;
 
-	if (length == 1 || *entity != '#')
-		return nil;
+    OFUnichar c = 0;
+    entity++;
+    length--;
 
-	c = 0;
-	entity++;
-	length--;
+    if (entity[0] == 'x') {
+        if (length == 1)
+            return nil;
 
-	if (entity[0] == 'x') {
-		if (length == 1)
-			return nil;
+        entity++;
+        length--;
 
-		entity++;
-		length--;
+        for (size_t i = 0; i < length; i++) {
+            if (entity[i] >= '0' && entity[i] <= '9')
+                c = (c << 4) | (entity[i] - '0');
+            else if (entity[i] >= 'A' && entity[i] <= 'F')
+                c = (c << 4) | (entity[i] - 'A' + 10);
+            else if (entity[i] >= 'a' && entity[i] <= 'f')
+                c = (c << 4) | (entity[i] - 'a' + 10);
+            else
+                return nil;
 
-		for (i = 0; i < length; i++) {
-			if (entity[i] >= '0' && entity[i] <= '9')
-				c = (c << 4) | (entity[i] - '0');
-			else if (entity[i] >= 'A' && entity[i] <= 'F')
-				c = (c << 4) | (entity[i] - 'A' + 10);
-			else if (entity[i] >= 'a' && entity[i] <= 'f')
-				c = (c << 4) | (entity[i] - 'a' + 10);
-			else
-				return nil;
+            if (c > 0x10FFFF)
+                return nil;
+        }
+    } else {
+        for (size_t i = 0; i < length; i++) {
+            if (entity[i] >= '0' && entity[i] <= '9')
+                c = (c * 10) + (entity[i] - '0');
+            else
+                return nil;
 
-			if (c > 0x10FFFF)
-				return nil;
-		}
-	} else {
-		for (i = 0; i < length; i++) {
-			if (entity[i] >= '0' && entity[i] <= '9')
-				c = (c * 10) + (entity[i] - '0');
-			else
-				return nil;
+            if (c > 0x10FFFF)
+                return nil;
+        }
+    }
 
-			if (c > 0x10FFFF)
-				return nil;
-		}
-	}
+    if (c == 0 || (c < 0x20 && c != '\t' && c != '\n' && c != '\r') ||
+      (c >= 0xD800 && c <= 0xDFFF))
+        return nil;
 
-	if (c == 0 || (c < 0x20 && c != '\t' && c != '\n' && c != '\r') ||
-	    (c >= 0xD800 && c <= 0xDFFF))
-		return nil;
+    char buffer[5];
+    size_t len = _OFUTF8StringEncode(c, buffer);
+    if (len == 0)
+        return nil;
+    buffer[len] = 0;
 
-	if ((i = _OFUTF8StringEncode(c, buffer)) == 0)
-		return nil;
-	buffer[i] = 0;
-
-	return [OFString stringWithUTF8String: buffer length: i];
+    return [OFString stringWithUTF8String: buffer length: len];
 }
 
 static OFString *
 parseEntities(OFString *self, id (*lookup)(void *, OFString *, OFString *),
-    void *context)
+  void *context)
 {
-	OFMutableString *ret;
-	void *pool;
-	const char *string;
-	size_t i, last, length;
-	bool inEntity;
+    OFMutableString *ret = [OFMutableString string];
 
-	ret = [OFMutableString string];
+    void *pool = objc_autoreleasePoolPush();
 
-	pool = objc_autoreleasePoolPush();
+    const char *string = self.UTF8String;
+    size_t length = self.UTF8StringLength;
 
-	string = self.UTF8String;
-	length = self.UTF8StringLength;
+    size_t last = 0;
+    bool inEntity = false;
 
-	last = 0;
-	inEntity = false;
+    size_t i;
+    for (i = 0; i < length; i++) {
+        if (!inEntity && string[i] == '&') {
+            [ret appendUTF8String: string + last length: i - last];
+            last = i + 1;
+            inEntity = true;
+        } else if (inEntity && string[i] == ';') {
+            const char *entity = string + last;
+            size_t entityLength = i - last;
 
-	for (i = 0; i < length; i++) {
-		if (!inEntity && string[i] == '&') {
-			[ret appendUTF8String: string + last length: i - last];
-			last = i + 1;
-			inEntity = true;
-		} else if (inEntity && string[i] == ';') {
-			const char *entity = string + last;
-			size_t entityLength = i - last;
+            if (entityLength == 2 &&
+              OFCompareMemory(entity, "lt", 2) == OFOrderedSame)
+                [ret appendCString: "<"
+                          encoding: OFStringEncodingASCII
+                            length: 1];
+            else if (entityLength == 2 &&
+              OFCompareMemory(entity, "gt", 2) == OFOrderedSame)
+                [ret appendCString: ">"
+                          encoding: OFStringEncodingASCII
+                            length: 1];
+            else if (entityLength == 4 &&
+              OFCompareMemory(entity, "quot", 4) == OFOrderedSame)
+                [ret appendCString: "\""
+                          encoding: OFStringEncodingASCII
+                            length: 1];
+            else if (entityLength == 4 &&
+              OFCompareMemory(entity, "apos", 4) == OFOrderedSame)
+                [ret appendCString: "'"
+                          encoding: OFStringEncodingASCII
+                            length: 1];
+            else if (entityLength == 3 &&
+              OFCompareMemory(entity, "amp", 3) == OFOrderedSame)
+                [ret appendCString: "&"
+                          encoding: OFStringEncodingASCII
+                            length: 1];
+            else if (entity[0] == '#') {
+                void *pool2 = objc_autoreleasePoolPush();
+                OFString *tmp = parseNumericEntity(entity, entityLength);
 
-			if (entityLength == 2 &&
-			    OFCompareMemory(entity, "lt", 2) == OFOrderedSame)
-				[ret appendCString: "<"
-					  encoding: OFStringEncodingASCII
-					    length: 1];
-			else if (entityLength == 2 &&
-			    OFCompareMemory(entity, "gt", 2) == OFOrderedSame)
-				[ret appendCString: ">"
-					  encoding: OFStringEncodingASCII
-					    length: 1];
-			else if (entityLength == 4 &&
-			    OFCompareMemory(entity, "quot", 4) == OFOrderedSame)
-				[ret appendCString: "\""
-					  encoding: OFStringEncodingASCII
-					    length: 1];
-			else if (entityLength == 4 &&
-			    OFCompareMemory(entity, "apos", 4) == OFOrderedSame)
-				[ret appendCString: "'"
-					  encoding: OFStringEncodingASCII
-					    length: 1];
-			else if (entityLength == 3 &&
-			    OFCompareMemory(entity, "amp", 3) == OFOrderedSame)
-				[ret appendCString: "&"
-					  encoding: OFStringEncodingASCII
-					    length: 1];
-			else if (entity[0] == '#') {
-				void *pool2;
-				OFString *tmp;
+                if (tmp == nil)
+                    @throw [OFInvalidFormatException exception];
 
-				pool2 = objc_autoreleasePoolPush();
-				tmp = parseNumericEntity(entity,
-				    entityLength);
+                [ret appendString: tmp];
 
-				if (tmp == nil)
-					@throw [OFInvalidFormatException
-					    exception];
+                objc_autoreleasePoolPop(pool2);
+            } else {
+                void *pool2 = objc_autoreleasePoolPush();
 
-				[ret appendString: tmp];
+                OFString *name = [OFString stringWithUTF8String: entity
+                                                         length: entityLength];
+                OFString *tmp = lookup(context, self, name);
+                if (tmp == nil)
+                    @throw [OFUnknownXMLEntityException
+                      exceptionWithEntityName: name];
 
-				objc_autoreleasePoolPop(pool2);
-			} else {
-				void *pool2;
-				OFString *name, *tmp;
+                [ret appendString: tmp];
 
-				pool2 = objc_autoreleasePoolPush();
+                objc_autoreleasePoolPop(pool2);
+            }
 
-				name = [OFString
-				    stringWithUTF8String: entity
-						  length: entityLength];
-				tmp = lookup(context, self, name);
+            last = i + 1;
+            inEntity = false;
+        }
+    }
 
-				if (tmp == nil)
-					@throw [OFUnknownXMLEntityException
-					    exceptionWithEntityName: name];
+    if (inEntity)
+        @throw [OFInvalidFormatException exception];
 
-				[ret appendString: tmp];
+    [ret appendUTF8String: string + last length: i - last];
+    [ret makeImmutable];
 
-				objc_autoreleasePoolPop(pool2);
-			}
+    objc_autoreleasePoolPop(pool);
 
-			last = i + 1;
-			inEntity = false;
-		}
-	}
-
-	if (inEntity)
-		@throw [OFInvalidFormatException exception];
-
-	[ret appendUTF8String: string + last length: i - last];
-	[ret makeImmutable];
-
-	objc_autoreleasePoolPop(pool);
-
-	return ret;
+    return ret;
 }
 
 static id
 lookupUsingDelegate(void *context, OFString *self, OFString *entity)
 {
-	id <OFStringXMLUnescapingDelegate> delegate = context;
+    id <OFStringXMLUnescapingDelegate> delegate = context;
+    if (delegate == nil)
+        return nil;
 
-	if (delegate == nil)
-		return nil;
-
-	return [delegate string: self containsUnknownEntityNamed: entity];
+    return [delegate string: self containsUnknownEntityNamed: entity];
 }
 
 #ifdef OF_HAVE_BLOCKS
 static id
 lookupUsingBlock(void *context, OFString *self, OFString *entity)
 {
-	OFStringXMLUnescapingBlock block = context;
+    OFStringXMLUnescapingBlock block = context;
+    if (block == NULL)
+        return nil;
 
-	if (block == NULL)
-		return nil;
-
-	return block(self, entity);
+    return block(self, entity);
 }
 #endif
 
 @implementation OFString (XMLUnescaping)
 - (OFString *)stringByXMLUnescaping
 {
-	return [self stringByXMLUnescapingWithDelegate: nil];
+    return [self stringByXMLUnescapingWithDelegate: nil];
 }
 
 - (OFString *)stringByXMLUnescapingWithDelegate:
-    (id <OFStringXMLUnescapingDelegate>)delegate
+  (id <OFStringXMLUnescapingDelegate>)delegate
 {
-	return parseEntities(self, lookupUsingDelegate, delegate);
+    return parseEntities(self, lookupUsingDelegate, delegate);
 }
 
 #ifdef OF_HAVE_BLOCKS
 - (OFString *)stringByXMLUnescapingWithBlock: (OFStringXMLUnescapingBlock)block
 {
-	return parseEntities(self, lookupUsingBlock, block);
+    return parseEntities(self, lookupUsingBlock, block);
 }
 #endif
 @end

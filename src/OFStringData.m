@@ -25,37 +25,37 @@
 @implementation OFStringData
 - (instancetype)initWithString: (OFString *)string
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_string = [string copy];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _string = [string copy];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_string);
+    objc_release(_string);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (size_t)count
 {
-	return _string.UTF8StringLength;
+    return _string.UTF8StringLength;
 }
 
 - (size_t)itemSize
 {
-	return 1;
+    return 1;
 }
 
 - (const void *)items
 {
-	return [_string insecureCStringWithEncoding: OFStringEncodingUTF8];
+    return [_string insecureCStringWithEncoding: OFStringEncodingUTF8];
 }
 @end

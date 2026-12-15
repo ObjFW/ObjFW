@@ -37,21 +37,21 @@ extern int _OFString_PercentEncoding_reference OF_VISIBILITY_HIDDEN;
  *
  * @throw OFInvalidFormatException The string is not in proper percent encoding
  * @throw OFInvalidEncodingException The string is not valid UTF-8 after
- *				     percent-decoding
+ *                                   percent-decoding
  */
 @property (readonly, nonatomic) OFString *stringByRemovingPercentEncoding;
 
 /**
  * @brief Percent-encodes a string for use in an IRI, but does not escape the
- *	  specified allowed characters.
+ *        specified allowed characters.
  *
  * @param allowedCharacters A character set of characters that should not be
- *			    escaped
+ *                          escaped
  *
  * @return A new autoreleased string
  */
 - (OFString *)stringByAddingPercentEncodingWithAllowedCharacters:
-    (OFCharacterSet *)allowedCharacters;
+  (OFCharacterSet *)allowedCharacters;
 @end
 
 OF_ASSUME_NONNULL_END

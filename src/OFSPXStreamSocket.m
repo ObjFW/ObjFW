@@ -118,6 +118,7 @@ OF_DIRECT_MEMBERS
 - (void)startWithRunLoopMode: (OFRunLoopMode)runLoopMode
 {
     OFSocketAddress address = OFSocketAddressMakeIPX(_network, _node, _port);
+
     int errNo;
     id exception = nil;
     if (![_socket of_createSocketForAddress: &address errNo: &errNo]) {
@@ -142,7 +143,7 @@ OF_DIRECT_MEMBERS
         [_socket of_closeSocket];
 
         exception = [self of_connectionFailedExceptionForErrNo: errNo];
-	}
+    }
 
 inform_delegate:
     [self performSelector: @selector(of_socketDidConnect:exception:)
@@ -245,7 +246,7 @@ inform_delegate:
              */
             _atEndOfStream = true;
             return 0;
-        } else
+        }
 
         @throw e;
     }
@@ -310,13 +311,12 @@ inform_delegate:
 {
     void *pool = objc_autoreleasePoolPush();
 
-    [[[[OFSPXStreamSocketAsyncConnectDelegate alloc]
-      initWithSocket: self
-             network: network
-                node: node
-                port: port
+    [[[[OFSPXStreamSocketAsyncConnectDelegate alloc] initWithSocket: self
+                                                            network: network
+                                                               node: node
+                                                               port: port
 #ifdef OF_HAVE_BLOCKS
-             handler: NULL
+                                                            handler: NULL
 #endif
       ] autorelease] startWithRunLoopMode: runLoopMode];
 

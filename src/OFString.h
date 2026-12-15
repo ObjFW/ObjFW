@@ -63,44 +63,44 @@ typedef OFChar32 OFUnichar;
  * @brief The encoding of a string.
  */
 typedef enum {
-	/*
-	 * UTF-8 *has* to be 0, so that if the current @ref OFLocale is
-	 * `nil`, `[OFLocale encoding]` returns UTF-8.
-	 */
-	/** UTF-8 */
-	OFStringEncodingUTF8,
-	/** ASCII */
-	OFStringEncodingASCII,
-	/** ISO 8859-1 */
-	OFStringEncodingISO8859_1,
-	/** ISO 8859-2 */
-	OFStringEncodingISO8859_2,
-	/** ISO 8859-3 */
-	OFStringEncodingISO8859_3,
-	/** ISO 8859-15 */
-	OFStringEncodingISO8859_15,
-	/** Windows-1251 */
-	OFStringEncodingWindows1251,
-	/** Windows-1252 */
-	OFStringEncodingWindows1252,
-	/** Code page 437 */
-	OFStringEncodingCodepage437,
-	/** Code page 850 */
-	OFStringEncodingCodepage850,
-	/** Code page 858 */
-	OFStringEncodingCodepage858,
-	/** Mac OS Roman */
-	OFStringEncodingMacRoman,
-	/** KOI8-R */
-	OFStringEncodingKOI8R,
-	/** KOI8-U */
-	OFStringEncodingKOI8U,
-	/** Windows-1250 */
-	OFStringEncodingWindows1250,
-	/** Code page 852 */
-	OFStringEncodingCodepage852,
-	/** Try to automatically detect the encoding */
-	OFStringEncodingAutodetect = -1
+    /*
+     * UTF-8 *has* to be 0, so that if the current @ref OFLocale is `nil`,
+     * `[OFLocale encoding]` returns UTF-8.
+     */
+    /** UTF-8 */
+    OFStringEncodingUTF8,
+    /** ASCII */
+    OFStringEncodingASCII,
+    /** ISO 8859-1 */
+    OFStringEncodingISO8859_1,
+    /** ISO 8859-2 */
+    OFStringEncodingISO8859_2,
+    /** ISO 8859-3 */
+    OFStringEncodingISO8859_3,
+    /** ISO 8859-15 */
+    OFStringEncodingISO8859_15,
+    /** Windows-1251 */
+    OFStringEncodingWindows1251,
+    /** Windows-1252 */
+    OFStringEncodingWindows1252,
+    /** Code page 437 */
+    OFStringEncodingCodepage437,
+    /** Code page 850 */
+    OFStringEncodingCodepage850,
+    /** Code page 858 */
+    OFStringEncodingCodepage858,
+    /** Mac OS Roman */
+    OFStringEncodingMacRoman,
+    /** KOI8-R */
+    OFStringEncodingKOI8R,
+    /** KOI8-U */
+    OFStringEncodingKOI8U,
+    /** Windows-1250 */
+    OFStringEncodingWindows1250,
+    /** Code page 852 */
+    OFStringEncodingCodepage852,
+    /** Try to automatically detect the encoding */
+    OFStringEncodingAutodetect = -1
 } OFStringEncoding;
 
 /**
@@ -109,8 +109,8 @@ typedef enum {
  * This is a bit mask.
  */
 OF_OPTIONS(OFStringSearchOptions) {
-	/** Search backwards in the string */
-	OFStringSearchBackwards = 1
+    /** Search backwards in the string */
+    OFStringSearchBackwards = 1
 };
 
 /**
@@ -119,8 +119,8 @@ OF_OPTIONS(OFStringSearchOptions) {
  * This is a bit mask.
  */
 OF_OPTIONS(OFStringSeparationOptions) {
-	/** Skip empty components */
-	OFStringSkipEmptyComponents = 1
+    /** Skip empty components */
+    OFStringSkipEmptyComponents = 1
 };
 
 #ifdef OF_HAVE_BLOCKS
@@ -129,7 +129,7 @@ OF_OPTIONS(OFStringSeparationOptions) {
  *
  * @param line The current line
  * @param stop A pointer to a variable that can be set to true to stop the
- *	       enumeration
+ *             enumeration
  */
 typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
 #endif
@@ -140,7 +140,7 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @brief A class for handling strings.
  */
 @interface OFString: OFObject <OFCopying, OFMutableCopying, OFComparing,
-    OFJSONRepresentation, OFMessagePackRepresentation>
+  OFJSONRepresentation, OFMessagePackRepresentation>
 /**
  * @brief The length of the string in Unicode code points.
  */
@@ -174,8 +174,8 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @brief The string in capitalized form.
  *
  * @note This only considers spaces, tabs and newlines to be word delimiters!
- *	 Also note that this might change in the future to all word delimiters
- *	 specified by Unicode!
+ *       Also note that this might change in the future to all word delimiters
+ *       specified by Unicode!
  */
 @property (readonly, nonatomic) OFString *capitalizedString;
 
@@ -185,8 +185,8 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * Leading and trailing whitespaces are ignored.
  *
  * @throw OFInvalidFormatException The string contains non-number characters
- * @throw OFOutOfRangeException The value is too big or too small to fit into
- *				a `char`
+ * @throw OFOutOfRangeException The value is too big or too small to fit into a
+ *                              `char`
  */
 @property (readonly, nonatomic) signed char charValue;
 
@@ -196,8 +196,8 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * Leading and trailing whitespaces are ignored.
  *
  * @throw OFInvalidFormatException The string contains non-number characters
- * @throw OFOutOfRangeException The value is too big or too small to fit into
- *				a `short`
+ * @throw OFOutOfRangeException The value is too big or too small to fit into a
+ *                              `short`
  */
 @property (readonly, nonatomic) short shortValue;
 
@@ -207,8 +207,8 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * Leading and trailing whitespaces are ignored.
  *
  * @throw OFInvalidFormatException The string contains non-number characters
- * @throw OFOutOfRangeException The value is too big or too small to fit into
- *				an `int`
+ * @throw OFOutOfRangeException The value is too big or too small to fit into an
+ *                              `int`
  */
 @property (readonly, nonatomic) int intValue;
 
@@ -218,8 +218,8 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * Leading and trailing whitespaces are ignored.
  *
  * @throw OFInvalidFormatException The string contains non-number characters
- * @throw OFOutOfRangeException The value is too big or too small to fit into
- *				a `long`
+ * @throw OFOutOfRangeException The value is too big or too small to fit into a
+ *                              `long`
  */
 @property (readonly, nonatomic) long longValue;
 
@@ -229,8 +229,8 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * Leading and trailing whitespaces are ignored.
  *
  * @throw OFInvalidFormatException The string contains non-number characters
- * @throw OFOutOfRangeException The value is too big or too small to fit into
- *				a `long long`
+ * @throw OFOutOfRangeException The value is too big or too small to fit into a
+ *i                             `long long`
  */
 @property (readonly, nonatomic) long long longLongValue;
 
@@ -241,7 +241,7 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  *
  * @throw OFInvalidFormatException The string contains non-number characters
  * @throw OFOutOfRangeException The value is too big to fit into an
- *				`unsigned char`
+ *                              `unsigned char`
  */
 @property (readonly, nonatomic) unsigned char unsignedCharValue;
 
@@ -252,7 +252,7 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  *
  * @throw OFInvalidFormatException The string contains non-number characters
  * @throw OFOutOfRangeException The value is too big to fit into an
- *				`unsigned short`
+ *                              `unsigned short`
  */
 @property (readonly, nonatomic) unsigned short unsignedShortValue;
 
@@ -263,7 +263,7 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  *
  * @throw OFInvalidFormatException The string contains non-number characters
  * @throw OFOutOfRangeException The value is too big to fit into an
- *				`unsigned int`
+ *                              `unsigned int`
  */
 @property (readonly, nonatomic) unsigned int unsignedIntValue;
 
@@ -274,7 +274,7 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  *
  * @throw OFInvalidFormatException The string contains non-number characters
  * @throw OFOutOfRangeException The value is too big to fit into an
- *				`unsigned long`
+ *                              `unsigned long`
  */
 @property (readonly, nonatomic) unsigned long unsignedLongValue;
 
@@ -285,7 +285,7 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  *
  * @throw OFInvalidFormatException The string contains non-number characters
  * @throw OFOutOfRangeException The value is too big to fit into an
- *				`unsigned long long`
+ *                              `unsigned long long`
  */
 @property (readonly, nonatomic) unsigned long long unsignedLongLongValue;
 
@@ -315,7 +315,7 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * The returned string is *not* null-terminated.
  */
 @property (readonly, nonatomic) const OFUnichar *characters
-    OF_RETURNS_INNER_POINTER;
+  OF_RETURNS_INNER_POINTER;
 
 /**
  * @brief The string in UTF-16 encoding with native byte order.
@@ -327,7 +327,7 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * The returned string is null-terminated.
  */
 @property (readonly, nonatomic) const OFChar16 *UTF16String
-    OF_RETURNS_INNER_POINTER;
+  OF_RETURNS_INNER_POINTER;
 
 /**
  * @brief The length of the string in UTF-16 characters.
@@ -344,7 +344,7 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * The returned string is null-terminated.
  */
 @property (readonly, nonatomic) const OFChar32 *UTF32String
-    OF_RETURNS_INNER_POINTER;
+  OF_RETURNS_INNER_POINTER;
 
 /**
  * @brief The string with leading whitespaces deleted.
@@ -363,7 +363,7 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
 
 /**
  * @brief The string with all control characters replaced with a description of
- *	  the replaced control character.
+ *        the replaced control character.
  */
 @property (readonly, nonatomic) OFString *stringByReplacingControlCharacters;
 
@@ -372,7 +372,7 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @brief The string with the Windows Environment Strings expanded.
  */
 @property (readonly, nonatomic)
-    OFString *stringByExpandingWindowsEnvironmentStrings;
+  OFString *stringByExpandingWindowsEnvironmentStrings;
 #endif
 
 /**
@@ -393,7 +393,7 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
 
 /**
  * @brief Creates a new OFString from a UTF-8 encoded C string with the
- *	  specified length.
+ *        specified length.
  *
  * @param UTF8String A UTF-8 encoded C string to initialize the OFString with
  * @param UTF8StringLength The length of the UTF-8 encoded C string
@@ -401,11 +401,11 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @throw OFInvalidEncodingException The string is not properly UTF-8-encoded
  */
 + (instancetype)stringWithUTF8String: (const char *)UTF8String
-			      length: (size_t)UTF8StringLength;
+                              length: (size_t)UTF8StringLength;
 
 /**
  * @brief Creates a new OFString from a UTF-8 encoded C string without copying
- *	  the string, if possible.
+ *        the string, if possible.
  *
  * If initialization fails for whatever reason, the passed C string is *not*
  * freed if `freeWhenDone` is true.
@@ -414,16 +414,16 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  *
  * @param UTF8String A UTF-8 encoded C string to initialize the OFString with
  * @param freeWhenDone Whether to free the C string when the OFString gets
- *		       deallocated
+ *                     deallocated
  * @return A new autoreleased OFString
  * @throw OFInvalidEncodingException The string is not properly UTF-8-encoded
  */
 + (instancetype)stringWithUTF8StringNoCopy: (char *)UTF8String
-			      freeWhenDone: (bool)freeWhenDone;
+                              freeWhenDone: (bool)freeWhenDone;
 
 /**
  * @brief Creates a new OFString from a UTF-8 encoded C string with the
- *	  specified length without copying the string, if possible.
+ *        specified length without copying the string, if possible.
  *
  * If initialization fails for whatever reason, the passed C string is *not*
  * freed if `freeWhenDone` is true.
@@ -433,13 +433,13 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @param UTF8String A UTF-8 encoded C string to initialize the OFString with
  * @param UTF8StringLength The length of the UTF-8 encoded C string
  * @param freeWhenDone Whether to free the C string when the OFString gets
- *		       deallocated
+ *                     deallocated
  * @return A new autoreleased OFString
  * @throw OFInvalidEncodingException The string is not properly UTF-8-encoded
  */
 + (instancetype)stringWithUTF8StringNoCopy: (char *)UTF8String
-				    length: (size_t)UTF8StringLength
-			      freeWhenDone: (bool)freeWhenDone;
+                                    length: (size_t)UTF8StringLength
+                              freeWhenDone: (bool)freeWhenDone;
 
 /**
  * @brief Creates a new OFString from a C string with the specified encoding.
@@ -450,11 +450,11 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @throw OFInvalidEncodingException The string is not in the specified encoding
  */
 + (instancetype)stringWithCString: (const char *)cString
-			 encoding: (OFStringEncoding)encoding;
+                         encoding: (OFStringEncoding)encoding;
 
 /**
  * @brief Creates a new OFString from a C string with the specified encoding
- *	  and length.
+ *        and length.
  *
  * @param cString A C string to initialize the OFString with
  * @param encoding The encoding of the C string
@@ -463,8 +463,8 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @throw OFInvalidEncodingException The string is not in the specified encoding
  */
 + (instancetype)stringWithCString: (const char *)cString
-			 encoding: (OFStringEncoding)encoding
-			   length: (size_t)cStringLength;
+                         encoding: (OFStringEncoding)encoding
+                           length: (size_t)cStringLength;
 
 /**
  * @brief Creates a new OFString from OFData with the specified encoding.
@@ -475,7 +475,7 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @throw OFInvalidEncodingException The string is not in the specified encoding
  */
 + (instancetype)stringWithData: (OFData *)data
-		      encoding: (OFStringEncoding)encoding;
+                      encoding: (OFStringEncoding)encoding;
 
 /**
  * @brief Creates a new OFString from another string.
@@ -487,14 +487,14 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
 
 /**
  * @brief Creates a new OFString from a Unicode string with the specified
- *	  length.
+ *        length.
  *
  * @param characters An array of Unicode characters
  * @param length The length of the Unicode character array
  * @return A new autoreleased OFString
  */
 + (instancetype)stringWithCharacters: (const OFUnichar *)characters
-			      length: (size_t)length;
+                              length: (size_t)length;
 
 /**
  * @brief Creates a new OFString from a UTF-16 encoded string.
@@ -507,7 +507,7 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
 
 /**
  * @brief Creates a new OFString from a UTF-16 encoded string with the
- *	  specified length.
+ *        specified length.
  *
  * @param string A zero-terminated UTF-16 string
  * @param length The length of the UTF-16 string
@@ -515,11 +515,11 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @throw OFInvalidEncodingException The string is not properly UTF-16-encoded
  */
 + (instancetype)stringWithUTF16String: (const OFChar16 *)string
-			       length: (size_t)length;
+                               length: (size_t)length;
 
 /**
  * @brief Creates a new OFString from a UTF-16 encoded string, assuming the
- *	  specified byte order if no byte order mark is found.
+ *        specified byte order if no byte order mark is found.
  *
  * @param string A zero-terminated UTF-16 string
  * @param byteOrder The byte order to assume if there is no byte order mark
@@ -527,12 +527,12 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @throw OFInvalidEncodingException The string is not properly UTF-16-encoded
  */
 + (instancetype)stringWithUTF16String: (const OFChar16 *)string
-			    byteOrder: (OFByteOrder)byteOrder;
+                            byteOrder: (OFByteOrder)byteOrder;
 
 /**
  * @brief Creates a new OFString from a UTF-16 encoded string with the
- *	  specified length, assuming the specified byte order if no byte order
- *	  mark is found.
+ *        specified length, assuming the specified byte order if no byte order
+ *        mark is found.
  *
  * @param string A zero-terminated UTF-16 string
  * @param length The length of the UTF-16 string
@@ -541,8 +541,8 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @throw OFInvalidEncodingException The string is not properly UTF-16-encoded
  */
 + (instancetype)stringWithUTF16String: (const OFChar16 *)string
-			       length: (size_t)length
-			    byteOrder: (OFByteOrder)byteOrder;
+                               length: (size_t)length
+                            byteOrder: (OFByteOrder)byteOrder;
 
 /**
  * @brief Creates a new OFString from a UTF-32 encoded string.
@@ -554,30 +554,30 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
 
 /**
  * @brief Creates a new OFString from a UTF-32 encoded string with the
- *	  specified length.
+ *        specified length.
  *
  * @param string A zero-terminated UTF-32 string
  * @param length The length of the UTF-32 string
  * @return A new autoreleased OFString
  */
 + (instancetype)stringWithUTF32String: (const OFChar32 *)string
-			       length: (size_t)length;
+                               length: (size_t)length;
 
 /**
  * @brief Creates a new OFString from a UTF-32 encoded string, assuming the
- *	  specified byte order if no byte order mark is found.
+ *        specified byte order if no byte order mark is found.
  *
  * @param string A zero-terminated UTF-32 string
  * @param byteOrder The byte order to assume if there is no byte order mark
  * @return A new autoreleased OFString
  */
 + (instancetype)stringWithUTF32String: (const OFChar32 *)string
-			    byteOrder: (OFByteOrder)byteOrder;
+                            byteOrder: (OFByteOrder)byteOrder;
 
 /**
  * @brief Creates a new OFString from a UTF-32 encoded string with the
- *	  specified length, assuming the specified byte order if no byte order
- *	  mark is found.
+ *        specified length, assuming the specified byte order if no byte order
+ *        mark is found.
  *
  * @param string A zero-terminated UTF-32 string
  * @param length The length of the UTF-32 string
@@ -585,8 +585,8 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @return A new autoreleased OFString
  */
 + (instancetype)stringWithUTF32String: (const OFChar32 *)string
-			       length: (size_t)length
-			    byteOrder: (OFByteOrder)byteOrder;
+                               length: (size_t)length
+                            byteOrder: (OFByteOrder)byteOrder;
 
 /**
  * @brief Creates a new OFString from a format string.
@@ -599,14 +599,14 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @return A new autoreleased OFString
  * @throw OFInvalidFormatException The specified format is invalid
  * @throw OFInvalidEncodingException The resulting string is not in not in UTF-8
- *				     encoding
+ *                                   encoding
  */
 + (instancetype)stringWithFormat: (OFConstantString *)format, ...;
 
 #ifdef OF_HAVE_FILES
 /**
  * @brief Creates a new OFString with the contents of the specified UTF-8
- *	  encoded file.
+ *        encoded file.
  *
  * @param path The path to the file
  * @return A new autoreleased OFString
@@ -616,7 +616,7 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
 
 /**
  * @brief Creates a new OFString with the contents of the specified file in the
- *	  specified encoding.
+ *        specified encoding.
  *
  * @param path The path to the file
  * @param encoding The encoding of the file
@@ -624,7 +624,7 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @throw OFInvalidEncodingException The string is not in the specified encoding
  */
 + (instancetype)stringWithContentsOfFile: (OFString *)path
-				encoding: (OFStringEncoding)encoding;
+                                encoding: (OFStringEncoding)encoding;
 #endif
 
 /**
@@ -644,7 +644,7 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
 
 /**
  * @brief Creates a new OFString with the contents of the specified IRI in the
- *	  specified encoding.
+ *        specified encoding.
  *
  * @param IRI The IRI to the contents for the string
  * @param encoding The encoding to assume
@@ -652,7 +652,7 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @throw OFInvalidEncodingException The string is not in the specified encoding
  */
 + (instancetype)stringWithContentsOfIRI: (OFIRI *)IRI
-			       encoding: (OFStringEncoding)encoding;
+                               encoding: (OFStringEncoding)encoding;
 
 /**
  * @brief Initializes an already allocated OFString to be empty.
@@ -663,7 +663,7 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
 
 /**
  * @brief Initializes an already allocated OFString from a UTF-8 encoded C
- *	  string.
+ *        string.
  *
  * @param UTF8String A UTF-8 encoded C string to initialize the OFString with
  * @return An initialized OFString
@@ -673,7 +673,7 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
 
 /**
  * @brief Initializes an already allocated OFString from a UTF-8 encoded C
- *	  string with the specified length.
+ *        string with the specified length.
  *
  * @param UTF8String A UTF-8 encoded C string to initialize the OFString with
  * @param UTF8StringLength The length of the UTF-8 encoded C string
@@ -681,11 +681,11 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @throw OFInvalidEncodingException The string is not properly UTF-8-encoded
  */
 - (instancetype)initWithUTF8String: (const char *)UTF8String
-			    length: (size_t)UTF8StringLength;
+                            length: (size_t)UTF8StringLength;
 
 /**
  * @brief Initializes an already allocated OFString from an UTF-8 encoded C
- *	  string without copying the string, if possible.
+ *        string without copying the string, if possible.
  *
  * If initialization fails for whatever reason, the passed C string is *not*
  * freed if `freeWhenDone` is true.
@@ -694,17 +694,17 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  *
  * @param UTF8String A UTF-8 encoded C string to initialize the OFString with
  * @param freeWhenDone Whether to free the C string when it is not needed
- *		       anymore
+ *                     anymore
  * @return An initialized OFString
  * @throw OFInvalidEncodingException The string is not properly UTF-8-encoded
  */
 - (instancetype)initWithUTF8StringNoCopy: (char *)UTF8String
-			    freeWhenDone: (bool)freeWhenDone;
+                            freeWhenDone: (bool)freeWhenDone;
 
 /**
  * @brief Initializes an already allocated OFString from an UTF-8 encoded C
- *	  string with the specified length without copying the string, if
- *	  possible.
+ *        string with the specified length without copying the string, if
+ *        possible.
  *
  * If initialization fails for whatever reason, the passed C string is *not*
  * freed if `freeWhenDone` is true.
@@ -714,17 +714,17 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @param UTF8String A UTF-8 encoded C string to initialize the OFString with
  * @param UTF8StringLength The length of the UTF-8 encoded C string
  * @param freeWhenDone Whether to free the C string when it is not needed
- *		       anymore
+ *                     anymore
  * @return An initialized OFString
  * @throw OFInvalidEncodingException The string is not properly UTF-8-encoded
  */
 - (instancetype)initWithUTF8StringNoCopy: (char *)UTF8String
-				  length: (size_t)UTF8StringLength
-			    freeWhenDone: (bool)freeWhenDone;
+                                  length: (size_t)UTF8StringLength
+                            freeWhenDone: (bool)freeWhenDone;
 
 /**
  * @brief Initializes an already allocated OFString from a C string with the
- *	  specified encoding.
+ *        specified encoding.
  *
  * @param cString A C string to initialize the OFString with
  * @param encoding The encoding of the C string
@@ -732,11 +732,11 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @throw OFInvalidEncodingException The string is not in the specified encoding
  */
 - (instancetype)initWithCString: (const char *)cString
-		       encoding: (OFStringEncoding)encoding;
+                       encoding: (OFStringEncoding)encoding;
 
 /**
  * @brief Initializes an already allocated OFString from a C string with the
- *	  specified encoding and length.
+ *        specified encoding and length.
  *
  * @param cString A C string to initialize the OFString with
  * @param encoding The encoding of the C string
@@ -745,12 +745,12 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @throw OFInvalidEncodingException The string is not in the specified encoding
  */
 - (instancetype)initWithCString: (const char *)cString
-		       encoding: (OFStringEncoding)encoding
-			 length: (size_t)cStringLength;
+                       encoding: (OFStringEncoding)encoding
+                         length: (size_t)cStringLength;
 
 /**
  * @brief Initializes an already allocated OFString from OFData with the
- *	  specified encoding.
+ *        specified encoding.
  *
  * @param data OFData with the contents of the string
  * @param encoding The encoding in which the string is stored in the OFData
@@ -758,7 +758,7 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @throw OFInvalidEncodingException The string is not in the specified encoding
  */
 - (instancetype)initWithData: (OFData *)data
-		    encoding: (OFStringEncoding)encoding;
+                    encoding: (OFStringEncoding)encoding;
 
 /**
  * @brief Initializes an already allocated OFString with another string.
@@ -770,14 +770,14 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
 
 /**
  * @brief Initializes an already allocated OFString with a Unicode string with
- *	  the specified length.
+ *        the specified length.
  *
  * @param characters An array of Unicode characters
  * @param length The length of the Unicode character array
  * @return An initialized OFString
  */
 - (instancetype)initWithCharacters: (const OFUnichar *)characters
-			    length: (size_t)length;
+                            length: (size_t)length;
 
 /**
  * @brief Initializes an already allocated OFString with a UTF-16 string.
@@ -790,7 +790,7 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
 
 /**
  * @brief Initializes an already allocated OFString with a UTF-16 string with
- *	  the specified length.
+ *        the specified length.
  *
  * @param string A zero-terminated UTF-16 string
  * @param length The length of the UTF-16 string
@@ -798,11 +798,11 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @throw OFInvalidEncodingException The string is not properly UTF-16-encoded
  */
 - (instancetype)initWithUTF16String: (const OFChar16 *)string
-			     length: (size_t)length;
+                             length: (size_t)length;
 
 /**
  * @brief Initializes an already allocated OFString with a UTF-16 string,
- *	  assuming the specified byte order if no byte order mark is found.
+ *        assuming the specified byte order if no byte order mark is found.
  *
  * @param string A zero-terminated UTF-16 string
  * @param byteOrder The byte order to assume if there is no byte order mark
@@ -810,12 +810,12 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @throw OFInvalidEncodingException The string is not properly UTF-16-encoded
  */
 - (instancetype)initWithUTF16String: (const OFChar16 *)string
-			  byteOrder: (OFByteOrder)byteOrder;
+                          byteOrder: (OFByteOrder)byteOrder;
 
 /**
  * @brief Initializes an already allocated OFString with a UTF-16 string with
- *	  the specified length, assuming the specified byte order if no byte
- *	  order mark is found.
+ *        the specified length, assuming the specified byte order if no byte
+ *        order mark is found.
  *
  * @param string A zero-terminated UTF-16 string
  * @param length The length of the UTF-16 string
@@ -824,8 +824,8 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @throw OFInvalidEncodingException The string is not properly UTF-16-encoded
  */
 - (instancetype)initWithUTF16String: (const OFChar16 *)string
-			     length: (size_t)length
-			  byteOrder: (OFByteOrder)byteOrder;
+                             length: (size_t)length
+                          byteOrder: (OFByteOrder)byteOrder;
 
 /**
  * @brief Initializes an already allocated OFString with a UTF-32 string.
@@ -837,30 +837,30 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
 
 /**
  * @brief Initializes an already allocated OFString with a UTF-32 string with
- *	  the specified length
+ *        the specified length
  *
  * @param string A zero-terminated UTF-32 string
  * @param length The length of the UTF-32 string
  * @return An initialized OFString
  */
 - (instancetype)initWithUTF32String: (const OFChar32 *)string
-			     length: (size_t)length;
+                             length: (size_t)length;
 
 /**
  * @brief Initializes an already allocated OFString with a UTF-32 string,
- *	  assuming the specified byte order if no byte order mark is found.
+ *        assuming the specified byte order if no byte order mark is found.
  *
  * @param string A zero-terminated UTF-32 string
  * @param byteOrder The byte order to assume if there is no byte order mark
  * @return An initialized OFString
  */
 - (instancetype)initWithUTF32String: (const OFChar32 *)string
-			  byteOrder: (OFByteOrder)byteOrder;
+                          byteOrder: (OFByteOrder)byteOrder;
 
 /**
  * @brief Initializes an already allocated OFString with a UTF-32 string with
- *	  the specified length, assuming the specified byte order if no byte
- *	  order mark is found.
+ *        the specified length, assuming the specified byte order if no byte
+ *        order mark is found.
  *
  * @param string A zero-terminated UTF-32 string
  * @param length The length of the UTF-32 string
@@ -868,8 +868,8 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @return An initialized OFString
  */
 - (instancetype)initWithUTF32String: (const OFChar32 *)string
-			     length: (size_t)length
-			  byteOrder: (OFByteOrder)byteOrder;
+                             length: (size_t)length
+                          byteOrder: (OFByteOrder)byteOrder;
 
 /**
  * @brief Initializes an already allocated OFString with a format string.
@@ -882,7 +882,7 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @return An initialized OFString
  * @throw OFInvalidFormatException The specified format is invalid
  * @throw OFInvalidEncodingException The resulting string is not in not in UTF-8
- *				     encoding
+ *                                   encoding
  */
 - (instancetype)initWithFormat: (OFConstantString *)format, ...;
 
@@ -898,15 +898,15 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @return An initialized OFString
  * @throw OFInvalidFormatException The specified format is invalid
  * @throw OFInvalidEncodingException The resulting string is not in not in UTF-8
- *				     encoding
+ *                                   encoding
  */
 - (instancetype)initWithFormat: (OFConstantString *)format
-		     arguments: (va_list)arguments;
+                     arguments: (va_list)arguments;
 
 #ifdef OF_HAVE_FILES
 /**
  * @brief Initializes an already allocated OFString with the contents of the
- *	  specified file in the specified encoding.
+ *        specified file in the specified encoding.
  *
  * @param path The path to the file
  * @return An initialized OFString
@@ -916,7 +916,7 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
 
 /**
  * @brief Initializes an already allocated OFString with the contents of the
- *	  specified file in the specified encoding.
+ *        specified file in the specified encoding.
  *
  * @param path The path to the file
  * @param encoding The encoding of the file
@@ -924,12 +924,12 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @throw OFInvalidEncodingException The string is not in the specified encoding
  */
 - (instancetype)initWithContentsOfFile: (OFString *)path
-			      encoding: (OFStringEncoding)encoding;
+                              encoding: (OFStringEncoding)encoding;
 #endif
 
 /**
  * @brief Initializes an already allocated OFString with the contents of the
- *	  specified IRI.
+ *        specified IRI.
  *
  * If the IRI's scheme is file, it tries UTF-8 encoding.
  *
@@ -945,7 +945,7 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
 
 /**
  * @brief Initializes an already allocated OFString with the contents of the
- *	  specified IRI in the specified encoding.
+ *        specified IRI in the specified encoding.
  *
  * @param IRI The IRI to the contents for the string
  * @param encoding The encoding to assume
@@ -953,40 +953,40 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @throw OFInvalidEncodingException The string is not in the specified encoding
  */
 - (instancetype)initWithContentsOfIRI: (OFIRI *)IRI
-			     encoding: (OFStringEncoding)encoding;
+                             encoding: (OFStringEncoding)encoding;
 
 /**
  * @brief Writes the OFString into the specified C string with the specified
- *	  encoding.
+ *        encoding.
  *
  * @param cString The C string to write into
  * @param maxLength The maximum number of bytes to write into the C string,
- *		    including the terminating zero
+ *                  including the terminating zero
  * @param encoding The encoding to use for writing into the C string
  * @return The number of bytes written into the C string, without the
- *	   terminating zero
+ *         terminating zero
  * @throw OFInvalidEncodingException The string cannot be represented in the
- *				     specified encoding
+ *                                   specified encoding
  */
 - (size_t)getCString: (char *)cString
-	   maxLength: (size_t)maxLength
-	    encoding: (OFStringEncoding)encoding;
+           maxLength: (size_t)maxLength
+            encoding: (OFStringEncoding)encoding;
 
 /**
  * @brief Writes the OFString into the specified C string with the specified
- *	  encoding, replacing characters that cannot be represented in the
- *	  specified encoding with a question mark.
+ *        encoding, replacing characters that cannot be represented in the
+ *        specified encoding with a question mark.
  *
  * @param cString The C string to write into
  * @param maxLength The maximum number of bytes to write into the C string,
- *		    including the terminating zero
+ *                  including the terminating zero
  * @param encoding The encoding to use for writing into the C string
  * @return The number of bytes written into the C string, without the
- *	   terminating zero
+ *         terminating zero
  */
 - (size_t)getLossyCString: (char *)cString
-		maxLength: (size_t)maxLength
-		 encoding: (OFStringEncoding)encoding;
+                maxLength: (size_t)maxLength
+                 encoding: (OFStringEncoding)encoding;
 
 /**
  * @brief Returns the OFString as a C string in the specified encoding.
@@ -998,15 +998,15 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @param encoding The encoding for the C string
  * @return The OFString as a C string in the specified encoding
  * @throw OFInvalidEncodingException The string cannot be represented in the
- *				     specified encoding
+ *                                   specified encoding
  */
 - (const char *)cStringWithEncoding: (OFStringEncoding)encoding
-    OF_RETURNS_INNER_POINTER;
+  OF_RETURNS_INNER_POINTER;
 
 /**
  * @brief Returns the OFString as a C string in the specified encoding,
- *	  replacing characters that cannot be represented in the specified
- *	  encoding with a question mark.
+ *        replacing characters that cannot be represented in the specified
+ *        encoding with a question mark.
  *
  * The result is valid until the autorelease pool is released. If you want to
  * use the result outside the scope of the current autorelease pool, you have to
@@ -1016,11 +1016,11 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @return The OFString as a C string in the specified encoding
  */
 - (const char *)lossyCStringWithEncoding: (OFStringEncoding)encoding
-    OF_RETURNS_INNER_POINTER;
+  OF_RETURNS_INNER_POINTER;
 
 /**
  * @brief Returns the OFString as an insecure C string (meaning it can contain
- *	  `\0`) in the specified encoding.
+ *        `\0`) in the specified encoding.
  *
  * The result is valid until the autorelease pool is released. If you want to
  * use the result outside the scope of the current autorelease pool, you have to
@@ -1030,16 +1030,16 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @return The OFString as a C string in the specified encoding
  */
 - (const char *)insecureCStringWithEncoding: (OFStringEncoding)encoding
-    OF_RETURNS_INNER_POINTER;
+  OF_RETURNS_INNER_POINTER;
 
 /**
  * @brief Returns the number of bytes the string needs in the specified
- *	  encoding.
+ *        encoding.
  *
  * @param encoding The encoding for the string
  * @return The number of bytes the string needs in the specified encoding.
  * @throw OFInvalidEncodingException The string cannot be represented in the
- *				     specified encoding
+ *                                   specified encoding
  */
 - (size_t)cStringLengthWithEncoding: (OFStringEncoding)encoding;
 
@@ -1069,7 +1069,7 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
 
 /**
  * @brief Copies the Unicode characters in the specified range to the specified
- *	  buffer.
+ *        buffer.
  *
  * @param buffer The buffer to store the Unicode characters
  * @param range The range of the Unicode characters to copy
@@ -1081,7 +1081,7 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  *
  * @param string The string to search
  * @return The range of the first occurrence of the string or a range with
- *	   `OFNotFound` as start position if it was not found
+ *         `OFNotFound` as start position if it was not found
  */
 - (OFRange)rangeOfString: (OFString *)string;
 
@@ -1091,10 +1091,10 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @param string The string to search
  * @param options Options modifying search behavior
  * @return The range of the first occurrence of the string or a range with
- *	   `OFNotFound` as start position if it was not found
+ *         `OFNotFound` as start position if it was not found
  */
 - (OFRange)rangeOfString: (OFString *)string
-		 options: (OFStringSearchOptions)options;
+                 options: (OFStringSearchOptions)options;
 
 /**
  * @brief Returns the range of the string in the specified range.
@@ -1103,18 +1103,18 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @param options Options modifying search behavior
  * @param range The range in which to search
  * @return The range of the first occurrence of the string or a range with
- *	   `OFNotFound` as start position if it was not found
+ *         `OFNotFound` as start position if it was not found
  */
 - (OFRange)rangeOfString: (OFString *)string
-		 options: (OFStringSearchOptions)options
-		   range: (OFRange)range;
+                 options: (OFStringSearchOptions)options
+                   range: (OFRange)range;
 
 /**
  * @brief Returns the range of the first character from the set.
  *
  * @param characterSet The set of characters to search for
  * @return The range of the first occurrence of a character from the set or a
- *	   range with `OFNotFound` as start position if it was not found
+ *         range with `OFNotFound` as start position if it was not found
  */
 - (OFRange)rangeOfCharacterFromSet: (OFCharacterSet *)characterSet;
 
@@ -1124,10 +1124,10 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @param characterSet The set of characters to search for
  * @param options Options modifying search behavior
  * @return The range of the first occurrence of a character from the set or a
- *	   range with `OFNotFound` as start position if it was not found
+ *         range with `OFNotFound` as start position if it was not found
  */
 - (OFRange)rangeOfCharacterFromSet: (OFCharacterSet *)characterSet
-			   options: (OFStringSearchOptions)options;
+                           options: (OFStringSearchOptions)options;
 
 /**
  * @brief Returns the index of the first character from the set.
@@ -1136,21 +1136,21 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @param options Options modifying search behavior
  * @param range The range in which to search
  * @return The range of the first occurrence of a character from the set or a
- *	   range with `OFNotFound` as start position if it was not found
+ *         range with `OFNotFound` as start position if it was not found
  */
 - (OFRange)rangeOfCharacterFromSet: (OFCharacterSet *)characterSet
-			   options: (OFStringSearchOptions)options
-			     range: (OFRange)range;
+                           options: (OFStringSearchOptions)options
+                             range: (OFRange)range;
 
 /**
  * @brief Returns the index of the first character from the set.
  *
  * @param characterSet The set of characters to search for
  * @return The index of the first occurrence of a character from the set or
- *	   `OFNotFound` if it was not found
+ *         `OFNotFound` if it was not found
  */
 - (size_t)indexOfCharacterFromSet: (OFCharacterSet *)characterSet
-    OF_DEPRECATED(ObjFW, 1, 3, "Use -[rangeOfCharacterFromSet:] instead");
+  OF_DEPRECATED(ObjFW, 1, 3, "Use -[rangeOfCharacterFromSet:] instead");
 
 /**
  * @brief Returns the index of the first character from the set.
@@ -1158,12 +1158,11 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @param characterSet The set of characters to search for
  * @param options Options modifying search behavior
  * @return The index of the first occurrence of a character from the set or
- *	   `OFNotFound` if it was not found
+ *         `OFNotFound` if it was not found
  */
 - (size_t)indexOfCharacterFromSet: (OFCharacterSet *)characterSet
-			  options: (OFStringSearchOptions)options
-    OF_DEPRECATED(ObjFW, 1, 3,
-	"Use -[rangeOfCharacterFromSet:options:] instead");
+                          options: (OFStringSearchOptions)options
+  OF_DEPRECATED(ObjFW, 1, 3, "Use -[rangeOfCharacterFromSet:options:] instead");
 
 /**
  * @brief Returns the index of the first character from the set.
@@ -1172,13 +1171,13 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @param options Options modifying search behavior
  * @param range The range in which to search
  * @return The index of the first occurrence of a character from the set or
- *	   `OFNotFound` if it was not found
+ *         `OFNotFound` if it was not found
  */
 - (size_t)indexOfCharacterFromSet: (OFCharacterSet *)characterSet
-			  options: (OFStringSearchOptions)options
-			    range: (OFRange)range
-    OF_DEPRECATED(ObjFW, 1, 3,
-	"Use -[rangeOfCharacterFromSet:options:range:] instead");
+                          options: (OFStringSearchOptions)options
+                            range: (OFRange)range
+  OF_DEPRECATED(ObjFW, 1, 3,
+    "Use -[rangeOfCharacterFromSet:options:range:] instead");
 
 /**
  * @brief Returns whether the string contains the specified string.
@@ -1218,13 +1217,13 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * Leading and trailing whitespaces are ignored.
  *
  * @param base The base to use. If the base is 0, base 16 is assumed if the
- *	       string starts with 0x (after stripping white spaces). If the
- *	       string starts with 0, base 8 is assumed. Otherwise, base 10 is
- *	       assumed.
+ *             string starts with 0x (after stripping white spaces). If the
+ *             string starts with 0, base 8 is assumed. Otherwise, base 10 is
+ *             assumed.
  * @return The value of the string in the specified base
  * @throw OFInvalidFormatException The string contains non-number characters
- * @throw OFOutOfRangeException The value is too big or too small to fit into
- *				a `char`
+ * @throw OFOutOfRangeException The value is too big or too small to fit into a
+ *                              `char`
  */
 - (signed char)charValueWithBase: (unsigned char)base;
 
@@ -1234,13 +1233,13 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * Leading and trailing whitespaces are ignored.
  *
  * @param base The base to use. If the base is 0, base 16 is assumed if the
- *	       string starts with 0x (after stripping white spaces). If the
- *	       string starts with 0, base 8 is assumed. Otherwise, base 10 is
- *	       assumed.
+ *             string starts with 0x (after stripping white spaces). If the
+ *             string starts with 0, base 8 is assumed. Otherwise, base 10 is
+ *             assumed.
  * @return The value of the string in the specified base
  * @throw OFInvalidFormatException The string contains non-number characters
- * @throw OFOutOfRangeException The value is too big or too small to fit into
- *				a `short`
+ * @throw OFOutOfRangeException The value is too big or too small to fit into a
+ *                              `short`
  */
 - (short)shortValueWithBase: (unsigned char)base;
 
@@ -1250,13 +1249,13 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * Leading and trailing whitespaces are ignored.
  *
  * @param base The base to use. If the base is 0, base 16 is assumed if the
- *	       string starts with 0x (after stripping white spaces). If the
- *	       string starts with 0, base 8 is assumed. Otherwise, base 10 is
- *	       assumed.
+ *             string starts with 0x (after stripping white spaces). If the
+ *             string starts with 0, base 8 is assumed. Otherwise, base 10 is
+ *             assumed.
  * @return The value of the string in the specified base
  * @throw OFInvalidFormatException The string contains non-number characters
- * @throw OFOutOfRangeException The value is too big or too small to fit into
- *				an `int`
+ * @throw OFOutOfRangeException The value is too big or too small to fit into an
+ *                              `int`
  */
 - (int)intValueWithBase: (unsigned char)base;
 
@@ -1266,13 +1265,13 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * Leading and trailing whitespaces are ignored.
  *
  * @param base The base to use. If the base is 0, base 16 is assumed if the
- *	       string starts with 0x (after stripping white spaces). If the
- *	       string starts with 0, base 8 is assumed. Otherwise, base 10 is
- *	       assumed.
+ *             string starts with 0x (after stripping white spaces). If the
+ *             string starts with 0, base 8 is assumed. Otherwise, base 10 is
+ *             assumed.
  * @return The value of the string in the specified base
  * @throw OFInvalidFormatException The string contains non-number characters
- * @throw OFOutOfRangeException The value is too big or too small to fit into
- *				a `long`
+ * @throw OFOutOfRangeException The value is too big or too small to fit into a
+ *                              `long`
  */
 - (long)longValueWithBase: (unsigned char)base;
 
@@ -1282,13 +1281,13 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * Leading and trailing whitespaces are ignored.
  *
  * @param base The base to use. If the base is 0, base 16 is assumed if the
- *	       string starts with 0x (after stripping white spaces). If the
- *	       string starts with 0, base 8 is assumed. Otherwise, base 10 is
- *	       assumed.
+ *             string starts with 0x (after stripping white spaces). If the
+ *             string starts with 0, base 8 is assumed. Otherwise, base 10 is
+ *             assumed.
  * @return The value of the string in the specified base
  * @throw OFInvalidFormatException The string contains non-number characters
- * @throw OFOutOfRangeException The value is too big or too small to fit into
- *				a `long long`
+ * @throw OFOutOfRangeException The value is too big or too small to fit into a
+ *                              `long long`
  */
 - (long long)longLongValueWithBase: (unsigned char)base;
 
@@ -1298,13 +1297,13 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * Leading and trailing whitespaces are ignored.
  *
  * @param base The base to use. If the base is 0, base 16 is assumed if the
- *	       string starts with 0x (after stripping white spaces). If the
- *	       string starts with 0, base 8 is assumed. Otherwise, base 10 is
- *	       assumed.
+ *             string starts with 0x (after stripping white spaces). If the
+ *             string starts with 0, base 8 is assumed. Otherwise, base 10 is
+ *             assumed.
  * @return The value of the string in the specified base
  * @throw OFInvalidFormatException The string contains non-number characters
  * @throw OFOutOfRangeException The value is too big to fit into an
- *				`unsigned char`
+ *                              `unsigned char`
  */
 - (unsigned char)unsignedCharValueWithBase: (unsigned char)base;
 
@@ -1314,13 +1313,13 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * Leading and trailing whitespaces are ignored.
  *
  * @param base The base to use. If the base is 0, base 16 is assumed if the
- *	       string starts with 0x (after stripping white spaces). If the
- *	       string starts with 0, base 8 is assumed. Otherwise, base 10 is
- *	       assumed.
+ *             string starts with 0x (after stripping white spaces). If the
+ *             string starts with 0, base 8 is assumed. Otherwise, base 10 is
+ *             assumed.
  * @return The value of the string in the specified base
  * @throw OFInvalidFormatException The string contains non-number characters
  * @throw OFOutOfRangeException The value is too big to fit into an
- *				`unsigned short`
+ *                              `unsigned short`
  */
 - (unsigned short)unsignedShortValueWithBase: (unsigned char)base;
 
@@ -1330,13 +1329,13 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * Leading and trailing whitespaces are ignored.
  *
  * @param base The base to use. If the base is 0, base 16 is assumed if the
- *	       string starts with 0x (after stripping white spaces). If the
- *	       string starts with 0, base 8 is assumed. Otherwise, base 10 is
- *	       assumed.
+ *             string starts with 0x (after stripping white spaces). If the
+ *             string starts with 0, base 8 is assumed. Otherwise, base 10 is
+ *             assumed.
  * @return The value of the string in the specified base
  * @throw OFInvalidFormatException The string contains non-number characters
  * @throw OFOutOfRangeException The value is too big to fit into an
- *				`unsigned int`
+ *                              `unsigned int`
  */
 - (unsigned int)unsignedIntValueWithBase: (unsigned char)base;
 
@@ -1346,30 +1345,30 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * Leading and trailing whitespaces are ignored.
  *
  * @param base The base to use. If the base is 0, base 16 is assumed if the
- *	       string starts with 0x (after stripping white spaces). If the
- *	       string starts with 0, base 8 is assumed. Otherwise, base 10 is
- *	       assumed.
+ *             string starts with 0x (after stripping white spaces). If the
+ *             string starts with 0, base 8 is assumed. Otherwise, base 10 is
+ *             assumed.
  * @return The value of the string in the specified base
  * @throw OFInvalidFormatException The string contains non-number characters
  * @throw OFOutOfRangeException The value is too big to fit into an
- *				`unsigned long`
+ *                              `unsigned long`
  */
 - (unsigned long)unsignedLongValueWithBase: (unsigned char)base;
 
 /**
  * @brief The value of the string in the specified base as an
- *	  `unsigned long long`.
+ *        `unsigned long long`.
  *
  * Leading and trailing whitespaces are ignored.
  *
  * @param base The base to use. If the base is 0, base 16 is assumed if the
- *	       string starts with 0x (after stripping white spaces). If the
- *	       string starts with 0, base 8 is assumed. Otherwise, base 10 is
- *	       assumed.
+ *             string starts with 0x (after stripping white spaces). If the
+ *             string starts with 0, base 8 is assumed. Otherwise, base 10 is
+ *             assumed.
  * @return The value of the string in the specified base
  * @throw OFInvalidFormatException The string contains non-number characters
  * @throw OFOutOfRangeException The value is too big to fit into an
- *				`unsigned long long`
+ *                              `unsigned long long`
  */
 - (unsigned long long)unsignedLongLongValueWithBase: (unsigned char)base;
 
@@ -1387,7 +1386,7 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @param format A format string which generates the string to append
  * @return A new, autoreleased OFString with the specified format appended
  * @throw OFInvalidEncodingException The string was not properly UTF-8-encoded
- *				     after formatting it
+ *                                   after formatting it
  * @throw OFInvalidFormatException The specified format is invalid
  */
 - (OFString *)stringByAppendingFormat: (OFConstantString *)format, ...;
@@ -1399,39 +1398,39 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @param arguments The arguments used in the format string
  * @return A new, autoreleased OFString with the specified format appended
  * @throw OFInvalidEncodingException The string was not properly UTF-8-encoded
- *				     after formatting it
+ *                                   after formatting it
  * @throw OFInvalidFormatException The specified format is invalid
  */
 - (OFString *)stringByAppendingFormat: (OFConstantString *)format
-			    arguments: (va_list)arguments;
+                            arguments: (va_list)arguments;
 
 /**
  * @brief Creates a new string by replacing the occurrences of the specified
- *	  string with the specified replacement.
+ *        string with the specified replacement.
  *
  * @param string The string to replace
  * @param replacement The string with which it should be replaced
  * @return A new string with the occurrences of the specified string replaced
  */
 - (OFString *)stringByReplacingOccurrencesOfString: (OFString *)string
-					withString: (OFString *)replacement;
+                                        withString: (OFString *)replacement;
 
 /**
  * @brief Creates a new string by replacing the occurrences of the specified
- *	  string in the specified range with the specified replacement.
+ *        string in the specified range with the specified replacement.
  *
  * @param string The string to replace
  * @param replacement The string with which it should be replaced
  * @param options Options modifying search behavior.
- *		  Possible values are:
- *		    * None yet, pass 0
+ *                Possible values are:
+ *                 * None yet, pass 0
  * @param range The range in which to replace the string
  * @return A new string with the occurrences of the specified string replaced
  */
 - (OFString *)stringByReplacingOccurrencesOfString: (OFString *)string
-					withString: (OFString *)replacement
-					   options: (int)options
-					     range: (OFRange)range;
+                                        withString: (OFString *)replacement
+                                           options: (int)options
+                                             range: (OFRange)range;
 
 /**
  * @brief Checks whether the string has the specified prefix.
@@ -1451,47 +1450,47 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
 
 /**
  * @brief Separates the string into an array of strings, split by the specified
- *	  delimiter.
+ *        delimiter.
  *
  * @param delimiter The delimiter for separating
  * @return An autoreleased OFArray with the separated string
  */
 - (OFArray OF_GENERIC(OFString *) *)
-    componentsSeparatedByString: (OFString *)delimiter;
+  componentsSeparatedByString: (OFString *)delimiter;
 
 /**
  * @brief Separates the string into an array of strings, split by the specified
- *	  delimiter.
+ *        delimiter.
  *
  * @param delimiter The delimiter for separating
  * @param options Options according to which the string should be separated
  * @return An autoreleased OFArray with the separated string
  */
 - (OFArray OF_GENERIC(OFString *) *)
-    componentsSeparatedByString: (OFString *)delimiter
-			options: (OFStringSeparationOptions)options;
+  componentsSeparatedByString: (OFString *)delimiter
+                      options: (OFStringSeparationOptions)options;
 
 /**
  * @brief Separates the string into an array of strings, split by characters in
- *	  the specified set.
+ *        the specified set.
  *
  * @param characterSet The character set for separating
  * @return An autoreleased OFArray with the separated string
  */
 - (OFArray OF_GENERIC(OFString *) *)
-    componentsSeparatedByCharactersInSet: (OFCharacterSet *)characterSet;
+  componentsSeparatedByCharactersInSet: (OFCharacterSet *)characterSet;
 
 /**
  * @brief Separates the string into an array of strings, split by characters in
- *	  the specified set.
+ *        the specified set.
  *
  * @param characterSet The character set for separating
  * @param options Options according to which the string should be separated
  * @return An autoreleased OFArray with the separated string
  */
 - (OFArray OF_GENERIC(OFString *) *)
-    componentsSeparatedByCharactersInSet: (OFCharacterSet *)characterSet
-				 options: (OFStringSeparationOptions)options;
+  componentsSeparatedByCharactersInSet: (OFCharacterSet *)characterSet
+                               options: (OFStringSeparationOptions)options;
 
 /**
  * @brief Returns the string in UTF-16 encoding with the specified byte order.
@@ -1528,13 +1527,13 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @param encoding The encoding to use for the returned OFData
  * @return The string as OFData with the specified encoding
  * @throw OFInvalidEncodingException The string cannot be represented in the
- *				     specified encoding
+ *                                   specified encoding
  */
 - (OFData *)dataWithEncoding: (OFStringEncoding)encoding;
 
 /**
  * @brief Checks if the specified string is equal to the string in constant
- *	  time.
+ *        time.
  *
  * @param string The string to check for equality in constant time
  * @return Whether the two strings are equal
@@ -1551,12 +1550,12 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
 
 /**
  * @brief Writes the string into the specified file using the specified
- *	  encoding.
+ *        encoding.
  *
  * @param path The path of the file to write to
  * @param encoding The encoding to use to write the string into the file
  * @throw OFInvalidEncodingException The string cannot be represented in the
- *				     specified encoding
+ *                                   specified encoding
  */
 - (void)writeToFile: (OFString *)path encoding: (OFStringEncoding)encoding;
 #endif
@@ -1574,7 +1573,7 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @param IRI The IRI to write to
  * @param encoding The encoding to use to write the string to the IRI
  * @throw OFInvalidEncodingException The string cannot be represented in the
- *				     specified encoding
+ *                                   specified encoding
  */
 - (void)writeToIRI: (OFIRI *)IRI encoding: (OFStringEncoding)encoding;
 
@@ -1593,7 +1592,7 @@ extern "C" {
 #endif
 /**
  * @brief Parses the specified string encoding name and returns the
- *	  OFStringEncoding for it.
+ *        @ref OFStringEncoding for it.
  *
  * Throws @ref OFInvalidArgumentException if the specified name is not a valid
  * encoding name.
@@ -1604,7 +1603,7 @@ extern "C" {
 extern OFStringEncoding OFStringEncodingParseName(OFString *name);
 
 /**
- * @brief Returns the name of the specified OFStringEncoding.
+ * @brief Returns the name of the specified @ref OFStringEncoding.
  *
  * @param encoding The encoding for which to return the name
  * @return The name of the specified OFStringEncoding

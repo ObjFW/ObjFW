@@ -26,13 +26,13 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * Possible values are:
  *
- *   * @ref OFNetworkInterfaceIndex
+ *  * @ref OFNetworkInterfaceIndex
  */
 typedef OFConstantString *OFNetworkInterfaceKey;
 
 /**
  * @brief A dictionary describing a network interface, as returned by
- *	  @ref networkInterfaces.
+ *        @ref networkInterfaces.
  *
  * Keys are of type @ref OFNetworkInterfaceKey.
  */
@@ -86,24 +86,24 @@ extern const OFNetworkInterfaceKey OFNetworkInterfaceAppleTalkAddresses;
 #else
 extern const OFNetworkInterfaceKey *_Nonnull OFNetworkInterfaceIndexRef(void);
 extern const OFNetworkInterfaceKey *_Nonnull
-    OFNetworkInterfaceHardwareAddressRef(void);
+  OFNetworkInterfaceHardwareAddressRef(void);
 extern const OFNetworkInterfaceKey *_Nonnull
-    OFNetworkInterfaceIPv4AddressesRef(void);
+  OFNetworkInterfaceIPv4AddressesRef(void);
 extern const OFNetworkInterfaceKey *_Nonnull
-    OFNetworkInterfaceIPv6AddressesRef(void);
+  OFNetworkInterfaceIPv6AddressesRef(void);
 extern const OFNetworkInterfaceKey *_Nonnull
-    OFNetworkInterfaceIPXAddressesRef(void);
+  OFNetworkInterfaceIPXAddressesRef(void);
 extern const OFNetworkInterfaceKey *_Nonnull
-    OFNetworkInterfaceAppleTalkAddressesRef(void);
+  OFNetworkInterfaceAppleTalkAddressesRef(void);
 # define OFNetworkInterfaceIndex (*OFNetworkInterfaceIndexRef())
 # define OFNetworkInterfaceHardwareAddress \
-	(*OFNetworkInterfaceHardwareAddressRef())
+  (*OFNetworkInterfaceHardwareAddressRef())
 # define OFNetworkInterfaceIPv4Addresses (*OFNetworkInterfaceIPv4AddressesRef())
 # define OFNetworkInterfaceIPv6Addresses \
-	(*OFNetworkInterfaceIPv6AddressesRef())
+  (*OFNetworkInterfaceIPv6AddressesRef())
 # define OFNetworkInterfaceIPXAddresses (*OFNetworkInterfaceIPXAddressesRef())
 # define OFNetworkInterfaceAppleTalkAddresses \
-	(*OFNetworkInterfaceAppleTalkAddressesRef())
+  (*OFNetworkInterfaceAppleTalkAddressesRef())
 #endif
 #ifdef __cplusplus
 }
@@ -113,17 +113,17 @@ extern const OFNetworkInterfaceKey *_Nonnull
 
 #ifdef OF_HAVE_CLASS_PROPERTIES
 @property (class, readonly, nullable, nonatomic)
-    OFDictionary OF_GENERIC(OFString *, OFNetworkInterface) *networkInterfaces;
+  OFDictionary OF_GENERIC(OFString *, OFNetworkInterface) *networkInterfaces;
 #endif
 
 /**
  * @brief Returns the available (though not necessarily configured) network
- *	  interfaces.
+ *        interfaces.
  *
  * @return The available network interfaces
  */
 + (nullable OFDictionary OF_GENERIC(OFString *, OFNetworkInterface) *)
-    networkInterfaces;
+  networkInterfaces;
 @end
 
 OF_ASSUME_NONNULL_END

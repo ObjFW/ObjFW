@@ -40,7 +40,7 @@ OF_SUBCLASSING_RESTRICTED
 @property (class, readonly, nonatomic) unsigned short ObjFWVersionMinor;
 @property (class, readonly, nullable, nonatomic) OFString *operatingSystemName;
 @property (class, readonly, nullable, nonatomic)
-    OFString *operatingSystemVersion;
+  OFString *operatingSystemVersion;
 #if defined(OF_WINDOWS) || defined(DOXYGEN)
 @property (class, readonly, nullable, nonatomic) OFString *wineVersion;
 #endif
@@ -67,26 +67,26 @@ OF_SUBCLASSING_RESTRICTED
 @property (class, readonly, nonatomic) bool supportsF16C;
 @property (class, readonly, nonatomic) bool supportsAVX512Foundation;
 @property (class, readonly, nonatomic)
-    bool supportsAVX512ConflictDetectionInstructions;
+  bool supportsAVX512ConflictDetectionInstructions;
 @property (class, readonly, nonatomic)
-    bool supportsAVX512ExponentialAndReciprocalInstructions;
+  bool supportsAVX512ExponentialAndReciprocalInstructions;
 @property (class, readonly, nonatomic) bool supportsAVX512PrefetchInstructions;
 @property (class, readonly, nonatomic)
-    bool supportsAVX512VectorLengthExtensions;
+  bool supportsAVX512VectorLengthExtensions;
 @property (class, readonly, nonatomic)
-    bool supportsAVX512DoublewordAndQuadwordInstructions;
+  bool supportsAVX512DoublewordAndQuadwordInstructions;
 @property (class, readonly, nonatomic)
-    bool supportsAVX512ByteAndWordInstructions;
+  bool supportsAVX512ByteAndWordInstructions;
 @property (class, readonly, nonatomic)
-    bool supportsAVX512IntegerFusedMultiplyAdd;
+  bool supportsAVX512IntegerFusedMultiplyAdd;
 @property (class, readonly, nonatomic)
-    bool supportsAVX512VectorByteManipulationInstructions;
+  bool supportsAVX512VectorByteManipulationInstructions;
 @property (class, readonly, nonatomic)
-    bool supportsAVX512VectorPopulationCountInstruction;
+  bool supportsAVX512VectorPopulationCountInstruction;
 @property (class, readonly, nonatomic)
-    bool supportsAVX512VectorNeuralNetworkInstructions;
+  bool supportsAVX512VectorNeuralNetworkInstructions;
 @property (class, readonly, nonatomic)
-    bool supportsAVX512VectorByteManipulationInstructions2;
+  bool supportsAVX512VectorByteManipulationInstructions2;
 @property (class, readonly, nonatomic) bool supportsAVX512BitAlgorithms;
 @property (class, readonly, nonatomic) bool supportsAVX512Float16Instructions;
 @property (class, readonly, nonatomic) bool supportsAVX512BFloat16Instructions;
@@ -144,7 +144,7 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief Returns the name of the operating system the application is running
- *	  on.
+ *        on.
  *
  * @return The name of the operating system the application is running on
  */
@@ -152,7 +152,7 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief Returns the version of the operating system the application is
- *	  running on.
+ *        running on.
  *
  * @return The version of the operating system the application is running on
  */
@@ -161,12 +161,12 @@ OF_SUBCLASSING_RESTRICTED
 #if defined(OF_WINDOWS) || defined(DOXYGEN)
 /**
  * @brief Returns the version of Wine the application is running on, or `nil`
- *	  if not running on Wine (e.g. on Windows natively).
+ *        if not running on Wine (e.g. on Windows natively).
  *
  * @note This is only available on Windows.
  *
  * @return The version of Wine the application is running on, or `nil` if not
- *	   running on Wine (e.g. on Windows natively)
+ *         running on Wine (e.g. on Windows natively)
  */
 + (nullable OFString *)wineVersion;
 #endif
@@ -186,7 +186,7 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief Returns the path where user configuration for the application can be
- *	  stored.
+ *        stored.
  *
  * On UNIX systems, this adheres to the XDG Base Directory specification.@n
  * On macOS and iOS, it uses the `Preferences` directory inside of
@@ -382,23 +382,23 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief Returns whether the CPU and OS support AVX-512 Conflict Detection
- *	  Instructions.
+ *        Instructions.
  *
  * @note This method is only available on AMD64 and x86.
  *
  * @return Whether the CPU and OS support AVX-512 Conflict Detection
- *	   Instructions
+ *         Instructions
  */
 + (bool)supportsAVX512ConflictDetectionInstructions;
 
 /**
  * @brief Returns whether the CPU and OS support AVX-512 Exponential and
- *	  Reciprocal Instructions.
+ *        Reciprocal Instructions.
  *
  * @note This method is only available on AMD64 and x86.
  *
  * @return Whether the CPU and OS support AVX-512 Exponential and Reciprocal
- *	   Instructions
+ *         Instructions
  */
 + (bool)supportsAVX512ExponentialAndReciprocalInstructions;
 
@@ -413,7 +413,7 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief Returns whether the CPU and OS support AVX-512 Vector Length
- *	  Extensions.
+ *        Extensions.
  *
  * @note This method is only available on AMD64 and x86.
  *
@@ -423,18 +423,18 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief Returns whether the CPU and OS support AVX-512 Doubleword and Quadword
- *	  Instructions.
+ *        Instructions.
  *
  * @note This method is only available on AMD64 and x86.
  *
  * @return Whether the CPU and OS support AVX-512 Doubleword and Quadword
- *	   Instructions
+ *         Instructions
  */
 + (bool)supportsAVX512DoublewordAndQuadwordInstructions;
 
 /**
  * @brief Returns whether the CPU and OS support AVX-512 Byte and Word
- *	  Instructions.
+ *        Instructions.
  *
  * @note This method is only available on AMD64 and x86.
  *
@@ -444,7 +444,7 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief Returns whether the CPU and OS support AVX-512 Integer Fused
- *	  Multiply-Add.
+ *        Multiply-Add.
  *
  * @note This method is only available on AMD64 and x86.
  *
@@ -454,45 +454,45 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief Returns whether the CPU and OS support AVX-512 Vector Byte
- *	  Manipulation Instructions.
+ *        Manipulation Instructions.
  *
  * @note This method is only available on AMD64 and x86.
  *
  * @return Whether the CPU and OS support AVX-512 Vector Byte Manipulation
- *	   Instructions
+ *         Instructions
  */
 + (bool)supportsAVX512VectorByteManipulationInstructions;
 
 /**
  * @brief Returns whether the CPU and OS support the AVX-512 Vector Population
- *	  Count Instruction.
+ *        Count Instruction.
  *
  * @note This method is only available on AMD64 and x86.
  *
  * @return Whether the CPU and OS support AVX-512 the Vector Population Count
- *	   Instruction
+ *         Instruction
  */
 + (bool)supportsAVX512VectorPopulationCountInstruction;
 
 /**
  * @brief Returns whether the CPU and OS support AVX-512 Vector Neural Network
- *	  Instructions.
+ *        Instructions.
  *
  * @note This method is only available on AMD64 and x86.
  *
  * @return Whether the CPU and OS support AVX-512 Vector Neural Network
- *	   Instructions
+ *         Instructions
  */
 + (bool)supportsAVX512VectorNeuralNetworkInstructions;
 
 /**
  * @brief Returns whether the CPU and OS support AVX-512 Vector Byte
- *	  Manipulation Instructions 2.
+ *        Manipulation Instructions 2.
  *
  * @note This method is only available on AMD64 and x86.
  *
  * @return Whether the CPU and OS support AVX-512 Vector Byte Manipulation
- *	   Instructions 2
+ *         Instructions 2
  */
 + (bool)supportsAVX512VectorByteManipulationInstructions2;
 

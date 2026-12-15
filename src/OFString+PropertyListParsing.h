@@ -36,9 +36,9 @@ extern int _OFString_PropertyListParsing_reference OF_VISIBILITY_HIDDEN;
  * @note This only supports XML property lists!
  *
  * @throw OFInvalidFormatException The string is not in correct XML property
- *				   list format
+ *                                 list format
  * @throw OFUnsupportedVersionException The property list is using a version
- *					that is not supported
+ *                                      that is not supported
  */
 @property (readonly, nonatomic) id objectByParsingPropertyList;
 @end

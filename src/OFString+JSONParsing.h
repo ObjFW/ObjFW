@@ -33,20 +33,20 @@ extern int _OFString_JSONParsing_reference OF_VISIBILITY_HIDDEN;
 /**
  * @brief The string interpreted as JSON and parsed as an object.
  *
- * @note This also allows parsing JSON5, an extension of JSON. See
- *	 http://json5.org/ for more details.
+ * @note This also allows parsing JSON5, an extension of JSON.
+ *       See http://json5.org/ for more details.
  *
  * @warning Although not specified by the original JSON specification, this can
- *	    also return primitives like strings and numbers as per RFC 8259.
- *	    Therefore, you should not make any assumptions about the object
- *	    returned by this method if you don't want your program to terminate
- *	    due to a message not understood, but instead check the returned
- *	    object using @ref isKindOfClass:.
+ *          also return primitives like strings and numbers as per RFC 8259.
+ *          Therefore, you should not make any assumptions about the object
+ *          returned by this method if you don't want your program to terminate
+ *          due to a message not understood, but instead check the returned
+ *          object using @ref isKindOfClass:.
  *
  * @throw OFInvalidJSONException The string contained invalid JSON
  * @throw OFOutOfMemoryException Not enough memory to parse the string
  * @throw OFOutOfRangeException A value in the JSON was outside of the
- *				representable range
+ *                              representable range
  * @throw OFOutOfRangeException The depth limit has been exceeded
  */
 @property (readonly, nonatomic) id objectByParsingJSON;
@@ -54,16 +54,16 @@ extern int _OFString_JSONParsing_reference OF_VISIBILITY_HIDDEN;
 /**
  * @brief Creates an object from the JSON value of the string.
  *
- * @note This also allows parsing JSON5, an extension of JSON. See
- *	 http://json5.org/ for more details.
+ * @note This also allows parsing JSON5, an extension of JSON.
+ *       See http://json5.org/ for more details.
  *
  * @param depthLimit The maximum depth the parser should accept (defaults to 128
- *		     if not specified, 0 means no limit (insecure!))
+ *                   if not specified, 0 means no limit (insecure!))
  * @return An object
  * @throw OFInvalidJSONException The string contained invalid JSON
  * @throw OFOutOfMemoryException Not enough memory to parse the string
  * @throw OFOutOfRangeException A value in the JSON was outside of the
- *				representable range
+ *                              representable range
  * @throw OFOutOfRangeException The depth limit has been exceeded
  */
 - (id)objectByParsingJSONWithDepthLimit: (size_t)depthLimit;

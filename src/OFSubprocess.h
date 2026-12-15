@@ -51,25 +51,25 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OFSubprocess: OFStream
 #ifndef OF_WINDOWS
-    <OFReadyForReadingObserving, OFReadyForWritingObserving>
+  <OFReadyForReadingObserving, OFReadyForWritingObserving>
 #endif
 {
 #ifndef OF_WINDOWS
-	pid_t _pid;
-	int _readPipe[2], _writePipe[2];
+    pid_t _pid;
+    int _readPipe[2], _writePipe[2];
 #else
-	HANDLE _handle, _readPipe[2], _writePipe[2];
+    HANDLE _handle, _readPipe[2], _writePipe[2];
 #endif
-	int _status;
-	bool _atEndOfStream;
+    int _status;
+    bool _atEndOfStream;
 }
 
 /**
  * @brief Creates a new OFSubprocess with the specified program and invokes the
- *	  program.
+ *        program.
  *
  * @param program The program to execute. If is not a path to an executable, the
- *		  search path specified in PATH is searched to find it.
+ *                search path specified in PATH is searched to find it.
  * @return A new, autoreleased OFSubprocess
  * @throw OFCreateSubprocessFailedException Creating the subprocess failed
  */
@@ -77,69 +77,69 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief Creates a new OFSubprocess with the specified program and arguments
- *	  and invokes the program.
+ *        and invokes the program.
  *
  * @param program The program to execute. If is not a path to an executable, the
- *		  search path specified in PATH is searched to find it.
+ *                search path specified in PATH is searched to find it.
  * @param arguments The arguments to pass to the program, or `nil`
  * @return A new, autoreleased OFSubprocess
  * @throw OFCreateSubprocessFailedException Creating the subprocess failed
  */
 + (instancetype)
-    subprocessWithProgram: (OFString *)program
-		arguments: (nullable OFArray OF_GENERIC(OFString *) *)arguments;
+  subprocessWithProgram: (OFString *)program
+              arguments: (nullable OFArray OF_GENERIC(OFString *) *)arguments;
 
 /**
  * @brief Creates a new OFSubprocess with the specified program, program name
- *	  and arguments and invokes the program.
+ *        and arguments and invokes the program.
  *
  * @param program The program to execute. If is not a path to an executable, the
- *		  search path specified in PATH is searched to find it.
+ *                search path specified in PATH is searched to find it.
  * @param programName The program name for the program to invoke (argv[0]).
- *		      Usually, this is equal to program. On some operating
- *		      systems, this is ignored.
+ *                    Usually, this is equal to `program`. On some operating
+ *                    systems, this is ignored.
  * @param arguments The arguments to pass to the program, or `nil`
  * @return A new, autoreleased OFSubprocess
  * @throw OFCreateSubprocessFailedException Creating the subprocess failed
  */
 + (instancetype)
-    subprocessWithProgram: (OFString *)program
-	      programName: (OFString *)programName
-		arguments: (nullable OFArray OF_GENERIC(OFString *) *)arguments;
+  subprocessWithProgram: (OFString *)program
+            programName: (OFString *)programName
+              arguments: (nullable OFArray OF_GENERIC(OFString *) *)arguments;
 
 /**
  * @brief Creates a new OFSubprocess with the specified program, program name,
- *	  arguments and environment and invokes the program.
+ *        arguments and environment and invokes the program.
  *
  * @param program The program to execute. If is not a path to an executable, the
- *		  search path specified in PATH is searched to find it.
+ *                search path specified in PATH is searched to find it.
  * @param programName The program name for the program to invoke (argv[0]).
- *		      Usually, this is equal to program. On some operating
- *		      systems, this is ignored.
+ *                    Usually, this is equal to `program`. On some operating
+ *                    systems, this is ignored.
  * @param arguments The arguments to pass to the program, or `nil`
  * @param environment The environment to pass to the program, or `nil`. If it
- *		      is not `nil`, the passed dictionary will be used to
- *		      override the environment. If you want to add to the
- *		      existing environment, you need to get the existing
- *		      environment first, copy it, modify it and then pass it.
+ *                    is not `nil`, the passed dictionary will be used to
+ *                    override the environment. If you want to add to the
+ *                    existing environment, you need to get the existing
+ *                    environment first, copy it, modify it and then pass it.
  * @return A new, autoreleased OFSubprocess
  * @throw OFCreateSubprocessFailedException Creating the subprocess failed
  */
 + (instancetype)
     subprocessWithProgram: (OFString *)program
-	      programName: (OFString *)programName
-		arguments: (nullable OFArray OF_GENERIC(OFString *) *)arguments
-	      environment: (nullable OFDictionary
-			       OF_GENERIC(OFString *, OFString *) *)environment;
+              programName: (OFString *)programName
+                arguments: (nullable OFArray OF_GENERIC(OFString *) *)arguments
+              environment: (nullable OFDictionary
+                             OF_GENERIC(OFString *, OFString *) *)environment;
 
 - (instancetype)init OF_UNAVAILABLE;
 
 /**
  * @brief Initializes an already allocated OFSubprocess with the specified
- *	  program and invokes the program.
+ *        program and invokes the program.
  *
  * @param program The program to execute. If is not a path to an executable, the
- *		  search path specified in PATH is searched to find it.
+ *                search path specified in PATH is searched to find it.
  * @return An initialized OFSubprocess
  * @throw OFCreateSubprocessFailedException Creating the subprocess failed
  */
@@ -147,62 +147,62 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief Initializes an already allocated OFSubprocess with the specified
- *	  program and arguments and invokes the program.
+ *        program and arguments and invokes the program.
  *
  * @param program The program to execute. If is not a path to an executable, the
- *		  search path specified in PATH is searched to find it.
+ *                search path specified in PATH is searched to find it.
  * @param arguments The arguments to pass to the program, or `nil`
  * @return An initialized OFSubprocess
  * @throw OFCreateSubprocessFailedException Creating the subprocess failed
  */
 - (instancetype)
-    initWithProgram: (OFString *)program
-	  arguments: (nullable OFArray OF_GENERIC(OFString *) *)arguments;
+  initWithProgram: (OFString *)program
+        arguments: (nullable OFArray OF_GENERIC(OFString *) *)arguments;
 
 /**
  * @brief Initializes an already allocated OFSubprocess with the specified
- *	  program, program name and arguments and invokes the program.
+ *        program, program name and arguments and invokes the program.
  *
  * @param program The program to execute. If is not a path to an executable, the
- *		  search path specified in PATH is searched to find it.
+ *                search path specified in PATH is searched to find it.
  * @param programName The program name for the program to invoke (argv[0]).
- *		      Usually, this is equal to program. On some operating
- *		      systems, this is ignored.
+ *                    Usually, this is equal to `program`. On some operating
+ *                    systems, this is ignored.
  * @param arguments The arguments to pass to the program, or `nil`
  * @return An initialized OFSubprocess
  * @throw OFCreateSubprocessFailedException Creating the subprocess failed
  */
 - (instancetype)
-    initWithProgram: (OFString *)program
-	programName: (OFString *)programName
-	  arguments: (nullable OFArray OF_GENERIC(OFString *) *)arguments;
+  initWithProgram: (OFString *)program
+      programName: (OFString *)programName
+        arguments: (nullable OFArray OF_GENERIC(OFString *) *)arguments;
 
 /**
  * @brief Initializes an already allocated OFSubprocess with the specified
- *	  program, program name, arguments and environment and invokes the
- *	  program.
+ *        program, program name, arguments and environment and invokes the
+ *        program.
  *
  * @param program The program to execute. If is not a path to an executable, the
- *		  search path specified in PATH is searched to find it.
+ *                search path specified in PATH is searched to find it.
  * @param programName The program name for the program to invoke (argv[0]).
- *		      Usually, this is equal to program. On some operating
- *		      systems, this is ignored.
+ *                    Usually, this is equal to `program`. On some operating
+ *                    systems, this is ignored.
  * @param arguments The arguments to pass to the program, or `nil`
  * @param environment The environment to pass to the program, or `nil`. If it
- *		      is not `nil`, the passed dictionary will be used to
- *		      override the environment. If you want to add to the
- *		      existing environment, you need to get the existing
- *		      environment first, copy it, modify it and then pass it.
+ *                    is not `nil`, the passed dictionary will be used to
+ *                    override the environment. If you want to add to the
+ *                    existing environment, you need to get the existing
+ *                    environment first, copy it, modify it and then pass it.
  * @return An initialized OFSubprocess
  * @throw OFCreateSubprocessFailedException Creating the subprocess failed
  */
 - (instancetype)
-    initWithProgram: (OFString *)program
-	programName: (OFString *)programName
-	  arguments: (nullable OFArray OF_GENERIC(OFString *) *)arguments
-	environment: (nullable OFDictionary
-			 OF_GENERIC(OFString *, OFString *) *)environment
-    OF_DESIGNATED_INITIALIZER;
+  initWithProgram: (OFString *)program
+      programName: (OFString *)programName
+        arguments: (nullable OFArray OF_GENERIC(OFString *) *)arguments
+      environment: (nullable OFDictionary
+        OF_GENERIC(OFString *, OFString *) *)environment
+  OF_DESIGNATED_INITIALIZER;
 
 /**
  * @brief Closes the write direction of the subprocess.

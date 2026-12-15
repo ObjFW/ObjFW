@@ -35,122 +35,118 @@ int _OFString_PercentEncoding_reference;
 
 @implementation OFString (PercentEncoding)
 - (OFString *)stringByAddingPercentEncodingWithAllowedCharacters:
-    (OFCharacterSet *)allowedCharacters
+  (OFCharacterSet *)allowedCharacters
 {
-	OFMutableString *ret = [OFMutableString string];
-	void *pool = objc_autoreleasePoolPush();
-	const OFUnichar *characters = self.characters;
-	size_t length = self.length;
-	bool (*characterIsMember)(id, SEL, OFUnichar) =
-	    (bool (*)(id, SEL, OFUnichar))[allowedCharacters
-	    methodForSelector: @selector(characterIsMember:)];
+    OFMutableString *ret = [OFMutableString string];
+    void *pool = objc_autoreleasePoolPush();
+    const OFUnichar *characters = self.characters;
+    size_t length = self.length;
+    bool (*characterIsMember)(id, SEL, OFUnichar) =
+      (bool (*)(id, SEL, OFUnichar))
+      [allowedCharacters methodForSelector: @selector(characterIsMember:)];
 
-	for (size_t i = 0; i < length; i++) {
-		OFUnichar c = characters[i];
+    for (size_t i = 0; i < length; i++) {
+        OFUnichar c = characters[i];
 
-		if (characterIsMember(allowedCharacters,
-		    @selector(characterIsMember:), c))
-			[ret appendCharacters: &c length: 1];
-		else {
-			char buffer[4];
-			size_t bufferLen;
+        if (characterIsMember(allowedCharacters,
+          @selector(characterIsMember:), c))
+                [ret appendCharacters: &c length: 1];
+        else {
+            char buffer[4];
+            size_t bufferLen = _OFUTF8StringEncode(c, buffer);
+            if OF_UNLIKELY (bufferLen == 0)
+                @throw [OFInvalidEncodingException exception];
 
-			if ((bufferLen = _OFUTF8StringEncode(c, buffer)) == 0)
-				@throw [OFInvalidEncodingException exception];
+            for (size_t j = 0; j < bufferLen; j++) {
+                unsigned char byte = buffer[j];
+                unsigned char high = byte >> 4;
+                unsigned char low = byte & 0x0F;
 
-			for (size_t j = 0; j < bufferLen; j++) {
-				unsigned char byte = buffer[j];
-				unsigned char high = byte >> 4;
-				unsigned char low = byte & 0x0F;
-				char escaped[3];
+                char escaped[3] = {
+                    '%',
+                    (high > 9 ? high - 10 + 'A' : high + '0'),
+                    (low  > 9 ? low  - 10 + 'A' : low  + '0')
+                };
+                [ret appendUTF8String: escaped length: 3];
+            }
+        }
+    }
 
-				escaped[0] = '%';
-				escaped[1] =
-				    (high > 9 ? high - 10 + 'A' : high + '0');
-				escaped[2] =
-				    (low  > 9 ? low  - 10 + 'A' : low  + '0');
+    objc_autoreleasePoolPop(pool);
 
-				[ret appendUTF8String: escaped length: 3];
-			}
-		}
-	}
-
-	objc_autoreleasePoolPop(pool);
-
-	return ret;
+    return ret;
 }
 
 - (OFString *)stringByRemovingPercentEncoding
 {
-	void *pool = objc_autoreleasePoolPush();
-	const char *string = self.UTF8String;
-	size_t length = self.UTF8StringLength;
-	char *retCString;
-	char byte = 0;
-	int state = 0;
-	size_t i = 0;
-	OFString *ret;
+    void *pool = objc_autoreleasePoolPush();
+    const char *string = self.UTF8String;
+    size_t length = self.UTF8StringLength;
 
-	retCString = OFAllocMemory(length + 1, 1);
+    char *retCString = OFAllocMemory(length + 1, 1);
 
-	while (length--) {
-		char c = *string++;
+    int state = 0;
+    size_t i = 0;
+    char byte = 0;
+    while (length--) {
+        char c = *string++;
 
-		switch (state) {
-		case 0:
-			if (c == '%')
-				state = 1;
-			else
-				retCString[i++] = c;
-			break;
-		case 1:
-		case 2:;
-			uint8_t shift = (state == 1 ? 4 : 0);
+        switch (state) {
+        case 0:
+            if (c == '%')
+                state = 1;
+            else
+                retCString[i++] = c;
+            break;
+        case 1:
+        case 2:;
+            uint8_t shift = (state == 1 ? 4 : 0);
 
-			if (c >= '0' && c <= '9')
-				byte += (c - '0') << shift;
-			else if (c >= 'A' && c <= 'F')
-				byte += (c - 'A' + 10) << shift;
-			else if (c >= 'a' && c <= 'f')
-				byte += (c - 'a' + 10) << shift;
-			else {
-				OFFreeMemory(retCString);
-				@throw [OFInvalidFormatException exception];
-			}
+            if (c >= '0' && c <= '9')
+                byte += (c - '0') << shift;
+            else if (c >= 'A' && c <= 'F')
+                byte += (c - 'A' + 10) << shift;
+            else if (c >= 'a' && c <= 'f')
+                byte += (c - 'a' + 10) << shift;
+            else {
+                OFFreeMemory(retCString);
+                @throw [OFInvalidFormatException exception];
+            }
 
-			if (++state == 3) {
-				retCString[i++] = byte;
-				state = 0;
-				byte = 0;
-			}
+            if (++state == 3) {
+                retCString[i++] = byte;
+                state = 0;
+                byte = 0;
+            }
 
-			break;
-		}
-	}
-	retCString[i] = '\0';
+            break;
+        }
+    }
+    retCString[i] = '\0';
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	if (state != 0) {
-		OFFreeMemory(retCString);
-		@throw [OFInvalidFormatException exception];
-	}
+    if (state != 0) {
+        OFFreeMemory(retCString);
+        @throw [OFInvalidFormatException exception];
+    }
 
-	@try {
-		retCString = OFResizeMemory(retCString, 1, i + 1);
-	} @catch (OFOutOfMemoryException *e) {
-		/* We don't care if it fails, as we only made it smaller. */
-	}
+    @try {
+        retCString = OFResizeMemory(retCString, 1, i + 1);
+    } @catch (OFOutOfMemoryException *e) {
+        /* We don't care if it fails, as we only made it smaller. */
+    }
 
-	@try {
-		ret = [OFString stringWithUTF8StringNoCopy: retCString
-						    length: i
-					      freeWhenDone: true];
-	} @catch (id e) {
-		OFFreeMemory(retCString);
-		@throw e;
-	}
+    OFString *ret;
+    @try {
+        ret = [OFString stringWithUTF8StringNoCopy: retCString
+                                            length: i
+                                      freeWhenDone: true];
+    } @catch (id e) {
+        OFFreeMemory(retCString);
+        @throw e;
+    }
 
-	return ret;
+    return ret;
 }
 @end

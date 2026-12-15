@@ -35,7 +35,7 @@ extern "C" {
 #endif
 /* No OF_VISIBILITY_HIDDEN so tests can call it. */
 extern const char *_Nullable _OFStrPTime(const char *buffer, const char *format,
-    struct tm *tm, short *_Nullable tz);
+  struct tm *tm, short *_Nullable tz);
 #ifdef __cplusplus
 }
 #endif

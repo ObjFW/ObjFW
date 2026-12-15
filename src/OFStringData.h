@@ -25,7 +25,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 @interface OFStringData: OFData
 {
-	OFString *_string;
+    OFString *_string;
 }
 
 - (instancetype)initWithString: (OFString *)string;

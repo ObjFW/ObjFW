@@ -597,8 +597,8 @@ retry_2:
             return ret;
         }
 
-retry:
         size_t bufferLength;
+retry:
         @try {
             bufferLength = [self lowlevelReadIntoBuffer: buffer
                                                  length: pageSize];
@@ -751,8 +751,8 @@ retry:
 - (void)asyncReadLineWithEncoding: (OFStringEncoding)encoding
                       runLoopMode: (OFRunLoopMode)runLoopMode
 {
-	OFStream <OFReadyForReadingObserving> *stream =
-	    (OFStream <OFReadyForReadingObserving> *)self;
+    OFStream <OFReadyForReadingObserving> *stream =
+      (OFStream <OFReadyForReadingObserving> *)self;
 
     [OFRunLoop of_addAsyncReadLineForStream: stream
                                    encoding: encoding

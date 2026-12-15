@@ -27,7 +27,7 @@ extern "C" {
 extern char *_Nullable _OFStrDup(const char *_Nonnull) OF_VISIBILITY_HIDDEN;
 extern size_t _OFUTF8StringEncode(OFUnichar, char *) OF_VISIBILITY_HIDDEN;
 extern ssize_t _OFUTF8StringDecode(const char *, size_t, OFUnichar *)
-    OF_VISIBILITY_HIDDEN;
+  OF_VISIBILITY_HIDDEN;
 #ifdef __cplusplus
 }
 #endif

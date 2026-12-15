@@ -27,226 +27,200 @@
 const char *
 _OFStrPTime(const char *buffer, const char *format, struct tm *tm, short *tz)
 {
-	enum {
-		stateSearchConversionSpecifier,
-		stateInConversionSpecifier
-	} state = stateSearchConversionSpecifier;
-	size_t j, bufferLen, formatLen;
+    size_t bufferLen = strlen(buffer);
+    size_t formatLen = strlen(format);
 
-	bufferLen = strlen(buffer);
-	formatLen = strlen(format);
+    enum {
+        stateSearchConversionSpecifier,
+        stateInConversionSpecifier
+    } state = stateSearchConversionSpecifier;
+    size_t j = 0;
+    for (size_t i = 0; i < formatLen; i++) {
+        if (j >= bufferLen)
+            return NULL;
 
-	j = 0;
-	for (size_t i = 0; i < formatLen; i++) {
-		if (j >= bufferLen)
-			return NULL;
+        switch (state) {
+        case stateSearchConversionSpecifier:
+            if (format[i] == '%')
+                state = stateInConversionSpecifier;
+            else if (format[i] != buffer[j++])
+                return NULL;
 
-		switch (state) {
-		case stateSearchConversionSpecifier:
-			if (format[i] == '%')
-				state = stateInConversionSpecifier;
-			else if (format[i] != buffer[j++])
-				return NULL;
+            break;
+        case stateInConversionSpecifier:;
+            int maxLen;
+            switch (format[i]) {
+            case 'd':
+            case 'e':
+            case 'H':
+            case 'm':
+            case 'M':
+            case 'S':
+            case 'y':
+                maxLen = 2;
+                break;
+            case 'Y':
+                maxLen = 4;
+                break;
+            case '%':
+            case 'a':
+            case 'b':
+            case 'n':
+            case 't':
+            case 'z':
+                maxLen = 0;
+                break;
+            default:
+                return NULL;
+            }
 
-			break;
-		case stateInConversionSpecifier:;
-			int k, maxLen, number = 0;
+            if (maxLen > 0 && (buffer[j] < '0' || buffer[j] > '9'))
+                return NULL;
 
-			switch (format[i]) {
-			case 'd':
-			case 'e':
-			case 'H':
-			case 'm':
-			case 'M':
-			case 'S':
-			case 'y':
-				maxLen = 2;
-				break;
-			case 'Y':
-				maxLen = 4;
-				break;
-			case '%':
-			case 'a':
-			case 'b':
-			case 'n':
-			case 't':
-			case 'z':
-				maxLen = 0;
-				break;
-			default:
-				return NULL;
-			}
+            int number = 0;
+            for (int k = 0; k < maxLen && j < bufferLen && buffer[j] >= '0' &&
+              buffer[j] <= '9'; k++, j++)
+                number = (number * 10) + buffer[j] - '0';
 
-			if (maxLen > 0 && (buffer[j] < '0' || buffer[j] > '9'))
-				return NULL;
+            switch (format[i]) {
+            case 'a':
+                if (bufferLen < j + 3)
+                    return NULL;
 
-			for (k = 0; k < maxLen && j < bufferLen &&
-			    buffer[j] >= '0' && buffer[j] <= '9'; k++, j++) {
-				number *= 10;
-				number += buffer[j] - '0';
-			}
+                if (OFCompareMemory(buffer + j, "Sun", 3) == OFOrderedSame)
+                    tm->tm_wday = 0;
+                else if (OFCompareMemory(buffer + j, "Mon", 3) == OFOrderedSame)
+                    tm->tm_wday = 1;
+                else if (OFCompareMemory(buffer + j, "Tue", 3) == OFOrderedSame)
+                    tm->tm_wday = 2;
+                else if (OFCompareMemory(buffer + j, "Wed", 3) == OFOrderedSame)
+                    tm->tm_wday = 3;
+                else if (OFCompareMemory(buffer + j, "Thu", 3) == OFOrderedSame)
+                    tm->tm_wday = 4;
+                else if (OFCompareMemory(buffer + j, "Fri", 3) == OFOrderedSame)
+                    tm->tm_wday = 5;
+                else if (OFCompareMemory(buffer + j, "Sat", 3) == OFOrderedSame)
+                    tm->tm_wday = 6;
+                else
+                    return NULL;
 
-			switch (format[i]) {
-			case 'a':
-				if (bufferLen < j + 3)
-					return NULL;
+                j += 3;
+                break;
+            case 'b':
+                if (bufferLen < j + 3)
+                    return NULL;
 
-				if (OFCompareMemory(buffer + j,
-				    "Sun", 3) == OFOrderedSame)
-					tm->tm_wday = 0;
-				else if (OFCompareMemory(buffer + j,
-				    "Mon", 3) == OFOrderedSame)
-					tm->tm_wday = 1;
-				else if (OFCompareMemory(buffer + j,
-				    "Tue", 3) == OFOrderedSame)
-					tm->tm_wday = 2;
-				else if (OFCompareMemory(buffer + j,
-				    "Wed", 3) == OFOrderedSame)
-					tm->tm_wday = 3;
-				else if (OFCompareMemory(buffer + j,
-				    "Thu", 3) == OFOrderedSame)
-					tm->tm_wday = 4;
-				else if (OFCompareMemory(buffer + j,
-				    "Fri", 3) == OFOrderedSame)
-					tm->tm_wday = 5;
-				else if (OFCompareMemory(buffer + j,
-				    "Sat", 3) == OFOrderedSame)
-					tm->tm_wday = 6;
-				else
-					return NULL;
+                if (OFCompareMemory(buffer + j, "Jan", 3) == OFOrderedSame)
+                    tm->tm_mon = 0;
+                else if (OFCompareMemory(buffer + j, "Feb", 3) == OFOrderedSame)
+                    tm->tm_mon = 1;
+                else if (OFCompareMemory(buffer + j, "Mar", 3) == OFOrderedSame)
+                    tm->tm_mon = 2;
+                else if (OFCompareMemory(buffer + j, "Apr", 3) == OFOrderedSame)
+                    tm->tm_mon = 3;
+                else if (OFCompareMemory(buffer + j, "May", 3) == OFOrderedSame)
+                    tm->tm_mon = 4;
+                else if (OFCompareMemory(buffer + j, "Jun", 3) == OFOrderedSame)
+                    tm->tm_mon = 5;
+                else if (OFCompareMemory(buffer + j, "Jul", 3) == OFOrderedSame)
+                    tm->tm_mon = 6;
+                else if (OFCompareMemory(buffer + j, "Aug", 3) == OFOrderedSame)
+                    tm->tm_mon = 7;
+                else if (OFCompareMemory(buffer + j, "Sep", 3) == OFOrderedSame)
+                    tm->tm_mon = 8;
+                else if (OFCompareMemory(buffer + j, "Oct", 3) == OFOrderedSame)
+                    tm->tm_mon = 9;
+                else if (OFCompareMemory(buffer + j, "Nov", 3) == OFOrderedSame)
+                    tm->tm_mon = 10;
+                else if (OFCompareMemory(buffer + j, "Dec", 3) == OFOrderedSame)
+                    tm->tm_mon = 11;
+                else
+                    return NULL;
 
-				j += 3;
-				break;
-			case 'b':
-				if (bufferLen < j + 3)
-					return NULL;
+                j += 3;
+                break;
+            case 'd':
+            case 'e':
+                tm->tm_mday = number;
+                break;
+            case 'H':
+                tm->tm_hour = number;
+                break;
+            case 'm':
+                tm->tm_mon = number - 1;
+                break;
+            case 'M':
+                tm->tm_min = number;
+                break;
+            case 'S':
+                tm->tm_sec = number;
+                break;
+            case 'y':
+                if (number <= 68)
+                    number += 100;
 
-				if (OFCompareMemory(buffer + j,
-				    "Jan", 3) == OFOrderedSame)
-					tm->tm_mon = 0;
-				else if (OFCompareMemory(buffer + j,
-				    "Feb", 3) == OFOrderedSame)
-					tm->tm_mon = 1;
-				else if (OFCompareMemory(buffer + j,
-				    "Mar", 3) == OFOrderedSame)
-					tm->tm_mon = 2;
-				else if (OFCompareMemory(buffer + j,
-				    "Apr", 3) == OFOrderedSame)
-					tm->tm_mon = 3;
-				else if (OFCompareMemory(buffer + j,
-				    "May", 3) == OFOrderedSame)
-					tm->tm_mon = 4;
-				else if (OFCompareMemory(buffer + j,
-				    "Jun", 3) == OFOrderedSame)
-					tm->tm_mon = 5;
-				else if (OFCompareMemory(buffer + j,
-				    "Jul", 3) == OFOrderedSame)
-					tm->tm_mon = 6;
-				else if (OFCompareMemory(buffer + j,
-				    "Aug", 3) == OFOrderedSame)
-					tm->tm_mon = 7;
-				else if (OFCompareMemory(buffer + j,
-				    "Sep", 3) == OFOrderedSame)
-					tm->tm_mon = 8;
-				else if (OFCompareMemory(buffer + j,
-				    "Oct", 3) == OFOrderedSame)
-					tm->tm_mon = 9;
-				else if (OFCompareMemory(buffer + j,
-				    "Nov", 3) == OFOrderedSame)
-					tm->tm_mon = 10;
-				else if (OFCompareMemory(buffer + j,
-				    "Dec", 3) == OFOrderedSame)
-					tm->tm_mon = 11;
-				else
-					return NULL;
+                tm->tm_year = number;
+                break;
+            case 'Y':
+                if (number < 1900)
+                    return NULL;
 
-				j += 3;
-				break;
-			case 'd':
-			case 'e':
-				tm->tm_mday = number;
-				break;
-			case 'H':
-				tm->tm_hour = number;
-				break;
-			case 'm':
-				tm->tm_mon = number - 1;
-				break;
-			case 'M':
-				tm->tm_min = number;
-				break;
-			case 'S':
-				tm->tm_sec = number;
-				break;
-			case 'y':
-				if (number <= 68)
-					number += 100;
+                tm->tm_year = number - 1900;
+                break;
+            case 'z':
+                if (buffer[j] == '-' || buffer[j] == '+') {
+                    if (bufferLen < j + 5)
+                        return NULL;
 
-				tm->tm_year = number;
-				break;
-			case 'Y':
-				if (number < 1900)
-					return NULL;
+                    if (tz == NULL)
+                        break;
 
-				tm->tm_year = number - 1900;
-				break;
-			case 'z':
-				if (buffer[j] == '-' || buffer[j] == '+') {
-					const char *b = buffer + j;
+                    const char *b = buffer + j;
+                    *tz = (((short)b[1] - '0') * 600 +
+                      ((short)b[2] - '0') * 60 + ((short)b[3] - '0') * 10 +
+                      ((short)b[4] - '0')) * (b[0] == '-' ? -1 : 1);
 
-					if (bufferLen < j + 5)
-						return NULL;
+                    j += 5;
+                } else if (buffer[j] == 'Z') {
+                    if (tz != NULL)
+                        *tz = 0;
 
-					if (tz == NULL)
-						break;
+                    j++;
+                } else if (buffer[j] == 'G') {
+                    if (bufferLen < j + 3)
+                        return NULL;
 
-					*tz = (((short)b[1] - '0') * 600 +
-					    ((short)b[2] - '0') * 60 +
-					    ((short)b[3] - '0') * 10 +
-					    ((short)b[4] - '0')) *
-					    (b[0] == '-' ? -1 : 1);
+                    if (buffer[j + 1] != 'M' ||
+                      buffer[j + 2] != 'T')
+                        return NULL;
 
-					j += 5;
-				} else if (buffer[j] == 'Z') {
-					if (tz != NULL)
-						*tz = 0;
+                    if (tz != NULL)
+                        *tz = 0;
 
-					j++;
-				} else if (buffer[j] == 'G') {
-					if (bufferLen < j + 3)
-						return NULL;
+                    j += 3;
+                } else
+                    return NULL;
 
-					if (buffer[j + 1] != 'M' ||
-					    buffer[j + 2] != 'T')
-						return NULL;
+                break;
+            case '%':
+                if (buffer[j++] != '%')
+                    return NULL;
+                break;
+            case 'n':
+                if (buffer[j++] != '\n')
+                    return NULL;
+                break;
+            case 't':
+                if (buffer[j++] != '\t')
+                    return NULL;
+                break;
+            }
 
-					if (tz != NULL)
-						*tz = 0;
+            state = stateSearchConversionSpecifier;
 
-					j += 3;
-				} else
-					return NULL;
+            break;
+        }
+    }
 
-				break;
-			case '%':
-				if (buffer[j++] != '%')
-					return NULL;
-				break;
-			case 'n':
-				if (buffer[j++] != '\n')
-					return NULL;
-				break;
-			case 't':
-				if (buffer[j++] != '\t')
-					return NULL;
-				break;
-			}
-
-			state = stateSearchConversionSpecifier;
-
-			break;
-		}
-	}
-
-	return buffer + j;
+    return buffer + j;
 }

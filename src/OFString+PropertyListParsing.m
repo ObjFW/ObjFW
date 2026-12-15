@@ -38,191 +38,186 @@ static id parseElement(OFXMLElement *element);
 static OFArray *
 parseArrayElement(OFXMLElement *element)
 {
-	OFMutableArray *ret = [OFMutableArray array];
-	void *pool = objc_autoreleasePoolPush();
+    OFMutableArray *ret = [OFMutableArray array];
+    void *pool = objc_autoreleasePoolPush();
 
-	for (OFXMLElement *child in element.children) {
-		if ([child isKindOfClass: [OFXMLElement class]])
-			  [ret addObject: parseElement((OFXMLElement *)child)];
-		else if (child.stringValue.stringByDeletingEnclosingWhitespaces
-		    .length > 0)
-			@throw [OFInvalidFormatException exception];
-	}
+    for (OFXMLElement *child in element.children) {
+        if ([child isKindOfClass: [OFXMLElement class]])
+            [ret addObject: parseElement((OFXMLElement *)child)];
+        else if (child.stringValue.stringByDeletingEnclosingWhitespaces.length >
+          0)
+            @throw [OFInvalidFormatException exception];
+    }
 
-	[ret makeImmutable];
+    [ret makeImmutable];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return ret;
+    return ret;
 }
 
 static OFDictionary *
 parseDictElement(OFXMLElement *element)
 {
-	OFMutableDictionary *ret = [OFMutableDictionary dictionary];
-	void *pool = objc_autoreleasePoolPush();
+    OFMutableDictionary *ret = [OFMutableDictionary dictionary];
+    void *pool = objc_autoreleasePoolPush();
 
-	for (OFXMLNode *child in element.children)
-		if (![child isKindOfClass: [OFXMLElement class]] &&
-		    child.stringValue.stringByDeletingEnclosingWhitespaces
-		    .length > 0)
-			@throw [OFInvalidFormatException exception];
+    for (OFXMLNode *child in element.children)
+        if (![child isKindOfClass: [OFXMLElement class]] &&
+          child.stringValue.stringByDeletingEnclosingWhitespaces.length > 0)
+            @throw [OFInvalidFormatException exception];
 
-	OFArray OF_GENERIC(OFXMLElement *) *elements = element.elements;
-	if (elements.count % 2 != 0)
-		@throw [OFInvalidFormatException exception];
+    OFArray OF_GENERIC(OFXMLElement *) *elements = element.elements;
+    if (elements.count % 2 != 0)
+        @throw [OFInvalidFormatException exception];
 
-	OFEnumerator OF_GENERIC(OFXMLElement *) *enumerator =
-	    [elements objectEnumerator];
-	OFXMLElement *key, *object;
-	while ((key = [enumerator nextObject]) &&
-	    (object = [enumerator nextObject])) {
-		if (key.namespace != nil || key.attributes.count != 0 ||
-		    ![key.name isEqual: @"key"])
-			@throw [OFInvalidFormatException exception];
+    OFEnumerator *enumerator = [elements objectEnumerator];
+    OFXMLElement *key, *object;
+    while ((key = [enumerator nextObject]) &&
+      (object = [enumerator nextObject])) {
+        if (key.namespace != nil || key.attributes.count != 0 ||
+          ![key.name isEqual: @"key"])
+            @throw [OFInvalidFormatException exception];
 
-		[ret setObject: parseElement(object) forKey: key.stringValue];
-	}
+        [ret setObject: parseElement(object) forKey: key.stringValue];
+    }
 
-	[ret makeImmutable];
+    [ret makeImmutable];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return ret;
+    return ret;
 }
 
 static OFString *
 parseStringElement(OFXMLElement *element)
 {
-	return element.stringValue;
+    return element.stringValue;
 }
 
 static OFData *
 parseDataElement(OFXMLElement *element)
 {
-	return [OFData dataWithBase64EncodedString: element.stringValue];
+    return [OFData dataWithBase64EncodedString: element.stringValue];
 }
 
 static OFDate *
 parseDateElement(OFXMLElement *element)
 {
-	return [OFDate dateWithDateString: element.stringValue
-				   format: @"%Y-%m-%dT%H:%M:%SZ"];
+    return [OFDate dateWithDateString: element.stringValue
+                               format: @"%Y-%m-%dT%H:%M:%SZ"];
 }
 
 static OFNumber *
 parseTrueElement(OFXMLElement *element)
 {
-	if (element.children.count != 0)
-		@throw [OFInvalidFormatException exception];
+    if (element.children.count != 0)
+        @throw [OFInvalidFormatException exception];
 
-	return [OFNumber numberWithBool: true];
+    return [OFNumber numberWithBool: true];
 }
 
 static OFNumber *
 parseFalseElement(OFXMLElement *element)
 {
-	if (element.children.count != 0)
-		@throw [OFInvalidFormatException exception];
+    if (element.children.count != 0)
+        @throw [OFInvalidFormatException exception];
 
-	return [OFNumber numberWithBool: false];
+    return [OFNumber numberWithBool: false];
 }
 
 static OFNumber *
 parseRealElement(OFXMLElement *element)
 {
-	return [OFNumber numberWithDouble: element.stringValue.doubleValue];
+    return [OFNumber numberWithDouble: element.stringValue.doubleValue];
 }
 
 static OFNumber *
 parseIntegerElement(OFXMLElement *element)
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFString *stringValue;
-	OFNumber *ret;
+    void *pool = objc_autoreleasePoolPush();
 
-	stringValue = element.stringValue.stringByDeletingEnclosingWhitespaces;
+    OFString *stringValue =
+      element.stringValue.stringByDeletingEnclosingWhitespaces;
 
-	if ([stringValue hasPrefix: @"-"])
-		ret = [OFNumber numberWithLongLong: stringValue.longLongValue];
-	else
-		ret = [OFNumber numberWithUnsignedLongLong:
-		    stringValue.unsignedLongLongValue];
+    OFNumber *ret;
+    if ([stringValue hasPrefix: @"-"])
+        ret = [OFNumber numberWithLongLong: stringValue.longLongValue];
+    else
+        ret = [OFNumber numberWithUnsignedLongLong:
+          stringValue.unsignedLongLongValue];
 
-	objc_retain(ret);
+    objc_retain(ret);
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return objc_autoreleaseReturnValue(ret);
+    return objc_autoreleaseReturnValue(ret);
 }
 
 static id
 parseElement(OFXMLElement *element)
 {
-	OFString *elementName;
+    if (element.namespace != nil || element.attributes.count != 0)
+        @throw [OFInvalidFormatException exception];
 
-	if (element.namespace != nil || element.attributes.count != 0)
-		@throw [OFInvalidFormatException exception];
+    OFString *elementName = element.name;
 
-	elementName = element.name;
-
-	if ([elementName isEqual: @"array"])
-		return parseArrayElement(element);
-	else if ([elementName isEqual: @"dict"])
-		return parseDictElement(element);
-	else if ([elementName isEqual: @"string"])
-		return parseStringElement(element);
-	else if ([elementName isEqual: @"data"])
-		return parseDataElement(element);
-	else if ([elementName isEqual: @"date"])
-		return parseDateElement(element);
-	else if ([elementName isEqual: @"true"])
-		return parseTrueElement(element);
-	else if ([elementName isEqual: @"false"])
-		return parseFalseElement(element);
-	else if ([elementName isEqual: @"real"])
-		return parseRealElement(element);
-	else if ([elementName isEqual: @"integer"])
-		return parseIntegerElement(element);
-	else
-		@throw [OFInvalidFormatException exception];
+    if ([elementName isEqual: @"array"])
+        return parseArrayElement(element);
+    else if ([elementName isEqual: @"dict"])
+        return parseDictElement(element);
+    else if ([elementName isEqual: @"string"])
+        return parseStringElement(element);
+    else if ([elementName isEqual: @"data"])
+        return parseDataElement(element);
+    else if ([elementName isEqual: @"date"])
+        return parseDateElement(element);
+    else if ([elementName isEqual: @"true"])
+        return parseTrueElement(element);
+    else if ([elementName isEqual: @"false"])
+        return parseFalseElement(element);
+    else if ([elementName isEqual: @"real"])
+        return parseRealElement(element);
+    else if ([elementName isEqual: @"integer"])
+        return parseIntegerElement(element);
+    else
+        @throw [OFInvalidFormatException exception];
 }
 
 @implementation OFString (PropertyListParsing)
 - (id)objectByParsingPropertyList
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFXMLElement *rootElement = [OFXMLElement elementWithXMLString: self];
+    void *pool = objc_autoreleasePoolPush();
+    OFXMLElement *rootElement = [OFXMLElement elementWithXMLString: self];
 
-	if (![rootElement.name isEqual: @"plist"] ||
-	    rootElement.namespace != nil)
-		@throw [OFInvalidFormatException exception];
+    if (![rootElement.name isEqual: @"plist"] || rootElement.namespace != nil)
+        @throw [OFInvalidFormatException exception];
 
-	OFXMLAttribute *versionAttribute =
-	    [rootElement attributeForName: @"version"];
-	if (versionAttribute == nil)
-		@throw [OFInvalidFormatException exception];
+    OFXMLAttribute *versionAttribute =
+      [rootElement attributeForName: @"version"];
+    if (versionAttribute == nil)
+        @throw [OFInvalidFormatException exception];
 
-	if (![versionAttribute.stringValue isEqual: @"1.0"])
-		@throw [OFUnsupportedVersionException
-		    exceptionWithVersion: [versionAttribute stringValue]];
+    if (![versionAttribute.stringValue isEqual: @"1.0"])
+        @throw [OFUnsupportedVersionException
+          exceptionWithVersion: [versionAttribute stringValue]];
 
-	id ret = nil;
-	for (OFXMLNode *child in rootElement.children) {
-		if ([child isKindOfClass: [OFXMLElement class]]) {
-			if (ret != nil)
-				@throw [OFInvalidFormatException exception];
+    id ret = nil;
+    for (OFXMLNode *child in rootElement.children) {
+        if ([child isKindOfClass: [OFXMLElement class]]) {
+            if (ret != nil)
+                @throw [OFInvalidFormatException exception];
 
-			ret = parseElement((OFXMLElement *)child);
-		} else if (child.stringValue
-		    .stringByDeletingEnclosingWhitespaces.length > 0)
-			@throw [OFInvalidFormatException exception];
-	}
-	if (ret == nil)
-		@throw [OFInvalidFormatException exception];
+            ret = parseElement((OFXMLElement *)child);
+        } else if (child.stringValue.stringByDeletingEnclosingWhitespaces
+          .length > 0)
+            @throw [OFInvalidFormatException exception];
+    }
+    if (ret == nil)
+        @throw [OFInvalidFormatException exception];
 
-	objc_retain(ret);
-	objc_autoreleasePoolPop(pool);
-	return objc_autoreleaseReturnValue(ret);
+    objc_retain(ret);
+    objc_autoreleasePoolPop(pool);
+    return objc_autoreleaseReturnValue(ret);
 }
 @end

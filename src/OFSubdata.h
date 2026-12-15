@@ -23,8 +23,8 @@ OF_ASSUME_NONNULL_BEGIN
 
 @interface OFSubdata: OFData
 {
-	OFData *_data;
-	OFRange _range;
+    OFData *_data;
+    OFRange _range;
 }
 
 - (instancetype)initWithData: (OFData *)data range: (OFRange)range;

@@ -26,57 +26,57 @@
 @implementation OFSubarray
 - (instancetype)initWithArray: (OFArray *)array range: (OFRange)range
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		/* Should usually be retain, as it's useless with a copy */
-		_array = [array copy];
-		_range = range;
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        /* Should usually be retain, as it's useless with a copy */
+        _array = [array copy];
+        _range = range;
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_array);
+    objc_release(_array);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (size_t)count
 {
-	return _range.length;
+    return _range.length;
 }
 
 - (id)objectAtIndex: (size_t)idx
 {
-	if (idx >= _range.length)
-		@throw [OFOutOfRangeException exception];
+    if (idx >= _range.length)
+        @throw [OFOutOfRangeException exception];
 
-	return [_array objectAtIndex: idx + _range.location];
+    return [_array objectAtIndex: idx + _range.location];
 }
 
 - (void)getObjects: (id *)buffer inRange: (OFRange)range
 {
-	if (OFEndOfRange(range) > _range.length)
-		@throw [OFOutOfRangeException exception];
+    if (OFEndOfRange(range) > _range.length)
+        @throw [OFOutOfRangeException exception];
 
-	range.location += _range.location;
+    range.location += _range.location;
 
-	[_array getObjects: buffer inRange: range];
+    [_array getObjects: buffer inRange: range];
 }
 
 - (OFArray *)objectsInRange: (OFRange)range
 {
-	if (OFEndOfRange(range) > _range.length)
-		@throw [OFOutOfRangeException exception];
+    if (OFEndOfRange(range) > _range.length)
+        @throw [OFOutOfRangeException exception];
 
-	range.location += _range.location;
+    range.location += _range.location;
 
-	return [_array objectsInRange: range];
+    return [_array objectsInRange: range];
 }
 @end

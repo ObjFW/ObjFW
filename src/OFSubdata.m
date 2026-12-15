@@ -26,55 +26,54 @@
 @implementation OFSubdata
 - (instancetype)initWithData: (OFData *)data range: (OFRange)range
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		/* Should usually be retain, as it's useless with a copy */
-		_data = [data copy];
-		_range = range;
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        /* Should usually be retain, as it's useless with a copy */
+        _data = [data copy];
+        _range = range;
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_data);
+    objc_release(_data);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (size_t)count
 {
-	return _range.length;
+    return _range.length;
 }
 
 - (size_t)itemSize
 {
-	return _data.itemSize;
+    return _data.itemSize;
 }
 
 - (const void *)items
 {
-	return (const unsigned char *)_data.items +
-	    (_range.location * _data.itemSize);
+    return (const unsigned char *)_data.items +
+      (_range.location * _data.itemSize);
 }
 
 - (OFData *)subdataWithRange: (OFRange)range
 {
-	if (OFEndOfRange(range) > _range.length)
-		@throw [OFOutOfRangeException exception];
+    if (OFEndOfRange(range) > _range.length)
+        @throw [OFOutOfRangeException exception];
 
-	if (SIZE_MAX - range.location < _range.location)
-		@throw [OFOutOfRangeException exception];
+    if (SIZE_MAX - range.location < _range.location)
+        @throw [OFOutOfRangeException exception];
 
-	range.location += _range.location;
+    range.location += _range.location;
 
-	return objc_autoreleaseReturnValue(
-	    [[OFSubdata alloc] initWithData: _data
-				      range: range]);
+    return objc_autoreleaseReturnValue([[OFSubdata alloc] initWithData: _data
+                                                                 range: range]);
 }
 @end

@@ -31,53 +31,53 @@
 #endif
 
 const OFNetworkInterfaceKey OFNetworkInterfaceIndex =
-    @"OFNetworkInterfaceIndex";
+  @"OFNetworkInterfaceIndex";
 const OFNetworkInterfaceKey OFNetworkInterfaceHardwareAddress =
-    @"OFNetworkInterfaceHardwareAddress";
+  @"OFNetworkInterfaceHardwareAddress";
 const OFNetworkInterfaceKey OFNetworkInterfaceIPv4Addresses =
-    @"OFNetworkInterfaceIPv4Addresses";
+  @"OFNetworkInterfaceIPv4Addresses";
 const OFNetworkInterfaceKey OFNetworkInterfaceIPv6Addresses =
-    @"OFNetworkInterfaceIPv6Addresses";
+  @"OFNetworkInterfaceIPv6Addresses";
 const OFNetworkInterfaceKey OFNetworkInterfaceIPXAddresses =
-    @"OFNetworkInterfaceIPXAddresses";
+  @"OFNetworkInterfaceIPXAddresses";
 const OFNetworkInterfaceKey OFNetworkInterfaceAppleTalkAddresses =
-    @"OFNetworkInterfaceAppleTalkAddresses";
+  @"OFNetworkInterfaceAppleTalkAddresses";
 
 #ifdef OF_AMIGAOS
 const OFNetworkInterfaceKey *
 OFNetworkInterfaceIndexRef(void)
 {
-	return &OFNetworkInterfaceIndex;
+    return &OFNetworkInterfaceIndex;
 }
 
 const OFNetworkInterfaceKey *
 OFNetworkInterfaceHardwareAddressRef(void)
 {
-	return &OFNetworkInterfaceHardwareAddress;
+    return &OFNetworkInterfaceHardwareAddress;
 }
 
 const OFNetworkInterfaceKey *
 OFNetworkInterfaceIPv4AddressesRef(void)
 {
-	return &OFNetworkInterfaceIPv4Addresses;
+    return &OFNetworkInterfaceIPv4Addresses;
 }
 
 const OFNetworkInterfaceKey *
 OFNetworkInterfaceIPv6AddressesRef(void)
 {
-	return &OFNetworkInterfaceIPv6Addresses;
+    return &OFNetworkInterfaceIPv6Addresses;
 }
 
 const OFNetworkInterfaceKey *
 OFNetworkInterfaceIPXAddressesRef(void)
 {
-	return &OFNetworkInterfaceIPXAddresses;
+    return &OFNetworkInterfaceIPXAddresses;
 }
 
 const OFNetworkInterfaceKey *
 OFNetworkInterfaceAppleTalkAddressesRef(void)
 {
-	return &OFNetworkInterfaceAppleTalkAddresses;
+    return &OFNetworkInterfaceAppleTalkAddresses;
 }
 #endif
 

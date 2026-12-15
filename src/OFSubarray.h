@@ -23,8 +23,8 @@ OF_ASSUME_NONNULL_BEGIN
 
 @interface OFSubarray: OFArray
 {
-	OFArray *_array;
-	OFRange _range;
+    OFArray *_array;
+    OFRange _range;
 }
 
 - (instancetype)initWithArray: (OFArray *)array range: (OFRange)range;

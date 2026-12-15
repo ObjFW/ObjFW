@@ -34,26 +34,26 @@ extern int _OFString_XMLUnescaping_reference OF_VISIBILITY_HIDDEN;
 #ifdef OF_HAVE_BLOCKS
 /**
  * @brief A block which is called to replace unknown XML entities in an XML
- *	  string.
+ *        string.
  *
  * @param string The XML string which contains an unknown entity
  * @param entity The XML entity which is unknown
  * @return A replacement string for the unknown entity
  */
 typedef OFString *_Nullable (^OFStringXMLUnescapingBlock)(OFString *string,
-    OFString *entity);
+  OFString *entity);
 #endif
 
 /**
  * @protocol OFStringXMLUnescapingDelegate OFString.h ObjFW/ObjFW.h
  *
  * @brief A protocol that needs to be implemented by delegates for
- *	  stringByXMLUnescapingWithHandler:.
+ *        @ref OFString#stringByXMLUnescapingWithBlock:.
  */
 @protocol OFStringXMLUnescapingDelegate <OFObject>
 /**
  * @brief This callback is called when an unknown entity was found while trying
- *	  to unescape XML.
+ *        to unescape XML.
  *
  * The callback is supposed to return a substitution for the entity or `nil` if
  * it is unknown to the callback as well, in which case an exception will be
@@ -75,19 +75,19 @@ typedef OFString *_Nullable (^OFStringXMLUnescapingBlock)(OFString *string,
 
 /**
  * @brief Unescapes XML in the string and uses the specified delegate for
- *	  unknown entities.
+ *        unknown entities.
  *
  * @param delegate An OFXMLUnescapingDelegate as a handler for unknown entities
  * @throw OFInvalidFormatException The string is not a valid XML string
  * @throw OFUnknownXMLEntityException The string contains unknown XML entities
  */
 - (OFString *)stringByXMLUnescapingWithDelegate:
-    (nullable id <OFStringXMLUnescapingDelegate>)delegate;
+  (nullable id <OFStringXMLUnescapingDelegate>)delegate;
 
 #ifdef OF_HAVE_BLOCKS
 /**
  * @brief Unescapes XML in the string and uses the specified block for unknown
- *	  entities.
+ *        entities.
  *
  * @param block A block which handles unknown entities
  * @throw OFInvalidFormatException The string is not a valid XML string
