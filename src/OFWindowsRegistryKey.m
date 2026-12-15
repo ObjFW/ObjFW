@@ -47,610 +47,578 @@ OF_DIRECT_MEMBERS
 @implementation OFWindowsRegistryKey
 + (instancetype)classesRootKey
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] of_initWithHKey: HKEY_CLASSES_ROOT
-				    close: false]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] of_initWithHKey: HKEY_CLASSES_ROOT close: false]);
 }
 
 + (instancetype)currentConfigKey
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] of_initWithHKey: HKEY_CURRENT_CONFIG
-				    close: false]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] of_initWithHKey: HKEY_CURRENT_CONFIG close: false]);
 }
 
 + (instancetype)currentUserKey
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] of_initWithHKey: HKEY_CURRENT_USER
-				    close: false]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] of_initWithHKey: HKEY_CURRENT_USER close: false]);
 }
 
 + (instancetype)localMachineKey
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] of_initWithHKey: HKEY_LOCAL_MACHINE
-				    close: false]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] of_initWithHKey: HKEY_LOCAL_MACHINE close: false]);
 }
 
 + (instancetype)usersKey
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] of_initWithHKey: HKEY_USERS
-				    close: false]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] of_initWithHKey: HKEY_USERS close: false]);
 }
 
 - (instancetype)of_initWithHKey: (HKEY)hKey close: (bool)close
 {
-	self = [super init];
+    self = [super init];
 
-	_hKey = hKey;
-	_close = close;
+    _hKey = hKey;
+    _close = close;
 
-	return self;
+    return self;
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (void)dealloc
 {
-	if (_close)
-		RegCloseKey(_hKey);
+    if (_close)
+        RegCloseKey(_hKey);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFWindowsRegistryKey *)openSubkeyAtPath: (OFString *)path
-			      accessRights: (REGSAM)accessRights
-				   options: (DWORD)options
+                              accessRights: (REGSAM)accessRights
+                                   options: (DWORD)options
 {
-	void *pool = objc_autoreleasePoolPush();
-	LSTATUS status;
-	HKEY subKey;
+    void *pool = objc_autoreleasePoolPush();
 
-	if ([OFSystemInfo isWindowsNT])
-		status = RegOpenKeyExW(_hKey, path.UTF16String, options,
-		    accessRights, &subKey);
-	else
-		status = RegOpenKeyExA(_hKey,
-		    [path cStringWithEncoding: [OFLocale encoding]], options,
-		    accessRights, &subKey);
+    LSTATUS status;
+    HKEY subKey;
+    if ([OFSystemInfo isWindowsNT])
+        status = RegOpenKeyExW(_hKey, path.UTF16String, options, accessRights,
+          &subKey);
+    else
+        status = RegOpenKeyExA(_hKey,
+          [path cStringWithEncoding: [OFLocale encoding]], options,
+          accessRights, &subKey);
 
-	if (status != ERROR_SUCCESS)
-		@throw [OFOpenWindowsRegistryKeyFailedException
-		    exceptionWithRegistryKey: self
-					path: path
-				accessRights: accessRights
-				     options: options
-				      status: status];
+    if (status != ERROR_SUCCESS)
+        @throw [OFOpenWindowsRegistryKeyFailedException
+          exceptionWithRegistryKey: self
+                              path: path
+                      accessRights: accessRights
+                           options: options
+                            status: status];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return objc_autoreleaseReturnValue(
-	    [[OFWindowsRegistryKey alloc] of_initWithHKey: subKey
-						    close: true]);
+    return objc_autoreleaseReturnValue(
+      [[OFWindowsRegistryKey alloc] of_initWithHKey: subKey close: true]);
 }
 
 - (OFWindowsRegistryKey *)
-    createSubkeyAtPath: (OFString *)path
-	  accessRights: (REGSAM)accessRights
-    securityAttributes: (LPSECURITY_ATTRIBUTES)securityAttributes
-	       options: (DWORD)options
-	   disposition: (DWORD *)disposition
+  createSubkeyAtPath: (OFString *)path
+        accessRights: (REGSAM)accessRights
+  securityAttributes: (LPSECURITY_ATTRIBUTES)securityAttributes
+             options: (DWORD)options
+         disposition: (DWORD *)disposition
 {
-	void *pool = objc_autoreleasePoolPush();
-	LSTATUS status;
-	HKEY subKey;
+    void *pool = objc_autoreleasePoolPush();
 
-	if ([OFSystemInfo isWindowsNT])
-		status = RegCreateKeyExW(_hKey, path.UTF16String, 0,
-		    NULL, options, accessRights, securityAttributes, &subKey,
-		    disposition);
-	else
-		status = RegCreateKeyExA(_hKey,
-		    [path cStringWithEncoding: [OFLocale encoding]], 0, NULL,
-		    options, accessRights, securityAttributes, &subKey,
-		    disposition);
+    LSTATUS status;
+    HKEY subKey;
+    if ([OFSystemInfo isWindowsNT])
+        status = RegCreateKeyExW(_hKey, path.UTF16String, 0, NULL, options,
+          accessRights, securityAttributes, &subKey, disposition);
+    else
+        status = RegCreateKeyExA(_hKey,
+          [path cStringWithEncoding: [OFLocale encoding]], 0, NULL, options,
+          accessRights, securityAttributes, &subKey, disposition);
 
-	if (status != ERROR_SUCCESS)
-		@throw [OFCreateWindowsRegistryKeyFailedException
-		    exceptionWithRegistryKey: self
-					path: path
-				accessRights: accessRights
-			  securityAttributes: securityAttributes
-				     options: options
-				      status: status];
+    if (status != ERROR_SUCCESS)
+        @throw [OFCreateWindowsRegistryKeyFailedException
+          exceptionWithRegistryKey: self
+                              path: path
+                      accessRights: accessRights
+                securityAttributes: securityAttributes
+                           options: options
+                            status: status];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return objc_autoreleaseReturnValue(
-	    [[OFWindowsRegistryKey alloc] of_initWithHKey: subKey
-						    close: true]);
+    return objc_autoreleaseReturnValue(
+      [[OFWindowsRegistryKey alloc] of_initWithHKey: subKey close: true]);
 }
 
 - (OFArray OF_GENERIC(OFString *) *)subkeyNames
 {
-	OFMutableArray *ret = [OFMutableArray array];
-	void *pool = objc_autoreleasePoolPush();
-	bool isNT = [OFSystemInfo isWindowsNT];
+    OFMutableArray *ret = [OFMutableArray array];
+    void *pool = objc_autoreleasePoolPush();
+    bool isNT = [OFSystemInfo isWindowsNT];
 
-	DWORD maxSubkeyLen;
-	LSTATUS status;
+    LSTATUS status;
+    DWORD maxSubkeyLen;
 retry:
-	if (isNT)
-		status = RegQueryInfoKeyW(_hKey, NULL, NULL, NULL, NULL,
-		    &maxSubkeyLen, NULL, NULL, NULL, NULL, NULL, NULL);
-	else
-		status = RegQueryInfoKeyA(_hKey, NULL, NULL, NULL, NULL,
-		    &maxSubkeyLen, NULL, NULL, NULL, NULL, NULL, NULL);
+    if (isNT)
+        status = RegQueryInfoKeyW(_hKey, NULL, NULL, NULL, NULL, &maxSubkeyLen,
+          NULL, NULL, NULL, NULL, NULL, NULL);
+    else
+        status = RegQueryInfoKeyA(_hKey, NULL, NULL, NULL, NULL, &maxSubkeyLen,
+          NULL, NULL, NULL, NULL, NULL, NULL);
 
-	if (status != ERROR_SUCCESS)
-		@throw [OFEnumerateWindowsRegistryKeyFailedException
-		    exceptionWithRegistryKey: self
-				      status: status];
+    if (status != ERROR_SUCCESS)
+        @throw [OFEnumerateWindowsRegistryKeyFailedException
+          exceptionWithRegistryKey: self
+                            status: status];
 
-	if (MAXDWORD - maxSubkeyLen < 1)
-		@throw [OFOutOfRangeException exception];
+    if (MAXDWORD - maxSubkeyLen < 1)
+        @throw [OFOutOfRangeException exception];
 
-	if (isNT) {
-		wchar_t *buffer =
-		    OFAllocMemory(maxSubkeyLen + 1, sizeof(wchar_t));
-		@try {
-			for (DWORD i = 0;; i++) {
-				DWORD length = maxSubkeyLen + 1;
-				status = RegEnumKeyExW(_hKey, i, buffer,
-				    &length, NULL, NULL, NULL, NULL);
+    if (isNT) {
+        wchar_t *buffer = OFAllocMemory(maxSubkeyLen + 1, sizeof(wchar_t));
+        @try {
+            for (DWORD i = 0;; i++) {
+                DWORD length = maxSubkeyLen + 1;
+                status = RegEnumKeyExW(_hKey, i, buffer, &length, NULL, NULL,
+                  NULL, NULL);
+                if (status == ERROR_NO_MORE_ITEMS)
+                    break;
 
-				if (status == ERROR_NO_MORE_ITEMS)
-					break;
+                if (status == ERROR_MORE_DATA) {
+                    [ret removeAllObjects];
+                    goto retry;
+                }
 
-				if (status == ERROR_MORE_DATA) {
-					[ret removeAllObjects];
-					goto retry;
-				}
+                if (status != ERROR_SUCCESS)
+                    @throw [OFEnumerateWindowsRegistryKeyFailedException
+                      exceptionWithRegistryKey: self
+                                        status: status];
 
-				if (status != ERROR_SUCCESS)
-#define EWRKFE OFEnumerateWindowsRegistryKeyFailedException
-					@throw [EWRKFE
-					    exceptionWithRegistryKey: self
-							      status: status];
-#undef EWRKFE
+                [ret addObject: [OFString stringWithUTF16String: buffer
+                                                         length: length]];
+            }
+        } @finally {
+            OFFreeMemory(buffer);
+        }
+    } else {
+        OFStringEncoding encoding = [OFLocale encoding];
 
-				[ret addObject:
-				    [OFString stringWithUTF16String: buffer
-							     length: length]];
-			}
-		} @finally {
-			OFFreeMemory(buffer);
-		}
-	} else {
-		OFStringEncoding encoding = [OFLocale encoding];
+        char *buffer = OFAllocMemory(maxSubkeyLen + 1, 1);
+        @try {
+            for (DWORD i = 0;; i++) {
+                DWORD length = maxSubkeyLen + 1;
+                status = RegEnumKeyExA(_hKey, i, buffer, &length, NULL, NULL,
+                  NULL, NULL);
+                if (status == ERROR_NO_MORE_ITEMS)
+                    break;
 
-		char *buffer = OFAllocMemory(maxSubkeyLen + 1, 1);
-		@try {
-			for (DWORD i = 0;; i++) {
-				DWORD length = maxSubkeyLen + 1;
-				status = RegEnumKeyExA(_hKey, i, buffer,
-				    &length, NULL, NULL, NULL, NULL);
+                if (status == ERROR_MORE_DATA) {
+                    [ret removeAllObjects];
+                    goto retry;
+                }
 
-				if (status == ERROR_NO_MORE_ITEMS)
-					break;
+                if (status != ERROR_SUCCESS)
+                    @throw [OFEnumerateWindowsRegistryKeyFailedException
+                      exceptionWithRegistryKey: self
+                                        status: status];
 
-				if (status == ERROR_MORE_DATA) {
-					[ret removeAllObjects];
-					goto retry;
-				}
+                [ret addObject: [OFString stringWithCString: buffer
+                                                   encoding: encoding
+                                                     length: length]];
+            }
+        } @finally {
+            OFFreeMemory(buffer);
+        }
+    }
 
-				if (status != ERROR_SUCCESS)
-#define EWRKFE OFEnumerateWindowsRegistryKeyFailedException
-					@throw [EWRKFE
-					    exceptionWithRegistryKey: self
-							      status: status];
-#undef EWRKFE
+    [ret makeImmutable];
 
-				[ret addObject:
-				    [OFString stringWithCString: buffer
-						       encoding: encoding
-							 length: length]];
-			}
-		} @finally {
-			OFFreeMemory(buffer);
-		}
-	}
+    objc_autoreleasePoolPop(pool);
 
-	[ret makeImmutable];
-
-	objc_autoreleasePoolPop(pool);
-
-	return ret;
+    return ret;
 }
 
 - (OFArray OF_GENERIC(OFString *) *)valueNames
 {
-	OFMutableArray *ret = [OFMutableArray array];
-	void *pool = objc_autoreleasePoolPush();
-	bool isNT = [OFSystemInfo isWindowsNT];
+    OFMutableArray *ret = [OFMutableArray array];
+    void *pool = objc_autoreleasePoolPush();
+    bool isNT = [OFSystemInfo isWindowsNT];
 
-	DWORD maxValueNameLen;
-	LSTATUS status;
+    LSTATUS status;
+    DWORD maxValueNameLen;
 retry:
-	if (isNT)
-		status = RegQueryInfoKeyW(_hKey, NULL, NULL, NULL, NULL, NULL,
-		    NULL, NULL, &maxValueNameLen, NULL, NULL, NULL);
-	else
-		status = RegQueryInfoKeyA(_hKey, NULL, NULL, NULL, NULL, NULL,
-		    NULL, NULL, &maxValueNameLen, NULL, NULL, NULL);
+    if (isNT)
+        status = RegQueryInfoKeyW(_hKey, NULL, NULL, NULL, NULL, NULL, NULL,
+          NULL, &maxValueNameLen, NULL, NULL, NULL);
+    else
+        status = RegQueryInfoKeyA(_hKey, NULL, NULL, NULL, NULL, NULL, NULL,
+          NULL, &maxValueNameLen, NULL, NULL, NULL);
 
-	if (status != ERROR_SUCCESS)
-		@throw [OFEnumerateWindowsRegistryKeyFailedException
-		    exceptionWithRegistryKey: self
-				      status: status];
+    if (status != ERROR_SUCCESS)
+        @throw [OFEnumerateWindowsRegistryKeyFailedException
+          exceptionWithRegistryKey: self
+                            status: status];
 
-	if (MAXDWORD - maxValueNameLen < 1)
-		@throw [OFOutOfRangeException exception];
+    if (MAXDWORD - maxValueNameLen < 1)
+        @throw [OFOutOfRangeException exception];
 
-	if (isNT) {
-		wchar_t *buffer =
-		    OFAllocMemory(maxValueNameLen + 1, sizeof(wchar_t));
-		@try {
-			for (DWORD i = 0;; i++) {
-				DWORD length = maxValueNameLen + 1;
-				status = RegEnumValueW(_hKey, i, buffer,
-				    &length, NULL, NULL, NULL, NULL);
+    if (isNT) {
+        wchar_t *buffer = OFAllocMemory(maxValueNameLen + 1, sizeof(wchar_t));
+        @try {
+            for (DWORD i = 0;; i++) {
+                DWORD length = maxValueNameLen + 1;
+                status = RegEnumValueW(_hKey, i, buffer, &length, NULL, NULL,
+                  NULL, NULL);
+                if (status == ERROR_NO_MORE_ITEMS)
+                    break;
 
-				if (status == ERROR_NO_MORE_ITEMS)
-					break;
+                if (status == ERROR_MORE_DATA) {
+                    [ret removeAllObjects];
+                    goto retry;
+                }
 
-				if (status == ERROR_MORE_DATA) {
-					[ret removeAllObjects];
-					goto retry;
-				}
+                if (status != ERROR_SUCCESS)
+                    @throw [OFEnumerateWindowsRegistryKeyFailedException
+                      exceptionWithRegistryKey: self
+                                        status: status];
 
-				if (status != ERROR_SUCCESS)
-#define EWRKFE OFEnumerateWindowsRegistryKeyFailedException
-					@throw [EWRKFE
-					    exceptionWithRegistryKey: self
-							      status: status];
-#undef EWRKFE
+                [ret addObject: [OFString stringWithUTF16String: buffer
+                                                         length: length]];
+            }
+        } @finally {
+            OFFreeMemory(buffer);
+        }
+    } else {
+        OFStringEncoding encoding = [OFLocale encoding];
 
-				[ret addObject:
-				    [OFString stringWithUTF16String: buffer
-							     length: length]];
-			}
-		} @finally {
-			OFFreeMemory(buffer);
-		}
-	} else {
-		OFStringEncoding encoding = [OFLocale encoding];
+        char *buffer = OFAllocMemory(maxValueNameLen + 1, 1);
+        @try {
+            for (DWORD i = 0;; i++) {
+                DWORD length = maxValueNameLen + 1;
+                status = RegEnumValueA(_hKey, i, buffer, &length, NULL, NULL,
+                  NULL, NULL);
+                if (status == ERROR_NO_MORE_ITEMS)
+                    break;
 
-		char *buffer = OFAllocMemory(maxValueNameLen + 1, 1);
-		@try {
-			for (DWORD i = 0;; i++) {
-				DWORD length = maxValueNameLen + 1;
-				status = RegEnumValueA(_hKey, i, buffer,
-				    &length, NULL, NULL, NULL, NULL);
+                if (status == ERROR_MORE_DATA) {
+                    [ret removeAllObjects];
+                    goto retry;
+                }
 
-				if (status == ERROR_NO_MORE_ITEMS)
-					break;
+                if (status != ERROR_SUCCESS)
+                    @throw [OFEnumerateWindowsRegistryKeyFailedException
+                      exceptionWithRegistryKey: self
+                                        status: status];
 
-				if (status == ERROR_MORE_DATA) {
-					[ret removeAllObjects];
-					goto retry;
-				}
+                [ret addObject: [OFString stringWithCString: buffer
+                                                   encoding: encoding
+                                                     length: length]];
+            }
+        } @finally {
+            OFFreeMemory(buffer);
+        }
+    }
 
-				if (status != ERROR_SUCCESS)
-#define EWRKFE OFEnumerateWindowsRegistryKeyFailedException
-					@throw [EWRKFE
-					    exceptionWithRegistryKey: self
-							      status: status];
-#undef EWRKFE
+    [ret makeImmutable];
 
-				[ret addObject:
-				    [OFString stringWithCString: buffer
-						       encoding: encoding
-							 length: length]];
-			}
-		} @finally {
-			OFFreeMemory(buffer);
-		}
-	}
+    objc_autoreleasePoolPop(pool);
 
-	[ret makeImmutable];
-
-	objc_autoreleasePoolPop(pool);
-
-	return ret;
+    return ret;
 }
 
 - (OFData *)dataForValueNamed: (OFString *)name type: (DWORD *)type
 {
-	void *pool = objc_autoreleasePoolPush();
-	BYTE stackBuffer[256], *buffer = stackBuffer;
-	DWORD length = sizeof(stackBuffer);
-	OFMutableData *ret = nil;
-	bool isNT = [OFSystemInfo isWindowsNT];
-	LSTATUS status;
+    void *pool = objc_autoreleasePoolPush();
+    bool isNT = [OFSystemInfo isWindowsNT];
 
-	for (;;) {
-		if (isNT)
-			status = RegQueryValueExW(_hKey, name.UTF16String,
-			    NULL, type, buffer, &length);
-		else
-			status = RegQueryValueExA(_hKey,
-			    [name cStringWithEncoding: [OFLocale encoding]],
-			    NULL, type, buffer, &length);
+    OFMutableData *ret = nil;
+    BYTE stackBuffer[256], *buffer = stackBuffer;
+    DWORD length = sizeof(stackBuffer);
+    LSTATUS status;
+    for (;;) {
+        if (isNT)
+            status = RegQueryValueExW(_hKey, name.UTF16String, NULL, type,
+              buffer, &length);
+        else
+            status = RegQueryValueExA(_hKey,
+              [name cStringWithEncoding: [OFLocale encoding]], NULL, type,
+              buffer, &length);
 
-		switch (status) {
-		case ERROR_SUCCESS:
-			if (buffer == stackBuffer) {
-				objc_autoreleasePoolPop(pool);
+        switch (status) {
+        case ERROR_SUCCESS:
+            if (buffer == stackBuffer) {
+                objc_autoreleasePoolPop(pool);
 
-				return [OFData dataWithItems: buffer
-						       count: length];
-			} else {
-				[ret makeImmutable];
-				objc_retain(ret);
+                return [OFData dataWithItems: buffer count: length];
+            } else {
+                [ret makeImmutable];
+                objc_retain(ret);
 
-				objc_autoreleasePoolPop(pool);
+                objc_autoreleasePoolPop(pool);
 
-				return objc_autoreleaseReturnValue(ret);
-			}
-		case ERROR_FILE_NOT_FOUND:
-			objc_autoreleasePoolPop(pool);
+                return objc_autoreleaseReturnValue(ret);
+            }
+        case ERROR_FILE_NOT_FOUND:
+            objc_autoreleasePoolPop(pool);
+            return nil;
+        case ERROR_MORE_DATA:
+            objc_autoreleasePoolPop(pool);
+            pool = objc_autoreleasePoolPush();
 
-			return nil;
-		case ERROR_MORE_DATA:
-			objc_autoreleasePoolPop(pool);
-			pool = objc_autoreleasePoolPush();
+            ret = [OFMutableData dataWithCapacity: length];
+            [ret increaseCountBy: length];
+            buffer = ret.mutableItems;
 
-			ret = [OFMutableData dataWithCapacity: length];
-			[ret increaseCountBy: length];
-			buffer = ret.mutableItems;
-
-			continue;
-		default:
-			@throw [OFGetWindowsRegistryValueFailedException
-			    exceptionWithRegistryKey: self
-					   valueName: name
-					      status: status];
-		}
-	}
+            continue;
+        default:
+            @throw [OFGetWindowsRegistryValueFailedException
+              exceptionWithRegistryKey: self
+                             valueName: name
+                                status: status];
+        }
+    }
 }
 
 - (void)setData: (OFData *)data
   forValueNamed: (OFString *)name
-	   type: (DWORD)type
+           type: (DWORD)type
 {
-	size_t length = data.count * data.itemSize;
-	LSTATUS status;
+    size_t length = data.count * data.itemSize;
+    if (length > UINT32_MAX)
+        @throw [OFOutOfRangeException exception];
 
-	if (length > UINT32_MAX)
-		@throw [OFOutOfRangeException exception];
+    LSTATUS status;
+    if ([OFSystemInfo isWindowsNT])
+        status = RegSetValueExW(_hKey, name.UTF16String, 0, type, data.items,
+          (DWORD)length);
+    else
+        status = RegSetValueExA(_hKey,
+          [name cStringWithEncoding: [OFLocale encoding]], 0, type, data.items,
+          (DWORD)length);
 
-	if ([OFSystemInfo isWindowsNT])
-		status = RegSetValueExW(_hKey, name.UTF16String, 0, type,
-		    data.items, (DWORD)length);
-	else
-		status = RegSetValueExA(_hKey,
-		    [name cStringWithEncoding: [OFLocale encoding]], 0, type,
-		    data.items, (DWORD)length);
-
-	if (status != ERROR_SUCCESS)
-		@throw [OFSetWindowsRegistryValueFailedException
-		    exceptionWithRegistryKey: self
-				   valueName: name
-					data: data
-					type: type
-				      status: status];
+    if (status != ERROR_SUCCESS)
+        @throw [OFSetWindowsRegistryValueFailedException
+          exceptionWithRegistryKey: self
+                         valueName: name
+                              data: data
+                              type: type
+                            status: status];
 }
 
 - (OFString *)stringForValueNamed: (OFString *)name
 {
-	return [self stringForValueNamed: name type: NULL];
+    return [self stringForValueNamed: name type: NULL];
 }
 
 - (OFString *)stringForValueNamed: (OFString *)name type: (DWORD *)typeOut
 {
-	void *pool = objc_autoreleasePoolPush();
-	DWORD type;
-	OFData *data = [self dataForValueNamed: name type: &type];
+    void *pool = objc_autoreleasePoolPush();
 
-	if (data == nil) {
-		objc_autoreleasePoolPop(pool);
-		return nil;
-	}
+    DWORD type;
+    OFData *data = [self dataForValueNamed: name type: &type];
+    if (data == nil) {
+        objc_autoreleasePoolPop(pool);
+        return nil;
+    }
 
-	if (type != REG_SZ && type != REG_EXPAND_SZ && type != REG_LINK)
-		@throw [OFInvalidEncodingException exception];
+    if (type != REG_SZ && type != REG_EXPAND_SZ && type != REG_LINK)
+        @throw [OFInvalidEncodingException exception];
 
-	if (data.itemSize != 1)
-		@throw [OFInvalidFormatException exception];
+    if (data.itemSize != 1)
+        @throw [OFInvalidFormatException exception];
 
-	OFString *ret;
-	if ([OFSystemInfo isWindowsNT]) {
-		const OFChar16 *UTF16String = data.items;
-		size_t length = data.count;
+    OFString *ret;
+    if ([OFSystemInfo isWindowsNT]) {
+        size_t length = data.count;
+        if (length % 2 == 1)
+            @throw [OFInvalidFormatException exception];
 
-		if (length % 2 == 1)
-			@throw [OFInvalidFormatException exception];
+        length /= 2;
 
-		length /= 2;
+        const OFChar16 *UTF16String = data.items;
+        /*
+         * REG_SZ and REG_EXPAND_SZ contain a \0, but can contain data after it
+         * that should be ignored.
+         */
+        for (size_t i = 0; i < length; i++) {
+            if (UTF16String[i] == 0) {
+                length = i;
+                break;
+            }
+        }
 
-		/*
-		 * REG_SZ and REG_EXPAND_SZ contain a \0, but can contain data
-		 * after it that should be ignored.
-		 */
-		for (size_t i = 0; i < length; i++) {
-			if (UTF16String[i] == 0) {
-				length = i;
-				break;
-			}
-		}
+        ret = [[OFString alloc] initWithUTF16String: UTF16String
+                                             length: length];
+    } else {
+        const char *cString = data.items;
+        size_t length = data.count;
+        /*
+         * REG_SZ and REG_EXPAND_SZ contain a \0, but can contain data
+         * after it that should be ignored.
+         */
+        for (size_t i = 0; i < length; i++) {
+            if (cString[i] == 0) {
+                length = i;
+                break;
+            }
+        }
 
-		ret = [[OFString alloc] initWithUTF16String: UTF16String
-						     length: length];
-	} else {
-		const char *cString = data.items;
-		size_t length = data.count;
+        ret = [[OFString alloc] initWithCString: cString
+                                       encoding: [OFLocale encoding]
+                                         length: length];
+    }
 
-		/*
-		 * REG_SZ and REG_EXPAND_SZ contain a \0, but can contain data
-		 * after it that should be ignored.
-		 */
-		for (size_t i = 0; i < length; i++) {
-			if (cString[i] == 0) {
-				length = i;
-				break;
-			}
-		}
+    if (typeOut != NULL)
+        *typeOut = type;
 
-		ret = [[OFString alloc] initWithCString: cString
-					       encoding: [OFLocale encoding]
-						 length: length];
-	}
+    objc_autoreleasePoolPop(pool);
 
-	if (typeOut != NULL)
-		*typeOut = type;
-
-	objc_autoreleasePoolPop(pool);
-
-	return objc_autoreleaseReturnValue(ret);
+    return objc_autoreleaseReturnValue(ret);
 }
 
 - (void)setString: (OFString *)string forValueNamed: (OFString *)name
 {
-	[self setString: string forValueNamed: name type: REG_SZ];
+    [self setString: string forValueNamed: name type: REG_SZ];
 }
 
 - (void)setString: (OFString *)string
     forValueNamed: (OFString *)name
-	     type: (DWORD)type
+             type: (DWORD)type
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFData *data;
+    void *pool = objc_autoreleasePoolPush();
 
-	if ([OFSystemInfo isWindowsNT])
-		data = [OFData dataWithItems: string.UTF16String
-				       count: string.UTF16StringLength + 1
-				    itemSize: sizeof(OFChar16)];
-	else {
-		OFStringEncoding encoding = [OFLocale encoding];
-		const char *cString = [string cStringWithEncoding: encoding];
-		size_t length = [string cStringLengthWithEncoding: encoding];
+    OFData *data;
+    if ([OFSystemInfo isWindowsNT])
+        data = [OFData dataWithItems: string.UTF16String
+                               count: string.UTF16StringLength + 1
+                            itemSize: sizeof(OFChar16)];
+    else {
+        OFStringEncoding encoding = [OFLocale encoding];
+        const char *cString = [string cStringWithEncoding: encoding];
+        size_t length = [string cStringLengthWithEncoding: encoding];
 
-		data = [OFData dataWithItems: cString count: length + 1];
-	}
+        data = [OFData dataWithItems: cString count: length + 1];
+    }
 
-	[self setData: data forValueNamed: name type: type];
+    [self setData: data forValueNamed: name type: type];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (uint32_t)DWORDForValueNamed: (OFString *)name
 {
-	void *pool = objc_autoreleasePoolPush();
-	DWORD type, ret;
-	OFData *data = [self dataForValueNamed: name type: &type];
+    void *pool = objc_autoreleasePoolPush();
 
-	if (data == nil)
-		@throw [OFUndefinedKeyException exceptionWithObject: self
-								key: name
-							      value: nil];
+    DWORD type;
+    OFData *data = [self dataForValueNamed: name type: &type];
+    if (data == nil)
+        @throw [OFUndefinedKeyException exceptionWithObject: self
+                                                        key: name
+                                                      value: nil];
 
-	if (type != REG_DWORD)
-		@throw [OFInvalidEncodingException exception];
+    if (type != REG_DWORD)
+        @throw [OFInvalidEncodingException exception];
 
-	if (data.count != sizeof(ret) || data.itemSize != 1)
-		@throw [OFInvalidFormatException exception];
+    if (data.count != sizeof(ret) || data.itemSize != 1)
+        @throw [OFInvalidFormatException exception];
 
-	OFCopyMemory(&ret, data.items, sizeof(ret));
+    DWORD ret; OFCopyMemory(&ret, data.items, sizeof(ret));
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return ret;
+    return ret;
 }
 
 - (void)setDWORD: (uint32_t)dword forValueNamed: (OFString *)name
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFData *data = [OFData dataWithItems: &dword count: sizeof(dword)];
-	[self setData: data forValueNamed: name type: REG_DWORD];
-	objc_autoreleasePoolPop(pool);
+    void *pool = objc_autoreleasePoolPush();
+    OFData *data = [OFData dataWithItems: &dword count: sizeof(dword)];
+    [self setData: data forValueNamed: name type: REG_DWORD];
+    objc_autoreleasePoolPop(pool);
 }
 
 - (uint64_t)QWORDForValueNamed: (OFString *)name
 {
-	void *pool = objc_autoreleasePoolPush();
-	DWORD type;
-	uint64_t ret;
-	OFData *data = [self dataForValueNamed: name type: &type];
+    void *pool = objc_autoreleasePoolPush();
 
-	if (data == nil)
-		@throw [OFUndefinedKeyException exceptionWithObject: self
-								key: name
-							      value: nil];
+    DWORD type;
+    OFData *data = [self dataForValueNamed: name type: &type];
+    if (data == nil)
+        @throw [OFUndefinedKeyException exceptionWithObject: self
+                                                        key: name
+                                                      value: nil];
 
-	if (type != REG_QWORD)
-		@throw [OFInvalidEncodingException exception];
+    if (type != REG_QWORD)
+        @throw [OFInvalidEncodingException exception];
 
-	if (data.count != sizeof(ret) || data.itemSize != 1)
-		@throw [OFInvalidFormatException exception];
+    if (data.count != sizeof(ret) || data.itemSize != 1)
+        @throw [OFInvalidFormatException exception];
 
-	OFCopyMemory(&ret, data.items, sizeof(ret));
+    uint64_t ret;
+    OFCopyMemory(&ret, data.items, sizeof(ret));
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return ret;
+    return ret;
 }
 
 - (void)setQWORD: (uint64_t)qword forValueNamed: (OFString *)name
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFData *data = [OFData dataWithItems: &qword count: sizeof(qword)];
-	[self setData: data forValueNamed: name type: REG_QWORD];
-	objc_autoreleasePoolPop(pool);
+    void *pool = objc_autoreleasePoolPush();
+    OFData *data = [OFData dataWithItems: &qword count: sizeof(qword)];
+    [self setData: data forValueNamed: name type: REG_QWORD];
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)deleteValueNamed: (OFString *)name
 {
-	void *pool = objc_autoreleasePoolPush();
-	LSTATUS status;
+    void *pool = objc_autoreleasePoolPush();
 
-	if ([OFSystemInfo isWindowsNT])
-		status = RegDeleteValueW(_hKey, name.UTF16String);
-	else
-		status = RegDeleteValueA(_hKey,
-		    [name cStringWithEncoding: [OFLocale encoding]]);
+    LSTATUS status;
+    if ([OFSystemInfo isWindowsNT])
+        status = RegDeleteValueW(_hKey, name.UTF16String);
+    else
+        status = RegDeleteValueA(_hKey,
+          [name cStringWithEncoding: [OFLocale encoding]]);
 
-	if (status != ERROR_SUCCESS)
-		@throw [OFDeleteWindowsRegistryValueFailedException
-		    exceptionWithRegistryKey: self
-				   valueName: name
-				      status: status];
+    if (status != ERROR_SUCCESS)
+        @throw [OFDeleteWindowsRegistryValueFailedException
+          exceptionWithRegistryKey: self
+                         valueName: name
+                            status: status];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)deleteSubkeyAtPath: (OFString *)subkeyPath
 {
-	void *pool = objc_autoreleasePoolPush();
-	LSTATUS status;
+    void *pool = objc_autoreleasePoolPush();
 
-	if ([OFSystemInfo isWindowsNT])
-		status = RegDeleteKeyW(_hKey, subkeyPath.UTF16String);
-	else
-		status = RegDeleteKeyA(_hKey,
-		    [subkeyPath cStringWithEncoding: [OFLocale encoding]]);
+    LSTATUS status;
+    if ([OFSystemInfo isWindowsNT])
+        status = RegDeleteKeyW(_hKey, subkeyPath.UTF16String);
+    else
+        status = RegDeleteKeyA(_hKey,
+          [subkeyPath cStringWithEncoding: [OFLocale encoding]]);
 
-	if (status != ERROR_SUCCESS)
-		@throw [OFDeleteWindowsRegistryKeyFailedException
-		    exceptionWithRegistryKey: self
-				  subkeyPath: subkeyPath
-				      status: status];
+    if (status != ERROR_SUCCESS)
+        @throw [OFDeleteWindowsRegistryKeyFailedException
+          exceptionWithRegistryKey: self
+                        subkeyPath: subkeyPath
+                            status: status];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 @end

@@ -36,132 +36,119 @@
 #import "OFGetOptionFailedException.h"
 
 OFUNIXSocketCredentialsKey OFUNIXSocketCredentialsUserID =
-    @"OFUNIXSocketCredentialsUserID";
+  @"OFUNIXSocketCredentialsUserID";
 OFUNIXSocketCredentialsKey OFUNIXSocketCredentialsGroupID =
-    @"OFUNIXSocketCredentialsGroupID";
+  @"OFUNIXSocketCredentialsGroupID";
 OFUNIXSocketCredentialsKey OFUNIXSocketCredentialsProcessID =
-    @"OFUNIXSocketCredentialsProcessID";
+  @"OFUNIXSocketCredentialsProcessID";
 
 @implementation OFUNIXStreamSocket
 @dynamic delegate;
 
 - (void)connectToPath: (OFString *)path
 {
-	OFSocketAddress address;
-#if SOCK_CLOEXEC == 0 && defined(HAVE_FCNTL) && defined(FD_CLOEXEC)
-	int flags;
-#endif
+    if (_socket != OFInvalidSocketHandle)
+        @throw [OFAlreadyOpenException exceptionWithObject: self];
 
-	if (_socket != OFInvalidSocketHandle)
-		@throw [OFAlreadyOpenException exceptionWithObject: self];
+    OFSocketAddress address = OFSocketAddressMakeUNIX(path);
 
-	address = OFSocketAddressMakeUNIX(path);
+    if ((_socket = socket(address.sockaddr.un.sun_family,
+      SOCK_STREAM | SOCK_CLOEXEC, 0)) == OFInvalidSocketHandle)
+        @throw [OFConnectUNIXSocketFailedException
+          exceptionWithPath: path
+                     socket: self
+                      errNo: _OFSocketErrNo()];
 
-	if ((_socket = socket(address.sockaddr.un.sun_family,
-	    SOCK_STREAM | SOCK_CLOEXEC, 0)) == OFInvalidSocketHandle)
-		@throw [OFConnectUNIXSocketFailedException
-		    exceptionWithPath: path
-			       socket: self
-				errNo: _OFSocketErrNo()];
-
-	_canBlock = true;
+    _canBlock = true;
 
 #if SOCK_CLOEXEC == 0 && defined(HAVE_FCNTL) && defined(FD_CLOEXEC)
-	if ((flags = fcntl(_socket, F_GETFD, 0)) != -1)
-		fcntl(_socket, F_SETFD, flags | FD_CLOEXEC);
+    int flags;
+    if ((flags = fcntl(_socket, F_GETFD, 0)) != -1)
+        fcntl(_socket, F_SETFD, flags | FD_CLOEXEC);
 #endif
 
-	if (connect(_socket, (struct sockaddr *)&address.sockaddr,
-	    address.length) != 0) {
-		int errNo = _OFSocketErrNo();
+    if (connect(_socket, (struct sockaddr *)&address.sockaddr,
+      address.length) != 0) {
+        int errNo = _OFSocketErrNo();
 
-		closesocket(_socket);
-		_socket = OFInvalidSocketHandle;
+        closesocket(_socket);
+        _socket = OFInvalidSocketHandle;
 
-		@throw [OFConnectUNIXSocketFailedException
-		    exceptionWithPath: path
-			       socket: self
-				errNo: errNo];
-	}
+        @throw [OFConnectUNIXSocketFailedException exceptionWithPath: path
+                                                              socket: self
+                                                               errNo: errNo];
+    }
 }
 
 - (void)bindToPath: (OFString *)path
 {
-	OFSocketAddress address;
-#if SOCK_CLOEXEC == 0 && defined(HAVE_FCNTL) && defined(FD_CLOEXEC)
-	int flags;
-#endif
+    if (_socket != OFInvalidSocketHandle)
+        @throw [OFAlreadyOpenException exceptionWithObject: self];
 
-	if (_socket != OFInvalidSocketHandle)
-		@throw [OFAlreadyOpenException exceptionWithObject: self];
+    OFSocketAddress address = OFSocketAddressMakeUNIX(path);
 
-	address = OFSocketAddressMakeUNIX(path);
+    if ((_socket = socket(address.sockaddr.un.sun_family,
+      SOCK_STREAM | SOCK_CLOEXEC, 0)) == OFInvalidSocketHandle)
+        @throw [OFBindUNIXSocketFailedException
+          exceptionWithPath: path
+                     socket: self
+                      errNo: _OFSocketErrNo()];
 
-	if ((_socket = socket(address.sockaddr.un.sun_family,
-	    SOCK_STREAM | SOCK_CLOEXEC, 0)) == OFInvalidSocketHandle)
-		@throw [OFBindUNIXSocketFailedException
-		    exceptionWithPath: path
-			       socket: self
-				errNo: _OFSocketErrNo()];
-
-	_canBlock = true;
+    _canBlock = true;
 
 #if SOCK_CLOEXEC == 0 && defined(HAVE_FCNTL) && defined(FD_CLOEXEC)
-	if ((flags = fcntl(_socket, F_GETFD, 0)) != -1)
-		fcntl(_socket, F_SETFD, flags | FD_CLOEXEC);
+    int flags;
+    if ((flags = fcntl(_socket, F_GETFD, 0)) != -1)
+        fcntl(_socket, F_SETFD, flags | FD_CLOEXEC);
 #endif
 
-	if (bind(_socket, (struct sockaddr *)&address.sockaddr,
-	    address.length) != 0) {
-		int errNo = _OFSocketErrNo();
+    if (bind(_socket, (struct sockaddr *)&address.sockaddr,
+      address.length) != 0) {
+        int errNo = _OFSocketErrNo();
 
-		closesocket(_socket);
-		_socket = OFInvalidSocketHandle;
+        closesocket(_socket);
+        _socket = OFInvalidSocketHandle;
 
-		@throw [OFBindUNIXSocketFailedException
-		    exceptionWithPath: path
-			       socket: self
-				errNo: errNo];
-	}
+        @throw [OFBindUNIXSocketFailedException exceptionWithPath: path
+                                                           socket: self
+                                                            errNo: errNo];
+    }
 }
 
 - (OFUNIXSocketCredentials)peerCredentials
 {
 #if defined(OF_LINUX)
-	struct ucred ucred;
-	socklen_t len = (socklen_t)sizeof(ucred);
+    struct ucred ucred;
+    socklen_t len = (socklen_t)sizeof(ucred);
 
-	if (getsockopt(_socket, SOL_SOCKET, SO_PEERCRED, &ucred, &len) != 0 ||
-	    len != sizeof(ucred))
-		@throw [OFGetOptionFailedException
-		    exceptionWithObject: self
-				  errNo: _OFSocketErrNo()];
+    if (getsockopt(_socket, SOL_SOCKET, SO_PEERCRED, &ucred, &len) != 0 ||
+      len != sizeof(ucred))
+        @throw [OFGetOptionFailedException
+          exceptionWithObject: self
+                        errNo: _OFSocketErrNo()];
 
-	return [OFDictionary dictionaryWithKeysAndObjects:
-	    OFUNIXSocketCredentialsProcessID,
-	    [OFNumber numberWithUnsignedLong: ucred.pid],
-	    OFUNIXSocketCredentialsUserID,
-	    [OFNumber numberWithUnsignedLong: ucred.uid],
-	    OFUNIXSocketCredentialsGroupID,
-	    [OFNumber numberWithUnsignedLong: ucred.gid],
-	    nil];
+    return [OFDictionary dictionaryWithKeysAndObjects:
+      OFUNIXSocketCredentialsProcessID,
+      [OFNumber numberWithUnsignedLong: ucred.pid],
+      OFUNIXSocketCredentialsUserID,
+      [OFNumber numberWithUnsignedLong: ucred.uid],
+      OFUNIXSocketCredentialsGroupID,
+      [OFNumber numberWithUnsignedLong: ucred.gid],
+      nil];
 #elif defined(HAVE_GETPEEREID)
-	uid_t UID;
-	gid_t GID;
+    uid_t UID;
+    gid_t GID;
+    if (getpeereid(_socket, &UID, &GID) != 0)
+        @throw [OFGetOptionFailedException
+          exceptionWithObject: self
+                        errNo: _OFSocketErrNo()];
 
-	if (getpeereid(_socket, &UID, &GID) != 0)
-		@throw [OFGetOptionFailedException
-		    exceptionWithObject: self
-				  errNo: _OFSocketErrNo()];
-
-	return [OFDictionary dictionaryWithKeysAndObjects:
-	    OFUNIXSocketCredentialsUserID,
-	    [OFNumber numberWithUnsignedLong: UID],
-	    OFUNIXSocketCredentialsGroupID,
-	    [OFNumber numberWithUnsignedLong: GID],
-	    nil];
+    return [OFDictionary dictionaryWithKeysAndObjects:
+      OFUNIXSocketCredentialsUserID, [OFNumber numberWithUnsignedLong: UID],
+      OFUNIXSocketCredentialsGroupID, [OFNumber numberWithUnsignedLong: GID],
+      nil];
 #else
-	return [OFDictionary dictionary];
+    return [OFDictionary dictionary];
 #endif
 }
 @end

@@ -170,12 +170,12 @@ typedef bool (^OFSequencedPacketSocketAcceptedHandler)(
  *
  * @brief A base class for sequenced packet sockets.
  *
- * @warning Even though the OFCopying protocol is implemented, it does *not*
- *          return an independent copy of the socket, but instead retains it.
- *          This is so that the socket can be used as a key for a dictionary,
- *          so context can be associated with a socket. Using a socket in more
- *          than one thread at the same time is not thread-safe, even if copy
- *          was called to create one "instance" for every thread!
+ * @warning Even though the @ref OFCopying protocol is implemented, it does
+ *          *not* return an independent copy of the socket, but instead retains
+ *          it. This is so that the socket can be used as a key for a
+ *          dictionary, so context can be associated with a socket. Using a
+ *          socket in more than one thread at the same time is not thread-safe,
+ *          even if copy was called to create one "instance" for every thread!
  */
 @interface OFSequencedPacketSocket: OFObject <OFCopying,
   OFReadyForReadingObserving, OFReadyForWritingObserving>

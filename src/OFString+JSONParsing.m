@@ -260,7 +260,7 @@ parseString(const char **pointer, const char *stop, size_t *line)
                 (*pointer)++;
                 break;
             /* Parse Unicode escape sequence */
-            case 'u':;
+            case 'u':
                 c1 = parseUnicodeEscape(*pointer - 1, stop);
                 if OF_UNLIKELY (c1 == 0xFFFF) {
                     OFFreeMemory(buffer);
@@ -404,7 +404,7 @@ parseIdentifier(const char **pointer, const char *stop)
     size_t bufferSize = 8;
     char *buffer = OFAllocMemory(bufferSize, 1);
 
-	size_t i = 0;
+    size_t i = 0;
     while (*pointer < stop) {
         /* We write up to 4 characters. */
         if OF_UNLIKELY (i + 3 >= bufferSize) {

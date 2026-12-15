@@ -31,7 +31,7 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OFUUID: OFObject <OFCopying, OFComparing>
 {
-	unsigned char _bytes[16];
+    unsigned char _bytes[16];
 }
 
 /**
@@ -60,13 +60,13 @@ OF_SUBCLASSING_RESTRICTED
  * @param string The UUID string for the UUID
  * @return A new, autoreleased OFUUID
  * @throw OFInvalidFormatException The specified string is not a valid UUID
- *				   string
+ *                                 string
  */
 + (instancetype)UUIDWithUUIDString: (OFString *)string;
 
 /**
  * @brief Initializes an already allocated OFUUID as a new random UUID as per
- *	  RFC 4122 version 4.
+ *        RFC 4122 version 4.
  *
  * @return An initialized OFUUID
  */
@@ -82,12 +82,12 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief Initializes an already allocated OFUUID with the specified UUID
- *	  string.
+ *        string.
  *
  * @param string The UUID string to initialize the OFUUID with
  * @return An initialized OFUUID
  * @throw OFInvalidFormatException The specified string is not a valid UUID
- *				   string
+ *                                 string
  */
 - (instancetype)initWithUUIDString: (OFString *)string;
 

@@ -230,7 +230,7 @@
                                object: (id)object2
                               repeats: (bool)repeats
 {
-	void *pool = objc_autoreleasePoolPush();
+    void *pool = objc_autoreleasePoolPush();
 
     OFDate *fireDate = [OFDate dateWithTimeIntervalSinceNow: timeInterval];
     id timer = objc_autorelease([[self alloc] initWithFireDate: fireDate

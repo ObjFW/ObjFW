@@ -39,60 +39,55 @@
 - (OFSocketAddress)bindToPath: (OFString *)path
 {
 #ifndef OF_HURD
-	OFSocketAddress address;
-# if SOCK_CLOEXEC == 0 && defined(HAVE_FCNTL_H) && defined(FD_CLOEXEC)
-	int flags;
-# endif
+    if (_socket != OFInvalidSocketHandle)
+        @throw [OFAlreadyOpenException exceptionWithObject: self];
 
-	if (_socket != OFInvalidSocketHandle)
-		@throw [OFAlreadyOpenException exceptionWithObject: self];
+    OFSocketAddress address;
+    if (path != nil)
+        address = OFSocketAddressMakeUNIX(path);
+    else {
+        address.family = OFSocketAddressFamilyUnknown;
+        address.length = 0;
+    }
 
-	if (path != nil)
-		address = OFSocketAddressMakeUNIX(path);
-	else {
-		address.family = OFSocketAddressFamilyUnknown;
-		address.length = 0;
-	}
+    if ((_socket = socket(AF_UNIX, SOCK_DGRAM | SOCK_CLOEXEC, 0)) ==
+      OFInvalidSocketHandle)
+        @throw [OFBindUNIXSocketFailedException
+          exceptionWithPath: path
+                     socket: self
+                      errNo: _OFSocketErrNo()];
 
-	if ((_socket = socket(AF_UNIX, SOCK_DGRAM | SOCK_CLOEXEC, 0)) ==
-	    OFInvalidSocketHandle)
-		@throw [OFBindUNIXSocketFailedException
-		    exceptionWithPath: path
-			       socket: self
-				errNo: _OFSocketErrNo()];
-
-	_canBlock = true;
+    _canBlock = true;
 
 # if SOCK_CLOEXEC == 0 && defined(HAVE_FCNTL_H) && defined(FD_CLOEXEC)
-	if ((flags = fcntl(_socket, F_GETFD, 0)) != -1)
-		fcntl(_socket, F_SETFD, flags | FD_CLOEXEC);
+    int flags;
+    if ((flags = fcntl(_socket, F_GETFD, 0)) != -1)
+        fcntl(_socket, F_SETFD, flags | FD_CLOEXEC);
 # endif
 
-	if (path != nil) {
-		if (bind(_socket, (struct sockaddr *)&address.sockaddr,
-		    address.length) != 0) {
-			int errNo = _OFSocketErrNo();
+    if (path != nil) {
+        if (bind(_socket, (struct sockaddr *)&address.sockaddr,
+          address.length) != 0) {
+            int errNo = _OFSocketErrNo();
 
-			closesocket(_socket);
-			_socket = OFInvalidSocketHandle;
+            closesocket(_socket);
+            _socket = OFInvalidSocketHandle;
 
-			@throw [OFBindUNIXSocketFailedException
-			    exceptionWithPath: path
-				       socket: self
-					errNo: errNo];
-		}
-	}
+            @throw [OFBindUNIXSocketFailedException exceptionWithPath: path
+                                                               socket: self
+                                                                errNo: errNo];
+        }
+    }
 
-	return address;
+    return address;
 #else
-	/*
-	 * Datagram UNIX sockets on Hurd are broken and don't return the sender
-	 * correctly when using recvfrom().
-	 */
-	@throw [OFBindUNIXSocketFailedException
-	    exceptionWithPath: path
-		       socket: self
-			errNo: EAFNOSUPPORT];
+    /*
+     * Datagram UNIX sockets on Hurd are broken and don't return the sender
+     * correctly when using recvfrom().
+     */
+    @throw [OFBindUNIXSocketFailedException exceptionWithPath: path
+                                                       socket: self
+                                                        errNo: EAFNOSUPPORT];
 #endif
 }
 @end

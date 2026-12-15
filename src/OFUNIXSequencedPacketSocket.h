@@ -22,8 +22,8 @@
 OF_ASSUME_NONNULL_BEGIN
 
 /**
- * @protocol OFUNIXSequencedPacketSocketDelegate \
- *	     OFUNIXSequencedPacketSocket.h ObjFW/ObjFW.h
+ * @protocol OFUNIXSequencedPacketSocketDelegate OFUNIXSequencedPacketSocket.h
+ *           ObjFW/ObjFW.h
  *
  * A delegate for OFUNIXSequencedPacketSocket.
  */
@@ -31,34 +31,34 @@ OF_ASSUME_NONNULL_BEGIN
 @end
 
 /**
- * @class OFUNIXSequencedPacketSocket \
- *	  OFUNIXSequencedPacketSocket.h ObjFW/ObjFW.h
+ * @class OFUNIXSequencedPacketSocket OFUNIXSequencedPacketSocket.h
+ *        ObjFW/ObjFW.h
  *
  * @brief A class which provides methods to create and use UNIX sequenced
- *	  packet sockets.
+ *        packet sockets.
  *
  * To connect to a server, create a socket and connect it.
  * To create a server, create a socket, bind it and listen on it.
  */
 @interface OFUNIXSequencedPacketSocket: OFSequencedPacketSocket
 {
-	OF_RESERVE_IVARS(OFUNIXSequencedPacketSocket, 4)
+    OF_RESERVE_IVARS(OFUNIXSequencedPacketSocket, 4)
 }
 
 /**
  * @brief The delegate for asynchronous operations on the socket.
  *
  * @note The delegate is retained for as long as asynchronous operations are
- *	 still ongoing.
+ *       still ongoing.
  */
 @property OF_NULLABLE_PROPERTY (assign, nonatomic)
-    id <OFUNIXSequencedPacketSocketDelegate> delegate;
+  id <OFUNIXSequencedPacketSocketDelegate> delegate;
 
 /**
  * @brief Connects the OFUNIXSequencedPacketSocket to the specified path.
  *
  * @param path The path to connect to. If the path starts with an `@`, an
- *	       abstract UNIX socket is used on Linux.
+ *             abstract UNIX socket is used on Linux.
  * @throw OFConnectUNIXSocketFailedException Connecting failed
  * @throw OFAlreadyOpenException The socket is already connected or bound
  */
@@ -68,7 +68,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief Binds the socket to the specified path.
  *
  * @param path The path to bind to. If the path starts with an `@`, an abstract
- *	       UNIX socket is used on Linux.
+ *             UNIX socket is used on Linux.
  * @throw OFBindUNIXSocketFailedException Binding failed
  * @throw OFAlreadyOpenException The socket is already connected or bound
  */

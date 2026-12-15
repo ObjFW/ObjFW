@@ -90,14 +90,14 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Creates a new, autorelease OFValue with the specified bytes of the
- *	  specified type.
+ *        specified type.
  *
  * @param bytes The bytes containing the value
  * @param objCType The ObjC type encoding for the value
  * @return A new, autoreleased OFValue
  */
 + (instancetype)valueWithBytes: (const void *)bytes
-		      objCType: (const char *)objCType;
+                      objCType: (const char *)objCType;
 
 /**
  * @brief Creates a new, autoreleased OFValue containing the specified pointer.
@@ -111,7 +111,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Creates a new, autoreleased OFValue containing the specified
- *	  non-retained object.
+ *        non-retained object.
  *
  * The object is not retained, which makes this useful for storing objects in
  * collections without retaining them.
@@ -147,7 +147,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Creates a new, autoreleased OFValue containing the specified
- *	  rectangle.
+ *        rectangle.
  *
  * @param rect The rectangle the OFValue should contain
  * @return A new, autoreleased OFValue
@@ -156,7 +156,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Creates a new, autoreleased OFValue containing the specified
- *	  3D vector.
+ *        3D vector.
  *
  * @param vector3D The 3D vector the OFValue should contain
  * @return A new, autoreleased OFValue
@@ -165,7 +165,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Creates a new, autoreleased OFValue containing the specified
- *	  4D vector.
+ *        4D vector.
  *
  * @param vector4D The 4D vector the OFValue should contain
  * @return A new, autoreleased OFValue
@@ -174,14 +174,14 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated OFValue with the specified bytes of
- *	  the specified type.
+ *        the specified type.
  *
  * @param bytes The bytes containing the value
  * @param objCType The ObjC type encoding for the value
  * @return An initialized OFValue
  */
 - (instancetype)initWithBytes: (const void *)bytes
-		     objCType: (const char *)objCType OF_DESIGNATED_INITIALIZER;
+                     objCType: (const char *)objCType OF_DESIGNATED_INITIALIZER;
 
 - (instancetype)init OF_UNAVAILABLE;
 

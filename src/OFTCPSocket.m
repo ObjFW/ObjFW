@@ -85,7 +85,7 @@ mapIPv4(const OFSocketAddress *IPv4Address)
         .sockaddr = {
             .in6 = {
                 .sin6_family = AF_INET6,
-                .sin6_port =  IPv4Address->sockaddr.in.sin_port
+                .sin6_port = IPv4Address->sockaddr.in.sin_port
             }
         }
     };

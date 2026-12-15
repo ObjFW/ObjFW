@@ -260,12 +260,12 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
  *
  * @brief A base class for different types of streams.
  *
- * @warning Even though the OFCopying protocol is implemented, it does *not*
- *          return an independent copy of the stream, but instead retains it.
- *          This is so that the stream can be used as a key for a dictionary,
- *          so context can be associated with a stream. Using a stream in more
- *          than one thread at the same time is not thread-safe, even if copy
- *          was called to create one "instance" for every thread!
+ * @warning Even though the @ref OFCopying protocol is implemented, it does
+ *          *not* return an independent copy of the stream, but instead retains
+ *          it. This is so that the stream can be used as a key for a
+ *          dictionary, so context can be associated with a stream. Using a
+ *          stream in more than one thread at the same time is not thread-safe,
+ *          even if copy was called to create one "instance" for every thread!
  *
  * @note If you want to subclass this, override
  *       @ref lowlevelReadIntoBuffer:length:, @ref lowlevelWriteBuffer:length:

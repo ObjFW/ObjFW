@@ -24,17 +24,17 @@ OF_ASSUME_NONNULL_BEGIN
 OF_DIRECT_MEMBERS
 @interface OFUTF8String ()
 - (instancetype)of_initWithUTF8String: (const char *)UTF8String
-			       length: (size_t)UTF8StringLength
-			      storage: (char *)storage OF_METHOD_FAMILY(init);
+                               length: (size_t)UTF8StringLength
+                              storage: (char *)storage OF_METHOD_FAMILY(init);
 @end
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 extern int _OFUTF8StringCheck(const char *, size_t, size_t *_Nullable,
-    bool *_Nullable) OF_VISIBILITY_HIDDEN;
+  bool *_Nullable) OF_VISIBILITY_HIDDEN;
 extern size_t _OFUTF8StringIndexToPosition(const char *, size_t, size_t)
-    OF_VISIBILITY_HIDDEN;
+  OF_VISIBILITY_HIDDEN;
 #ifdef __cplusplus
 }
 #endif

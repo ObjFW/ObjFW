@@ -44,8 +44,8 @@
 #import "OFWriteFailedException.h"
 
 enum {
-	flagAllowsIPv4  = 0x01,
-	flagAllowsIPv6  = 0x02
+    flagAllowsIPv4  = 0x01,
+    flagAllowsIPv6  = 0x02
 };
 
 @implementation OFUDPSocket
@@ -53,229 +53,211 @@ enum {
 
 - (instancetype)init
 {
-	self = [super init];
+    self = [super init];
 
-	_flags = flagAllowsIPv4;
+    _flags = flagAllowsIPv4;
 #ifdef OF_HAVE_IPV6
-	_flags |= flagAllowsIPv6;
+    _flags |= flagAllowsIPv6;
 #endif
 
-	return self;
+    return self;
 }
 
 - (void)of_bindToAddress: (OFSocketAddress *)address extraType: (int)extraType
 {
-#ifdef IPV6_V6ONLY
-	const int one = 1;
-#endif
-#if SOCK_CLOEXEC == 0 && defined(HAVE_FCNTL) && defined(FD_CLOEXEC)
-	int flags;
-#endif
-#if !defined(OF_HPUX) && !defined(OF_WII) && !defined(OF_NINTENDO_3DS)
-	OFString *host;
-	uint16_t port;
-#endif
+    if (!(_flags & flagAllowsIPv4) && OFSocketAddressIsIPv4MappedIPv6(address))
+        @throw [OFBindIPSocketFailedException
+          exceptionWithHost: OFSocketAddressString(address)
+                       port: OFSocketAddressIPPort(address)
+                     socket: self
+                      errNo: EINVAL];
 
-	if (!(_flags & flagAllowsIPv4) &&
-	    OFSocketAddressIsIPv4MappedIPv6(address))
-		@throw [OFBindIPSocketFailedException
-		    exceptionWithHost: OFSocketAddressString(address)
-				 port: OFSocketAddressIPPort(address)
-			       socket: self
-				errNo: EINVAL];
+    if ((_socket = socket(((struct sockaddr *)&address->sockaddr)->sa_family,
+      SOCK_DGRAM | SOCK_CLOEXEC | extraType, 0)) == OFInvalidSocketHandle) {
+        int errNo = _OFSocketErrNo();
 
-	if ((_socket = socket(
-	    ((struct sockaddr *)&address->sockaddr)->sa_family,
-	    SOCK_DGRAM | SOCK_CLOEXEC | extraType, 0)) ==
-	    OFInvalidSocketHandle) {
-		int errNo = _OFSocketErrNo();
+        @throw [OFBindIPSocketFailedException
+          exceptionWithHost: OFSocketAddressString(address)
+                       port: OFSocketAddressIPPort(address)
+                     socket: self
+                      errNo: errNo];
+    }
 
-		@throw [OFBindIPSocketFailedException
-		    exceptionWithHost: OFSocketAddressString(address)
-				 port: OFSocketAddressIPPort(address)
-			       socket: self
-				errNo: errNo];
-	}
-
-	_canBlock = true;
+    _canBlock = true;
 
 #if SOCK_CLOEXEC == 0 && defined(HAVE_FCNTL) && defined(FD_CLOEXEC)
-	/* {} needed to avoid warning with Clang 10 if next 2 #if is false. */
-	if ((flags = fcntl(_socket, F_GETFD, 0)) != -1) {
-		fcntl(_socket, F_SETFD, flags | FD_CLOEXEC);
-	}
+    int flags;
+    /* {} needed to avoid warning with Clang 10 if next 2 #if is false. */
+    if ((flags = fcntl(_socket, F_GETFD, 0)) != -1) {
+        fcntl(_socket, F_SETFD, flags | FD_CLOEXEC);
+    }
 #endif
 
 #ifdef IPV6_V6ONLY
-	/* {} needed to avoid warning with Clang 10 if next #if is false. */
-	if ((_flags & (flagAllowsIPv4 | flagAllowsIPv6)) == flagAllowsIPv6) {
-		setsockopt(_socket, IPPROTO_IPV6, IPV6_V6ONLY, (char *)&one,
-		    (socklen_t)sizeof(one));
-	}
+    const int one = 1;
+    /* {} needed to avoid warning with Clang 10 if next #if is false. */
+    if ((_flags & (flagAllowsIPv4 | flagAllowsIPv6)) == flagAllowsIPv6) {
+        setsockopt(_socket, IPPROTO_IPV6, IPV6_V6ONLY, (char *)&one,
+          (socklen_t)sizeof(one));
+    }
 #endif
 
 #if defined(OF_HPUX) || defined(OF_WII) || defined(OF_NINTENDO_3DS)
-	if (OFSocketAddressIPPort(address) != 0) {
+    if (OFSocketAddressIPPort(address) != 0) {
 #endif
-		if (bind(_socket, (struct sockaddr *)&address->sockaddr,
-		    address->length) != 0) {
-			int errNo = _OFSocketErrNo();
+        if (bind(_socket, (struct sockaddr *)&address->sockaddr,
+          address->length) != 0) {
+            int errNo = _OFSocketErrNo();
 
-			closesocket(_socket);
-			_socket = OFInvalidSocketHandle;
+            closesocket(_socket);
+            _socket = OFInvalidSocketHandle;
 
-			@throw [OFBindIPSocketFailedException
-			    exceptionWithHost: OFSocketAddressString(address)
-					 port: OFSocketAddressIPPort(address)
-				       socket: self
-					errNo: errNo];
-		}
+            @throw [OFBindIPSocketFailedException
+              exceptionWithHost: OFSocketAddressString(address)
+                           port: OFSocketAddressIPPort(address)
+                         socket: self
+                          errNo: errNo];
+        }
 #if defined(OF_HPUX) || defined(OF_WII) || defined(OF_NINTENDO_3DS)
-	} else {
-		for (;;) {
-			uint16_t rnd = 0;
-			int ret;
+    } else {
+        for (;;) {
+            uint16_t rnd = 0;
+            while (rnd < 1024)
+                rnd = OFRandom16();
 
-			while (rnd < 1024)
-				rnd = OFRandom16();
+            OFSocketAddressSetIPPort(address, rnd);
 
-			OFSocketAddressSetIPPort(address, rnd);
+            if (bind(_socket, (struct sockaddr *)&address->sockaddr,
+              address->length) == 0)
+                break;
 
-			if ((ret = bind(_socket,
-			    (struct sockaddr *)&address->sockaddr,
-			    address->length)) == 0)
-				break;
+            if (_OFSocketErrNo() != EADDRINUSE) {
+                int errNo = _OFSocketErrNo();
+                OFString *host = OFSocketAddressString(address);
+                uint16_t port = OFSocketAddressIPPort(address);
 
-			if (_OFSocketErrNo() != EADDRINUSE) {
-				int errNo = _OFSocketErrNo();
-				OFString *host = OFSocketAddressString(address);
-				uint16_t port = OFSocketAddressIPPort(address);
+                closesocket(_socket);
+                _socket = OFInvalidSocketHandle;
 
-				closesocket(_socket);
-				_socket = OFInvalidSocketHandle;
-
-				@throw [OFBindIPSocketFailedException
-				    exceptionWithHost: host
-						 port: port
-					       socket: self
-						errNo: errNo];
-			}
-		}
-	}
+                @throw [OFBindIPSocketFailedException exceptionWithHost: host
+                                                                   port: port
+                                                                 socket: self
+                                                                  errNo: errNo];
+            }
+        }
+    }
 #endif
 
 #if !defined(OF_HPUX) && !defined(OF_WII) && !defined(OF_NINTENDO_3DS)
-	host = OFSocketAddressString(address);
-	port = OFSocketAddressIPPort(address);
+    OFString *host = OFSocketAddressString(address);
+    uint16_t port = OFSocketAddressIPPort(address);
 
-	OFFillMemory(address, 0, sizeof(*address));
+    OFFillMemory(address, 0, sizeof(*address));
 
-	address->length = (socklen_t)sizeof(address->sockaddr);
-	if (_OFGetSockName(_socket, (struct sockaddr *)&address->sockaddr,
-	    &address->length) != 0) {
-		int errNo = _OFSocketErrNo();
+    address->length = (socklen_t)sizeof(address->sockaddr);
+    if (_OFGetSockName(_socket, (struct sockaddr *)&address->sockaddr,
+      &address->length) != 0) {
+        int errNo = _OFSocketErrNo();
 
-		closesocket(_socket);
-		_socket = OFInvalidSocketHandle;
+        closesocket(_socket);
+        _socket = OFInvalidSocketHandle;
 
-		@throw [OFBindIPSocketFailedException exceptionWithHost: host
-								   port: port
-								 socket: self
-								  errNo: errNo];
-	}
+        @throw [OFBindIPSocketFailedException exceptionWithHost: host
+                                                           port: port
+                                                         socket: self
+                                                          errNo: errNo];
+    }
 
-	switch (((struct sockaddr *)&address->sockaddr)->sa_family) {
-	case AF_INET:
-		address->family = OFSocketAddressFamilyIPv4;
-		break;
+    switch (((struct sockaddr *)&address->sockaddr)->sa_family) {
+    case AF_INET:
+        address->family = OFSocketAddressFamilyIPv4;
+        break;
 # ifdef OF_HAVE_IPV6
-	case AF_INET6:
-		address->family = OFSocketAddressFamilyIPv6;
-		break;
+    case AF_INET6:
+        address->family = OFSocketAddressFamilyIPv6;
+        break;
 # endif
-	default:
-		closesocket(_socket);
-		_socket = OFInvalidSocketHandle;
+    default:
+        closesocket(_socket);
+        _socket = OFInvalidSocketHandle;
 
-		@throw [OFBindIPSocketFailedException
-		    exceptionWithHost: host
-				 port: port
-			       socket: self
-				errNo: EAFNOSUPPORT];
-	}
+        @throw [OFBindIPSocketFailedException
+          exceptionWithHost: host
+                       port: port
+                     socket: self
+                      errNo: EAFNOSUPPORT];
+    }
 #endif
 }
 
 - (void)setAllowsIPv4: (bool)allowsIPv4
 {
-	if (allowsIPv4)
-		_flags |= flagAllowsIPv4;
-	else
-		_flags &= ~flagAllowsIPv4;
+    if (allowsIPv4)
+        _flags |= flagAllowsIPv4;
+    else
+        _flags &= ~flagAllowsIPv4;
 }
 
 - (bool)allowsIPv4
 {
-	return (_flags & flagAllowsIPv4);
+    return (_flags & flagAllowsIPv4);
 }
 
 - (void)setAllowsIPv6: (bool)allowsIPv6
 {
-	if (allowsIPv6)
-		_flags |= flagAllowsIPv6;
-	else
-		_flags &= ~flagAllowsIPv6;
+    if (allowsIPv6)
+        _flags |= flagAllowsIPv6;
+    else
+        _flags &= ~flagAllowsIPv6;
 }
 
 - (bool)allowsIPv6
 {
-	return (_flags & flagAllowsIPv6);
+    return (_flags & flagAllowsIPv6);
 }
 
 - (OFSocketAddress)bindToHost: (OFString *)host port: (uint16_t)port
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFData *socketAddresses;
-	OFSocketAddress address;
+    if (_socket != OFInvalidSocketHandle)
+        @throw [OFAlreadyOpenException exceptionWithObject: self];
 
-	if (_socket != OFInvalidSocketHandle)
-		@throw [OFAlreadyOpenException exceptionWithObject: self];
+    OFSocketAddressFamily addressFamily;
+    if ((_flags & flagAllowsIPv4) && (_flags & flagAllowsIPv6))
+        addressFamily = OFSocketAddressFamilyAny;
+    else if (_flags & flagAllowsIPv4)
+        addressFamily = OFSocketAddressFamilyIPv4;
+    else if (_flags & flagAllowsIPv6)
+        addressFamily = OFSocketAddressFamilyIPv6;
+    else
+        @throw [OFInvalidArgumentException exception];
 
-	OFSocketAddressFamily addressFamily;
-	if ((_flags & flagAllowsIPv4) && (_flags & flagAllowsIPv6))
-		addressFamily = OFSocketAddressFamilyAny;
-	else if (_flags & flagAllowsIPv4)
-		addressFamily = OFSocketAddressFamilyIPv4;
-	else if (_flags & flagAllowsIPv6)
-		addressFamily = OFSocketAddressFamilyIPv6;
-	else
-		@throw [OFInvalidArgumentException exception];
+    void *pool = objc_autoreleasePoolPush();
 
-	socketAddresses = [[OFThread DNSResolver]
-	    resolveAddressesForHost: host
-		      addressFamily: addressFamily];
+    OFData *socketAddresses = [[OFThread DNSResolver]
+      resolveAddressesForHost: host
+                addressFamily: addressFamily];
 
-	address = *(OFSocketAddress *)[socketAddresses itemAtIndex: 0];
-	OFSocketAddressSetIPPort(&address, port);
+    OFSocketAddress address =
+      *(OFSocketAddress *)[socketAddresses itemAtIndex: 0];
+    OFSocketAddressSetIPPort(&address, port);
 
-	[self of_bindToAddress: &address extraType: 0];
+    [self of_bindToAddress: &address extraType: 0];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return address;
+    return address;
 }
 
 - (void)sendBuffer: (const void *)buffer
-	    length: (size_t)length
-	  receiver: (const OFSocketAddress *)receiver
+            length: (size_t)length
+          receiver: (const OFSocketAddress *)receiver
 {
-	if (!(_flags & flagAllowsIPv4) &&
-	    OFSocketAddressIsIPv4MappedIPv6(receiver))
-		@throw [OFWriteFailedException exceptionWithObject: self
-						   requestedLength: length
-						      bytesWritten: 0
-							     errNo: EINVAL];
+    if (!(_flags & flagAllowsIPv4) && OFSocketAddressIsIPv4MappedIPv6(receiver))
+        @throw [OFWriteFailedException exceptionWithObject: self
+                                           requestedLength: length
+                                              bytesWritten: 0
+                                                     errNo: EINVAL];
 
-	[super sendBuffer: buffer length: length receiver: receiver];
+    [super sendBuffer: buffer length: length receiver: receiver];
 }
 @end

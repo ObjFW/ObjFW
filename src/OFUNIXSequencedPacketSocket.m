@@ -37,81 +37,71 @@
 
 - (void)connectToPath: (OFString *)path
 {
-	OFSocketAddress address;
-#if SOCK_CLOEXEC == 0 && defined(HAVE_FCNTL) && defined(FD_CLOEXEC)
-	int flags;
-#endif
+    if (_socket != OFInvalidSocketHandle)
+        @throw [OFAlreadyOpenException exceptionWithObject: self];
 
-	if (_socket != OFInvalidSocketHandle)
-		@throw [OFAlreadyOpenException exceptionWithObject: self];
+    OFSocketAddress address = OFSocketAddressMakeUNIX(path);
 
-	address = OFSocketAddressMakeUNIX(path);
+    if ((_socket = socket(address.sockaddr.un.sun_family,
+      SOCK_SEQPACKET | SOCK_CLOEXEC, 0)) == OFInvalidSocketHandle)
+        @throw [OFConnectUNIXSocketFailedException
+          exceptionWithPath: path
+                     socket: self
+                      errNo: _OFSocketErrNo()];
 
-	if ((_socket = socket(address.sockaddr.un.sun_family,
-	    SOCK_SEQPACKET | SOCK_CLOEXEC, 0)) == OFInvalidSocketHandle)
-		@throw [OFConnectUNIXSocketFailedException
-		    exceptionWithPath: path
-			       socket: self
-				errNo: _OFSocketErrNo()];
-
-	_canBlock = true;
+    _canBlock = true;
 
 #if SOCK_CLOEXEC == 0 && defined(HAVE_FCNTL) && defined(FD_CLOEXEC)
-	if ((flags = fcntl(_socket, F_GETFD, 0)) != -1)
-		fcntl(_socket, F_SETFD, flags | FD_CLOEXEC);
+    int flags;
+    if ((flags = fcntl(_socket, F_GETFD, 0)) != -1)
+        fcntl(_socket, F_SETFD, flags | FD_CLOEXEC);
 #endif
 
-	if (connect(_socket, (struct sockaddr *)&address.sockaddr,
-	    address.length) != 0) {
-		int errNo = _OFSocketErrNo();
+    if (connect(_socket, (struct sockaddr *)&address.sockaddr,
+      address.length) != 0) {
+        int errNo = _OFSocketErrNo();
 
-		closesocket(_socket);
-		_socket = OFInvalidSocketHandle;
+        closesocket(_socket);
+        _socket = OFInvalidSocketHandle;
 
-		@throw [OFConnectUNIXSocketFailedException
-		    exceptionWithPath: path
-			       socket: self
-				errNo: errNo];
-	}
+        @throw [OFConnectUNIXSocketFailedException exceptionWithPath: path
+                                                              socket: self
+                                                               errNo: errNo];
+    }
 }
 
 - (void)bindToPath: (OFString *)path
 {
-	OFSocketAddress address;
-#if SOCK_CLOEXEC == 0 && defined(HAVE_FCNTL) && defined(FD_CLOEXEC)
-	int flags;
-#endif
+    if (_socket != OFInvalidSocketHandle)
+        @throw [OFAlreadyOpenException exceptionWithObject: self];
 
-	if (_socket != OFInvalidSocketHandle)
-		@throw [OFAlreadyOpenException exceptionWithObject: self];
+    OFSocketAddress address = OFSocketAddressMakeUNIX(path);
 
-	address = OFSocketAddressMakeUNIX(path);
+    if ((_socket = socket(address.sockaddr.un.sun_family,
+      SOCK_SEQPACKET | SOCK_CLOEXEC, 0)) == OFInvalidSocketHandle)
+        @throw [OFBindUNIXSocketFailedException
+          exceptionWithPath: path
+                     socket: self
+                      errNo: _OFSocketErrNo()];
 
-	if ((_socket = socket(address.sockaddr.un.sun_family,
-	    SOCK_SEQPACKET | SOCK_CLOEXEC, 0)) == OFInvalidSocketHandle)
-		@throw [OFBindUNIXSocketFailedException
-		    exceptionWithPath: path
-			       socket: self
-				errNo: _OFSocketErrNo()];
-
-	_canBlock = true;
+    _canBlock = true;
 
 #if SOCK_CLOEXEC == 0 && defined(HAVE_FCNTL) && defined(FD_CLOEXEC)
-	if ((flags = fcntl(_socket, F_GETFD, 0)) != -1)
-		fcntl(_socket, F_SETFD, flags | FD_CLOEXEC);
+    int flags;
+    if ((flags = fcntl(_socket, F_GETFD, 0)) != -1)
+        fcntl(_socket, F_SETFD, flags | FD_CLOEXEC);
 #endif
 
-	if (bind(_socket, (struct sockaddr *)&address.sockaddr,
-	    address.length) != 0) {
-		int errNo = _OFSocketErrNo();
+    if (bind(_socket, (struct sockaddr *)&address.sockaddr, address.length) !=
+      0) {
+        int errNo = _OFSocketErrNo();
 
-		closesocket(_socket);
-		_socket = OFInvalidSocketHandle;
+        closesocket(_socket);
+        _socket = OFInvalidSocketHandle;
 
-		@throw [OFBindUNIXSocketFailedException
-		    exceptionWithPath: path
-			       socket: self
-				errNo: errNo];
-	}
+        @throw [OFBindUNIXSocketFailedException exceptionWithPath: path
+                                                           socket: self
+                                                            errNo: errNo];
+    }
 }
 @end

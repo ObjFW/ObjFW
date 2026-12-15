@@ -32,8 +32,8 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OFWindowsRegistryKey: OFObject
 {
-	HKEY _hKey;
-	bool _close;
+    HKEY _hKey;
+    bool _close;
 }
 
 /**
@@ -43,7 +43,7 @@ OF_SUBCLASSING_RESTRICTED
  * `accessRights`.
  *
  * @throw OFEnumerateWindowsRegistryKeyFailedException Enumerating the subkey
- *						       names failed
+ *                                                     names failed
  */
 @property (readonly, nonatomic) OFArray OF_GENERIC(OFString *) *subkeyNames;
 
@@ -55,7 +55,7 @@ OF_SUBCLASSING_RESTRICTED
  * The name returned for the default value is the empty string.
  *
  * @throw OFEnumerateWindowsRegistryKeyFailedException Enumerating the value
- *						       names failed
+ *                                                     names failed
  */
 @property (readonly, nonatomic) OFArray OF_GENERIC(OFString *) *valueNames;
 
@@ -101,40 +101,41 @@ OF_SUBCLASSING_RESTRICTED
  *
  * @param path The path of the subkey to open
  * @param accessRights Please refer to the `RegOpenKeyEx()` documentation for
- *		       `samDesired`
+ *                     `samDesired`
  * @param options Please refer to the `RegOpenKeyEx()` documentation for
- *		  `ulOptions`. Usually 0.
+ *                `ulOptions`. Usually 0.
  * @return The subkey with the specified path
  * @throw OFOpenWindowsRegistryKeyFailedException Opening the key failed
  */
 - (OFWindowsRegistryKey *)openSubkeyAtPath: (OFString *)path
-			      accessRights: (REGSAM)accessRights
-				   options: (DWORD)options;
+                              accessRights: (REGSAM)accessRights
+                                   options: (DWORD)options;
+
 /**
  * @brief Creates a subkey at the specified path or opens it if it already
- *	  exists.
+ *        exists.
  *
  * @param path The path of the subkey to create
  * @param accessRights Please refer to the `RegCreateKeyEx()` documentation for
- *		       `samDesired`
+ *                     `samDesired`
  * @param securityAttributes Please refer to the `RegCreateKeyEx()`
- *			     documentation for `lpSecurityAttributes`. Usually
- *			     NULL.
+ *                           documentation for `lpSecurityAttributes`. Usually
+ *                           NULL.
  * @param options Please refer to the `RegCreateKeyEx()` documentation for
- *		  `dwOptions`. Usually 0.
+ *                `dwOptions`. Usually 0.
  * @param disposition A pointer to a variable that will be set to whether the
- *		      key was created or already existed, or `NULL`. Please
- *		      refer to the `RegCreateKeyEx()` documentation for
- *		      `lpdwDisposition`.
+ *                    key was created or already existed, or `NULL`. Please
+ *                    refer to the `RegCreateKeyEx()` documentation for
+ *                    `lpdwDisposition`.
  * @return The subkey with the specified path
  * @throw OFCreateWindowsRegistryKeyFailedException Creating the key failed
  */
 - (OFWindowsRegistryKey *)
-    createSubkeyAtPath: (OFString *)path
-	  accessRights: (REGSAM)accessRights
-    securityAttributes: (nullable SECURITY_ATTRIBUTES *)securityAttributes
-	       options: (DWORD)options
-	   disposition: (nullable DWORD *)disposition;
+  createSubkeyAtPath: (OFString *)path
+        accessRights: (REGSAM)accessRights
+  securityAttributes: (nullable SECURITY_ATTRIBUTES *)securityAttributes
+             options: (DWORD)options
+         disposition: (nullable DWORD *)disposition;
 
 /**
  * @brief Returns the data for the specified value at the specified path.
@@ -145,7 +146,7 @@ OF_SUBCLASSING_RESTRICTED
  * @throw OFGetWindowsRegistryValueFailedException Getting the value failed
  */
 - (nullable OFData *)dataForValueNamed: (nullable OFString *)name
-				  type: (nullable DWORD *)type;
+                                  type: (nullable DWORD *)type;
 
 /**
  * @brief Sets the data for the specified value.
@@ -157,7 +158,7 @@ OF_SUBCLASSING_RESTRICTED
  */
 - (void)setData: (nullable OFData *)data
   forValueNamed: (nullable OFString *)name
-	   type: (DWORD)type;
+           type: (DWORD)type;
 
 /**
  * @brief Returns the string for the specified value at the specified path.
@@ -179,7 +180,7 @@ OF_SUBCLASSING_RESTRICTED
  * @throw OFInvalidEncodingException The encoding of the value is invalid
  */
 - (nullable OFString *)stringForValueNamed: (nullable OFString *)name
-				      type: (nullable DWORD *)type;
+                                      type: (nullable DWORD *)type;
 
 /**
  * @brief Sets the string for the specified value.
@@ -201,7 +202,7 @@ OF_SUBCLASSING_RESTRICTED
  */
 - (void)setString: (nullable OFString *)string
     forValueNamed: (nullable OFString *)name
-	     type: (DWORD)type;
+             type: (DWORD)type;
 
 /**
  * @brief Returns the DWORD for the specified value at the specified path.

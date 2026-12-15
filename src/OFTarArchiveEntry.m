@@ -391,7 +391,7 @@ octalValueFromBuffer(const unsigned char *buffer, size_t length,
 
 - (OFString *)description
 {
-	void *pool = objc_autoreleasePoolPush();
+    void *pool = objc_autoreleasePoolPush();
 
     OFString *POSIXPermissions = nil;
     if (_POSIXPermissions != nil)

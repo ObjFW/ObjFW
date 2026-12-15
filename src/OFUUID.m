@@ -32,182 +32,171 @@
 @implementation OFUUID
 + (instancetype)UUID
 {
-	return objc_autoreleaseReturnValue([[self alloc] init]);
+    return objc_autoreleaseReturnValue([[self alloc] init]);
 }
 
 + (instancetype)UUIDWithUUIDBytes: (const unsigned char [16])bytes
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithUUIDBytes: bytes]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithUUIDBytes: bytes]);
 }
 
 + (instancetype)UUIDWithUUIDString: (OFString *)string
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithUUIDString: string]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithUUIDString: string]);
 }
 
 - (instancetype)init
 {
-	uint64_t r;
+    self = [super init];
 
-	self = [super init];
+    uint64_t r = OFRandom64();
+    OFCopyMemory(_bytes, &r, 8);
+    r = OFRandom64();
+    OFCopyMemory(_bytes + 8, &r, 8);
 
-	r = OFRandom64();
-	OFCopyMemory(_bytes, &r, 8);
-	r = OFRandom64();
-	OFCopyMemory(_bytes + 8, &r, 8);
+    _bytes[6] &= ~((1 << 7) | (1 << 5) | (1 << 4));
+    _bytes[6] |= (1 << 6);
+    _bytes[8] &= ~(1 << 6);
+    _bytes[8] |= (1 << 7);
 
-	_bytes[6] &= ~((1 << 7) | (1 << 5) | (1 << 4));
-	_bytes[6] |= (1 << 6);
-	_bytes[8] &= ~(1 << 6);
-	_bytes[8] |= (1 << 7);
-
-	return self;
+    return self;
 }
 
 - (instancetype)initWithUUIDBytes: (const unsigned char [16])bytes
 {
-	self = [super init];
+    self = [super init];
 
-	OFCopyMemory(_bytes, bytes, sizeof(_bytes));
+    OFCopyMemory(_bytes, bytes, sizeof(_bytes));
 
-	return self;
+    return self;
 }
 
 static void
 decode(OFArray OF_GENERIC(OFString *) *components, size_t componentIndex,
-    size_t componentLength, unsigned char *bytes, size_t *i)
+  size_t componentLength, unsigned char *bytes, size_t *i)
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFString *component = [components objectAtIndex: componentIndex];
-	const char *cString;
+    void *pool = objc_autoreleasePoolPush();
+    OFString *component = [components objectAtIndex: componentIndex];
 
-	if (component.UTF8StringLength != componentLength)
-		@throw [OFInvalidFormatException exception];
+    if (component.UTF8StringLength != componentLength)
+        @throw [OFInvalidFormatException exception];
 
-	if (*i + componentLength / 2 > bytesSize)
-		@throw [OFOutOfRangeException exception];
+    if (*i + componentLength / 2 > bytesSize)
+        @throw [OFOutOfRangeException exception];
 
-	cString = component.UTF8String;
+    const char *cString = component.UTF8String;
 
-	for (size_t j = 0; j < componentLength; j += 2) {
-		uint8_t value;
+    for (size_t j = 0; j < componentLength; j += 2) {
+        uint8_t value;
+        if (cString[j] >= '0' && cString[j] <= '9')
+            value = cString[j] - '0';
+        else if (cString[j] >= 'a' && cString[j] <= 'f')
+            value = cString[j] - 'a' + 10;
+        else if (cString[j] >= 'A' && cString[j] <= 'F')
+            value = cString[j] - 'A' + 10;
+        else
+            @throw [OFInvalidFormatException exception];
 
-		if (cString[j] >= '0' && cString[j] <= '9')
-			value = cString[j] - '0';
-		else if (cString[j] >= 'a' && cString[j] <= 'f')
-			value = cString[j] - 'a' + 10;
-		else if (cString[j] >= 'A' && cString[j] <= 'F')
-			value = cString[j] - 'A' + 10;
-		else
-			@throw [OFInvalidFormatException exception];
+        value <<= 4;
 
-		value <<= 4;
+        if (cString[j + 1] >= '0' && cString[j + 1] <= '9')
+            value |= cString[j + 1] - '0';
+        else if (cString[j + 1] >= 'a' && cString[j + 1] <= 'f')
+            value |= cString[j + 1] - 'a' + 10;
+        else if (cString[j + 1] >= 'A' && cString[j + 1] <= 'F')
+            value |= cString[j + 1] - 'A' + 10;
+        else
+            @throw [OFInvalidFormatException exception];
 
-		if (cString[j + 1] >= '0' && cString[j + 1] <= '9')
-			value |= cString[j + 1] - '0';
-		else if (cString[j + 1] >= 'a' && cString[j + 1] <= 'f')
-			value |= cString[j + 1] - 'a' + 10;
-		else if (cString[j + 1] >= 'A' && cString[j + 1] <= 'F')
-			value |= cString[j + 1] - 'A' + 10;
-		else
-			@throw [OFInvalidFormatException exception];
+        bytes[(*i)++] = value;
+    }
 
-		bytes[(*i)++] = value;
-	}
-
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (instancetype)initWithUUIDString: (OFString *)string
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		void *pool = objc_autoreleasePoolPush();
-		size_t i = 0;
-		OFArray OF_GENERIC(OFString *) *components =
-		    [string componentsSeparatedByString: @"-"];
+    @try {
+        void *pool = objc_autoreleasePoolPush();
 
-		if (components.count != 5)
-			@throw [OFInvalidFormatException exception];
+        OFArray *components = [string componentsSeparatedByString: @"-"];
+        if (components.count != 5)
+            @throw [OFInvalidFormatException exception];
 
-		decode(components, 0, 8, _bytes, &i);
-		decode(components, 1, 4, _bytes, &i);
-		decode(components, 2, 4, _bytes, &i);
-		decode(components, 3, 4, _bytes, &i);
-		decode(components, 4, 12, _bytes, &i);
+        size_t i = 0;
+        decode(components, 0, 8, _bytes, &i);
+        decode(components, 1, 4, _bytes, &i);
+        decode(components, 2, 4, _bytes, &i);
+        decode(components, 3, 4, _bytes, &i);
+        decode(components, 4, 12, _bytes, &i);
+        OFEnsure(i == 16);
 
-		OFEnsure(i == 16);
+        objc_autoreleasePoolPop(pool);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-		objc_autoreleasePoolPop(pool);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
-
-	return self;
+    return self;
 }
 
 - (bool)isEqual: (id)object
 {
-	OFUUID *UUID;
+    if (![object isKindOfClass: [OFUUID class]])
+        return false;
 
-	if (![object isKindOfClass: [OFUUID class]])
-		return false;
+    OFUUID *UUID = object;
 
-	UUID = object;
-
-	return (OFCompareMemory(_bytes, UUID->_bytes, sizeof(_bytes)) ==
-	    OFOrderedSame);
+    return (OFCompareMemory(_bytes, UUID->_bytes, sizeof(_bytes)) ==
+      OFOrderedSame);
 }
 
 - (unsigned long)hash
 {
-	unsigned long hash;
+    unsigned long hash;
 
-	OFHashInit(&hash);
+    OFHashInit(&hash);
 
-	for (size_t i = 0; i < sizeof(_bytes); i++)
-		OFHashAddByte(&hash, _bytes[i]);
+    for (size_t i = 0; i < sizeof(_bytes); i++)
+        OFHashAddByte(&hash, _bytes[i]);
 
-	OFHashFinalize(&hash);
+    OFHashFinalize(&hash);
 
-	return hash;
+    return hash;
 }
 
 - (id)copy
 {
-	return objc_retain(self);
+    return objc_retain(self);
 }
 
 - (OFComparisonResult)compare: (OFUUID *)UUID
 {
-	if (![UUID isKindOfClass: [OFUUID class]])
-		@throw [OFInvalidArgumentException exception];
+    if (![UUID isKindOfClass: [OFUUID class]])
+        @throw [OFInvalidArgumentException exception];
 
-	return OFCompareMemory(_bytes, UUID->_bytes, sizeof(_bytes));
+    return OFCompareMemory(_bytes, UUID->_bytes, sizeof(_bytes));
 }
 
 - (void)getUUIDBytes: (unsigned char [16])bytes
 {
-	OFCopyMemory(bytes, _bytes, sizeof(_bytes));
+    OFCopyMemory(bytes, _bytes, sizeof(_bytes));
 }
 
 - (OFString *)UUIDString
 {
-	return [OFString stringWithFormat:
-	    @"%02x%02x%02x%02x-%02x%02x-%02x%02x-%02x%02x-"
-	    @"%02x%02x%02x%02x%02x%02x",
-	    _bytes[0], _bytes[1], _bytes[2], _bytes[3],
-	    _bytes[4], _bytes[5], _bytes[6], _bytes[7],
-	    _bytes[8], _bytes[9], _bytes[10], _bytes[11],
-	    _bytes[12], _bytes[13], _bytes[14], _bytes[15]];
+    return [OFString stringWithFormat:
+      @"%02x%02x%02x%02x-%02x%02x-%02x%02x-%02x%02x-%02x%02x%02x%02x%02x%02x",
+      _bytes[0], _bytes[1], _bytes[2], _bytes[3], _bytes[4], _bytes[5],
+      _bytes[6], _bytes[7], _bytes[8], _bytes[9], _bytes[10], _bytes[11],
+      _bytes[12], _bytes[13], _bytes[14], _bytes[15]];
 }
 
 - (OFString *)description
 {
-	return self.UUIDString;
+    return self.UUIDString;
 }
 @end
