@@ -26,16 +26,16 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFDeleteWindowsRegistryKeyFailedException
- *	  OFDeleteWindowsRegistryKeyFailedException.h ObjFW/ObjFW.h
+ *        OFDeleteWindowsRegistryKeyFailedException.h ObjFW/ObjFW.h
  *
  * @brief An exception indicating that deleting a Windows registry key failed.
  */
 @interface OFDeleteWindowsRegistryKeyFailedException: OFException
 {
-	OFWindowsRegistryKey *_registryKey;
-	OFString *_subkeyPath;
-	LSTATUS _status;
-	OF_RESERVE_IVARS(OFDeleteWindowsRegistryKeyFailedException, 4)
+    OFWindowsRegistryKey *_registryKey;
+    OFString *_subkeyPath;
+    LSTATUS _status;
+    OF_RESERVE_IVARS(OFDeleteWindowsRegistryKeyFailedException, 4)
 }
 
 /**
@@ -55,7 +55,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Creates a new, autoreleased delete Windows registry key failed
- *	  exception.
+ *        exception.
  *
  * @param registryKey The registry key on which deleting the subkey failed
  * @param subkeyPath The path of the subkey which could not be deleted
@@ -63,14 +63,14 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased delete Windows registry key failed exception
  */
 + (instancetype)exceptionWithRegistryKey: (OFWindowsRegistryKey *)registryKey
-			      subkeyPath: (OFString *)subkeyPath
-				  status: (LSTATUS)status;
+                              subkeyPath: (OFString *)subkeyPath
+                                  status: (LSTATUS)status;
 
 - (instancetype)init OF_UNAVAILABLE;
 
 /**
  * @brief Initializes an already allocated delete Windows registry key failed
- *	  exception.
+ *        exception.
  *
  * @param registryKey The registry key on which deleting the subkey failed
  * @param subkeyPath The path of the subkey which could not be deleted
@@ -78,8 +78,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized delete Windows registry key failed exception
  */
 - (instancetype)initWithRegistryKey: (OFWindowsRegistryKey *)registryKey
-			 subkeyPath: (OFString *)subkeyPath
-			     status: (LSTATUS)status OF_DESIGNATED_INITIALIZER;
+                         subkeyPath: (OFString *)subkeyPath
+                             status: (LSTATUS)status OF_DESIGNATED_INITIALIZER;
 @end
 
 OF_ASSUME_NONNULL_END

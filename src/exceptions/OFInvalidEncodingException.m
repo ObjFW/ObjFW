@@ -25,6 +25,6 @@
 @implementation OFInvalidEncodingException
 - (OFString *)description
 {
-	return @"An encoding is invalid!";
+    return @"An encoding is invalid!";
 }
 @end

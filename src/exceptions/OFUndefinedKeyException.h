@@ -25,14 +25,14 @@ OF_ASSUME_NONNULL_BEGIN
  * @class OFUndefinedKeyException OFUndefinedKeyException.h ObjFW/ObjFW.h
  *
  * @brief An exception indicating that a key is undefined (e.g. for Key Value
- *	  Coding).
+ *        Coding).
  */
 @interface OFUndefinedKeyException: OFException
 {
-	id _object;
-	OFString *_Nullable _key;
-	id _Nullable _value;
-	OF_RESERVE_IVARS(OFUndefinedKeyException, 4)
+    id _object;
+    OFString *_Nullable _key;
+    id _Nullable _value;
+    OF_RESERVE_IVARS(OFUndefinedKeyException, 4)
 }
 
 /**
@@ -70,8 +70,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased undefined key exception
  */
 + (instancetype)exceptionWithObject: (id)object
-				key: (nullable OFString *)key
-			      value: (nullable id)value;
+                                key: (nullable OFString *)key
+                              value: (nullable id)value;
 
 + (instancetype)exception OF_UNAVAILABLE;
 
@@ -95,8 +95,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized undefined key exception
  */
 - (instancetype)initWithObject: (id)object
-			   key: (nullable OFString *)key
-			 value: (nullable id)value OF_DESIGNATED_INITIALIZER;
+                           key: (nullable OFString *)key
+                         value: (nullable id)value OF_DESIGNATED_INITIALIZER;
 
 - (instancetype)init OF_UNAVAILABLE;
 @end

@@ -25,15 +25,15 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFUnboundNamespaceException OFUnboundNamespaceException.h
- *	  ObjFW/ObjFW.h
+ *        ObjFW/ObjFW.h
  *
  * @brief An exception indicating an attempt to use an unbound namespace.
  */
 @interface OFUnboundNamespaceException: OFException
 {
-	OFString *_namespace;
-	OFXMLElement *_element;
-	OF_RESERVE_IVARS(OFUnboundNamespaceException, 4)
+    OFString *_namespace;
+    OFXMLElement *_element;
+    OF_RESERVE_IVARS(OFUnboundNamespaceException, 4)
 }
 
 /**
@@ -58,7 +58,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased unbound namespace exception
  */
 + (instancetype)exceptionWithNamespace: (OFString *)nameSpace
-			       element: (OFXMLElement *)element;
+                               element: (OFXMLElement *)element;
 
 + (instancetype)exception OF_UNAVAILABLE;
 
@@ -70,8 +70,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized unbound namespace exception
  */
 - (instancetype)initWithNamespace: (OFString *)nameSpace
-			  element: (OFXMLElement *)element
-    OF_DESIGNATED_INITIALIZER;
+                          element: (OFXMLElement *)element
+  OF_DESIGNATED_INITIALIZER;
 
 - (instancetype)init OF_UNAVAILABLE;
 @end

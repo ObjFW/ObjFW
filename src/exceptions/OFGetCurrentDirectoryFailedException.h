@@ -23,15 +23,15 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFGetCurrentDirectoryFailedException
- *	  OFGetCurrentDirectoryFailedException.h ObjFW/ObjFW.h
+ *        OFGetCurrentDirectoryFailedException.h ObjFW/ObjFW.h
  *
  * @brief An exception indicating that getting the current directory path
- *	  failed.
+ *        failed.
  */
 @interface OFGetCurrentDirectoryFailedException: OFException
 {
-	int _errNo;
-	OF_RESERVE_IVARS(OFGetCurrentDirectoryFailedException, 4)
+    int _errNo;
+    OF_RESERVE_IVARS(OFGetCurrentDirectoryFailedException, 4)
 }
 
 /**
@@ -41,7 +41,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Creates a new, autoreleased get current directory path failed
- *	  exception.
+ *        exception.
  *
  * @param errNo The errno of the error that occurred
  * @return A new, autoreleased get current directory failed exception
@@ -52,7 +52,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated get current directory path failed
- *	  exception.
+ *        exception.
  *
  * @param errNo The errno of the error that occurred
  * @return An initialized get current directory path failed exception

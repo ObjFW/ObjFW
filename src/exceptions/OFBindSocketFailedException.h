@@ -29,15 +29,15 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFBindSocketFailedException OFBindSocketFailedException.h
- *	  ObjFW/ObjFW.h
+ *        ObjFW/ObjFW.h
  *
  * @brief An exception indicating that binding a socket failed.
  */
 @interface OFBindSocketFailedException: OFException
 {
-	id _socket;
-	int _errNo;
-	OF_RESERVE_IVARS(OFBindSocketFailedException, 4)
+    id _socket;
+    int _errNo;
+    OF_RESERVE_IVARS(OFBindSocketFailedException, 4)
 }
 
 /**
@@ -69,7 +69,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized bind socket failed exception
  */
 - (instancetype)initWithSocket: (id)socket
-			 errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
+                         errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
 
 - (instancetype)init OF_UNAVAILABLE;
 @end

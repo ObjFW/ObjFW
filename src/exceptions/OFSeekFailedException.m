@@ -29,52 +29,51 @@
 
 + (instancetype)exception
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 + (instancetype)exceptionWithStream: (OFSeekableStream *)stream
-			     offset: (OFStreamOffset)offset
-			     whence: (OFSeekWhence)whence
-			      errNo: (int)errNo
+                             offset: (OFStreamOffset)offset
+                             whence: (OFSeekWhence)whence
+                              errNo: (int)errNo
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithStream: stream
-				  offset: offset
-				  whence: whence
-				   errNo: errNo]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithStream: stream
+                                                             offset: offset
+                                                             whence: whence
+                                                              errNo: errNo]);
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)initWithStream: (OFSeekableStream *)stream
-			offset: (OFStreamOffset)offset
-			whence: (OFSeekWhence)whence
-			 errNo: (int)errNo
+                        offset: (OFStreamOffset)offset
+                        whence: (OFSeekWhence)whence
+                         errNo: (int)errNo
 {
-	self = [super init];
+    self = [super init];
 
-	_stream = objc_retain(stream);
-	_offset = offset;
-	_whence = whence;
-	_errNo = errNo;
+    _stream = objc_retain(stream);
+    _offset = offset;
+    _whence = whence;
+    _errNo = errNo;
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_stream);
+    objc_release(_stream);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat:
-	    @"Seeking failed in stream of type %@: %@",
-	    _stream.class, OFStrError(_errNo)];
+    return [OFString stringWithFormat:
+      @"Seeking failed in stream of type %@: %@",
+      _stream.class, OFStrError(_errNo)];
 }
 @end

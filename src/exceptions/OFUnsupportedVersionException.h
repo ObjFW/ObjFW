@@ -23,15 +23,15 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFUnsupportedVersionException OFUnsupportedVersionException.h
- *	  ObjFW/ObjFW.h
+ *        ObjFW/ObjFW.h
  *
  * @brief An exception indicating that the specified version of the format or
- *	  protocol is not supported.
+ *        protocol is not supported.
  */
 @interface OFUnsupportedVersionException: OFException
 {
-	OFString *_version;
-	OF_RESERVE_IVARS(OFUnsupportedVersionException, 4)
+    OFString *_version;
+    OF_RESERVE_IVARS(OFUnsupportedVersionException, 4)
 }
 
 /**

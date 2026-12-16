@@ -25,7 +25,7 @@
 @implementation OFTruncatedDataException
 - (OFString *)description
 {
-	return @"Truncated data was received or produced when it should not "
-	    @"have been truncated!";
+    return @"Truncated data was received or produced when it should not have "
+      @"been truncated!";
 }
 @end

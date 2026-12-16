@@ -25,15 +25,15 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFUnsupportedProtocolException OFUnsupportedProtocolException.h
- *	  ObjFW/ObjFW.h
+ *        ObjFW/ObjFW.h
  *
  * @brief An exception indicating that the protocol specified by the IRI is not
- *	  supported.
+ *        supported.
  */
 @interface OFUnsupportedProtocolException: OFException
 {
-	OFIRI *_Nullable _IRI;
-	OF_RESERVE_IVARS(OFUnsupportedProtocolException, 4)
+    OFIRI *_Nullable _IRI;
+    OF_RESERVE_IVARS(OFUnsupportedProtocolException, 4)
 }
 
 /**

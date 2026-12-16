@@ -37,16 +37,16 @@ extern int _OFTLSHandshakeFailedException_reference OF_VISIBILITY_HIDDEN;
 
 /**
  * @class OFTLSHandshakeFailedException OFTLSHandshakeFailedException.h
- *	  ObjFW/ObjFW.h
+ *        ObjFW/ObjFW.h
  *
  * @brief An exception indicating that a TLS handshake.
  */
 @interface OFTLSHandshakeFailedException: OFException
 {
-	OFTLSStream *_stream;
-	OFString *_Nullable _host;
-	OFTLSStreamErrorCode _errorCode;
-	OF_RESERVE_IVARS(OFTLSHandshakeFailedException, 4)
+    OFTLSStream *_stream;
+    OFString *_Nullable _host;
+    OFTLSStreamErrorCode _errorCode;
+    OF_RESERVE_IVARS(OFTLSHandshakeFailedException, 4)
 }
 
 /**
@@ -73,8 +73,8 @@ extern int _OFTLSHandshakeFailedException_reference OF_VISIBILITY_HIDDEN;
  * @return A new, autoreleased TLS handshake failed exception
  */
 + (instancetype)exceptionWithStream: (OFTLSStream *)stream
-			       host: (nullable OFString *)host
-			  errorCode: (OFTLSStreamErrorCode)errorCode;
+                               host: (nullable OFString *)host
+                          errorCode: (OFTLSStreamErrorCode)errorCode;
 
 + (instancetype)exception OF_UNAVAILABLE;
 
@@ -87,9 +87,9 @@ extern int _OFTLSHandshakeFailedException_reference OF_VISIBILITY_HIDDEN;
  * @return An initialized TLS handshake failed exception
  */
 - (instancetype)initWithStream: (OFTLSStream *)stream
-			  host: (nullable OFString *)host
-		     errorCode: (OFTLSStreamErrorCode)errorCode
-    OF_DESIGNATED_INITIALIZER;
+                          host: (nullable OFString *)host
+                     errorCode: (OFTLSStreamErrorCode)errorCode
+  OF_DESIGNATED_INITIALIZER;
 
 - (instancetype)init OF_UNAVAILABLE;
 @end

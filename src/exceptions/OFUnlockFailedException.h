@@ -29,9 +29,9 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFUnlockFailedException: OFException
 {
-	id <OFLocking> _Nullable _lock;
-	int _errNo;
-	OF_RESERVE_IVARS(OFUnlockFailedException, 4)
+    id <OFLocking> _Nullable _lock;
+    int _errNo;
+    OF_RESERVE_IVARS(OFUnlockFailedException, 4)
 }
 
 /**
@@ -52,7 +52,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased unlock failed exception
  */
 + (instancetype)exceptionWithLock: (nullable id <OFLocking>)lock
-			    errNo: (int)errNo;
+                            errNo: (int)errNo;
 
 /**
  * @brief Initializes an already allocated unlock failed exception.
@@ -62,7 +62,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized unlock failed exception
  */
 - (instancetype)initWithLock: (nullable id <OFLocking>)lock
-		       errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
+                       errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
 @end
 
 OF_ASSUME_NONNULL_END

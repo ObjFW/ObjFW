@@ -25,15 +25,15 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFGetItemAttributesFailedException
- *	  OFGetItemAttributesFailedException.h ObjFW/ObjFW.h
+ *        OFGetItemAttributesFailedException.h ObjFW/ObjFW.h
  *
  * @brief An exception indicating an item's attributes could not be retrieved.
  */
 @interface OFGetItemAttributesFailedException: OFException
 {
-	OFIRI *_IRI;
-	int _errNo;
-	OF_RESERVE_IVARS(OFGetItemAttributesFailedException, 4)
+    OFIRI *_IRI;
+    int _errNo;
+    OF_RESERVE_IVARS(OFGetItemAttributesFailedException, 4)
 }
 
 /**
@@ -59,14 +59,14 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated retrieve item attributes failed
- *	  exception.
+ *        exception.
  *
  * @param IRI The IRI of the item whose attributes could not be retrieved
  * @param errNo The errno of the error that occurred
  * @return An initialized retrieve item attributes failed exception
  */
 - (instancetype)initWithIRI: (OFIRI *)IRI
-		      errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
+                      errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
 
 - (instancetype)init OF_UNAVAILABLE;
 @end

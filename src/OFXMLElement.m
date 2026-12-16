@@ -664,8 +664,8 @@
     void *pool = objc_autoreleasePoolPush();
 
     [self addAttribute: [OFXMLAttribute attributeWithName: name
-             namespace: namespace
-           stringValue: stringValue]];
+                                                namespace: namespace
+                                              stringValue: stringValue]];
 
     objc_autoreleasePoolPop(pool);
 }

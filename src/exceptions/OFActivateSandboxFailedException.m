@@ -28,41 +28,40 @@
 
 + (instancetype)exception
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 + (instancetype)exceptionWithSandbox: (OFSandbox *)sandbox errNo: (int)errNo
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithSandbox: sandbox
-				    errNo: errNo]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithSandbox: sandbox
+                                                               errNo: errNo]);
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)initWithSandbox: (OFSandbox *)sandbox errNo: (int)errNo
 {
-	self = [super init];
+    self = [super init];
 
-	_sandbox = objc_retain(sandbox);
-	_errNo = errNo;
+    _sandbox = objc_retain(sandbox);
+    _errNo = errNo;
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_sandbox);
+    objc_release(_sandbox);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat:
-	    @"The sandbox could not be applied: %@", OFStrError(_errNo)];
+    return [OFString stringWithFormat: @"The sandbox could not be applied: %@",
+      OFStrError(_errNo)];
 }
 @end

@@ -29,8 +29,8 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFStillLockedException: OFException
 {
-	id <OFLocking> _Nullable _lock;
-	OF_RESERVE_IVARS(OFStillLockedException, 4)
+    id <OFLocking> _Nullable _lock;
+    OF_RESERVE_IVARS(OFStillLockedException, 4)
 }
 
 /**
@@ -53,7 +53,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized still locked exception
  */
 - (instancetype)initWithLock: (nullable id <OFLocking>)lock
-    OF_DESIGNATED_INITIALIZER;
+  OF_DESIGNATED_INITIALIZER;
 @end
 
 OF_ASSUME_NONNULL_END

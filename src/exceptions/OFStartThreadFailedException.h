@@ -29,15 +29,15 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFStartThreadFailedException OFStartThreadFailedException.h
- *	  ObjFW/ObjFW.h
+ *        ObjFW/ObjFW.h
  *
  * @brief An exception indicating that starting a thread failed.
  */
 @interface OFStartThreadFailedException: OFException
 {
-	OFThread *_Nullable _thread;
-	int _errNo;
-	OF_RESERVE_IVARS(OFStartThreadFailedException, 4)
+    OFThread *_Nullable _thread;
+    int _errNo;
+    OF_RESERVE_IVARS(OFStartThreadFailedException, 4)
 }
 
 /**
@@ -58,7 +58,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased thread start failed exception
  */
 + (instancetype)exceptionWithThread: (nullable OFThread *)thread
-			      errNo: (int)errNo;
+                              errNo: (int)errNo;
 
 + (instancetype)exception OF_UNAVAILABLE;
 
@@ -70,7 +70,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized thread start failed exception
  */
 - (instancetype)initWithThread: (nullable OFThread *)thread
-			 errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
+                         errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
 
 - (instancetype)init OF_UNAVAILABLE;
 @end

@@ -28,7 +28,7 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFInvalidFormatException: OFException
 {
-	OF_RESERVE_IVARS(OFInvalidFormatException, 4)
+    OF_RESERVE_IVARS(OFInvalidFormatException, 4)
 }
 @end
 

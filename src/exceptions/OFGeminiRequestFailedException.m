@@ -29,46 +29,46 @@
 @synthesize request = _request, response = _response;
 
 + (instancetype)exceptionWithRequest: (OFGeminiRequest *)request
-			    response: (OFGeminiResponse *)response
+                            response: (OFGeminiResponse *)response
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithRequest: request
-				 response: response]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithRequest: request
+                           response: response]);
 }
 
 + (instancetype)exception
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (instancetype)initWithRequest: (OFGeminiRequest *)request
-		       response: (OFGeminiResponse *)response
+                       response: (OFGeminiResponse *)response
 {
-	self = [super init];
+    self = [super init];
 
-	_request = objc_retain(request);
-	_response = objc_retain(response);
+    _request = objc_retain(request);
+    _response = objc_retain(response);
 
-	return self;
+    return self;
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (void)dealloc
 {
-	objc_release(_request);
-	objc_release(_response);
+    objc_release(_request);
+    objc_release(_response);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat:
-	    @"A Gemini request with IRI %@ failed with code %hhu: %@!",
-	    _request.IRI, _response.statusCode, _response.metadata];
+    return [OFString stringWithFormat:
+      @"A Gemini request with IRI %@ failed with code %hhu: %@!",
+      _request.IRI, _response.statusCode, _response.metadata];
 }
 @end

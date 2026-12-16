@@ -27,38 +27,37 @@
 
 + (instancetype)exceptionWithLock: (id <OFLocking>)lock
 {
-	return objc_autoreleaseReturnValue([[self alloc] initWithLock: lock]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithLock: lock]);
 }
 
 - (instancetype)init
 {
-	return [self initWithLock: nil];
+    return [self initWithLock: nil];
 }
 
 - (instancetype)initWithLock: (id <OFLocking>)lock
 {
-	self = [super init];
+    self = [super init];
 
-	_lock = objc_retain(lock);
+    _lock = objc_retain(lock);
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_lock);
+    objc_release(_lock);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	if (_lock != nil)
-		return [OFString stringWithFormat:
-		    @"Deallocation of a lock of type %@ even though it was "
-		    @"still locked!", [_lock class]];
-	else
-		return @"Deallocation of a lock even though it was still "
-		    @"locked!";
+    if (_lock != nil)
+        return [OFString stringWithFormat:
+          @"Deallocation of a lock of type %@ even though it was still locked!",
+          [_lock class]];
+    else
+        return @"Deallocation of a lock even though it was still locked!";
 }
 @end

@@ -30,9 +30,9 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFUnboundPrefixException: OFException
 {
-	OFString *_prefix;
-	OFXMLParser *_parser;
-	OF_RESERVE_IVARS(OFUnboundPrefixException, 4)
+    OFString *_prefix;
+    OFXMLParser *_parser;
+    OF_RESERVE_IVARS(OFUnboundPrefixException, 4)
 }
 
 /**
@@ -53,7 +53,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased unbound prefix exception
  */
 + (instancetype)exceptionWithPrefix: (OFString *)prefix
-			     parser: (OFXMLParser *)parser;
+                             parser: (OFXMLParser *)parser;
 
 + (instancetype)exception OF_UNAVAILABLE;
 
@@ -65,7 +65,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized unbound prefix exception
  */
 - (instancetype)initWithPrefix: (OFString *)prefix
-			parser: (OFXMLParser *)parser OF_DESIGNATED_INITIALIZER;
+                        parser: (OFXMLParser *)parser OF_DESIGNATED_INITIALIZER;
 
 - (instancetype)init OF_UNAVAILABLE;
 @end

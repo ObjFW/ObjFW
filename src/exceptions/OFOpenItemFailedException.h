@@ -30,11 +30,11 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFOpenItemFailedException: OFException
 {
-	OFIRI *_Nullable _IRI;
-	OFString *_Nullable _path;
-	OFString *_mode;
-	int _errNo;
-	OF_RESERVE_IVARS(OFOpenItemFailedException, 4)
+    OFIRI *_Nullable _IRI;
+    OFString *_Nullable _path;
+    OFString *_mode;
+    int _errNo;
+    OF_RESERVE_IVARS(OFOpenItemFailedException, 4)
 }
 
 /**
@@ -66,8 +66,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased open item failed exception
  */
 + (instancetype)exceptionWithIRI: (OFIRI *)IRI
-			    mode: (nullable OFString *)mode
-			   errNo: (int)errNo;
+                            mode: (nullable OFString *)mode
+                           errNo: (int)errNo;
 
 /**
  * @brief Creates a new, autoreleased open item failed exception.
@@ -78,8 +78,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased open item failed exception
  */
 + (instancetype)exceptionWithPath: (OFString *)path
-			     mode: (nullable OFString *)mode
-			    errNo: (int)errNo;
+                             mode: (nullable OFString *)mode
+                            errNo: (int)errNo;
 
 + (instancetype)exception OF_UNAVAILABLE;
 
@@ -92,8 +92,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized open item failed exception
  */
 - (instancetype)initWithIRI: (OFIRI *)IRI
-		       mode: (nullable OFString *)mode
-		      errNo: (int)errNo;
+                       mode: (nullable OFString *)mode
+                      errNo: (int)errNo;
 
 /**
  * @brief Initializes an already allocated open item failed exception.
@@ -104,8 +104,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized open item failed exception
  */
 - (instancetype)initWithPath: (OFString *)path
-			mode: (nullable OFString *)mode
-		       errNo: (int)errNo;
+                        mode: (nullable OFString *)mode
+                       errNo: (int)errNo;
 
 - (instancetype)init OF_UNAVAILABLE;
 @end

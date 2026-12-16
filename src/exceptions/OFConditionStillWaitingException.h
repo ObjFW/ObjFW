@@ -29,15 +29,15 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFConditionStillWaitingException OFConditionStillWaitingException.h
- *	  ObjFW/ObjFW.h
+ *        ObjFW/ObjFW.h
  *
  * @brief An exception indicating that a thread is still waiting for a
- *	  condition.
+ *        condition.
  */
 @interface OFConditionStillWaitingException: OFException
 {
-	OFCondition *_condition;
-	OF_RESERVE_IVARS(OFConditionStillWaitingException, 4)
+    OFCondition *_condition;
+    OF_RESERVE_IVARS(OFConditionStillWaitingException, 4)
 }
 
 /**
@@ -62,7 +62,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized condition still waiting exception
  */
 - (instancetype)initWithCondition: (OFCondition *)condition
-    OF_DESIGNATED_INITIALIZER;
+  OF_DESIGNATED_INITIALIZER;
 
 - (instancetype)init OF_UNAVAILABLE;
 @end

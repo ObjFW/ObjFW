@@ -29,44 +29,44 @@
 @synthesize condition = _condition, errNo = _errNo;
 
 + (instancetype)exceptionWithCondition: (OFCondition *)condition
-				 errNo: (int)errNo
+                                 errNo: (int)errNo
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithCondition: condition
-				      errNo: errNo]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithCondition: condition
+                                errNo: errNo]);
 }
 
 + (instancetype)exception
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (instancetype)initWithCondition: (OFCondition *)condition errNo: (int)errNo
 {
-	self = [super init];
+    self = [super init];
 
-	_condition = objc_retain(condition);
-	_errNo = errNo;
+    _condition = objc_retain(condition);
+    _errNo = errNo;
 
-	return self;
+    return self;
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (void)dealloc
 {
-	objc_release(_condition);
+    objc_release(_condition);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat:
-	    @"Broadcasting a condition of type %@ failed: %@",
-	    _condition.class, OFStrError(_errNo)];
+    return [OFString stringWithFormat:
+      @"Broadcasting a condition of type %@ failed: %@",
+      _condition.class, OFStrError(_errNo)];
 }
 @end

@@ -25,6 +25,6 @@
 @implementation OFInvalidArgumentException
 - (OFString *)description
 {
-	return @"An invalid argument or receiver has been specified!";
+    return @"An invalid argument or receiver has been specified!";
 }
 @end

@@ -23,14 +23,14 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFInitializationFailedException OFInitializationFailedException.h
- *	  ObjFW/ObjFW.h
+ *        ObjFW/ObjFW.h
  *
  * @brief An exception indicating that initializing something failed.
  */
 @interface OFInitializationFailedException: OFException
 {
-	Class _inClass;
-	OF_RESERVE_IVARS(OFInitializationFailedException, 4)
+    Class _inClass;
+    OF_RESERVE_IVARS(OFInitializationFailedException, 4)
 }
 
 /**

@@ -28,36 +28,36 @@
 
 + (instancetype)exceptionWithIRI: (OFIRI *)IRI
 {
-	return objc_autoreleaseReturnValue([[self alloc] initWithIRI: IRI]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithIRI: IRI]);
 }
 
 - (instancetype)initWithIRI: (OFIRI *)IRI
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_IRI = [IRI copy];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _IRI = [IRI copy];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_IRI);
+    objc_release(_IRI);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	if (_IRI != nil)
-		return [OFString stringWithFormat:
-		    @"The protocol of IRI %@ is not supported!", _IRI];
-	else
-		return @"The requested protocol is unsupported!";
+    if (_IRI != nil)
+        return [OFString stringWithFormat:
+          @"The protocol of IRI %@ is not supported!", _IRI];
+    else
+        return @"The requested protocol is unsupported!";
 }
 @end

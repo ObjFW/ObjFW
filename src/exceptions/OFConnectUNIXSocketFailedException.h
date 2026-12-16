@@ -23,15 +23,15 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFConnectUNIXSocketFailedException
- *	  OFConnectUNIXSocketFailedException.h ObjFW/ObjFW.h
+ *        OFConnectUNIXSocketFailedException.h ObjFW/ObjFW.h
  *
  * @brief An exception indicating that a UNIX socket connection could not be
- *	  established.
+ *        established.
  */
 OF_SUBCLASSING_RESTRICTED
 @interface OFConnectUNIXSocketFailedException: OFConnectSocketFailedException
 {
-	OFString *_Nullable _path;
+    OFString *_Nullable _path;
 }
 
 /**
@@ -48,11 +48,11 @@ OF_SUBCLASSING_RESTRICTED
  * @return A new, autoreleased connect UNIX socket failed exception
  */
 + (instancetype)exceptionWithPath: (OFString *)path
-			   socket: (id)socket
-			    errNo: (int)errNo;
+                           socket: (id)socket
+                            errNo: (int)errNo;
 
 + (instancetype)exceptionWithSocket: (id)socket
-			      errNo: (int)errNo OF_UNAVAILABLE;
+                              errNo: (int)errNo OF_UNAVAILABLE;
 
 /**
  * @brief Initializes an already allocated connect UNIX socket failed exception.
@@ -63,8 +63,8 @@ OF_SUBCLASSING_RESTRICTED
  * @return An initialized connect UNIX socket failed exception
  */
 - (instancetype)initWithPath: (OFString *)path
-		      socket: (id)socket
-		       errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
+                      socket: (id)socket
+                       errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
 
 - (instancetype)initWithSocket: (id)socket errNo: (int)errNo OF_UNAVAILABLE;
 @end

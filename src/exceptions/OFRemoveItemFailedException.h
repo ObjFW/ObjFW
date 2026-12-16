@@ -25,15 +25,15 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFRemoveItemFailedException OFRemoveItemFailedException.h
- *	  ObjFW/ObjFW.h
+ *        ObjFW/ObjFW.h
  *
  * @brief An exception indicating that removing an item failed.
  */
 @interface OFRemoveItemFailedException: OFException
 {
-	OFIRI *_IRI;
-	int _errNo;
-	OF_RESERVE_IVARS(OFRemoveItemFailedException, 4)
+    OFIRI *_IRI;
+    int _errNo;
+    OF_RESERVE_IVARS(OFRemoveItemFailedException, 4)
 }
 
 /**
@@ -65,7 +65,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized remove item failed exception
  */
 - (instancetype)initWithIRI: (OFIRI *)IRI
-		      errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
+                      errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
 
 - (instancetype)init OF_UNAVAILABLE;
 @end

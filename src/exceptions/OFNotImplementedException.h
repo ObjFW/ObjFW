@@ -29,9 +29,9 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFNotImplementedException: OFException
 {
-	SEL _selector;
-	id _Nullable _object;
-	OF_RESERVE_IVARS(OFNotImplementedException, 4)
+    SEL _selector;
+    id _Nullable _object;
+    OF_RESERVE_IVARS(OFNotImplementedException, 4)
 }
 
 /**
@@ -52,7 +52,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased not implemented exception
  */
 + (instancetype)exceptionWithSelector: (SEL)selector
-			       object: (nullable id)object;
+                               object: (nullable id)object;
 
 + (instancetype)exception OF_UNAVAILABLE;
 
@@ -64,7 +64,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized not implemented exception
  */
 - (instancetype)initWithSelector: (SEL)selector
-			  object: (nullable id)object OF_DESIGNATED_INITIALIZER;
+                          object: (nullable id)object OF_DESIGNATED_INITIALIZER;
 
 - (instancetype)init OF_UNAVAILABLE;
 @end

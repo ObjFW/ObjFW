@@ -28,7 +28,7 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFOutOfRangeException: OFException
 {
-	OF_RESERVE_IVARS(OFOutOfRangeException, 4)
+    OF_RESERVE_IVARS(OFOutOfRangeException, 4)
 }
 @end
 

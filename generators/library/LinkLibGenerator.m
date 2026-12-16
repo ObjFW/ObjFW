@@ -91,7 +91,6 @@
 
     functions = [_library elementsForName: @"function"];
     for (OFXMLElement *function in functions) {
-
         if ([[function attributeForName: @"skip-linklib"].stringValue
           isEqual: @"true"]) {
             funcIndex++;

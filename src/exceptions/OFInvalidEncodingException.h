@@ -28,7 +28,7 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFInvalidEncodingException: OFException
 {
-	OF_RESERVE_IVARS(OFInvalidEncodingException, 4)
+    OF_RESERVE_IVARS(OFInvalidEncodingException, 4)
 }
 @end
 

@@ -27,40 +27,39 @@
 
 + (instancetype)exception
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 + (instancetype)exceptionWithObject: (id)object
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithObject: object]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithObject: object]);
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)initWithObject: (id)object
 {
-	self = [super init];
+    self = [super init];
 
-	_object = objc_retain(object);
+    _object = objc_retain(object);
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_object);
+    objc_release(_object);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat:
-	    @"Object of class %@ was mutated during enumeration!",
-	    [_object class]];
+    return [OFString stringWithFormat:
+      @"Object of class %@ was mutated during enumeration!",
+      [_object class]];
 }
 @end

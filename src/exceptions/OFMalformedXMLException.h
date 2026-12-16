@@ -30,8 +30,8 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFMalformedXMLException: OFException
 {
-	OFXMLParser *_parser;
-	OF_RESERVE_IVARS(OFMalformedXMLException, 4)
+    OFXMLParser *_parser;
+    OF_RESERVE_IVARS(OFMalformedXMLException, 4)
 }
 
 /**
@@ -54,7 +54,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized malformed XML exception
  */
 - (instancetype)initWithParser: (nullable OFXMLParser *)parser
-    OF_DESIGNATED_INITIALIZER;
+  OF_DESIGNATED_INITIALIZER;
 @end
 
 OF_ASSUME_NONNULL_END

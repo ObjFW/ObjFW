@@ -23,17 +23,17 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFReadOrWriteFailedException OFReadOrWriteFailedException.h
- *	  ObjFW/ObjFW.h
+ *        ObjFW/ObjFW.h
  *
  * @brief An exception indicating that reading from or writing to an object
- *	  failed.
+ *        failed.
  */
 @interface OFReadOrWriteFailedException: OFException
 {
-	id _object;
-	size_t _requestedLength;
-	int _errNo;
-	OF_RESERVE_IVARS(OFReadOrWriteFailedException, 4)
+    id _object;
+    size_t _requestedLength;
+    int _errNo;
+    OF_RESERVE_IVARS(OFReadOrWriteFailedException, 4)
 }
 
 /**
@@ -58,13 +58,13 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * @param object The object from which reading or to which writing failed
  * @param requestedLength The requested length of the data that could not be
- *			  read / written
+ *                        read / written
  * @param errNo The errno of the error that occurred
  * @return A new, autoreleased read or write failed exception
  */
 + (instancetype)exceptionWithObject: (id)object
-		    requestedLength: (size_t)requestedLength
-			      errNo: (int)errNo;
+                    requestedLength: (size_t)requestedLength
+                              errNo: (int)errNo;
 
 - (instancetype)init OF_UNAVAILABLE;
 
@@ -73,13 +73,13 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * @param object The object from which reading or to which writing failed
  * @param requestedLength The requested length of the data that could not be
- *			  read / written
+ *                        read / written
  * @param errNo The errno of the error that occurred
  * @return A new open file failed exception
  */
 - (instancetype)initWithObject: (id)object
-	       requestedLength: (size_t)requestedLength
-			 errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
+               requestedLength: (size_t)requestedLength
+                         errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
 @end
 
 OF_ASSUME_NONNULL_END

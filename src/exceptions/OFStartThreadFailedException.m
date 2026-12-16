@@ -30,42 +30,41 @@
 
 + (instancetype)exceptionWithThread: (OFThread *)thread errNo: (int)errNo
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithThread: thread
-				   errNo: errNo]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithThread: thread
+                                                              errNo: errNo]);
 }
 
 + (instancetype)exception
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (instancetype)initWithThread: (OFThread *)thread errNo: (int)errNo
 {
-	self = [super init];
+    self = [super init];
 
-	_thread = objc_retain(thread);
-	_errNo = errNo;
+    _thread = objc_retain(thread);
+    _errNo = errNo;
 
-	return self;
+    return self;
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (void)dealloc
 {
-	objc_release(_thread);
+    objc_release(_thread);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat:
-	    @"Starting a thread of type %@ failed: %@",
-	    _thread.class, OFStrError(_errNo)];
+    return [OFString stringWithFormat:
+      @"Starting a thread of type %@ failed: %@",
+      _thread.class, OFStrError(_errNo)];
 }
 @end

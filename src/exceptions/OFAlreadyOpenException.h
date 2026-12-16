@@ -25,12 +25,12 @@ OF_ASSUME_NONNULL_BEGIN
  * @class OFAlreadyOpenException OFAlreadyOpenException.h ObjFW/ObjFW.h
  *
  * @brief An exception indicating that an object is already open and thus
- *	  cannot be opened again.
+ *        cannot be opened again.
  */
 @interface OFAlreadyOpenException: OFException
 {
-	id _object;
-	OF_RESERVE_IVARS(OFAlreadyOpenException, 4)
+    id _object;
+    OF_RESERVE_IVARS(OFAlreadyOpenException, 4)
 }
 
 /**

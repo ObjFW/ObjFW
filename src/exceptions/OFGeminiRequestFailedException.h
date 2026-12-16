@@ -30,15 +30,15 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFGeminiRequestFailedException OFGeminiRequestFailedException.h
- *	  ObjFW/ObjFW.h
+ *        ObjFW/ObjFW.h
  *
  * @brief An exception indicating that a Gemini request failed.
  */
 @interface OFGeminiRequestFailedException: OFException
 {
-	OFGeminiRequest *_request;
-	OFGeminiResponse *_response;
-	OF_RESERVE_IVARS(OFGeminiRequestFailedException, 4)
+    OFGeminiRequest *_request;
+    OFGeminiResponse *_response;
+    OF_RESERVE_IVARS(OFGeminiRequestFailedException, 4)
 }
 
 /**
@@ -59,7 +59,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased Gemini request failed exception
  */
 + (instancetype)exceptionWithRequest: (OFGeminiRequest *)request
-			    response: (OFGeminiResponse *)response;
+                            response: (OFGeminiResponse *)response;
 
 + (instancetype)exception OF_UNAVAILABLE;
 
@@ -71,8 +71,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new Gemini request failed exception
  */
 - (instancetype)initWithRequest: (OFGeminiRequest *)request
-		       response: (OFGeminiResponse *)response
-    OF_DESIGNATED_INITIALIZER;
+                       response: (OFGeminiResponse *)response
+  OF_DESIGNATED_INITIALIZER;
 
 - (instancetype)init OF_UNAVAILABLE;
 @end

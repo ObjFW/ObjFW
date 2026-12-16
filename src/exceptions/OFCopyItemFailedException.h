@@ -30,9 +30,9 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFCopyItemFailedException: OFException
 {
-	OFIRI *_sourceIRI, *_destinationIRI;
-	int _errNo;
-	OF_RESERVE_IVARS(OFCopyItemFailedException, 4)
+    OFIRI *_sourceIRI, *_destinationIRI;
+    int _errNo;
+    OF_RESERVE_IVARS(OFCopyItemFailedException, 4)
 }
 
 /**
@@ -59,8 +59,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased copy item failed exception
  */
 + (instancetype)exceptionWithSourceIRI: (OFIRI *)sourceIRI
-			destinationIRI: (OFIRI *)destinationIRI
-				 errNo: (int)errNo;
+                        destinationIRI: (OFIRI *)destinationIRI
+                                 errNo: (int)errNo;
 
 + (instancetype)exception OF_UNAVAILABLE;
 
@@ -73,8 +73,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized copy item failed exception
  */
 - (instancetype)initWithSourceIRI: (OFIRI *)sourceIRI
-		   destinationIRI: (OFIRI *)destinationIRI
-			    errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
+                   destinationIRI: (OFIRI *)destinationIRI
+                            errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
 
 - (instancetype)init OF_UNAVAILABLE;
 @end

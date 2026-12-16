@@ -28,55 +28,54 @@
 
 + (instancetype)exception
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 + (instancetype)exceptionWithObject: (id)object
-		    requestedLength: (size_t)requestedLength
-			      errNo: (int)errNo
+                    requestedLength: (size_t)requestedLength
+                              errNo: (int)errNo
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithObject: object
-			 requestedLength: requestedLength
-				   errNo: errNo]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithObject: object
+                   requestedLength: requestedLength
+                             errNo: errNo]);
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)initWithObject: (id)object
-	       requestedLength: (size_t)requestedLength
-			 errNo: (int)errNo
+               requestedLength: (size_t)requestedLength
+                         errNo: (int)errNo
 {
-	self = [super init];
+    self = [super init];
 
-	_object = objc_retain(object);
-	_requestedLength = requestedLength;
-	_errNo = errNo;
+    _object = objc_retain(object);
+    _requestedLength = requestedLength;
+    _errNo = errNo;
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_object);
+    objc_release(_object);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	if (_errNo != 0)
-		return [OFString stringWithFormat:
-		    @"Failed to read or write %zu bytes from / to an object of "
-		    @"type %@: %@",
-		    _requestedLength, [_object class], OFStrError(_errNo)];
-	else
-		return [OFString stringWithFormat:
-		    @"Failed to read or write %zu bytes from / to an object of "
-		    @"type %@",
-		    _requestedLength, [_object class]];
+    if (_errNo != 0)
+        return [OFString stringWithFormat:
+          @"Failed to read or write %zu bytes from / to an object of type %@: "
+          @"%@",
+          _requestedLength, [_object class], OFStrError(_errNo)];
+    else
+        return [OFString stringWithFormat:
+          @"Failed to read or write %zu bytes from / to an object of type %@",
+          _requestedLength, [_object class]];
 }
 @end

@@ -25,15 +25,15 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFObserveKernelEventsFailedException
- *	  OFObserveKernelEventsFailedException.h ObjFW/ObjFW.h
+ *        OFObserveKernelEventsFailedException.h ObjFW/ObjFW.h
  *
  * @brief An exception indicating that observing failed.
  */
 @interface OFObserveKernelEventsFailedException: OFException
 {
-	OFKernelEventObserver *_observer;
-	int _errNo;
-	OF_RESERVE_IVARS(OFObserveKernelEventsFailedException, 4)
+    OFKernelEventObserver *_observer;
+    int _errNo;
+    OF_RESERVE_IVARS(OFObserveKernelEventsFailedException, 4)
 }
 
 /**
@@ -54,7 +54,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased observe failed exception
  */
 + (instancetype)exceptionWithObserver: (OFKernelEventObserver *)observer
-				errNo: (int)errNo;
+                                errNo: (int)errNo;
 
 + (instancetype)exception OF_UNAVAILABLE;
 
@@ -66,7 +66,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized observe failed exception
  */
 - (instancetype)initWithObserver: (OFKernelEventObserver *)observer
-			   errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
+                           errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
 
 - (instancetype)init OF_UNAVAILABLE;
 @end

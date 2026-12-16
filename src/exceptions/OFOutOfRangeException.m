@@ -25,12 +25,12 @@
 void OF_NO_RETURN_FUNC
 _OFThrowOutOfRangeException(void)
 {
-	@throw [OFOutOfRangeException exception];
+    @throw [OFOutOfRangeException exception];
 }
 
 @implementation OFOutOfRangeException
 - (OFString *)description
 {
-	return @"Value out of range!";
+    return @"Value out of range!";
 }
 @end

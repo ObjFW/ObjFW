@@ -28,9 +28,9 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFInvalidJSONException: OFException
 {
-	OFString *_string;
-	size_t _line;
-	OF_RESERVE_IVARS(OFInvalidJSONException, 4)
+    OFString *_string;
+    size_t _line;
+    OF_RESERVE_IVARS(OFInvalidJSONException, 4)
 }
 
 /**
@@ -51,7 +51,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased invalid JSON exception
  */
 + (instancetype)exceptionWithString: (nullable OFString *)string
-			       line: (size_t)line;
+                               line: (size_t)line;
 
 + (instancetype)exception OF_UNAVAILABLE;
 
@@ -63,7 +63,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized invalid JSON exception
  */
 - (instancetype)initWithString: (nullable OFString *)string
-			  line: (size_t)line OF_DESIGNATED_INITIALIZER;
+                          line: (size_t)line OF_DESIGNATED_INITIALIZER;
 
 - (instancetype)init OF_UNAVAILABLE;
 @end

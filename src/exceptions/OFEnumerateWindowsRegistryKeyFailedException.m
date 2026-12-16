@@ -25,50 +25,49 @@
 @synthesize registryKey = _registryKey, status = _status;
 
 + (instancetype)exceptionWithRegistryKey: (OFWindowsRegistryKey *)registryKey
-				  status: (LSTATUS)status
+                                  status: (LSTATUS)status
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithRegistryKey: registryKey
-				       status: status]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithRegistryKey: registryKey
+                                 status: status]);
 }
 
 + (instancetype)exception
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (instancetype)initWithRegistryKey: (OFWindowsRegistryKey *)registryKey
-			     status: (LSTATUS)status
+                             status: (LSTATUS)status
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_registryKey = objc_retain(registryKey);
-		_status = status;
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _registryKey = objc_retain(registryKey);
+        _status = status;
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (void)dealloc
 {
-	objc_release(_registryKey);
+    objc_release(_registryKey);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat:
-	    @"Failed to enumerate registry key: %@",
-	    _OFWindowsStatusToString(_status)];
+    return [OFString stringWithFormat: @"Failed to enumerate registry key: %@",
+      _OFWindowsStatusToString(_status)];
 }
 @end

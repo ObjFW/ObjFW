@@ -28,8 +28,8 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFWriteFailedException: OFReadOrWriteFailedException
 {
-	size_t _bytesWritten;
-	OF_RESERVE_IVARS(OFWriteFailedException, 4)
+    size_t _bytesWritten;
+    OF_RESERVE_IVARS(OFWriteFailedException, 4)
 }
 
 /**
@@ -45,40 +45,40 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * @param object The object from which reading or to which writing failed
  * @param requestedLength The requested length of the data that could not be
- *			  read / written
+ *                        read / written
  * @param bytesWritten The amount of bytes already written before the write
- *		       failed
+ *                     failed
  * @param errNo The errno of the error that occurred
  * @return A new, autoreleased write failed exception
  */
 + (instancetype)exceptionWithObject: (id)object
-		    requestedLength: (size_t)requestedLength
-		       bytesWritten: (size_t)bytesWritten
-			      errNo: (int)errNo;
+                    requestedLength: (size_t)requestedLength
+                       bytesWritten: (size_t)bytesWritten
+                              errNo: (int)errNo;
 
 + (instancetype)exceptionWithObject: (id)object
-		    requestedLength: (size_t)requestedLength
-			      errNo: (int)errNo OF_UNAVAILABLE;
+                    requestedLength: (size_t)requestedLength
+                              errNo: (int)errNo OF_UNAVAILABLE;
 
 /**
  * @brief Initializes an already allocated write failed exception.
  *
  * @param object The object from which reading or to which writing failed
  * @param requestedLength The requested length of the data that could not be
- *			  read / written
+ *                        read / written
  * @param bytesWritten The amount of bytes already written before the write
- *		       failed
+ *                     failed
  * @param errNo The errno of the error that occurred
  * @return A new open file failed exception
  */
 - (instancetype)initWithObject: (id)object
-	       requestedLength: (size_t)requestedLength
-		  bytesWritten: (size_t)bytesWritten
-			 errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
+               requestedLength: (size_t)requestedLength
+                  bytesWritten: (size_t)bytesWritten
+                         errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
 
 - (instancetype)initWithObject: (id)object
-	       requestedLength: (size_t)requestedLength
-			 errNo: (int)errNo OF_UNAVAILABLE;
+               requestedLength: (size_t)requestedLength
+                         errNo: (int)errNo OF_UNAVAILABLE;
 @end
 
 OF_ASSUME_NONNULL_END

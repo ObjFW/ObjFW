@@ -25,6 +25,6 @@
 @implementation OFInvalidServerResponseException
 - (OFString *)description
 {
-	return @"Got an invalid response from the server!";
+    return @"Got an invalid response from the server!";
 }
 @end

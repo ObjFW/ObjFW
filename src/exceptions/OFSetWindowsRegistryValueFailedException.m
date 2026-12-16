@@ -28,59 +28,59 @@
 @synthesize type = _type, status = _status;
 
 + (instancetype)exceptionWithRegistryKey: (OFWindowsRegistryKey *)registryKey
-			       valueName: (OFString *)valueName
-				    data: (OFData *)data
-				    type: (DWORD)type
-				  status: (LSTATUS)status
+                               valueName: (OFString *)valueName
+                                    data: (OFData *)data
+                                    type: (DWORD)type
+                                  status: (LSTATUS)status
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithRegistryKey: registryKey
-				    valueName: valueName
-					 data: data
-					 type: type
-				       status: status]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithRegistryKey: registryKey
+                              valueName: valueName
+                                   data: data
+                                   type: type
+                                 status: status]);
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)initWithRegistryKey: (OFWindowsRegistryKey *)registryKey
-			  valueName: (OFString *)valueName
-			       data: (OFData *)data
-			       type: (DWORD)type
-			     status: (LSTATUS)status
+                          valueName: (OFString *)valueName
+                               data: (OFData *)data
+                               type: (DWORD)type
+                             status: (LSTATUS)status
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_registryKey = objc_retain(registryKey);
-		_valueName = [valueName copy];
-		_data = [data copy];
-		_type = type;
-		_status = status;
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _registryKey = objc_retain(registryKey);
+        _valueName = [valueName copy];
+        _data = [data copy];
+        _type = type;
+        _status = status;
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_registryKey);
-	objc_release(_valueName);
-	objc_release(_data);
+    objc_release(_registryKey);
+    objc_release(_valueName);
+    objc_release(_data);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat:
-	    @"Failed to set value named %@ of type %u: %@",
-	    _valueName, _type, _OFWindowsStatusToString(_status)];
+    return [OFString stringWithFormat:
+      @"Failed to set value named %@ of type %u: %@",
+      _valueName, _type, _OFWindowsStatusToString(_status)];
 }
 @end

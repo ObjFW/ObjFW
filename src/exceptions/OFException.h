@@ -155,8 +155,8 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFException: OFObject
 {
-	void *_stackTrace[OFStackTraceSize];
-	OF_RESERVE_IVARS(OFException, 4)
+    void *_stackTrace[OFStackTraceSize];
+    OF_RESERVE_IVARS(OFException, 4)
 }
 
 /**
@@ -175,8 +175,8 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Returns a stack trace of when the exception was created or `nil` if
- *	  no stack trace is available. The returned array contains OFValues
- *	  with @ref OFValue#pointerValue set to the address.
+ *        no stack trace is available. The returned array contains OFValues
+ *        with @ref OFValue#pointerValue set to the address.
  *
  * @return The stack trace as array of addresses
  */
@@ -184,7 +184,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Returns a stack trace of when the exception was created or `nil` if
- *	  no stack trace symbols are available.
+ *        no stack trace symbols are available.
  *
  * @return The stack trace as array of symbols
  */

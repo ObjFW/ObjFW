@@ -28,49 +28,48 @@
 
 + (instancetype)exception
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 + (instancetype)exceptionWithPrefix: (OFString *)prefix
-			     parser: (OFXMLParser *)parser
+                             parser: (OFXMLParser *)parser
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithPrefix: prefix
-				  parser: parser]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithPrefix: prefix
+                                                             parser: parser]);
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)initWithPrefix: (OFString *)prefix parser: (OFXMLParser *)parser
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_prefix = [prefix copy];
-		_parser = objc_retain(parser);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _prefix = [prefix copy];
+        _parser = objc_retain(parser);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_prefix);
-	objc_release(_parser);
+    objc_release(_prefix);
+    objc_release(_parser);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat:
-	    @"An XML parser of type %@ encountered the unbound prefix %@ in "
-	    @"line %zu!", _parser.class, _prefix, _parser.lineNumber];
+    return [OFString stringWithFormat:
+      @"An XML parser of type %@ encountered the unbound prefix %@ in line "
+      @"%zu!", _parser.class, _prefix, _parser.lineNumber];
 }
 @end

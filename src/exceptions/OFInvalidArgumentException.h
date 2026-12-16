@@ -28,7 +28,7 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFInvalidArgumentException: OFException
 {
-	OF_RESERVE_IVARS(OFInvalidArgumentException, 4)
+    OF_RESERVE_IVARS(OFInvalidArgumentException, 4)
 }
 @end
 

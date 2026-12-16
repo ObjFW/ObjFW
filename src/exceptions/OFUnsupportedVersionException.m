@@ -27,45 +27,43 @@
 
 + (instancetype)exception
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 + (instancetype)exceptionWithVersion: (OFString *)version
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithVersion: version]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithVersion: version]);
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)initWithVersion: (OFString *)version
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_version = [version copy];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _version = [version copy];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_version);
+    objc_release(_version);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat:
-	    @"Version %@ of the format or protocol is not supported!",
-	    _version];
+    return [OFString stringWithFormat:
+      @"Version %@ of the format or protocol is not supported!", _version];
 }
 @end

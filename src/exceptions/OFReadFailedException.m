@@ -25,13 +25,13 @@
 @implementation OFReadFailedException
 - (OFString *)description
 {
-	if (_errNo != 0)
-		return [OFString stringWithFormat:
-		    @"Failed to read %zu bytes from an object of type %@: %@",
-		    _requestedLength, [_object class], OFStrError(_errNo)];
-	else
-		return [OFString stringWithFormat:
-		    @"Failed to read %zu bytes from an object of type %@",
-		    _requestedLength, [_object class]];
+    if (_errNo != 0)
+        return [OFString stringWithFormat:
+          @"Failed to read %zu bytes from an object of type %@: %@",
+          _requestedLength, [_object class], OFStrError(_errNo)];
+    else
+        return [OFString stringWithFormat:
+          @"Failed to read %zu bytes from an object of type %@",
+          _requestedLength, [_object class]];
 }
 @end

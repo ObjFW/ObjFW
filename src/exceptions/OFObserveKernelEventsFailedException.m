@@ -28,54 +28,52 @@
 
 + (instancetype)exception
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 + (instancetype)exceptionWithObserver: (OFKernelEventObserver *)observer
-				errNo: (int)errNo
+                                errNo: (int)errNo
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithObserver: observer
-				     errNo: errNo]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithObserver: observer
+                                                                errNo: errNo]);
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)initWithObserver: (OFKernelEventObserver *)observer
-			   errNo: (int)errNo
+                           errNo: (int)errNo
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_observer = objc_retain(observer);
-		_errNo = errNo;
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _observer = objc_retain(observer);
+        _errNo = errNo;
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_observer);
+    objc_release(_observer);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	if (_errNo != 0)
-		return [OFString stringWithFormat:
-		    @"An observer of class %@ failed to observe: %@",
-		    _observer.class, OFStrError(_errNo)];
-	else
-		return [OFString stringWithFormat:
-		    @"An observer of class %@ failed to observe",
-		    _observer.class];
+    if (_errNo != 0)
+        return [OFString stringWithFormat:
+          @"An observer of class %@ failed to observe: %@",
+          _observer.class, OFStrError(_errNo)];
+    else
+        return [OFString stringWithFormat:
+          @"An observer of class %@ failed to observe", _observer.class];
 }
 @end

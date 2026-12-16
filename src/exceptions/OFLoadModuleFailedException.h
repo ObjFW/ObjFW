@@ -23,14 +23,14 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFLoadModuleFailedException OFLoadModuleFailedException.h
- *	  ObjFW/ObjFW.h
+ *        ObjFW/ObjFW.h
  *
  * @brief An exception indicating a module could not be loaded.
  */
 @interface OFLoadModuleFailedException: OFException
 {
-	OFString *_path, *_Nullable _error;
-	OF_RESERVE_IVARS(OFLoadModuleFailedException, 4)
+    OFString *_path, *_Nullable _error;
+    OF_RESERVE_IVARS(OFLoadModuleFailedException, 4)
 }
 
 /**
@@ -51,7 +51,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased load module failed exception
  */
 + (instancetype)exceptionWithPath: (OFString *)path
-			    error: (nullable OFString *)error;
+                            error: (nullable OFString *)error;
 
 + (instancetype)exception OF_UNAVAILABLE;
 
@@ -63,8 +63,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized load module failed exception
  */
 - (instancetype)initWithPath: (OFString *)path
-		       error: (nullable OFString *)error
-    OF_DESIGNATED_INITIALIZER;
+                       error: (nullable OFString *)error
+  OF_DESIGNATED_INITIALIZER;
 
 - (instancetype)init OF_UNAVAILABLE;
 @end

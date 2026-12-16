@@ -29,63 +29,62 @@
 @synthesize arguments = _arguments, environment = _environment, errNo = _errNo;
 
 + (instancetype)exceptionWithProgram: (OFString *)program
-			 programName: (OFString *)programName
-			   arguments: (OFArray OF_GENERIC(
-					  OFString *) *)arguments
-			 environment: (OFDictionary OF_GENERIC(
-					  OFString *, OFString *) *)environment
-			       errNo: (int)errNo
+                         programName: (OFString *)programName
+                           arguments: (OFArray OF_GENERIC(
+                             OFString *) *)arguments
+                           environment: (OFDictionary OF_GENERIC(
+                             OFString *, OFString *) *)environment
+                           errNo: (int)errNo
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithProgram: program
-			      programName: programName
-				arguments: arguments
-			      environment: environment
-				    errNo: errNo]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithProgram: program
+                        programName: programName
+                          arguments: arguments
+                        environment: environment
+                              errNo: errNo]);
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)initWithProgram: (OFString *)program
-		    programName: (OFString *)programName
-		      arguments: (OFArray OF_GENERIC(OFString *) *)arguments
-		    environment: (OFDictionary OF_GENERIC(
-				     OFString *, OFString *) *)environment
-			  errNo: (int)errNo
+                    programName: (OFString *)programName
+                      arguments: (OFArray OF_GENERIC(OFString *) *)arguments
+                    environment: (OFDictionary OF_GENERIC(OFString *,
+                                   OFString *) *)environment
+                          errNo: (int)errNo
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_program = objc_retain(program);
-		_programName = objc_retain(programName);
-		_arguments = [arguments copy];
-		_environment = [environment copy];
-		_errNo = errNo;
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _program = objc_retain(program);
+        _programName = objc_retain(programName);
+        _arguments = [arguments copy];
+        _environment = [environment copy];
+        _errNo = errNo;
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_program);
-	objc_release(_programName);
-	objc_release(_arguments);
-	objc_release(_environment);
+    objc_release(_program);
+    objc_release(_programName);
+    objc_release(_arguments);
+    objc_release(_environment);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat:
-	    @"Failed to create subprocess %@: %@",
-	    _program, OFStrError(_errNo)];
+    return [OFString stringWithFormat: @"Failed to create subprocess %@: %@",
+      _program, OFStrError(_errNo)];
 }
 @end

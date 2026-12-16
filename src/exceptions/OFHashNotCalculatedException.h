@@ -23,14 +23,14 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFHashNotCalculatedException OFHashNotCalculatedException.h
- *	  ObjFW/ObjFW.h
+ *        ObjFW/ObjFW.h
  *
  * @brief An exception indicating that the hash has not been calculated yet.
  */
 @interface OFHashNotCalculatedException: OFException
 {
-	id _object;
-	OF_RESERVE_IVARS(OFHashNotCalculatedException, 4)
+    id _object;
+    OF_RESERVE_IVARS(OFHashNotCalculatedException, 4)
 }
 
 /**

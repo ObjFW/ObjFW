@@ -27,15 +27,15 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFListenOnSocketFailedException OFListenOnSocketFailedException.h
- *	  ObjFW/ObjFW.h
+ *        ObjFW/ObjFW.h
  *
  * @brief An exception indicating that listening on the socket failed.
  */
 @interface OFListenOnSocketFailedException: OFException
 {
-	id _socket;
-	int _backlog, _errNo;
-	OF_RESERVE_IVARS(OFListenOnSocketFailedException, 4)
+    id _socket;
+    int _backlog, _errNo;
+    OF_RESERVE_IVARS(OFListenOnSocketFailedException, 4)
 }
 
 /**
@@ -62,8 +62,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased listen failed exception
  */
 + (instancetype)exceptionWithSocket: (id)socket
-			    backlog: (int)backlog
-			      errNo: (int)errNo;
+                            backlog: (int)backlog
+                              errNo: (int)errNo;
 
 + (instancetype)exception OF_UNAVAILABLE;
 
@@ -76,8 +76,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized listen failed exception
  */
 - (instancetype)initWithSocket: (id)socket
-		       backlog: (int)backlog
-			 errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
+                       backlog: (int)backlog
+                         errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
 
 - (instancetype)init OF_UNAVAILABLE;
 @end

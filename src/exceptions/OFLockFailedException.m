@@ -29,34 +29,34 @@
 
 + (instancetype)exceptionWithLock: (id <OFLocking>)lock errNo: (int)errNo
 {
-	return objc_autoreleaseReturnValue([[self alloc] initWithLock: lock
-								errNo: errNo]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithLock: lock
+                                                            errNo: errNo]);
 }
 
 - (instancetype)initWithLock: (id <OFLocking>)lock errNo: (int)errNo
 {
-	self = [super init];
+    self = [super init];
 
-	_lock = objc_retain(lock);
-	_errNo = errNo;
+    _lock = objc_retain(lock);
+    _errNo = errNo;
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_lock);
+    objc_release(_lock);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	if (_lock != nil)
-		return [OFString stringWithFormat:
-		    @"A lock of type %@ could not be locked: %@",
-		    [_lock class], OFStrError(_errNo)];
-	else
-		return @"A lock could not be locked!";
+    if (_lock != nil)
+        return [OFString stringWithFormat:
+          @"A lock of type %@ could not be locked: %@",
+          [_lock class], OFStrError(_errNo)];
+    else
+        return @"A lock could not be locked!";
 }
 @end

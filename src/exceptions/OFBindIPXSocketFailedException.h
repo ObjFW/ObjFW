@@ -23,17 +23,17 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFBindIPXSocketFailedException OFBindIPXSocketFailedException.h
- *	  ObjFW/ObjFW.h
+ *        ObjFW/ObjFW.h
  *
  * @brief An exception indicating that binding an IPX socket failed.
  */
 OF_SUBCLASSING_RESTRICTED
 @interface OFBindIPXSocketFailedException: OFBindSocketFailedException
 {
-	uint32_t _network;
-	unsigned char _node[IPX_NODE_LEN];
-	uint16_t _port;
-	uint8_t _packetType;
+    uint32_t _network;
+    unsigned char _node[IPX_NODE_LEN];
+    uint16_t _port;
+    uint8_t _packetType;
 }
 
 /**
@@ -63,15 +63,15 @@ OF_SUBCLASSING_RESTRICTED
  * @return A new, autoreleased bind IPX socket failed exception
  */
 + (instancetype)
-    exceptionWithNetwork: (uint32_t)network
-		    node: (const unsigned char [_Nonnull IPX_NODE_LEN])node
-		    port: (uint16_t)port
-	      packetType: (uint8_t)packetType
-		  socket: (id)socket
-		   errNo: (int)errNo;
+  exceptionWithNetwork: (uint32_t)network
+                  node: (const unsigned char [_Nonnull IPX_NODE_LEN])node
+                  port: (uint16_t)port
+            packetType: (uint8_t)packetType
+                socket: (id)socket
+                 errNo: (int)errNo;
 
 + (instancetype)exceptionWithSocket: (id)socket
-			      errNo: (int)errNo OF_UNAVAILABLE;
+                              errNo: (int)errNo OF_UNAVAILABLE;
 
 /**
  * @brief Initializes an already allocated bind IPX socket failed exception.
@@ -85,12 +85,12 @@ OF_SUBCLASSING_RESTRICTED
  * @return An initialized bind IPX socket failed exception
  */
 - (instancetype)
-    initWithNetwork: (uint32_t)network
-	       node: (const unsigned char [_Nonnull IPX_NODE_LEN])node
-	       port: (uint16_t)port
-	 packetType: (uint8_t)packetType
-	     socket: (id)socket
-	      errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
+  initWithNetwork: (uint32_t)network
+             node: (const unsigned char [_Nonnull IPX_NODE_LEN])node
+             port: (uint16_t)port
+       packetType: (uint8_t)packetType
+           socket: (id)socket
+            errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
 
 - (instancetype)initWithSocket: (id)socket errNo: (int)errNo OF_UNAVAILABLE;
 

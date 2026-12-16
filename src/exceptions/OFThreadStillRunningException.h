@@ -29,14 +29,14 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFThreadStillRunningException OFThreadStillRunningException.h
- *	  ObjFW/ObjFW.h
+ *        ObjFW/ObjFW.h
  *
  * @brief An exception indicating that a thread is still running.
  */
 @interface OFThreadStillRunningException: OFException
 {
-	OFThread *_Nullable _thread;
-	OF_RESERVE_IVARS(OFThreadStillRunningException, 4)
+    OFThread *_Nullable _thread;
+    OF_RESERVE_IVARS(OFThreadStillRunningException, 4)
 }
 
 /**
@@ -59,7 +59,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized thread still running exception
  */
 - (instancetype)initWithThread: (nullable OFThread *)thread
-    OF_DESIGNATED_INITIALIZER;
+  OF_DESIGNATED_INITIALIZER;
 @end
 
 OF_ASSUME_NONNULL_END

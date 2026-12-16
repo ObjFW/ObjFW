@@ -29,15 +29,15 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFBroadcastConditionFailedException
- *	  OFBroadcastConditionFailedException.h ObjFW/ObjFW.h
+ *        OFBroadcastConditionFailedException.h ObjFW/ObjFW.h
  *
  * @brief An exception indicating broadcasting a condition failed.
  */
 @interface OFBroadcastConditionFailedException: OFException
 {
-	OFCondition *_condition;
-	int _errNo;
-	OF_RESERVE_IVARS(OFBroadcastConditionFailedException, 4)
+    OFCondition *_condition;
+    int _errNo;
+    OF_RESERVE_IVARS(OFBroadcastConditionFailedException, 4)
 }
 
 /**
@@ -58,7 +58,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased condition broadcast failed exception
  */
 + (instancetype)exceptionWithCondition: (OFCondition *)condition
-				 errNo: (int)errNo;
+                                 errNo: (int)errNo;
 
 + (instancetype)exception OF_UNAVAILABLE;
 
@@ -70,7 +70,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized condition broadcast failed exception
  */
 - (instancetype)initWithCondition: (OFCondition *)condition
-			    errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
+                            errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
 
 - (instancetype)init OF_UNAVAILABLE;
 @end

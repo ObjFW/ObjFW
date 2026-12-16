@@ -27,45 +27,45 @@
 
 + (instancetype)exception
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 + (instancetype)exceptionWithString: (OFString *)string line: (size_t)line
 {
-	return objc_autoreleaseReturnValue([[self alloc] initWithString: string
-								   line: line]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithString: string
+                                                               line: line]);
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)initWithString: (OFString *)string line: (size_t)line
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_string = [string copy];
-		_line = line;
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _string = [string copy];
+        _line = line;
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_string);
+    objc_release(_string);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat:
-	    @"The JSON representation is invalid in line %zu!", _line];
+    return [OFString stringWithFormat:
+      @"The JSON representation is invalid in line %zu!", _line];
 }
 @end

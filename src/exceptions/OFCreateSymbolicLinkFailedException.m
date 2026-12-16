@@ -28,53 +28,53 @@
 
 + (instancetype)exception
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 + (instancetype)exceptionWithIRI: (OFIRI *)IRI
-			  target: (OFString *)target
-			   errNo: (int)errNo
+                          target: (OFString *)target
+                           errNo: (int)errNo
 {
-	return objc_autoreleaseReturnValue([[self alloc] initWithIRI: IRI
-							      target: target
-							       errNo: errNo]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithIRI: IRI
+                                                          target: target
+                                                           errNo: errNo]);
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)initWithIRI: (OFIRI *)IRI
-		     target: (OFString *)target
-		      errNo: (int)errNo
+                     target: (OFString *)target
+                      errNo: (int)errNo
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_IRI = [IRI copy];
-		_target = [target copy];
-		_errNo = errNo;
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _IRI = [IRI copy];
+        _target = [target copy];
+        _errNo = errNo;
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_IRI);
-	objc_release(_target);
+    objc_release(_IRI);
+    objc_release(_target);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat:
-	    @"Failed to create symbolic link %@ with target %@: %@",
-	    _IRI, _target, OFStrError(_errNo)];
+    return [OFString stringWithFormat:
+      @"Failed to create symbolic link %@ with target %@: %@",
+      _IRI, _target, OFStrError(_errNo)];
 }
 @end

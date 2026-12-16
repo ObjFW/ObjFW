@@ -28,41 +28,41 @@
 
 + (instancetype)exceptionWithCondition: (OFCondition *)condition
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithCondition: condition]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithCondition: condition]);
 }
 
 + (instancetype)exception
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (instancetype)initWithCondition: (OFCondition *)condition
 {
-	self = [super init];
+    self = [super init];
 
-	_condition = objc_retain(condition);
+    _condition = objc_retain(condition);
 
-	return self;
+    return self;
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (void)dealloc
 {
-	objc_release(_condition);
+    objc_release(_condition);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat:
-	    @"Deallocation of a condition of type %@ was tried, even though "
-	    "a thread was still waiting for it!",
-	    _condition.class];
+    return [OFString stringWithFormat:
+      @"Deallocation of a condition of type %@ was tried, even though a thread "
+      @"was still waiting for it!",
+      _condition.class];
 }
 @end

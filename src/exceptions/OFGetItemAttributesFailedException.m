@@ -28,46 +28,46 @@
 
 + (instancetype)exception
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 + (instancetype)exceptionWithIRI: (OFIRI *)IRI errNo: (int)errNo
 {
-	return objc_autoreleaseReturnValue([[self alloc] initWithIRI: IRI
-							       errNo: errNo]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithIRI: IRI
+                                                           errNo: errNo]);
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)initWithIRI: (OFIRI *)IRI errNo: (int)errNo
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_IRI = [IRI copy];
-		_errNo = errNo;
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _IRI = [IRI copy];
+        _errNo = errNo;
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_IRI);
+    objc_release(_IRI);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat:
-	    @"Failed to get attributes for item %@: %@",
-	    _IRI, OFStrError(_errNo)];
+    return [OFString stringWithFormat:
+      @"Failed to get attributes for item %@: %@",
+      _IRI, OFStrError(_errNo)];
 }
 @end

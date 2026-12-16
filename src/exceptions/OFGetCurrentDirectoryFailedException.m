@@ -27,32 +27,32 @@
 
 + (instancetype)exceptionWithErrNo: (int)errNo
 {
-	return objc_autoreleaseReturnValue([[self alloc] initWithErrNo: errNo]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithErrNo: errNo]);
 }
 
 + (instancetype)exception
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (instancetype)initWithErrNo: (int)errNo
 {
-	self = [super init];
+    self = [super init];
 
-	_errNo = errNo;
+    _errNo = errNo;
 
-	return self;
+    return self;
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat:
-	    @"Getting the current directory path failed: %@",
-	    OFStrError(_errNo)];
+    return [OFString stringWithFormat:
+      @"Getting the current directory path failed: %@",
+      OFStrError(_errNo)];
 }
 @end

@@ -30,66 +30,65 @@
 
 + (instancetype)exceptionWithSocket: (id)sock errNo: (int)errNo
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 + (instancetype)
-    exceptionWithNetwork: (uint32_t)network
-		    node: (const unsigned char [IPX_NODE_LEN])node
-		    port: (uint16_t)port
-	      packetType: (uint8_t)packetType
-		  socket: (id)sock
-		   errNo: (int)errNo
+  exceptionWithNetwork: (uint32_t)network
+                  node: (const unsigned char [IPX_NODE_LEN])node
+                  port: (uint16_t)port
+            packetType: (uint8_t)packetType
+                socket: (id)sock
+                 errNo: (int)errNo
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithNetwork: network
-				     node: node
-				     port: port
-			       packetType: packetType
-				   socket: sock
-				    errNo: errNo]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithNetwork: network
+                                                                node: node
+                                                                port: port
+                                                          packetType: packetType
+                                                              socket: sock
+                                                               errNo: errNo]);
 }
 
 - (instancetype)initWithSocket: (id)sock errNo: (int)errNo
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)
-    initWithNetwork: (uint32_t)network
-	       node: (const unsigned char [IPX_NODE_LEN])node
-	       port: (uint16_t)port
-	 packetType: (uint8_t)packetType
-	     socket: (id)sock
-	      errNo: (int)errNo
+  initWithNetwork: (uint32_t)network
+             node: (const unsigned char [IPX_NODE_LEN])node
+             port: (uint16_t)port
+       packetType: (uint8_t)packetType
+           socket: (id)sock
+            errNo: (int)errNo
 {
-	self = [super initWithSocket: sock errNo: errNo];
+    self = [super initWithSocket: sock errNo: errNo];
 
-	@try {
-		_network = network;
-		OFCopyMemory(_node, node, sizeof(_node));
-		_port = port;
-		_packetType = packetType;
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _network = network;
+        OFCopyMemory(_node, node, sizeof(_node));
+        _port = port;
+        _packetType = packetType;
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)getNode: (unsigned char [IPX_NODE_LEN])node
 {
-	OFCopyMemory(node, _node, sizeof(_node));
+    OFCopyMemory(node, _node, sizeof(_node));
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat:
-	    @"Binding to network %" @PRIx32 " on node "
-	    @"%02X:%02X:%02X:%02X:%02X:%02X with port %" @PRIx16 @" failed for "
-	    @"packet type %" @PRIx8 " in socket of type %@: %@",
-	    _network, _node[0], _node[1], _node[2], _node[3], _node[4],
-	    _node[5], _port, _packetType, [_socket class], OFStrError(_errNo)];
+    return [OFString stringWithFormat:
+      @"Binding to network %" @PRIx32 " on node %02X:%02X:%02X:%02X:%02X:%02X "
+      @"with port %" @PRIx16 @" failed for packet type %" @PRIx8 " in socket "
+      @"of type %@: %@",
+      _network, _node[0], _node[1], _node[2], _node[3], _node[4], _node[5],
+      _port, _packetType, [_socket class], OFStrError(_errNo)];
 }
 @end

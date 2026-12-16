@@ -27,64 +27,63 @@
 
 + (instancetype)exception
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 + (instancetype)exceptionWithObject: (id)object key: (OFString *)key
 {
-	return objc_autoreleaseReturnValue([[self alloc] initWithObject: object
-								    key: key]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithObject: object
+                                                                key: key]);
 }
 
 + (instancetype)exceptionWithObject: (id)object
-				key: (OFString *)key
-			      value: (id)value
+                                key: (OFString *)key
+                              value: (id)value
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithObject: object
-				     key: key
-				   value: value]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithObject: object
+                                                                key: key
+                                                              value: value]);
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)initWithObject: (id)object key: (OFString *)key
 {
-	return [self initWithObject: object key: key value: nil];
+    return [self initWithObject: object key: key value: nil];
 }
 
 - (instancetype)initWithObject: (id)object key: (OFString *)key value: (id)value
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_object = objc_retain(object);
-		_key = [key copy];
-		_value = objc_retain(value);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _object = objc_retain(object);
+        _key = [key copy];
+        _value = objc_retain(value);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_object);
-	objc_release(_key);
-	objc_release(_value);
+    objc_release(_object);
+    objc_release(_key);
+    objc_release(_value);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat:
-	    @"The key \"%@\" is undefined for an object of type %@!",
-	    _key, [_object className]];
+    return [OFString stringWithFormat:
+      @"The key \"%@\" is undefined for an object of type %@!",
+      _key, [_object className]];
 }
 @end

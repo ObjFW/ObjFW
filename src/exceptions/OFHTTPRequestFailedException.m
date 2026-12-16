@@ -28,48 +28,48 @@
 @synthesize request = _request, response = _response;
 
 + (instancetype)exceptionWithRequest: (OFHTTPRequest *)request
-			    response: (OFHTTPResponse *)response
+                            response: (OFHTTPResponse *)response
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithRequest: request
-				 response: response]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithRequest: request
+                           response: response]);
 }
 
 + (instancetype)exception
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (instancetype)initWithRequest: (OFHTTPRequest *)request
-		       response: (OFHTTPResponse *)response
+                       response: (OFHTTPResponse *)response
 {
-	self = [super init];
+    self = [super init];
 
-	_request = objc_retain(request);
-	_response = objc_retain(response);
+    _request = objc_retain(request);
+    _response = objc_retain(response);
 
-	return self;
+    return self;
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (void)dealloc
 {
-	objc_release(_request);
-	objc_release(_response);
+    objc_release(_request);
+    objc_release(_response);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	OFString *method = OFHTTPRequestMethodString(_request.method);
+    OFString *method = OFHTTPRequestMethodString(_request.method);
 
-	return [OFString stringWithFormat:
-	    @"An HTTP %@ request with IRI %@ failed with code %hu!", method,
-	    _request.IRI, _response.statusCode];
+    return [OFString stringWithFormat:
+      @"An HTTP %@ request with IRI %@ failed with code %hu!",
+      method, _request.IRI, _response.statusCode];
 }
 @end

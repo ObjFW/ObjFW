@@ -28,40 +28,39 @@
 
 + (instancetype)exceptionWithThread: (OFThread *)thread
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithThread: thread]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithThread: thread]);
 }
 
 - (instancetype)init
 {
-	return [self initWithThread: nil];
+    return [self initWithThread: nil];
 }
 
 - (instancetype)initWithThread: (OFThread *)thread
 {
-	self = [super init];
+    self = [super init];
 
-	_thread = objc_retain(thread);
+    _thread = objc_retain(thread);
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_thread);
+    objc_release(_thread);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	if (_thread)
-		return [OFString stringWithFormat:
-		    @"Deallocation of a thread of type %@ was tried, even "
-		    @"though it was still running!",
-		    _thread.class];
-	else
-		return @"Deallocation of a thread was tried, even though it "
-		    @"was still running!";
+    if (_thread)
+        return [OFString stringWithFormat:
+          @"Deallocation of a thread of type %@ was tried, even though it was "
+          @"still running!",
+          _thread.class];
+    else
+        return @"Deallocation of a thread was tried, even though it was still "
+          @"running!";
 }
 @end

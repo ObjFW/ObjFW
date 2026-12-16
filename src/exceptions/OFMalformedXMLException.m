@@ -28,38 +28,37 @@
 
 + (instancetype)exceptionWithParser: (OFXMLParser *)parser
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithParser: parser]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithParser: parser]);
 }
 
 - (instancetype)init
 {
-	return [self initWithParser: nil];
+    return [self initWithParser: nil];
 }
 
 - (instancetype)initWithParser: (OFXMLParser *)parser
 {
-	self = [super init];
+    self = [super init];
 
-	_parser = objc_retain(parser);
+    _parser = objc_retain(parser);
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_parser);
+    objc_release(_parser);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	if (_parser != nil)
-		return [OFString stringWithFormat:
-		    @"An XML parser of type %@ encountered malformed XML in "
-		    @"line %zu!", _parser.class, _parser.lineNumber];
-	else
-		return @"An XML parser encountered malformed XML!";
+    if (_parser != nil)
+        return [OFString stringWithFormat:
+          @"An XML parser of type %@ encountered malformed XML in line %zu!",
+          _parser.class, _parser.lineNumber];
+    else
+        return @"An XML parser encountered malformed XML!";
 }
 @end

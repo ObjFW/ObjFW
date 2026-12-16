@@ -336,12 +336,11 @@ outsideTagState(OFXMLParser *self)
     if (self->_buffer.count > 0) {
         void *pool = objc_autoreleasePoolPush();
 
+        OFString *characters = transformString(self, self->_buffer, 0, true);
+
         if ([self->_delegate respondsToSelector:
-          @selector(parser:foundCharacters:)]) {
-            OFString *characters =
-              transformString(self, self->_buffer, 0, true);
+          @selector(parser:foundCharacters:)])
             [self->_delegate parser: self foundCharacters: characters];
-        }
 
         objc_autoreleasePoolPop(pool);
     }
@@ -940,12 +939,11 @@ inCDATAState(OFXMLParser *self)
 
         appendToBuffer(self->_buffer, self->_data + self->_last,
           self->_encoding, self->_i - self->_last);
+        OFString *CDATA = transformString(self, self->_buffer, 2, false);
 
         if ([self->_delegate respondsToSelector:
-          @selector(parser:foundCDATA:)]) {
-            OFString *CDATA = transformString(self, self->_buffer, 2, false);
+          @selector(parser:foundCDATA:)])
             [self->_delegate parser: self foundCDATA: CDATA];
-        }
 
         objc_autoreleasePoolPop(pool);
 
@@ -991,11 +989,10 @@ inCommentState2(OFXMLParser *self)
 
     appendToBuffer(self->_buffer, self->_data + self->_last, self->_encoding,
       self->_i - self->_last);
+    OFString *comment = transformString(self, self->_buffer, 2, false);
 
-    if ([self->_delegate respondsToSelector: @selector(parser:foundComment:)]) {
-        OFString *comment = transformString(self, self->_buffer, 2, false);
+    if ([self->_delegate respondsToSelector: @selector(parser:foundComment:)])
         [self->_delegate parser: self foundComment: comment];
-    }
 
     objc_autoreleasePoolPop(pool);
 

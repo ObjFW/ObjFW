@@ -28,7 +28,7 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFReadFailedException: OFReadOrWriteFailedException
 {
-	OF_RESERVE_IVARS(OFReadFailedException, 4)
+    OF_RESERVE_IVARS(OFReadFailedException, 4)
 }
 @end
 

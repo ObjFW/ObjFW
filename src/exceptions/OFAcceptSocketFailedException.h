@@ -27,15 +27,15 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFAcceptSocketFailedException OFAcceptSocketFailedException.h
- *	  ObjFW/ObjFW.h
+ *        ObjFW/ObjFW.h
  *
  * @brief An exception indicating that accepting a connection failed.
  */
 @interface OFAcceptSocketFailedException: OFException
 {
-	id _socket;
-	int _errNo;
-	OF_RESERVE_IVARS(OFAcceptSocketFailedException, 4)
+    id _socket;
+    int _errNo;
+    OF_RESERVE_IVARS(OFAcceptSocketFailedException, 4)
 }
 
 /**
@@ -69,7 +69,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized accept failed exception
  */
 - (instancetype)initWithSocket: (id)socket
-			 errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
+                         errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
 @end
 
 OF_ASSUME_NONNULL_END

@@ -27,46 +27,45 @@
 
 + (instancetype)exception
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 + (instancetype)exceptionWithObject: (id)object errNo: (int)errNo
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithObject: object
-				   errNo: errNo]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithObject: object
+                                                              errNo: errNo]);
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)initWithObject: (id)object errNo: (int)errNo
 {
-	self = [super init];
+    self = [super init];
 
-	_object = objc_retain(object);
-	_errNo = errNo;
+    _object = objc_retain(object);
+    _errNo = errNo;
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_object);
+    objc_release(_object);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	if (_object != nil)
-		return [OFString stringWithFormat:
-		    @"Getting an option in an object of type %@ failed: %@",
-		    [_object class], OFStrError(_errNo)];
-	else
-		return [OFString stringWithFormat:
-		    @"Getting an option failed: %@", OFStrError(_errNo)];
+    if (_object != nil)
+        return [OFString stringWithFormat:
+          @"Getting an option in an object of type %@ failed: %@",
+          [_object class], OFStrError(_errNo)];
+    else
+        return [OFString stringWithFormat: @"Getting an option failed: %@",
+          OFStrError(_errNo)];
 }
 @end

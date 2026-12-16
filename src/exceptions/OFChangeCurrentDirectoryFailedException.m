@@ -27,46 +27,46 @@
 
 + (instancetype)exceptionWithPath: (OFString *)path errNo: (int)errNo
 {
-	return objc_autoreleaseReturnValue([[self alloc] initWithPath: path
-								errNo: errNo]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithPath: path
+                                                            errNo: errNo]);
 }
 
 + (instancetype)exception
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (instancetype)initWithPath: (OFString *)path errNo: (int)errNo
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_path = [path copy];
-		_errNo = errNo;
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _path = [path copy];
+        _errNo = errNo;
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (void)dealloc
 {
-	objc_release(_path);
+    objc_release(_path);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat:
-	    @"Failed to change the current directory to %@: %@",
-	    _path, OFStrError(_errNo)];
+    return [OFString stringWithFormat:
+      @"Failed to change the current directory to %@: %@",
+      _path, OFStrError(_errNo)];
 }
 @end

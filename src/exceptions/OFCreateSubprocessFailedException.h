@@ -26,17 +26,17 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFCreateSubprocessFailedException
- *	  OFCreateSubprocessFailedException.h ObjFW/ObjFW.h
+ *        OFCreateSubprocessFailedException.h ObjFW/ObjFW.h
  *
  * @brief An exception indicating that creating a subprocess failed.
  */
 @interface OFCreateSubprocessFailedException: OFException
 {
-	OFString *_program, *_programName;
-	OFArray OF_GENERIC(OFString *) *_Nullable _arguments;
-	OFDictionary OF_GENERIC(OFString *, OFString *) *_Nullable _environment;
-	int _errNo;
-	OF_RESERVE_IVARS(OFCreateSubprocessFailedException, 4)
+    OFString *_program, *_programName;
+    OFArray OF_GENERIC(OFString *) *_Nullable _arguments;
+    OFDictionary OF_GENERIC(OFString *, OFString *) *_Nullable _environment;
+    int _errNo;
+    OF_RESERVE_IVARS(OFCreateSubprocessFailedException, 4)
 }
 
 /**
@@ -53,13 +53,13 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief The arguments passed to the program that could not be invoked.
  */
 @property OF_NULLABLE_PROPERTY (readonly, copy, nonatomic)
-    OFArray OF_GENERIC(OFString *) *arguments;
+  OFArray OF_GENERIC(OFString *) *arguments;
 
 /**
  * @brief The enviroment passed to the program that could not be invoked.
  */
 @property OF_NULLABLE_PROPERTY (readonly, copy, nonatomic)
-    OFDictionary OF_GENERIC(OFString *, OFString *) *environment;
+  OFDictionary OF_GENERIC(OFString *, OFString *) *environment;
 
 /**
  * @brief The errno of the error that occurred.
@@ -68,24 +68,24 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Creates a new, autoreleased create subprocess failed key failed
- *	  exception.
+ *        exception.
  *
  * @param program The program that could not be invoked
  * @param programName The program name for the program that could not be invoked
  * @param arguments The arguments passed to the program that could not be
- *		    invoked
+ *                  invoked
  * @param environment The enviroment passed to the program that could not be
- *		      invoked
+ *                    invoked
  * @param errNo The errno of the error that occurred
  * @return A new, autoreleased creates subprocess failed exception
  */
 + (instancetype)exceptionWithProgram: (OFString *)program
-			 programName: (OFString *)programName
-			   arguments: (nullable OFArray OF_GENERIC(
-					  OFString *) *)arguments
-			 environment: (nullable OFDictionary OF_GENERIC(
-					  OFString *, OFString *) *)environment
-			       errNo: (int)errNo;
+                         programName: (OFString *)programName
+                           arguments: (nullable OFArray OF_GENERIC(
+                                        OFString *) *)arguments
+                         environment: (nullable OFDictionary OF_GENERIC(
+                                        OFString *, OFString *) *)environment
+                               errNo: (int)errNo;
 
 - (instancetype)init OF_UNAVAILABLE;
 
@@ -95,19 +95,19 @@ OF_ASSUME_NONNULL_BEGIN
  * @param program The program that could not be invoked
  * @param programName The program name for the program that could not be invoked
  * @param arguments The arguments passed to the program that could not be
- *		    invoked
+ *                  invoked
  * @param environment The enviroment passed to the program that could not be
- *		      invoked
+ *                    invoked
  * @param errNo The errno of the error that occurred
  * @return An initialized create subprocess failed exception
  */
 - (instancetype)initWithProgram: (OFString *)program
-		    programName: (OFString *)programName
-		      arguments: (nullable OFArray OF_GENERIC(
-				     OFString *) *)arguments
-		    environment: (nullable OFDictionary OF_GENERIC(
-				     OFString *, OFString *) *)environment
-			  errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
+                    programName: (OFString *)programName
+                      arguments: (nullable OFArray OF_GENERIC(OFString *) *)
+                                   arguments
+                    environment: (nullable OFDictionary OF_GENERIC(OFString *,
+                                   OFString *) *)environment
+                          errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
 @end
 
 OF_ASSUME_NONNULL_END

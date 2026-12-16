@@ -23,14 +23,14 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFBindUNIXSocketFailedException OFBindUNIXSocketFailedException.h
- *	  ObjFW/ObjFW.h
+ *        ObjFW/ObjFW.h
  *
  * @brief An exception indicating that binding a UNIX socket failed.
  */
 OF_SUBCLASSING_RESTRICTED
 @interface OFBindUNIXSocketFailedException: OFBindSocketFailedException
 {
-	OFString *_Nullable _path;
+    OFString *_Nullable _path;
 }
 
 /**
@@ -47,11 +47,11 @@ OF_SUBCLASSING_RESTRICTED
  * @return A new, autoreleased bind UNIX socket failed exception
  */
 + (instancetype)exceptionWithPath: (nullable OFString *)path
-			   socket: (id)socket
-			    errNo: (int)errNo;
+                           socket: (id)socket
+                            errNo: (int)errNo;
 
 + (instancetype)exceptionWithSocket: (id)socket
-			      errNo: (int)errNo OF_UNAVAILABLE;
+                              errNo: (int)errNo OF_UNAVAILABLE;
 
 /**
  * @brief Initializes an already allocated bind UNIX socket failed exception.
@@ -62,8 +62,8 @@ OF_SUBCLASSING_RESTRICTED
  * @return An initialized bind UNIX socket failed exception
  */
 - (instancetype)initWithPath: (nullable OFString *)path
-		      socket: (id)socket
-		       errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
+                      socket: (id)socket
+                       errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
 
 - (instancetype)initWithSocket: (id)socket errNo: (int)errNo OF_UNAVAILABLE;
 @end

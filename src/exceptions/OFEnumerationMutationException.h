@@ -23,15 +23,15 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFEnumerationMutationException OFEnumerationMutationException.h
- *	  ObjFW/ObjFW.h
+ *        ObjFW/ObjFW.h
  *
  * @brief An exception indicating that a mutation was detected during
  *        enumeration.
  */
 @interface OFEnumerationMutationException: OFException
 {
-	id _object;
-	OF_RESERVE_IVARS(OFEnumerationMutationException, 4)
+    id _object;
+    OF_RESERVE_IVARS(OFEnumerationMutationException, 4)
 }
 
 /**

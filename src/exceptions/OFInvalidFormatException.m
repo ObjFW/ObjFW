@@ -25,6 +25,6 @@
 @implementation OFInvalidFormatException
 - (OFString *)description
 {
-	return @"A format is invalid!";
+    return @"A format is invalid!";
 }
 @end

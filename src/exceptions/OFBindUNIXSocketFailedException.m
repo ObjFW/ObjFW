@@ -27,50 +27,50 @@
 
 + (instancetype)exceptionWithSocket: (id)sock errNo: (int)errNo
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 + (instancetype)exceptionWithPath: (OFString *)path
-			   socket: (id)sock
-			    errNo: (int)errNo
+                           socket: (id)sock
+                            errNo: (int)errNo
 {
-	return objc_autoreleaseReturnValue([[self alloc] initWithPath: path
-							       socket: sock
-								errNo: errNo]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithPath: path
+                                                           socket: sock
+                                                            errNo: errNo]);
 }
 
 - (instancetype)initWithSocket: (id)sock errNo: (int)errNo
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)initWithPath: (OFString *)path
-		      socket: (id)sock
-		       errNo: (int)errNo
+                      socket: (id)sock
+                       errNo: (int)errNo
 {
-	self = [super initWithSocket: sock errNo: errNo];
+    self = [super initWithSocket: sock errNo: errNo];
 
-	@try {
-		_path = [path copy];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _path = [path copy];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_path);
+    objc_release(_path);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat:
-	    @"Binding to path %@ failed in socket of type %@: %@",
-	    _path, [_socket class], OFStrError(_errNo)];
+    return [OFString stringWithFormat:
+      @"Binding to path %@ failed in socket of type %@: %@",
+      _path, [_socket class], OFStrError(_errNo)];
 }
 @end

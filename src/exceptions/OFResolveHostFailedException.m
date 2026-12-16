@@ -28,54 +28,52 @@
 @synthesize errorCode = _errorCode;
 
 + (instancetype)exceptionWithHost: (OFString *)host
-		    addressFamily: (OFSocketAddressFamily)addressFamily
-			errorCode: (OFDNSResolverErrorCode)errorCode
+                    addressFamily: (OFSocketAddressFamily)addressFamily
+                        errorCode: (OFDNSResolverErrorCode)errorCode
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithHost: host
-			 addressFamily: addressFamily
-			     errorCode: errorCode]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithHost: host
+                                                    addressFamily: addressFamily
+                                                        errorCode: errorCode]);
 }
 
 + (instancetype)exception
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (instancetype)initWithHost: (OFString *)host
-	       addressFamily: (OFSocketAddressFamily)addressFamily
-		   errorCode: (OFDNSResolverErrorCode)errorCode
+               addressFamily: (OFSocketAddressFamily)addressFamily
+                   errorCode: (OFDNSResolverErrorCode)errorCode
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_host = [host copy];
-		_addressFamily = addressFamily;
-		_errorCode = errorCode;
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _host = [host copy];
+        _addressFamily = addressFamily;
+        _errorCode = errorCode;
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (void)dealloc
 {
-	objc_release(_host);
+    objc_release(_host);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat:
-	    @"The host %@ could not be resolved: %@",
-	    _host, _OFDNSResolverErrorCodeDescription(_errorCode)];
+    return [OFString stringWithFormat: @"The host %@ could not be resolved: %@",
+      _host, _OFDNSResolverErrorCodeDescription(_errorCode)];
 }
 @end

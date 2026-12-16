@@ -27,55 +27,55 @@
 
 + (instancetype)exceptionWithSocket: (id)sock errNo: (int)errNo
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 + (instancetype)exceptionWithHost: (OFString *)host
-			     port: (uint16_t)port
-			   socket: (id)sock
-			    errNo: (int)errNo
+                             port: (uint16_t)port
+                           socket: (id)sock
+                            errNo: (int)errNo
 {
-	return objc_autoreleaseReturnValue([[self alloc] initWithHost: host
-								 port: port
-							       socket: sock
-								errNo: errNo]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithHost: host
+                                                             port: port
+                                                           socket: sock
+                                                            errNo: errNo]);
 }
 
 - (instancetype)initWithSocket: (id)sock errNo: (int)errNo
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)initWithHost: (OFString *)host
-			port: (uint16_t)port
-		      socket: (id)sock
-		       errNo: (int)errNo
+                        port: (uint16_t)port
+                      socket: (id)sock
+                       errNo: (int)errNo
 {
-	self = [super initWithSocket: sock errNo: errNo];
+    self = [super initWithSocket: sock errNo: errNo];
 
-	@try {
-		_host = [host copy];
-		_port = port;
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _host = [host copy];
+        _port = port;
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_host);
+    objc_release(_host);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat:
-	    @"A connection to %@ on port %" @PRIu16 @" could not be "
-	    @"established in socket of type %@: %@",
-	    _host, _port, [_socket class], OFStrError(_errNo)];
+    return [OFString stringWithFormat:
+      @"A connection to %@ on port %" @PRIu16 @" could not be established in "
+      @"socket of type %@: %@",
+      _host, _port, [_socket class], OFStrError(_errNo)];
 }
 @end

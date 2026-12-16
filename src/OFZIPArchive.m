@@ -914,7 +914,7 @@ seekOrThrowInvalidFormat(OFZIPArchive *archive, const uint32_t *diskNumber,
         case OFZIPArchiveEntryCompressionMethodDeflate64:
             [_decompressedStream setUnderlyingStream: _archive->_stream];
             break;
-      default:
+        default:
             @throw [OFNotImplementedException exceptionWithSelector: _cmd
                                                              object: nil];
         }

@@ -26,55 +26,55 @@
 @synthesize status = _status;
 
 + (instancetype)exceptionWithRegistryKey: (OFWindowsRegistryKey *)registryKey
-			       valueName: (OFString *)valueName
-				  status: (LSTATUS)status
+                               valueName: (OFString *)valueName
+                                  status: (LSTATUS)status
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithRegistryKey: registryKey
-				    valueName: valueName
-				       status: status]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithRegistryKey: registryKey
+                              valueName: valueName
+                                 status: status]);
 }
 
 + (instancetype)exception
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (instancetype)initWithRegistryKey: (OFWindowsRegistryKey *)registryKey
-			  valueName: (OFString *)valueName
-			     status: (LSTATUS)status
+                          valueName: (OFString *)valueName
+                             status: (LSTATUS)status
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_registryKey = objc_retain(registryKey);
-		_valueName = [valueName copy];
-		_status = status;
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _registryKey = objc_retain(registryKey);
+        _valueName = [valueName copy];
+        _status = status;
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (void)dealloc
 {
-	objc_release(_registryKey);
-	objc_release(_valueName);
+    objc_release(_registryKey);
+    objc_release(_valueName);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat:
-	    @"Failed to get value named %@: %@",
-	    _valueName, _OFWindowsStatusToString(_status)];
+    return [OFString stringWithFormat:
+       @"Failed to get value named %@: %@",
+      _valueName, _OFWindowsStatusToString(_status)];
 }
 @end

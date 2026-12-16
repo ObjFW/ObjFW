@@ -27,45 +27,44 @@
 
 + (instancetype)exceptionWithEntityName: (OFString *)entityName
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithEntityName: entityName]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithEntityName: entityName]);
 }
 
 + (instancetype)exception
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (instancetype)initWithEntityName: (OFString *)entityName
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_entityName = [entityName copy];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _entityName = [entityName copy];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (void)dealloc
 {
-	objc_release(_entityName);
+    objc_release(_entityName);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat:
-	    @"A parser encountered an unknown XML entity named %@!",
-	    _entityName];
+    return [OFString stringWithFormat:
+      @"A parser encountered an unknown XML entity named %@!", _entityName];
 }
 @end

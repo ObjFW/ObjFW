@@ -25,11 +25,11 @@ OF_ASSUME_NONNULL_BEGIN
  * @class OFTruncatedDataException OFTruncatedDataException.h ObjFW/ObjFW.h
  *
  * @brief An exception indicating that data was truncated while it should not
- *	  have been truncated.
+ *        have been truncated.
  */
 @interface OFTruncatedDataException: OFException
 {
-	OF_RESERVE_IVARS(OFTruncatedDataException, 4)
+    OF_RESERVE_IVARS(OFTruncatedDataException, 4)
 }
 @end
 

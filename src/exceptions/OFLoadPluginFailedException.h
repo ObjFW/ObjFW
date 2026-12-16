@@ -23,7 +23,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFLoadPluginFailedException OFLoadPluginFailedException.h
- *	  ObjFW/ObjFW.h
+ *        ObjFW/ObjFW.h
  *
  * @deprecated Use OFLoadModuleFailedException instead.
  *

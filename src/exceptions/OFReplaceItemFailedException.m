@@ -29,54 +29,54 @@
 
 + (instancetype)exception
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 + (instancetype)exceptionWithSourceIRI: (OFIRI *)sourceIRI
-			destinationIRI: (OFIRI *)destinationIRI
-				 errNo: (int)errNo
+                        destinationIRI: (OFIRI *)destinationIRI
+                                 errNo: (int)errNo
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithSourceIRI: sourceIRI
-			     destinationIRI: destinationIRI
-				      errNo: errNo]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithSourceIRI: sourceIRI
+                       destinationIRI: destinationIRI
+                                errNo: errNo]);
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)initWithSourceIRI: (OFIRI *)sourceIRI
-		   destinationIRI: (OFIRI *)destinationIRI
-			    errNo: (int)errNo
+                   destinationIRI: (OFIRI *)destinationIRI
+                            errNo: (int)errNo
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_sourceIRI = [sourceIRI copy];
-		_destinationIRI = [destinationIRI copy];
-		_errNo = errNo;
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _sourceIRI = [sourceIRI copy];
+        _destinationIRI = [destinationIRI copy];
+        _errNo = errNo;
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_sourceIRI);
-	objc_release(_destinationIRI);
+    objc_release(_sourceIRI);
+    objc_release(_destinationIRI);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat:
-	    @"Failed to replace item at %@ with %@: %@",
-	    _destinationIRI, _sourceIRI, OFStrError(_errNo)];
+    return [OFString stringWithFormat:
+      @"Failed to replace item at %@ with %@: %@",
+      _destinationIRI, _sourceIRI, OFStrError(_errNo)];
 }
 @end

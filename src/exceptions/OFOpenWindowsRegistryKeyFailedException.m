@@ -26,63 +26,62 @@
 @synthesize accessRights = _accessRights, options = _options, status = _status;
 
 + (instancetype)exceptionWithRegistryKey: (OFWindowsRegistryKey *)registryKey
-				    path: (OFString *)path
-			    accessRights: (REGSAM)accessRights
-				 options: (DWORD)options
-				  status: (LSTATUS)status
+                                    path: (OFString *)path
+                            accessRights: (REGSAM)accessRights
+                                 options: (DWORD)options
+                                  status: (LSTATUS)status
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithRegistryKey: registryKey
-					 path: path
-				 accessRights: accessRights
-				      options: options
-				       status: status]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithRegistryKey: registryKey
+                                   path: path
+                           accessRights: accessRights
+                                options: options
+                                 status: status]);
 }
 
 + (instancetype)exception
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (instancetype)initWithRegistryKey: (OFWindowsRegistryKey *)registryKey
-			       path: (OFString *)path
-		       accessRights: (REGSAM)accessRights
-			    options: (DWORD)options
-			     status: (LSTATUS)status
+                               path: (OFString *)path
+                       accessRights: (REGSAM)accessRights
+                            options: (DWORD)options
+                             status: (LSTATUS)status
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_registryKey = objc_retain(registryKey);
-		_path = [path copy];
-		_accessRights = accessRights;
-		_options = options;
-		_status = status;
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _registryKey = objc_retain(registryKey);
+        _path = [path copy];
+        _accessRights = accessRights;
+        _options = options;
+        _status = status;
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (void)dealloc
 {
-	objc_release(_registryKey);
-	objc_release(_path);
+    objc_release(_registryKey);
+    objc_release(_path);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat:
-	    @"Failed to open subkey at path %@: %@",
-	    _path, _OFWindowsStatusToString(_status)];
+    return [OFString stringWithFormat: @"Failed to open subkey at path %@: %@",
+      _path, _OFWindowsStatusToString(_status)];
 }
 @end

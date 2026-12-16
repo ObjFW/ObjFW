@@ -25,23 +25,23 @@
 @implementation OFAllocFailedException
 + (instancetype)exception
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 + (instancetype)alloc
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 OF_SINGLETON_METHODS
 
 - (OFString *)description
 {
-	return @"Allocating an object failed!";
+    return @"Allocating an object failed!";
 }
 @end

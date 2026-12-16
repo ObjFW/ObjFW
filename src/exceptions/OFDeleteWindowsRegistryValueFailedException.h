@@ -26,16 +26,16 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFDeleteWindowsRegistryValueFailedException
- *	  OFDeleteWindowsRegistryValueFailedException.h ObjFW/ObjFW.h
+ *        OFDeleteWindowsRegistryValueFailedException.h ObjFW/ObjFW.h
  *
  * @brief An exception indicating that deleting a Windows registry value failed.
  */
 @interface OFDeleteWindowsRegistryValueFailedException: OFException
 {
-	OFWindowsRegistryKey *_registryKey;
-	OFString *_Nullable _valueName;
-	LSTATUS _status;
-	OF_RESERVE_IVARS(OFDeleteWindowsRegistryValueFailedException, 4)
+    OFWindowsRegistryKey *_registryKey;
+    OFString *_Nullable _valueName;
+    LSTATUS _status;
+    OF_RESERVE_IVARS(OFDeleteWindowsRegistryValueFailedException, 4)
 }
 
 /**
@@ -55,7 +55,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Creates a new, autoreleased delete Windows registry value failed
- *	  exception.
+ *        exception.
  *
  * @param registryKey The registry key on which deleting the value failed
  * @param valueName The name of the value which could not be deleted
@@ -63,14 +63,14 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased delete Windows registry value failed exception
  */
 + (instancetype)exceptionWithRegistryKey: (OFWindowsRegistryKey *)registryKey
-			       valueName: (nullable OFString *)valueName
-				  status: (LSTATUS)status;
+                               valueName: (nullable OFString *)valueName
+                                  status: (LSTATUS)status;
 
 - (instancetype)init OF_UNAVAILABLE;
 
 /**
  * @brief Initializes an already allocated delete Windows registry value failed
- *	  exception.
+ *        exception.
  *
  * @param registryKey The registry key on which deleting the value failed
  * @param valueName The name of the value which could not be deleted
@@ -78,8 +78,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized delete Windows registry value failed exception
  */
 - (instancetype)initWithRegistryKey: (OFWindowsRegistryKey *)registryKey
-			  valueName: (nullable OFString *)valueName
-			     status: (LSTATUS)status OF_DESIGNATED_INITIALIZER;
+                          valueName: (nullable OFString *)valueName
+                             status: (LSTATUS)status OF_DESIGNATED_INITIALIZER;
 @end
 
 OF_ASSUME_NONNULL_END

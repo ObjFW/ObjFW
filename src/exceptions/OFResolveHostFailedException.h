@@ -24,16 +24,16 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFResolveHostFailedException OFResolveHostFailedException.h
- *	  ObjFW/ObjFW.h
+ *        ObjFW/ObjFW.h
  *
  * @brief An exception indicating that resolving a host failed.
  */
 @interface OFResolveHostFailedException: OFException
 {
-	OFString *_host;
-	OFSocketAddressFamily _addressFamily;
-	OFDNSResolverErrorCode _errorCode;
-	OF_RESERVE_IVARS(OFResolveHostFailedException, 4)
+    OFString *_host;
+    OFSocketAddressFamily _addressFamily;
+    OFDNSResolverErrorCode _errorCode;
+    OF_RESERVE_IVARS(OFResolveHostFailedException, 4)
 }
 
 /**
@@ -56,13 +56,13 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * @param host The host which could not be resolved
  * @param addressFamily The address family for which the host could not be
- *			resolved
+ *                      resolved
  * @param errorCode The error code from the resolver
  * @return A new, autoreleased address translation failed exception
  */
 + (instancetype)exceptionWithHost: (OFString *)host
-		    addressFamily: (OFSocketAddressFamily)addressFamily
-			errorCode: (OFDNSResolverErrorCode)errorCode;
+                    addressFamily: (OFSocketAddressFamily)addressFamily
+                        errorCode: (OFDNSResolverErrorCode)errorCode;
 
 + (instancetype)exception OF_UNAVAILABLE;
 
@@ -71,13 +71,13 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * @param host The host which could not be resolved
  * @param addressFamily The address family for which the host could not be
- *			resolved
+ *                      resolved
  * @param errorCode The error code from the resolver
  * @return An initialized address translation failed exception
  */
 - (instancetype)initWithHost: (OFString *)host
-	       addressFamily: (OFSocketAddressFamily)addressFamily
-		   errorCode: (OFDNSResolverErrorCode)errorCode;
+               addressFamily: (OFSocketAddressFamily)addressFamily
+                   errorCode: (OFDNSResolverErrorCode)errorCode;
 
 - (instancetype)init OF_UNAVAILABLE;
 @end

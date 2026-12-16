@@ -27,30 +27,30 @@
 
 + (instancetype)exceptionWithRequestedSize: (size_t)requestedSize
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithRequestedSize: requestedSize]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithRequestedSize: requestedSize]);
 }
 
 - (instancetype)init
 {
-	return [self initWithRequestedSize: 0];
+    return [self initWithRequestedSize: 0];
 }
 
 - (instancetype)initWithRequestedSize: (size_t)requestedSize
 {
-	self = [super init];
+    self = [super init];
 
-	_requestedSize = requestedSize;
+    _requestedSize = requestedSize;
 
-	return self;
+    return self;
 }
 
 - (OFString *)description
 {
-	if (_requestedSize != 0)
-		return [OFString stringWithFormat:
-		    @"Could not allocate %zu bytes!", _requestedSize];
-	else
-		return @"Could not allocate enough memory!";
+    if (_requestedSize != 0)
+        return [OFString stringWithFormat: @"Could not allocate %zu bytes!",
+           _requestedSize];
+    else
+        return @"Could not allocate enough memory!";
 }
 @end

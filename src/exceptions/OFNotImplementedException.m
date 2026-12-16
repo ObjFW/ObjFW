@@ -27,49 +27,48 @@
 
 + (instancetype)exception
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 + (instancetype)exceptionWithSelector: (SEL)selector object: (id)object
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithSelector: selector
-				    object: object]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithSelector: selector
+                                                               object: object]);
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)initWithSelector: (SEL)selector object: (id)object
 {
-	self = [super init];
+    self = [super init];
 
-	_selector = selector;
-	_object = objc_retain(object);
+    _selector = selector;
+    _object = objc_retain(object);
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_object);
+    objc_release(_object);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	if (_object != nil)
-		return [OFString stringWithFormat:
-		    @"The selector %s is not understood by an object of type "
-		    @"%@ or not (fully) implemented!",
-		    sel_getName(_selector), [_object class]];
-	else
-		return [OFString stringWithFormat:
-		    @"The selector %s is not understood by an unknown object "
-		    @"or not (fully) implemented!",
-		    sel_getName(_selector)];
+    if (_object != nil)
+        return [OFString stringWithFormat:
+          @"The selector %s is not understood by an object of type %@ or not "
+          @"(fully) implemented!",
+          sel_getName(_selector), [_object class]];
+    else
+        return [OFString stringWithFormat:
+          @"The selector %s is not understood by an unknown object or not "
+          @"(fully) implemented!",
+          sel_getName(_selector)];
 }
 @end

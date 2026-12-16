@@ -27,29 +27,29 @@
 
 + (instancetype)exceptionWithClass: (Class)class
 {
-	return objc_autoreleaseReturnValue([[self alloc] initWithClass: class]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithClass: class]);
 }
 
 - (instancetype)init
 {
-	return [self initWithClass: Nil];
+    return [self initWithClass: Nil];
 }
 
 - (instancetype)initWithClass: (Class)class
 {
-	self = [super init];
+    self = [super init];
 
-	_inClass = class;
+    _inClass = class;
 
-	return self;
+    return self;
 }
 
 - (OFString *)description
 {
-	if (_inClass != Nil)
-		return [OFString stringWithFormat:
-		    @"Initialization failed for or in class %@!", _inClass];
-	else
-		return @"Initialization failed!";
+    if (_inClass != Nil)
+        return [OFString stringWithFormat:
+          @"Initialization failed for or in class %@!", _inClass];
+    else
+        return @"Initialization failed!";
 }
 @end

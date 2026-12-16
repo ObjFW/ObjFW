@@ -23,13 +23,13 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFInvalidServerResponseException OFInvalidServerResponseException.h
- *	  ObjFW/ObjFW.h
+ *        ObjFW/ObjFW.h
  *
  * @brief An exception indicating that the server sent an invalid response.
  */
 @interface OFInvalidServerResponseException: OFException
 {
-	OF_RESERVE_IVARS(OFInvalidServerResponseException, 4)
+    OF_RESERVE_IVARS(OFInvalidServerResponseException, 4)
 }
 @end
 

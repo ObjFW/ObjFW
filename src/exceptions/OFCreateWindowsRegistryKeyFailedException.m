@@ -28,63 +28,63 @@
 @synthesize status = _status;
 
 + (instancetype)
-    exceptionWithRegistryKey: (OFWindowsRegistryKey *)registryKey
-			path: (OFString *)path
-		accessRights: (REGSAM)accessRights
-	  securityAttributes: (LPSECURITY_ATTRIBUTES)securityAttributes
-		     options: (DWORD)options
-		      status: (LSTATUS)status
+  exceptionWithRegistryKey: (OFWindowsRegistryKey *)registryKey
+                      path: (OFString *)path
+              accessRights: (REGSAM)accessRights
+        securityAttributes: (LPSECURITY_ATTRIBUTES)securityAttributes
+                   options: (DWORD)options
+                    status: (LSTATUS)status
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithRegistryKey: registryKey
-					 path: path
-				 accessRights: accessRights
-			   securityAttributes: securityAttributes
-				      options: options
-				       status: status]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithRegistryKey: registryKey
+                                   path: path
+                           accessRights: accessRights
+                     securityAttributes: securityAttributes
+                                options: options
+                                 status: status]);
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)initWithRegistryKey: (OFWindowsRegistryKey *)registryKey
-			       path: (OFString *)path
-		       accessRights: (REGSAM)accessRights
-		 securityAttributes: (LPSECURITY_ATTRIBUTES)securityAttributes
-			    options: (DWORD)options
-			     status: (LSTATUS)status
+                               path: (OFString *)path
+                       accessRights: (REGSAM)accessRights
+                 securityAttributes: (LPSECURITY_ATTRIBUTES)securityAttributes
+                            options: (DWORD)options
+                             status: (LSTATUS)status
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_registryKey = objc_retain(registryKey);
-		_path = [path copy];
-		_accessRights = accessRights;
-		_securityAttributes = securityAttributes;
-		_options = options;
-		_status = status;
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _registryKey = objc_retain(registryKey);
+        _path = [path copy];
+        _accessRights = accessRights;
+        _securityAttributes = securityAttributes;
+        _options = options;
+        _status = status;
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_registryKey);
-	objc_release(_path);
+    objc_release(_registryKey);
+    objc_release(_path);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat:
-	    @"Failed to create subkey at path %@: %@",
-	    _path, _OFWindowsStatusToString(_status)];
+    return [OFString stringWithFormat:
+      @"Failed to create subkey at path %@: %@",
+      _path, _OFWindowsStatusToString(_status)];
 }
 @end

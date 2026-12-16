@@ -28,50 +28,50 @@
 @synthesize status = _status;
 
 + (instancetype)exceptionWithRegistryKey: (OFWindowsRegistryKey *)registryKey
-			      subkeyPath: (OFString *)subkeyPath
-				  status: (LSTATUS)status
+                              subkeyPath: (OFString *)subkeyPath
+                                  status: (LSTATUS)status
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithRegistryKey: registryKey
-				   subkeyPath: subkeyPath
-				       status: status]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithRegistryKey: registryKey
+                             subkeyPath: subkeyPath
+                                 status: status]);
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)initWithRegistryKey: (OFWindowsRegistryKey *)registryKey
-			 subkeyPath: (OFString *)subkeyPath
-			     status: (LSTATUS)status
+                         subkeyPath: (OFString *)subkeyPath
+                             status: (LSTATUS)status
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_registryKey = objc_retain(registryKey);
-		_subkeyPath = [subkeyPath copy];
-		_status = status;
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _registryKey = objc_retain(registryKey);
+        _subkeyPath = [subkeyPath copy];
+        _status = status;
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_registryKey);
-	objc_release(_subkeyPath);
+    objc_release(_registryKey);
+    objc_release(_subkeyPath);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat:
-	    @"Failed to delete subkey at path %@: %@",
-	    _subkeyPath, _OFWindowsStatusToString(_status)];
+    return [OFString stringWithFormat:
+      @"Failed to delete subkey at path %@: %@",
+      _subkeyPath, _OFWindowsStatusToString(_status)];
 }
 @end

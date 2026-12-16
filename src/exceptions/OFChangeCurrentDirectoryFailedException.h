@@ -23,21 +23,21 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFChangeCurrentDirectoryFailedException
- *	  OFChangeCurrentDirectoryFailedException.h ObjFW/ObjFW.h
+ *        OFChangeCurrentDirectoryFailedException.h ObjFW/ObjFW.h
  *
  * @brief An exception indicating that changing the current directory path
- *	  failed.
+ *        failed.
  */
 @interface OFChangeCurrentDirectoryFailedException: OFException
 {
-	OFString *_path;
-	int _errNo;
-	OF_RESERVE_IVARS(OFChangeCurrentDirectoryFailedException, 4)
+    OFString *_path;
+    int _errNo;
+    OF_RESERVE_IVARS(OFChangeCurrentDirectoryFailedException, 4)
 }
 
 /**
  * @brief The path of the directory to which the current path could not be
- *	  changed.
+ *        changed.
  */
 @property (readonly, nonatomic) OFString *path;
 
@@ -48,10 +48,10 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Creates a new, autoreleased change current directory path failed
- *	  exception.
+ *        exception.
  *
  * @param path The path of the directory to which the current path could not be
- *	       changed
+ *             changed
  * @param errNo The errno of the error that occurred
  * @return A new, autoreleased change current directory path failed exception
  */
@@ -63,12 +63,12 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief Initializes an already allocated change directory failed exception.
  *
  * @param path The path of the directory to which the current path could not be
- *	       changed
+ *             changed
  * @param errNo The errno of the error that occurred
  * @return An initialized change current directory path failed exception
  */
 - (instancetype)initWithPath: (OFString *)path
-		       errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
+                       errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
 
 - (instancetype)init OF_UNAVAILABLE;
 @end

@@ -29,11 +29,11 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFSeekFailedException: OFException
 {
-	OFSeekableStream *_stream;
-	OFStreamOffset _offset;
-	OFSeekWhence _whence;
-	int _errNo;
-	OF_RESERVE_IVARS(OFSeekFailedException, 4)
+    OFSeekableStream *_stream;
+    OFStreamOffset _offset;
+    OFSeekWhence _whence;
+    int _errNo;
+    OF_RESERVE_IVARS(OFSeekFailedException, 4)
 }
 
 /**
@@ -66,9 +66,9 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased seek failed exception
  */
 + (instancetype)exceptionWithStream: (OFSeekableStream *)stream
-			     offset: (OFStreamOffset)offset
-			     whence: (OFSeekWhence)whence
-			      errNo: (int)errNo;
+                             offset: (OFStreamOffset)offset
+                             whence: (OFSeekWhence)whence
+                              errNo: (int)errNo;
 
 + (instancetype)exception OF_UNAVAILABLE;
 
@@ -82,9 +82,9 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized seek failed exception
  */
 - (instancetype)initWithStream: (OFSeekableStream *)stream
-			offset: (OFStreamOffset)offset
-			whence: (OFSeekWhence)whence
-			 errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
+                        offset: (OFStreamOffset)offset
+                        whence: (OFSeekWhence)whence
+                         errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
 
 - (instancetype)init OF_UNAVAILABLE;
 @end

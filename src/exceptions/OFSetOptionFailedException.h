@@ -28,9 +28,9 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFSetOptionFailedException: OFException
 {
-	id _Nullable _object;
-	int _errNo;
-	OF_RESERVE_IVARS(OFSetOptionFailedException, 4)
+    id _Nullable _object;
+    int _errNo;
+    OF_RESERVE_IVARS(OFSetOptionFailedException, 4)
 }
 
 /**
@@ -62,7 +62,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized set option failed exception
  */
 - (instancetype)initWithObject: (nullable id)object
-			 errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
+                         errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
 
 - (instancetype)init OF_UNAVAILABLE;
 @end

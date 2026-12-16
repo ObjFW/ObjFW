@@ -25,15 +25,15 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFCreateDirectoryFailedException OFCreateDirectoryFailedException.h
- *	  ObjFW/ObjFW.h
+ *        ObjFW/ObjFW.h
  *
  * @brief An exception indicating a directory couldn't be created.
  */
 @interface OFCreateDirectoryFailedException: OFException
 {
-	OFIRI *_IRI;
-	int _errNo;
-	OF_RESERVE_IVARS(OFCreateDirectoryFailedException, 4)
+    OFIRI *_IRI;
+    int _errNo;
+    OF_RESERVE_IVARS(OFCreateDirectoryFailedException, 4)
 }
 
 /**
@@ -65,7 +65,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized create directory failed exception
  */
 - (instancetype)initWithIRI: (OFIRI *)IRI
-		      errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
+                      errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
 
 - (instancetype)init OF_UNAVAILABLE;
 @end

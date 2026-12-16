@@ -23,15 +23,15 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFBindDDPSocketFailedException OFBindDDPSocketFailedException.h
- *	  ObjFW/ObjFW.h
+ *        ObjFW/ObjFW.h
  *
  * @brief An exception indicating that binding a DDP socket failed.
  */
 OF_SUBCLASSING_RESTRICTED
 @interface OFBindDDPSocketFailedException: OFBindSocketFailedException
 {
-	uint16_t _network;
-	uint8_t _node, _port, _protocolType;
+    uint16_t _network;
+    uint8_t _node, _port, _protocolType;
 }
 
 /**
@@ -66,14 +66,14 @@ OF_SUBCLASSING_RESTRICTED
  * @return A new, autoreleased bind DDP socket failed exception
  */
 + (instancetype)exceptionWithNetwork: (uint16_t)network
-				node: (uint8_t)node
-				port: (uint8_t)port
-			protocolType: (uint8_t)protocolType
-			      socket: (id)socket
-			       errNo: (int)errNo;
+                                node: (uint8_t)node
+                                port: (uint8_t)port
+                        protocolType: (uint8_t)protocolType
+                              socket: (id)socket
+                               errNo: (int)errNo;
 
 + (instancetype)exceptionWithSocket: (id)socket
-			      errNo: (int)errNo OF_UNAVAILABLE;
+                              errNo: (int)errNo OF_UNAVAILABLE;
 
 /**
  * @brief Initializes an already allocated bind DDP socket failed exception.
@@ -87,11 +87,11 @@ OF_SUBCLASSING_RESTRICTED
  * @return An initialized bind DDP socket failed exception
  */
 - (instancetype)initWithNetwork: (uint16_t)network
-			   node: (uint8_t)node
-			   port: (uint8_t)port
-		   protocolType: (uint8_t)protocolType
-			 socket: (id)socket
-			  errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
+                           node: (uint8_t)node
+                           port: (uint8_t)port
+                   protocolType: (uint8_t)protocolType
+                         socket: (id)socket
+                          errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
 
 - (instancetype)initWithSocket: (id)socket errNo: (int)errNo OF_UNAVAILABLE;
 @end

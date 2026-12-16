@@ -25,8 +25,8 @@ OF_ASSUME_NONNULL_BEGIN
 
 @interface OFActivateSandboxFailedException: OFException
 {
-	OFSandbox *_sandbox;
-	int _errNo;
+    OFSandbox *_sandbox;
+    int _errNo;
 }
 
 @property (readonly, nonatomic) OFSandbox *sandbox;
@@ -36,7 +36,7 @@ OF_ASSUME_NONNULL_BEGIN
 + (instancetype)exceptionWithSandbox: (OFSandbox *)sandbox errNo: (int)errNo;
 - (instancetype)init OF_UNAVAILABLE;
 - (instancetype)initWithSandbox: (OFSandbox *)sandbox
-			  errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
+                          errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
 @end
 
 OF_ASSUME_NONNULL_END

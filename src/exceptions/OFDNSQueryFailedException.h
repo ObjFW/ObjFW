@@ -31,9 +31,9 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFDNSQueryFailedException: OFException
 {
-	OFDNSQuery *_query;
-	OFDNSResolverErrorCode _errorCode;
-	OF_RESERVE_IVARS(OFDNSQueryFailedException, 4)
+    OFDNSQuery *_query;
+    OFDNSResolverErrorCode _errorCode;
+    OF_RESERVE_IVARS(OFDNSQueryFailedException, 4)
 }
 
 /**
@@ -54,7 +54,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased address translation failed exception
  */
 + (instancetype)exceptionWithQuery: (OFDNSQuery *)query
-			 errorCode: (OFDNSResolverErrorCode)errorCode;
+                         errorCode: (OFDNSResolverErrorCode)errorCode;
 
 + (instancetype)exception OF_UNAVAILABLE;
 
@@ -66,7 +66,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized address translation failed exception
  */
 - (instancetype)initWithQuery: (OFDNSQuery *)query
-		    errorCode: (OFDNSResolverErrorCode)errorCode;
+                    errorCode: (OFDNSResolverErrorCode)errorCode;
 
 - (instancetype)init OF_UNAVAILABLE;
 @end
@@ -75,7 +75,7 @@ OF_ASSUME_NONNULL_BEGIN
 extern "C" {
 #endif
 extern OFString *_OFDNSResolverErrorCodeDescription(
-    OFDNSResolverErrorCode errorCode) OF_VISIBILITY_HIDDEN;
+  OFDNSResolverErrorCode errorCode) OF_VISIBILITY_HIDDEN;
 #ifdef __cplusplus
 }
 #endif

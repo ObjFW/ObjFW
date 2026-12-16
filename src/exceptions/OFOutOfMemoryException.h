@@ -28,8 +28,8 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFOutOfMemoryException: OFException
 {
-	size_t _requestedSize;
-	OF_RESERVE_IVARS(OFOutOfMemoryException, 4)
+    size_t _requestedSize;
+    OF_RESERVE_IVARS(OFOutOfMemoryException, 4)
 }
 
 /**
@@ -52,7 +52,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized no memory exception
  */
 - (instancetype)initWithRequestedSize: (size_t)requestedSize
-    OF_DESIGNATED_INITIALIZER;
+  OF_DESIGNATED_INITIALIZER;
 @end
 
 OF_ASSUME_NONNULL_END

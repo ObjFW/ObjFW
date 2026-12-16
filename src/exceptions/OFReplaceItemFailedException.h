@@ -25,15 +25,15 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFReplaceItemFailedException OFReplaceItemFailedException.h
- *	  ObjFW/ObjFW.h
+ *        ObjFW/ObjFW.h
  *
  * @brief An exception indicating that replacing an item failed.
  */
 @interface OFReplaceItemFailedException: OFException
 {
-	OFIRI *_sourceIRI, *_destinationIRI;
-	int _errNo;
-	OF_RESERVE_IVARS(OFReplaceItemFailedException, 4)
+    OFIRI *_sourceIRI, *_destinationIRI;
+    int _errNo;
+    OF_RESERVE_IVARS(OFReplaceItemFailedException, 4)
 }
 
 /**
@@ -60,8 +60,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased replace item failed exception
  */
 + (instancetype)exceptionWithSourceIRI: (OFIRI *)sourceIRI
-			destinationIRI: (OFIRI *)destinationIRI
-				 errNo: (int)errNo;
+                        destinationIRI: (OFIRI *)destinationIRI
+                                 errNo: (int)errNo;
 
 + (instancetype)exception OF_UNAVAILABLE;
 
@@ -74,8 +74,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized replace item failed exception
  */
 - (instancetype)initWithSourceIRI: (OFIRI *)sourceIRI
-		   destinationIRI: (OFIRI *)destinationIRI
-			    errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
+                   destinationIRI: (OFIRI *)destinationIRI
+                            errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
 
 - (instancetype)init OF_UNAVAILABLE;
 @end

@@ -26,16 +26,16 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFEnumerateWindowsRegistryKeyFailedException
- *	  OFEnumerateWindowsRegistryKeyFailedException.h ObjFW/ObjFW.h
+ *        OFEnumerateWindowsRegistryKeyFailedException.h ObjFW/ObjFW.h
  *
  * @brief An exception indicating that enumerating a Windows registry key
- *	  failed.
+ *        failed.
  */
 @interface OFEnumerateWindowsRegistryKeyFailedException: OFException
 {
-	OFWindowsRegistryKey *_registryKey;
-	LSTATUS _status;
-	OF_RESERVE_IVARS(OFEnumerateWindowsRegistryKeyFailedException, 4)
+    OFWindowsRegistryKey *_registryKey;
+    LSTATUS _status;
+    OF_RESERVE_IVARS(OFEnumerateWindowsRegistryKeyFailedException, 4)
 }
 
 /**
@@ -50,27 +50,27 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Creates a new, autoreleased enumerate Windows registry key failed
- *	  exception.
+ *        exception.
  *
  * @param registryKey The registry key on which enumeration failed
  * @param status The status returned during enumeration
  * @return A new, autoreleased enumerate Windows registry key failed exception
  */
 + (instancetype)exceptionWithRegistryKey: (OFWindowsRegistryKey *)registryKey
-				  status: (LSTATUS)status;
+                                  status: (LSTATUS)status;
 
 + (instancetype)exception OF_UNAVAILABLE;
 
 /**
  * @brief Initializes an already allocated enumerate Windows registry key failed
- *	  exception.
+ *        exception.
  *
  * @param registryKey The registry key on which enumeration failed
  * @param status The status returned during enumeration
  * @return An initialized enumerate Windows registry key failed exception
  */
 - (instancetype)initWithRegistryKey: (OFWindowsRegistryKey *)registryKey
-			     status: (LSTATUS)status OF_DESIGNATED_INITIALIZER;
+                             status: (LSTATUS)status OF_DESIGNATED_INITIALIZER;
 
 - (instancetype)init OF_UNAVAILABLE;
 @end

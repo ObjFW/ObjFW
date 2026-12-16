@@ -27,42 +27,41 @@
 
 + (instancetype)exception
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 + (instancetype)exceptionWithSocket: (id)sock errNo: (int)errNo
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithSocket: sock
-				   errNo: errNo]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithSocket: sock
+                                                              errNo: errNo]);
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)initWithSocket: (id)sock errNo: (int)errNo
 {
-	self = [super init];
+    self = [super init];
 
-	_socket = objc_retain(sock);
-	_errNo = errNo;
+    _socket = objc_retain(sock);
+    _errNo = errNo;
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_socket);
+    objc_release(_socket);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat:
-	    @"Failed to accept connection in socket of class %@: %@",
-	    [_socket class], OFStrError(_errNo)];
+    return [OFString stringWithFormat:
+      @"Failed to accept connection in socket of class %@: %@",
+      [_socket class], OFStrError(_errNo)];
 }
 @end

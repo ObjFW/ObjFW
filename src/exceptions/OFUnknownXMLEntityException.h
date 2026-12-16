@@ -23,15 +23,15 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFUnknownXMLEntityException OFUnknownXMLEntityException.h
- *	  ObjFW/ObjFW.h
+ *        ObjFW/ObjFW.h
  *
  * @brief An exception indicating that a parser encountered an unknown XML
- *	  entity.
+ *        entity.
  */
 @interface OFUnknownXMLEntityException: OFException
 {
-	OFString *_entityName;
-	OF_RESERVE_IVARS(OFUnknownXMLEntityException, 4)
+    OFString *_entityName;
+    OF_RESERVE_IVARS(OFUnknownXMLEntityException, 4)
 }
 
 /**
@@ -56,7 +56,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized unknown XML entity exception
  */
 - (instancetype)initWithEntityName: (OFString *)entityName
-    OF_DESIGNATED_INITIALIZER;
+  OF_DESIGNATED_INITIALIZER;
 
 - (instancetype)init OF_UNAVAILABLE;
 @end

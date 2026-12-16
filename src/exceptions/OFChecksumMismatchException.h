@@ -23,14 +23,14 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFChecksumMismatchException OFChecksumMismatchException.h
- *	  ObjFW/ObjFW.h
+ *        ObjFW/ObjFW.h
  *
  * @brief An exception indicating that a checksum did not match.
  */
 @interface OFChecksumMismatchException: OFException
 {
-	OFString *_actualChecksum, *_expectedChecksum;
-	OF_RESERVE_IVARS(OFChecksumMismatchException, 4)
+    OFString *_actualChecksum, *_expectedChecksum;
+    OF_RESERVE_IVARS(OFChecksumMismatchException, 4)
 }
 
 /**
@@ -53,7 +53,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased checksum mismatch exception.
  */
 + (instancetype)exceptionWithActualChecksum: (OFString *)actualChecksum
-			   expectedChecksum: (OFString *)expectedChecksum;
+                           expectedChecksum: (OFString *)expectedChecksum;
 
 - (instancetype)init OF_UNAVAILABLE;
 
@@ -65,8 +65,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized checksum mismatch exception.
  */
 - (instancetype)initWithActualChecksum: (OFString *)actualChecksum
-		      expectedChecksum: (OFString *)expectedChecksum
-    OF_DESIGNATED_INITIALIZER;
+                      expectedChecksum: (OFString *)expectedChecksum
+  OF_DESIGNATED_INITIALIZER;
 @end
 
 OF_ASSUME_NONNULL_END

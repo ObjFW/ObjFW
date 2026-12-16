@@ -26,19 +26,19 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFCreateWindowsRegistryKeyFailedException
- *	  OFCreateWindowsRegistryKeyFailedException.h ObjFW/ObjFW.h
+ *        OFCreateWindowsRegistryKeyFailedException.h ObjFW/ObjFW.h
  *
  * @brief An exception indicating that creating a Windows registry key failed.
  */
 @interface OFCreateWindowsRegistryKeyFailedException: OFException
 {
-	OFWindowsRegistryKey *_registryKey;
-	OFString *_path;
-	DWORD _options;
-	REGSAM _accessRights;
-	LPSECURITY_ATTRIBUTES _Nullable _securityAttributes;
-	LSTATUS _status;
-	OF_RESERVE_IVARS(OFCreateWindowsRegistryKeyFailedException, 4)
+    OFWindowsRegistryKey *_registryKey;
+    OFString *_path;
+    DWORD _options;
+    REGSAM _accessRights;
+    LPSECURITY_ATTRIBUTES _Nullable _securityAttributes;
+    LSTATUS _status;
+    OF_RESERVE_IVARS(OFCreateWindowsRegistryKeyFailedException, 4)
 }
 
 /**
@@ -60,7 +60,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief The security options for the subkey that could not be created.
  */
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic)
-    LPSECURITY_ATTRIBUTES securityAttributes;
+  LPSECURITY_ATTRIBUTES securityAttributes;
 
 /**
  * @brief The options for the subkey that could not be created.
@@ -74,49 +74,49 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Creates a new, autoreleased create Windows registry key failed
- *	  exception.
+ *        exception.
  *
  * @param registryKey The registry key on which creating the subkey failed
  * @param path The path for the subkey that could not be created
  * @param accessRights The access rights for the sub key that could not be
- *		       created
+ *                     created
  * @param securityAttributes The security options for the subkey that could
- *			     not be created
+ *                           not be created
  * @param options The options for the subkey that could not be created
  * @param status The status returned by RegCreateKeyEx()
  * @return A new, autoreleased creates Windows registry key failed exception
  */
 + (instancetype)
-    exceptionWithRegistryKey: (OFWindowsRegistryKey *)registryKey
-			path: (OFString *)path
-		accessRights: (REGSAM)accessRights
-	  securityAttributes: (nullable LPSECURITY_ATTRIBUTES)securityAttributes
-		     options: (DWORD)options
-		      status: (LSTATUS)status;
+  exceptionWithRegistryKey: (OFWindowsRegistryKey *)registryKey
+                      path: (OFString *)path
+              accessRights: (REGSAM)accessRights
+        securityAttributes: (nullable LPSECURITY_ATTRIBUTES)securityAttributes
+                   options: (DWORD)options
+                    status: (LSTATUS)status;
 
 - (instancetype)init OF_UNAVAILABLE;
 
 /**
  * @brief Initializes an already allocated create Windows registry key failed
- *	  exception.
+ *        exception.
  *
  * @param registryKey The registry key on which creating the subkey failed
  * @param path The path for the subkey that could not be created
  * @param accessRights The access rights for the sub key that could not be
- *		       created
+ *                     created
  * @param securityAttributes The security options for the subkey that could
- *			     not be created
+ *                           not be created
  * @param options The options for the subkey that could not be created
  * @param status The status returned by RegCreateKeyEx()
  * @return An initialized create Windows registry key failed exception
  */
 - (instancetype)
-	initWithRegistryKey: (OFWindowsRegistryKey *)registryKey
-		       path: (OFString *)path
-	       accessRights: (REGSAM)accessRights
-	 securityAttributes: (nullable LPSECURITY_ATTRIBUTES)securityAttributes
-		    options: (DWORD)options
-		     status: (LSTATUS)status OF_DESIGNATED_INITIALIZER;
+  initWithRegistryKey: (OFWindowsRegistryKey *)registryKey
+                 path: (OFString *)path
+         accessRights: (REGSAM)accessRights
+   securityAttributes: (nullable LPSECURITY_ATTRIBUTES)securityAttributes
+              options: (DWORD)options
+               status: (LSTATUS)status OF_DESIGNATED_INITIALIZER;
 @end
 
 OF_ASSUME_NONNULL_END

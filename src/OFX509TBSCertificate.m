@@ -104,8 +104,7 @@
         value = [enumerator nextObject];
         if (![value isKindOfClass: [OFASN1Sequence class]])
             @throw [OFInvalidFormatException exception];
-        _validity =
-          objc_retain([value parsedAs: [OFX509Validity class]]);
+        _validity = objc_retain([value parsedAs: [OFX509Validity class]]);
 
         value = [enumerator nextObject];
         if (![value isKindOfClass: [OFASN1Sequence class]])

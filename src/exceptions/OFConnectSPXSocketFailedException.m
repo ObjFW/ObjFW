@@ -30,60 +30,58 @@
 
 + (instancetype)exceptionWithSocket: (id)sock errNo: (int)errNo
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 + (instancetype)exceptionWithNetwork: (uint32_t)network
-				node: (const unsigned char [IPX_NODE_LEN])node
-				port: (uint16_t)port
-			      socket: (id)sock
-			       errNo: (int)errNo
+                                node: (const unsigned char [IPX_NODE_LEN])node
+                                port: (uint16_t)port
+                              socket: (id)sock
+                               errNo: (int)errNo
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithNetwork: network
-				     node: node
-				     port: port
-				   socket: sock
-				    errNo: errNo]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithNetwork: network
+                                                                node: node
+                                                                port: port
+                                                              socket: sock
+                                                               errNo: errNo]);
 }
 
 - (instancetype)initWithSocket: (id)sock errNo: (int)errNo
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)initWithNetwork: (uint32_t)network
-			   node: (const unsigned char [IPX_NODE_LEN])node
-			   port: (uint16_t)port
-			 socket: (id)sock
-			  errNo: (int)errNo
+                           node: (const unsigned char [IPX_NODE_LEN])node
+                           port: (uint16_t)port
+                         socket: (id)sock
+                          errNo: (int)errNo
 {
-	self = [super initWithSocket: sock errNo: errNo];
+    self = [super initWithSocket: sock errNo: errNo];
 
-	@try {
-		_network = network;
-		OFCopyMemory(_node, node, IPX_NODE_LEN);
-		_port = port;
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _network = network;
+        OFCopyMemory(_node, node, IPX_NODE_LEN);
+        _port = port;
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)getNode: (unsigned char [IPX_NODE_LEN])node
 {
-	OFCopyMemory(node, _node, sizeof(_node));
+    OFCopyMemory(node, _node, sizeof(_node));
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat:
-	    @"A connection to %02X:%02X:%02X:%02X:%02X:%02X port %" @PRIu16
-	    @" on network %" @PRIX32 " could not be established in socket of "
-	    @"type %@: %@",
-	    _node[0], _node[1], _node[2], _node[3], _node[4], _node[5], _port,
-	    _network, [_socket class], OFStrError(_errNo)];
+    return [OFString stringWithFormat:
+      @"A connection to %02X:%02X:%02X:%02X:%02X:%02X port %" @PRIu16 @" on "
+      @"network %" @PRIX32 " could not be established in socket of type %@: %@",
+      _node[0], _node[1], _node[2], _node[3], _node[4], _node[5], _port,
+      _network, [_socket class], OFStrError(_errNo)];
 }
 @end

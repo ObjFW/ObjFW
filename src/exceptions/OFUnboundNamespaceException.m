@@ -28,50 +28,50 @@
 
 + (instancetype)exception
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 + (instancetype)exceptionWithNamespace: (OFString *)namespace
-			       element: (OFXMLElement *)element
+                               element: (OFXMLElement *)element
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithNamespace: namespace
-				    element: element]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithNamespace: namespace
+                              element: element]);
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)initWithNamespace: (OFString *)namespace
-			  element: (OFXMLElement *)element
+                          element: (OFXMLElement *)element
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_namespace = [namespace copy];
-		_element = objc_retain(element);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _namespace = [namespace copy];
+        _element = objc_retain(element);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_namespace);
-	objc_release(_element);
+    objc_release(_namespace);
+    objc_release(_element);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat:
-	    @"The namespace %@ is not bound in an element of type %@!",
-	    _namespace, _element.class];
+    return [OFString stringWithFormat:
+      @"The namespace %@ is not bound in an element of type %@!",
+      _namespace, _element.class];
 }
 @end

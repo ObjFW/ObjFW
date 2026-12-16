@@ -30,15 +30,15 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFHTTPRequestFailedException OFHTTPRequestFailedException.h
- *	  ObjFW/ObjFW.h
+ *        ObjFW/ObjFW.h
  *
  * @brief An exception indicating that an HTTP request failed.
  */
 @interface OFHTTPRequestFailedException: OFException
 {
-	OFHTTPRequest *_request;
-	OFHTTPResponse *_response;
-	OF_RESERVE_IVARS(OFHTTPRequestFailedException, 4)
+    OFHTTPRequest *_request;
+    OFHTTPResponse *_response;
+    OF_RESERVE_IVARS(OFHTTPRequestFailedException, 4)
 }
 
 /**
@@ -59,7 +59,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased HTTP request failed exception
  */
 + (instancetype)exceptionWithRequest: (OFHTTPRequest *)request
-			    response: (OFHTTPResponse *)response;
+                            response: (OFHTTPResponse *)response;
 
 + (instancetype)exception OF_UNAVAILABLE;
 
@@ -71,8 +71,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new HTTP request failed exception
  */
 - (instancetype)initWithRequest: (OFHTTPRequest *)request
-		       response: (OFHTTPResponse *)response
-    OF_DESIGNATED_INITIALIZER;
+                       response: (OFHTTPResponse *)response
+  OF_DESIGNATED_INITIALIZER;
 
 - (instancetype)init OF_UNAVAILABLE;
 @end

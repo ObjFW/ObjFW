@@ -23,19 +23,18 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFConnectSPXSocketFailedException OFConnectSPXSocketFailedException.h
- *	  ObjFW/ObjFW.h
+ *        ObjFW/ObjFW.h
  *
  * @brief An exception indicating that an SPX connection could not be
- *	  established.
+ *        established.
  */
 OF_SUBCLASSING_RESTRICTED
 @interface OFConnectSPXSocketFailedException: OFConnectSocketFailedException
 {
-	uint32_t _network;
-	unsigned char _node[IPX_NODE_LEN];
-	uint16_t _port;
+    uint32_t _network;
+    unsigned char _node[IPX_NODE_LEN];
+    uint16_t _port;
 }
-
 
 /**
  * @brief The IPX network of the node to which the connection failed.
@@ -58,14 +57,14 @@ OF_SUBCLASSING_RESTRICTED
  * @return A new, autoreleased connect SPX socket failed exception
  */
 + (instancetype)
-    exceptionWithNetwork: (uint32_t)network
-		    node: (const unsigned char [_Nonnull IPX_NODE_LEN])node
-		    port: (uint16_t)port
-		  socket: (id)socket
-		   errNo: (int)errNo;
+  exceptionWithNetwork: (uint32_t)network
+                  node: (const unsigned char [_Nonnull IPX_NODE_LEN])node
+                  port: (uint16_t)port
+                socket: (id)socket
+                 errNo: (int)errNo;
 
 + (instancetype)exceptionWithSocket: (id)socket
-			      errNo: (int)errNo OF_UNAVAILABLE;
+                              errNo: (int)errNo OF_UNAVAILABLE;
 
 /**
  * @brief Initializes an already allocated connect SPX socket failed exception.
@@ -78,11 +77,11 @@ OF_SUBCLASSING_RESTRICTED
  * @return An initialized connect SPX socket failed exception
  */
 - (instancetype)
-    initWithNetwork: (uint32_t)network
-	       node: (const unsigned char [_Nonnull IPX_NODE_LEN])node
-	       port: (uint16_t)port
-	     socket: (id)socket
-	      errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
+  initWithNetwork: (uint32_t)network
+             node: (const unsigned char [_Nonnull IPX_NODE_LEN])node
+             port: (uint16_t)port
+           socket: (id)socket
+            errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
 
 - (instancetype)initWithSocket: (id)socket errNo: (int)errNo OF_UNAVAILABLE;
 

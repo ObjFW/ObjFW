@@ -28,50 +28,49 @@
 
 + (instancetype)exception
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 + (instancetype)exceptionWithActualChecksum: (OFString *)actualChecksum
-			   expectedChecksum: (OFString *)expectedChecksum
+                           expectedChecksum: (OFString *)expectedChecksum
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithActualChecksum: actualChecksum
-				expectedChecksum: expectedChecksum]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithActualChecksum: actualChecksum
+                          expectedChecksum: expectedChecksum]);
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)initWithActualChecksum: (OFString *)actualChecksum
-		      expectedChecksum: (OFString *)expectedChecksum
+                      expectedChecksum: (OFString *)expectedChecksum
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_actualChecksum = [actualChecksum copy];
-		_expectedChecksum = [expectedChecksum copy];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _actualChecksum = [actualChecksum copy];
+        _expectedChecksum = [expectedChecksum copy];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_actualChecksum);
-	objc_release(_expectedChecksum);
+    objc_release(_actualChecksum);
+    objc_release(_expectedChecksum);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat:
-	    @"Checksum was %@ but %@ was expected!",
-	    _actualChecksum, _expectedChecksum];
+    return [OFString stringWithFormat: @"Checksum was %@ but %@ was expected!",
+      _actualChecksum, _expectedChecksum];
 }
 @end

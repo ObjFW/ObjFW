@@ -27,15 +27,15 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFBindIPSocketFailedException OFBindIPSocketFailedException.h
- *	  ObjFW/ObjFW.h
+ *        ObjFW/ObjFW.h
  *
  * @brief An exception indicating that binding an IP socket failed.
  */
 OF_SUBCLASSING_RESTRICTED
 @interface OFBindIPSocketFailedException: OFBindSocketFailedException
 {
-	OFString *_Nullable _host;
-	uint16_t _port;
+    OFString *_Nullable _host;
+    uint16_t _port;
 }
 
 /**
@@ -58,12 +58,12 @@ OF_SUBCLASSING_RESTRICTED
  * @return A new, autoreleased bind IP socket failed exception
  */
 + (instancetype)exceptionWithHost: (OFString *)host
-			     port: (uint16_t)port
-			   socket: (id)socket
-			    errNo: (int)errNo;
+                             port: (uint16_t)port
+                           socket: (id)socket
+                            errNo: (int)errNo;
 
 + (instancetype)exceptionWithSocket: (id)socket
-			      errNo: (int)errNo OF_UNAVAILABLE;
+                              errNo: (int)errNo OF_UNAVAILABLE;
 
 /**
  * @brief Initializes an already allocated bind IP socket failed exception.
@@ -75,9 +75,9 @@ OF_SUBCLASSING_RESTRICTED
  * @return An initialized bind IP socket failed exception
  */
 - (instancetype)initWithHost: (OFString *)host
-			port: (uint16_t)port
-		      socket: (id)socket
-		       errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
+                        port: (uint16_t)port
+                      socket: (id)socket
+                       errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
 
 - (instancetype)initWithSocket: (id)socket errNo: (int)errNo OF_UNAVAILABLE;
 @end

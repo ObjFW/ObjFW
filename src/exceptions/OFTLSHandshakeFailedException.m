@@ -28,61 +28,60 @@ int _OFTLSHandshakeFailedException_reference;
 @synthesize stream = _stream, host = _host, errorCode = _errorCode;
 
 + (instancetype)exceptionWithStream: (OFTLSStream *)stream
-			       host: (OFString *)host
-			  errorCode: (OFTLSStreamErrorCode)errorCode
+                               host: (OFString *)host
+                          errorCode: (OFTLSStreamErrorCode)errorCode
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithStream: stream
-				    host: host
-			       errorCode: errorCode]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithStream: stream
+                              host: host
+                         errorCode: errorCode]);
 }
 
 + (instancetype)exception
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (instancetype)initWithStream: (OFTLSStream *)stream
-			  host: (OFString *)host
-		     errorCode: (OFTLSStreamErrorCode)errorCode
+                          host: (OFString *)host
+                     errorCode: (OFTLSStreamErrorCode)errorCode
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_stream = objc_retain(stream);
-		_host = [host copy];
-		_errorCode = errorCode;
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _stream = objc_retain(stream);
+        _host = [host copy];
+        _errorCode = errorCode;
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (void)dealloc
 {
-	objc_release(_stream);
-	objc_release(_host);
+    objc_release(_stream);
+    objc_release(_host);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	if (_host != nil)
-		return [OFString stringWithFormat:
-		    @"TLS handshake in class %@ with host %@ failed: %@",
-		    _stream.class, _host,
-		    OFTLSStreamErrorCodeDescription(_errorCode)];
-	else
-		return [OFString stringWithFormat:
-		    @"TLS handshake in class %@ failed: %@",
-		    _stream.class, OFTLSStreamErrorCodeDescription(_errorCode)];
+    if (_host != nil)
+        return [OFString stringWithFormat:
+          @"TLS handshake in class %@ with host %@ failed: %@",
+          _stream.class, _host, OFTLSStreamErrorCodeDescription(_errorCode)];
+    else
+        return [OFString stringWithFormat:
+          @"TLS handshake in class %@ failed: %@",
+         _stream.class, OFTLSStreamErrorCodeDescription(_errorCode)];
 }
 @end

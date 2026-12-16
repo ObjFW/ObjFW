@@ -25,16 +25,16 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFCreateSymbolicLinkFailedException
- *	  OFCreateSymbolicLinkFailedException.h ObjFW/ObjFW.h
+ *        OFCreateSymbolicLinkFailedException.h ObjFW/ObjFW.h
  *
  * @brief An exception indicating that creating a symbolic link failed.
  */
 @interface OFCreateSymbolicLinkFailedException: OFException
 {
-	OFIRI *_IRI;
-	OFString *_target;
-	int _errNo;
-	OF_RESERVE_IVARS(OFCreateSymbolicLinkFailedException, 4)
+    OFIRI *_IRI;
+    OFString *_target;
+    int _errNo;
+    OF_RESERVE_IVARS(OFCreateSymbolicLinkFailedException, 4)
 }
 
 /**
@@ -61,14 +61,14 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new, autoreleased create symbolic link failed exception
  */
 + (instancetype)exceptionWithIRI: (OFIRI *)IRI
-			  target: (OFString *)target
-			   errNo: (int)errNo;
+                          target: (OFString *)target
+                           errNo: (int)errNo;
 
 + (instancetype)exception OF_UNAVAILABLE;
 
 /**
  * @brief Initializes an already allocated create symbolic link failed
- *	  exception.
+ *        exception.
  *
  * @param IRI The IRI where the symbolic link should have been created
  * @param target The target for the symbolic link
@@ -76,8 +76,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @return An initialized create symbolic link failed exception
  */
 - (instancetype)initWithIRI: (OFIRI *)IRI
-		     target: (OFString *)target
-		      errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
+                     target: (OFString *)target
+                      errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
 
 - (instancetype)init OF_UNAVAILABLE;
 @end
