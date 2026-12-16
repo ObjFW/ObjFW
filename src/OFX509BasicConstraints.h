@@ -31,8 +31,8 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OFX509BasicConstraints: OFASN1Sequence
 {
-	bool _CA;
-	OFASN1Integer *_Nullable _pathLengthConstraint;
+    bool _CA;
+    OFASN1Integer *_Nullable _pathLengthConstraint;
 }
 
 /**
@@ -42,10 +42,10 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief The maximum number intermediate certificates that may follow this
- *	  certificate
+ *        certificate
  */
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic)
-    OFASN1Integer *pathLengthConstraint;
+  OFASN1Integer *pathLengthConstraint;
 @end
 
 OF_ASSUME_NONNULL_END

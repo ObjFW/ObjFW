@@ -24,16 +24,16 @@
 #import "amiga-library-glue.h"
 
 __asm__ (
-    ".globl __restore_r13\n"
-    ".section .text\n"
-    ".align 2\n"
-    "__restore_r13:\n"
-    "	lwz	%r13, 44(%r12)\n"
-    "	blr\n"
+  ".globl __restore_r13\n"
+  ".section .text\n"
+  ".align 2\n"
+  "__restore_r13:\n"
+  "\tlwz     %r13, 44(%r12)\n"
+  "\tblr\n"
 );
 
 bool __saveds
 glue_OHInit(unsigned int version, struct OHLinklibContext *_Nonnull ctx)
 {
-	return OHInit(version, ctx);
+    return OHInit(version, ctx);
 }

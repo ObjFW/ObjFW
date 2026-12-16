@@ -25,66 +25,66 @@
 @implementation OFXMLNode
 - (instancetype)of_init
 {
-	return [super init];
+    return [super init];
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (OFString *)stringValue
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (void)setStringValue: (OFString *)stringValue
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (long long)longLongValue
 {
-	return self.stringValue.longLongValue;
+    return self.stringValue.longLongValue;
 }
 
 - (long long)longLongValueWithBase: (unsigned char)base
 {
-	return [self.stringValue longLongValueWithBase: base];
+    return [self.stringValue longLongValueWithBase: base];
 }
 
 - (unsigned long long)unsignedLongLongValue
 {
-	return self.stringValue.unsignedLongLongValue;
+    return self.stringValue.unsignedLongLongValue;
 }
 
 - (unsigned long long)unsignedLongLongValueWithBase: (unsigned char)base
 {
-	return [self.stringValue unsignedLongLongValueWithBase: base];
+    return [self.stringValue unsignedLongLongValueWithBase: base];
 }
 
 - (float)floatValue
 {
-	return self.stringValue.floatValue;
+    return self.stringValue.floatValue;
 }
 
 - (double)doubleValue
 {
-	return self.stringValue.doubleValue;
+    return self.stringValue.doubleValue;
 }
 
 - (OFString *)XMLString
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (OFString *)description
 {
-	return self.XMLString;
+    return self.XMLString;
 }
 
 - (id)copy
 {
-	return objc_retain(self);
+    return objc_retain(self);
 }
 @end

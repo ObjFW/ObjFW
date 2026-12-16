@@ -24,11 +24,11 @@ OF_ASSUME_NONNULL_BEGIN
 OF_DIRECT_MEMBERS
 @interface OFZIPArchiveEntry ()
 @property (readonly, nonatomic)
-    uint16_t of_lastModifiedFileTime, of_lastModifiedFileDate;
+  uint16_t of_lastModifiedFileTime, of_lastModifiedFileDate;
 @property (nonatomic, setter=of_setStartDiskNumber:)
-    uint32_t of_startDiskNumber;
+  uint32_t of_startDiskNumber;
 @property (nonatomic, setter=of_setLocalFileHeaderOffset:)
-    int64_t of_localFileHeaderOffset;
+  int64_t of_localFileHeaderOffset;
 
 - (instancetype)of_init OF_METHOD_FAMILY(init);
 - (instancetype)of_initWithStream: (OFStream *)stream OF_METHOD_FAMILY(init);

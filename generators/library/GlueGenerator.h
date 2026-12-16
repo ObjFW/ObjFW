@@ -24,12 +24,12 @@
 
 @interface GlueGenerator: OFObject
 {
-	OFXMLElement *_library;
-	OFStream *_header, *_impl;
+    OFXMLElement *_library;
+    OFStream *_header, *_impl;
 }
 
 - (instancetype)initWithLibrary: (OFXMLElement *)library
-			 header: (OFStream *)header
-		 implementation: (OFStream *)implementation;
+                         header: (OFStream *)header
+                 implementation: (OFStream *)implementation;
 - (void)generate;
 @end

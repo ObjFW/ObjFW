@@ -25,43 +25,43 @@
 
 @implementation OFX500DistinguishedName
 - (instancetype)initWithComponents: (OFArray OF_GENERIC(OF_KINDOF(
-					OFASN1Value *)) *)components
-			  tagClass: (OFASN1TagClass)tagClass
-			 tagNumber: (OFASN1TagNumber)tagNumber
+                                      OFASN1Value *)) *)components
+                          tagClass: (OFASN1TagClass)tagClass
+                         tagNumber: (OFASN1TagNumber)tagNumber
 {
-	void *pool = objc_autoreleasePoolPush();
+    void *pool = objc_autoreleasePoolPush();
 
-	OFMutableArray *RDNs;
-	@try {
-		RDNs = [OFMutableArray arrayWithCapacity: components.count];
+    OFMutableArray *RDNs;
+    @try {
+        RDNs = [OFMutableArray arrayWithCapacity: components.count];
 
-		for (OF_KINDOF(OFASN1Value *) component in components) {
-			if (![component isKindOfClass: [OFASN1Set class]])
-				@throw [OFInvalidFormatException exception];
+        for (OF_KINDOF(OFASN1Value *) component in components) {
+            if (![component isKindOfClass: [OFASN1Set class]])
+                @throw [OFInvalidFormatException exception];
 
-			component = [component parsedAs:
-			    [OFX500RelativeDistinguishedName class]];
-			[RDNs addObject: component];
-		}
+            component = [component parsedAs:
+              [OFX500RelativeDistinguishedName class]];
+            [RDNs addObject: component];
+        }
 
-		[RDNs makeImmutable];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        [RDNs makeImmutable];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	self = [super initWithComponents: RDNs
-				tagClass: tagClass
-			       tagNumber: tagNumber];
+    self = [super initWithComponents: RDNs
+                            tagClass: tagClass
+                           tagNumber: tagNumber];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return self;
+    return self;
 }
 
 - (OFArray OF_GENERIC(OFX500RelativeDistinguishedName *) *)
-    relativeDistinguishedNames
+  relativeDistinguishedNames
 {
-	return (OFArray *)_components;
+    return (OFArray *)_components;
 }
 @end

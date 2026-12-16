@@ -49,16 +49,16 @@ typedef OFASN1BitString OFX509UniqueIdentifier;
 OF_SUBCLASSING_RESTRICTED
 @interface OFX509TBSCertificate: OFASN1Sequence
 {
-	int _version;
-	OFX509CertificateSerialNumber *_serialNumber;
-	OFX509AlgorithmIdentifier *_signature;
-	OF_KINDOF(OFASN1Value *) _issuer;
-	OFX509Validity *_validity;
-	OF_KINDOF(OFASN1Value *) _subject;
-	OFX509SubjectPublicKeyInfo *_subjectPublicKeyInfo;
-	OFX509UniqueIdentifier *_Nullable _issuerUniqueID;
-	OFX509UniqueIdentifier *_Nullable _subjectUniqueID;
-	OFArray OF_GENERIC(OFX509Extension *) *_Nullable _extensions;
+    int _version;
+    OFX509CertificateSerialNumber *_serialNumber;
+    OFX509AlgorithmIdentifier *_signature;
+    OF_KINDOF(OFASN1Value *) _issuer;
+    OFX509Validity *_validity;
+    OF_KINDOF(OFASN1Value *) _subject;
+    OFX509SubjectPublicKeyInfo *_subjectPublicKeyInfo;
+    OFX509UniqueIdentifier *_Nullable _issuerUniqueID;
+    OFX509UniqueIdentifier *_Nullable _subjectUniqueID;
+    OFArray OF_GENERIC(OFX509Extension *) *_Nullable _extensions;
 }
 
 /**
@@ -92,7 +92,7 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief The entity associated with the public key stored in the
- *	  @ref subjectPublicKeyInfo field.
+ *        @ref subjectPublicKeyInfo field.
  *
  * This is an X.500 Name, which is a CHOICE with only one option. This means
  * that currently, this is always an object of class
@@ -104,26 +104,26 @@ OF_SUBCLASSING_RESTRICTED
  * @brief The public key and algorithm of the key.
  */
 @property (readonly, nonatomic)
-    OFX509SubjectPublicKeyInfo *subjectPublicKeyInfo;
+  OFX509SubjectPublicKeyInfo *subjectPublicKeyInfo;
 
 /**
  * @brief The unique identifier for the issuer.
  */
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic)
-    OFX509UniqueIdentifier *issuerUniqueID;
+  OFX509UniqueIdentifier *issuerUniqueID;
 
 /**
  * @brief The unique identifier for the entity associated with the public key
- *	  stored in the @ref subjectPublicKeyInfo field.
+ *        stored in the @ref subjectPublicKeyInfo field.
  */
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic)
-    OFX509UniqueIdentifier *subjectUniqueID;
+  OFX509UniqueIdentifier *subjectUniqueID;
 
 /**
  * @brief One or more optional certificate extensions.
  */
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic)
-    OFArray OF_GENERIC(OFX509Extension *) *extensions;
+  OFArray OF_GENERIC(OFX509Extension *) *extensions;
 @end
 
 OF_ASSUME_NONNULL_END

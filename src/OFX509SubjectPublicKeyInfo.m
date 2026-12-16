@@ -29,65 +29,63 @@
 @synthesize algorithm = _algorithm, subjectPublicKey = _subjectPublicKey;
 
 - (instancetype)initWithComponents: (OFArray OF_GENERIC(OF_KINDOF(
-					OFASN1Value *)) *)components
-			  tagClass: (OFASN1TagClass)tagClass
-			 tagNumber: (OFASN1TagNumber)tagNumber
+                                      OFASN1Value *)) *)components
+                          tagClass: (OFASN1TagClass)tagClass
+                         tagNumber: (OFASN1TagNumber)tagNumber
 {
-	self = [super initWithComponents: components
-				tagClass: tagClass
-			       tagNumber: tagNumber];
+    self = [super initWithComponents: components
+                            tagClass: tagClass
+                           tagNumber: tagNumber];
 
-	@try {
-		void *pool = objc_autoreleasePoolPush();
-		OFEnumerator *enumerator = [components objectEnumerator];
+    @try {
+        void *pool = objc_autoreleasePoolPush();
+        OFEnumerator *enumerator = [components objectEnumerator];
 
-		OF_KINDOF(OFASN1Value *) value = [enumerator nextObject];
-		if (![value isKindOfClass: [OFASN1Sequence class]])
-			@throw [OFInvalidFormatException exception];
-		_algorithm = objc_retain(
-		    [value parsedAs: [OFX509AlgorithmIdentifier class]]);
+        OF_KINDOF(OFASN1Value *) value = [enumerator nextObject];
+        if (![value isKindOfClass: [OFASN1Sequence class]])
+            @throw [OFInvalidFormatException exception];
+        _algorithm =
+          objc_retain([value parsedAs: [OFX509AlgorithmIdentifier class]]);
 
-		value = [enumerator nextObject];
-		if (![value isKindOfClass: [OFASN1BitString class]])
-			@throw [OFInvalidFormatException exception];
-		_subjectPublicKey = objc_retain(value);
+        value = [enumerator nextObject];
+        if (![value isKindOfClass: [OFASN1BitString class]])
+            @throw [OFInvalidFormatException exception];
+        _subjectPublicKey = objc_retain(value);
 
-		if ([enumerator nextObject] != nil)
-			@throw [OFInvalidFormatException exception];
+        if ([enumerator nextObject] != nil)
+            @throw [OFInvalidFormatException exception];
 
-		objc_autoreleasePoolPop(pool);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        objc_autoreleasePoolPop(pool);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_algorithm);
-	objc_release(_subjectPublicKey);
+    objc_release(_algorithm);
+    objc_release(_subjectPublicKey);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	OFString *algorithm = [_algorithm.description
-	    stringByReplacingOccurrencesOfString: @"\n"
-				      withString: @"\n\t"];
-	OFString *subjectPublicKey = [_subjectPublicKey.description
-	    stringByReplacingOccurrencesOfString: @"\n"
-				      withString: @"\n\t"];
+    OFString *algorithm = [_algorithm.description
+      stringByReplacingOccurrencesOfString: @"\n" withString: @"\n\t"];
+    OFString *subjectPublicKey = [_subjectPublicKey.description
+      stringByReplacingOccurrencesOfString: @"\n" withString: @"\n\t"];
 
-	return [OFString stringWithFormat:
-	    @"<%@ [%@ %@]:\n"
-	    @"\tAlgorithm = %@\n"
-	    @"\tSubject public key = %@\n"
-	    @">",
-	    self.class, OFASN1TagClassDescription(_tagClass),
-	    OFASN1TagNumberDescription(_tagClass, _tagNumber), algorithm,
-	    subjectPublicKey];
+    return [OFString stringWithFormat:
+      @"<%@ [%@ %@]:\n"
+      @"\tAlgorithm = %@\n"
+      @"\tSubject public key = %@\n"
+      @">",
+      self.class, OFASN1TagClassDescription(_tagClass),
+      OFASN1TagNumberDescription(_tagClass, _tagNumber), algorithm,
+      subjectPublicKey];
 }
 @end

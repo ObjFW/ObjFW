@@ -34,23 +34,23 @@ OF_ASSUME_NONNULL_BEGIN
 @interface OFZooArchiveEntry: OFObject <OFArchiveEntry, OFCopying,
     OFMutableCopying>
 {
-	uint8_t _headerType, _compressionMethod;
+    uint8_t _headerType, _compressionMethod;
 #ifdef OF_ZOO_ARCHIVE_M
 @public
 #endif
-	unsigned long long _nextHeaderOffset, _dataOffset;
+    unsigned long long _nextHeaderOffset, _dataOffset;
 @protected
-	uint16_t _lastModifiedFileDate, _lastModifiedFileTime;
-	uint16_t _CRC16;
-	unsigned long long _uncompressedSize, _compressedSize;
-	uint16_t _minVersionNeeded;
-	bool _deleted;
-	OFString *_Nullable _fileComment;
-	OFString *_fileName, *_Nullable _directoryName;
-	uint16_t _operatingSystemIdentifier;
-	OFNumber *_Nullable _POSIXPermissions;
-	int8_t _timeZone;
-	OF_RESERVE_IVARS(OFZooArchiveEntry, 4)
+    uint16_t _lastModifiedFileDate, _lastModifiedFileTime;
+    uint16_t _CRC16;
+    unsigned long long _uncompressedSize, _compressedSize;
+    uint16_t _minVersionNeeded;
+    bool _deleted;
+    OFString *_Nullable _fileComment;
+    OFString *_fileName, *_Nullable _directoryName;
+    uint16_t _operatingSystemIdentifier;
+    OFNumber *_Nullable _POSIXPermissions;
+    int8_t _timeZone;
+    OF_RESERVE_IVARS(OFZooArchiveEntry, 4)
 }
 
 /**
@@ -88,7 +88,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief The time zone in which the file was stored, as an offset in hours
- *	  from UTC (as a float).
+ *        from UTC (as a float).
  */
 @property OF_NULLABLE_PROPERTY (readonly, retain, nonatomic) OFNumber *timeZone;
 

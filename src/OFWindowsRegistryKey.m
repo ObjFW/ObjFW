@@ -531,10 +531,11 @@ retry:
     if (type != REG_DWORD)
         @throw [OFInvalidEncodingException exception];
 
+    DWORD ret;
     if (data.count != sizeof(ret) || data.itemSize != 1)
         @throw [OFInvalidFormatException exception];
 
-    DWORD ret; OFCopyMemory(&ret, data.items, sizeof(ret));
+    OFCopyMemory(&ret, data.items, sizeof(ret));
 
     objc_autoreleasePoolPop(pool);
 
@@ -563,10 +564,10 @@ retry:
     if (type != REG_QWORD)
         @throw [OFInvalidEncodingException exception];
 
+    uint64_t ret;
     if (data.count != sizeof(ret) || data.itemSize != 1)
         @throw [OFInvalidFormatException exception];
 
-    uint64_t ret;
     OFCopyMemory(&ret, data.items, sizeof(ret));
 
     objc_autoreleasePoolPop(pool);

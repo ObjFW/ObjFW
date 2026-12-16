@@ -28,76 +28,76 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief ZIP compression method.
  */
 typedef enum {
-	/** @brief No compression */
-	OFZIPArchiveEntryCompressionMethodNone		=  0,
-	OFZIPArchiveEntryCompressionMethodShrink	=  1,
-	OFZIPArchiveEntryCompressionMethodReduceFactor1 =  2,
-	OFZIPArchiveEntryCompressionMethodReduceFactor2 =  3,
-	OFZIPArchiveEntryCompressionMethodReduceFactor3 =  4,
-	OFZIPArchiveEntryCompressionMethodReduceFactor4 =  5,
-	OFZIPArchiveEntryCompressionMethodImplode	=  6,
-	/** @brief Deflate */
-	OFZIPArchiveEntryCompressionMethodDeflate	=  8,
-	/** @brief Deflate64 */
-	OFZIPArchiveEntryCompressionMethodDeflate64	=  9,
-	OFZIPArchiveEntryCompressionMethodBZIP2		= 12,
-	OFZIPArchiveEntryCompressionMethodLZMA		= 14,
-	OFZIPArchiveEntryCompressionMethodWavPack	= 97,
-	OFZIPArchiveEntryCompressionMethodPPMd		= 98
+    /** @brief No compression */
+    OFZIPArchiveEntryCompressionMethodNone          =  0,
+    OFZIPArchiveEntryCompressionMethodShrink        =  1,
+    OFZIPArchiveEntryCompressionMethodReduceFactor1 =  2,
+    OFZIPArchiveEntryCompressionMethodReduceFactor2 =  3,
+    OFZIPArchiveEntryCompressionMethodReduceFactor3 =  4,
+    OFZIPArchiveEntryCompressionMethodReduceFactor4 =  5,
+    OFZIPArchiveEntryCompressionMethodImplode       =  6,
+    /** @brief Deflate */
+    OFZIPArchiveEntryCompressionMethodDeflate       =  8,
+    /** @brief Deflate64 */
+    OFZIPArchiveEntryCompressionMethodDeflate64     =  9,
+    OFZIPArchiveEntryCompressionMethodBZIP2         = 12,
+    OFZIPArchiveEntryCompressionMethodLZMA          = 14,
+    OFZIPArchiveEntryCompressionMethodWavPack       = 97,
+    OFZIPArchiveEntryCompressionMethodPPMd          = 98
 } OFZIPArchiveEntryCompressionMethod;
 
 /**
  * @brief Attribute compatibility part of ZIP versions.
  */
 typedef enum {
-	/** MS-DOS and OS/2 */
-	OFZIPArchiveEntryAttributeCompatibilityMSDOS	    =  0,
-	/** Amiga */
-	OFZIPArchiveEntryAttributeCompatibilityAmiga	    =  1,
-	/** OpenVMS */
-	OFZIPArchiveEntryAttributeCompatibilityOpenVMS	    =  2,
-	/** UNIX */
-	OFZIPArchiveEntryAttributeCompatibilityUNIX	    =  3,
-	/** VM/CMS */
-	OFZIPArchiveEntryAttributeCompatibilityVM_CMS	    =  4,
-	/** Atari ST */
-	OFZIPArchiveEntryAttributeCompatibilityAtariST	    =  5,
-	/** OS/2 HPFS */
-	OFZIPArchiveEntryAttributeCompatibilityOS2HPFS	    =  6,
-	/** Macintosh */
-	OFZIPArchiveEntryAttributeCompatibilityMacintosh    =  7,
-	/** Z-System */
-	OFZIPArchiveEntryAttributeCompatibilityZSystem	    =  8,
-	/** CP/M */
-	OFZIPArchiveEntryAttributeCompatibilityCPM	    =  9,
-	/** Windows NTFS */
-	OFZIPArchiveEntryAttributeCompatibilityWindowsNTFS  = 10,
-	/** MVS (OS/390 - Z/OS) */
-	OFZIPArchiveEntryAttributeCompatibilityMVS	    = 11,
-	/** VSE */
-	OFZIPArchiveEntryAttributeCompatibilityVSE	    = 12,
-	/** Acorn RISC OS */
-	OFZIPArchiveEntryAttributeCompatibilityAcornRISCOS  = 13,
-	/** VFAT */
-	OFZIPArchiveEntryAttributeCompatibilityVFAT	    = 14,
-	/** Alternate MVS */
-	OFZIPArchiveEntryAttributeCompatibilityAlternateMVS = 15,
-	/** BeOS */
-	OFZIPArchiveEntryAttributeCompatibilityBeOS	    = 16,
-	/** Tandem */
-	OFZIPArchiveEntryAttributeCompatibilityTandem	    = 17,
-	/** OS/400 */
-	OFZIPArchiveEntryAttributeCompatibilityOS400	    = 18,
-	/** OS X (Darwin) */
-	OFZIPArchiveEntryAttributeCompatibilityOSX	    = 19
+    /** MS-DOS and OS/2 */
+    OFZIPArchiveEntryAttributeCompatibilityMSDOS        =  0,
+    /** Amiga */
+    OFZIPArchiveEntryAttributeCompatibilityAmiga        =  1,
+    /** OpenVMS */
+    OFZIPArchiveEntryAttributeCompatibilityOpenVMS      =  2,
+    /** UNIX */
+    OFZIPArchiveEntryAttributeCompatibilityUNIX         =  3,
+    /** VM/CMS */
+    OFZIPArchiveEntryAttributeCompatibilityVM_CMS       =  4,
+    /** Atari ST */
+    OFZIPArchiveEntryAttributeCompatibilityAtariST      =  5,
+    /** OS/2 HPFS */
+    OFZIPArchiveEntryAttributeCompatibilityOS2HPFS      =  6,
+    /** Macintosh */
+    OFZIPArchiveEntryAttributeCompatibilityMacintosh    =  7,
+    /** Z-System */
+    OFZIPArchiveEntryAttributeCompatibilityZSystem      =  8,
+    /** CP/M */
+    OFZIPArchiveEntryAttributeCompatibilityCPM          =  9,
+    /** Windows NTFS */
+    OFZIPArchiveEntryAttributeCompatibilityWindowsNTFS  = 10,
+    /** MVS (OS/390 - Z/OS) */
+    OFZIPArchiveEntryAttributeCompatibilityMVS          = 11,
+    /** VSE */
+    OFZIPArchiveEntryAttributeCompatibilityVSE          = 12,
+    /** Acorn RISC OS */
+    OFZIPArchiveEntryAttributeCompatibilityAcornRISCOS  = 13,
+    /** VFAT */
+    OFZIPArchiveEntryAttributeCompatibilityVFAT         = 14,
+    /** Alternate MVS */
+    OFZIPArchiveEntryAttributeCompatibilityAlternateMVS = 15,
+    /** BeOS */
+    OFZIPArchiveEntryAttributeCompatibilityBeOS         = 16,
+    /** Tandem */
+    OFZIPArchiveEntryAttributeCompatibilityTandem       = 17,
+    /** OS/400 */
+    OFZIPArchiveEntryAttributeCompatibilityOS400        = 18,
+    /** OS X (Darwin) */
+    OFZIPArchiveEntryAttributeCompatibilityOSX          = 19
 } OFZIPArchiveEntryAttributeCompatibility;
 
 /**
  * @brief Tags for the extra field.
  */
 typedef enum {
-	/** ZIP64 extra field tag */
-	OFZIPArchiveEntryExtraFieldTagZIP64 = 0x0001
+    /** ZIP64 extra field tag */
+    OFZIPArchiveEntryExtraFieldTagZIP64 = 0x0001
 } OFZIPArchiveEntryExtraFieldTag;
 
 @class OFString;
@@ -109,27 +109,27 @@ typedef enum {
  * @class OFZIPArchiveEntry OFZIPArchiveEntry.h ObjFW/ObjFW.h
  *
  * @brief A class which represents an entry in the central directory of a ZIP
- *	  archive.
+ *        archive.
  */
 @interface OFZIPArchiveEntry: OFObject <OFArchiveEntry, OFCopying,
     OFMutableCopying>
 {
-	OFZIPArchiveEntryAttributeCompatibility _versionMadeBy;
-	OFZIPArchiveEntryAttributeCompatibility _minVersionNeeded;
-	uint16_t _generalPurposeBitFlag;
-	OFZIPArchiveEntryCompressionMethod _compressionMethod;
-	uint16_t _lastModifiedFileTime, _lastModifiedFileDate;
-	uint32_t _CRC32;
-	unsigned long long _compressedSize, _uncompressedSize;
-	OFString *_fileName;
-	OFData *_Nullable _extraField;
-	OFString *_Nullable _fileComment;
-	uint32_t _startDiskNumber;
-	uint16_t _internalAttributes;
-	uint32_t _versionSpecificAttributes;
-	int64_t _localFileHeaderOffset;
-	uintptr_t _usesZIP64;
-	OF_RESERVE_IVARS(OFZIPArchiveEntry, 3)
+    OFZIPArchiveEntryAttributeCompatibility _versionMadeBy;
+    OFZIPArchiveEntryAttributeCompatibility _minVersionNeeded;
+    uint16_t _generalPurposeBitFlag;
+    OFZIPArchiveEntryCompressionMethod _compressionMethod;
+    uint16_t _lastModifiedFileTime, _lastModifiedFileDate;
+    uint32_t _CRC32;
+    unsigned long long _compressedSize, _uncompressedSize;
+    OFString *_fileName;
+    OFData *_Nullable _extraField;
+    OFString *_Nullable _fileComment;
+    uint32_t _startDiskNumber;
+    uint16_t _internalAttributes;
+    uint32_t _versionSpecificAttributes;
+    int64_t _localFileHeaderOffset;
+    uintptr_t _usesZIP64; /* Use different type on ABI break */
+    OF_RESERVE_IVARS(OFZIPArchiveEntry, 3)
 }
 
 /**
@@ -147,7 +147,7 @@ typedef enum {
  * See @ref OFZIPArchiveEntryAttributeCompatibility.
  */
 @property (readonly, nonatomic)
-    OFZIPArchiveEntryAttributeCompatibility versionMadeBy;
+  OFZIPArchiveEntryAttributeCompatibility versionMadeBy;
 
 /**
  * @brief The minimum version required to extract the file.
@@ -157,7 +157,7 @@ typedef enum {
  * See @ref OFZIPArchiveEntryAttributeCompatibility.
  */
 @property (readonly, nonatomic)
-    OFZIPArchiveEntryAttributeCompatibility minVersionNeeded;
+  OFZIPArchiveEntryAttributeCompatibility minVersionNeeded;
 
 /**
  * @brief The compression method of the entry.
@@ -169,7 +169,7 @@ typedef enum {
  * @ref OFZIPArchiveEntryCompressionMethodDeflate64 can be extracted.
  */
 @property (readonly, nonatomic)
-    OFZIPArchiveEntryCompressionMethod compressionMethod;
+  OFZIPArchiveEntryCompressionMethod compressionMethod;
 
 /**
  * @brief The CRC32 checksum of the entry's file.
@@ -217,25 +217,25 @@ extern OFString *OFZIPArchiveEntryVersionToString(uint16_t version);
  * @brief Converts the ZIP entry compression method to a string.
  *
  * @param compressionMethod The ZIP entry compression method to convert to a
- *			    string
+ *                          string
  * @return The ZIP entry compression method as a string
  */
 extern OFString *OFZIPArchiveEntryCompressionMethodName(
-    OFZIPArchiveEntryCompressionMethod compressionMethod);
+  OFZIPArchiveEntryCompressionMethod compressionMethod);
 
 /**
  * @brief Gets a pointer to and the size of the extensible data field with the
- *	  specified tag.
+ *        specified tag.
  *
  * @param extraField The extra field to search for an extensible data field with
- *		     the specified tag
+ *                   the specified tag
  * @param tag The tag to look for
  * @param size A pointer to an uint16_t that should be set to the size
  * @return The index at which the extra field content starts in the OFData, or
- *	   `OFNotFound`
+ *         `OFNotFound`
  */
 extern size_t OFZIPArchiveEntryExtraFieldFind(OFData *extraField,
-    OFZIPArchiveEntryExtraFieldTag tag, uint16_t *size);
+  OFZIPArchiveEntryExtraFieldTag tag, uint16_t *size);
 #ifdef __cplusplus
 }
 #endif

@@ -44,10 +44,10 @@
 #import "OFUnboundNamespaceException.h"
 
 @interface OFXMLElementElementBuilderDelegate: OFObject
-    <OFXMLElementBuilderDelegate>
+  <OFXMLElementBuilderDelegate>
 {
 @public
-	OFXMLElement *_element;
+    OFXMLElement *_element;
 }
 @end
 
@@ -55,15 +55,15 @@
 - (void)elementBuilder: (OFXMLElementBuilder *)builder
        didBuildElement: (OFXMLElement *)element
 {
-	if (_element == nil)
-		_element = objc_retain(element);
+    if (_element == nil)
+        _element = objc_retain(element);
 }
 
 - (void)dealloc
 {
-	objc_release(_element);
+    objc_release(_element);
 
-	[super dealloc];
+    [super dealloc];
 }
 @end
 
@@ -72,935 +72,888 @@
 
 + (instancetype)elementWithName: (OFString *)name
 {
-	return objc_autoreleaseReturnValue([[self alloc] initWithName: name]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithName: name]);
 }
 
 + (instancetype)elementWithName: (OFString *)name
-		    stringValue: (OFString *)stringValue
+                    stringValue: (OFString *)stringValue
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithName: name
-			   stringValue: stringValue]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithName: name
+                     stringValue: stringValue]);
 }
 
 + (instancetype)elementWithName: (OFString *)name
-		      namespace: (OFString *)namespace
+                      namespace: (OFString *)namespace
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithName: name
-			     namespace: namespace]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithName: name
+                                                        namespace: namespace]);
 }
 
 + (instancetype)elementWithName: (OFString *)name
-		      namespace: (OFString *)namespace
-		    stringValue: (OFString *)stringValue
+                      namespace: (OFString *)namespace
+                    stringValue: (OFString *)stringValue
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithName: name
-			     namespace: namespace
-			   stringValue: stringValue]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithName: name
+                       namespace: namespace
+                     stringValue: stringValue]);
 }
 
 + (instancetype)elementWithElement: (OFXMLElement *)element
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithElement: element]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithElement: element]);
 }
 
 + (instancetype)elementWithXMLString: (OFString *)string
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithXMLString: string]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithXMLString: string]);
 }
 
 + (instancetype)elementWithStream: (OFStream *)stream
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithStream: stream]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithStream: stream]);
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)initWithName: (OFString *)name
 {
-	return [self initWithName: name namespace: nil stringValue: nil];
+    return [self initWithName: name namespace: nil stringValue: nil];
 }
 
 - (instancetype)initWithName: (OFString *)name
-		 stringValue: (OFString *)stringValue
+                 stringValue: (OFString *)stringValue
 {
-	return [self initWithName: name
-			namespace: nil
-		      stringValue: stringValue];
+    return [self initWithName: name namespace: nil stringValue: stringValue];
 }
 
 - (instancetype)initWithName: (OFString *)name namespace: (OFString *)namespace
 {
-	self = [super of_init];
+    self = [super of_init];
 
-	@try {
-		if (name == nil)
-			@throw [OFInvalidArgumentException exception];
+    @try {
+        if (name == nil)
+            @throw [OFInvalidArgumentException exception];
 
-		_name = [name copy];
-		_namespace = [namespace copy];
+        _name = [name copy];
+        _namespace = [namespace copy];
 
-		_namespaces = [[OFMutableDictionary alloc]
-		    initWithKeysAndObjects:
-		    @"http://www.w3.org/XML/1998/namespace", @"xml",
-		    @"http://www.w3.org/2000/xmlns/", @"xmlns", nil];
+        _namespaces = [[OFMutableDictionary alloc] initWithKeysAndObjects:
+          @"http://www.w3.org/XML/1998/namespace", @"xml",
+          @"http://www.w3.org/2000/xmlns/", @"xmlns", nil];
 
-		_attributes = [[OFMutableArray alloc] init];
-		_attributeMap = [[OFMutableDictionary alloc] init];
-		_children = [[OFMutableArray alloc] init];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        _attributes = [[OFMutableArray alloc] init];
+        _attributeMap = [[OFMutableDictionary alloc] init];
+        _children = [[OFMutableArray alloc] init];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (instancetype)initWithName: (OFString *)name
-		   namespace: (OFString *)namespace
-		 stringValue: (OFString *)stringValue
+                   namespace: (OFString *)namespace
+                 stringValue: (OFString *)stringValue
 {
-	self = [self initWithName: name namespace: namespace];
+    self = [self initWithName: name namespace: namespace];
 
-	@try {
-		if (stringValue != nil)
-			self.stringValue = stringValue;
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        if (stringValue != nil)
+            self.stringValue = stringValue;
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (instancetype)initWithElement: (OFXMLElement *)element
 {
-	self = [self initWithName: element->_name
-			namespace: element->_namespace];
+    self = [self initWithName: element->_name namespace: element->_namespace];
 
-	@try {
-		objc_release(_namespaces);
-		_namespaces = nil;
-		_namespaces = [element->_namespaces mutableCopy];
+    @try {
+        objc_release(_namespaces);
+        _namespaces = nil;
+        _namespaces = [element->_namespaces mutableCopy];
 
-		objc_release(_attributes);
-		_attributes = nil;
-		_attributes = [element->_attributes mutableCopy];
+        objc_release(_attributes);
+        _attributes = nil;
+        _attributes = [element->_attributes mutableCopy];
 
-		objc_release(_attributeMap);
-		_attributeMap = nil;
-		_attributeMap = [element->_attributeMap mutableCopy];
+        objc_release(_attributeMap);
+        _attributeMap = nil;
+        _attributeMap = [element->_attributeMap mutableCopy];
 
-		objc_release(_children);
-		_children = nil;
-		_children = [element->_children mutableCopy];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        objc_release(_children);
+        _children = nil;
+        _children = [element->_children mutableCopy];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (instancetype)initWithXMLString: (OFString *)string
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFXMLElement *element;
+    void *pool = objc_autoreleasePoolPush();
 
-	@try {
-		if (string == nil)
-			@throw [OFInvalidArgumentException exception];
+    OFXMLElement *element;
+    @try {
+        if (string == nil)
+            @throw [OFInvalidArgumentException exception];
 
-		OFXMLParser *parser = [OFXMLParser parser];
-		OFXMLElementBuilder *builder = [OFXMLElementBuilder builder];
-		OFXMLElementElementBuilderDelegate *delegate = objc_autorelease(
-		    [[OFXMLElementElementBuilderDelegate alloc] init]);
+        OFXMLParser *parser = [OFXMLParser parser];
+        OFXMLElementBuilder *builder = [OFXMLElementBuilder builder];
+        OFXMLElementElementBuilderDelegate *delegate =
+          objc_autorelease([[OFXMLElementElementBuilderDelegate alloc] init]);
 
-		parser.delegate = builder;
-		builder.delegate = delegate;
+        parser.delegate = builder;
+        builder.delegate = delegate;
 
-		[parser parseString: string];
+        [parser parseString: string];
 
-		if (!parser.hasFinishedParsing)
-			@throw [OFMalformedXMLException
-			    exceptionWithParser: parser];
+        if (!parser.hasFinishedParsing)
+            @throw [OFMalformedXMLException exceptionWithParser: parser];
 
-		element = delegate->_element;
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        element = delegate->_element;
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	self = [self initWithName: element->_name
-			namespace: element->_namespace];
+    self = [self initWithName: element->_name namespace: element->_namespace];
 
-	@try {
-		/*
-		 * No need for -[mutableCopy] here, as we own `element` and
-		 * never pass it to anyone.
-		 */
+    @try {
+        /*
+         * No need for -[mutableCopy] here, as we own `element` and never pass
+         * it to anyone.
+         */
 
-		objc_release(_namespaces);
-		_namespaces = objc_retain(element->_namespaces);
+        objc_release(_namespaces);
+        _namespaces = objc_retain(element->_namespaces);
 
-		objc_release(_attributes);
-		_attributes = objc_retain(element->_attributes);
+        objc_release(_attributes);
+        _attributes = objc_retain(element->_attributes);
 
-		objc_release(_attributeMap);
-		_attributeMap = objc_retain(element->_attributeMap);
+        objc_release(_attributeMap);
+        _attributeMap = objc_retain(element->_attributeMap);
 
-		objc_release(_children);
-		_children = objc_retain(element->_children);
+        objc_release(_children);
+        _children = objc_retain(element->_children);
 
-		objc_autoreleasePoolPop(pool);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        objc_autoreleasePoolPop(pool);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (instancetype)initWithStream: (OFStream *)stream
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFXMLElement *element;
+    void *pool = objc_autoreleasePoolPush();
 
-	@try {
-		OFXMLParser *parser = [OFXMLParser parser];
-		OFXMLElementBuilder *builder = [OFXMLElementBuilder builder];
-		OFXMLElementElementBuilderDelegate *delegate = objc_autorelease(
-		    [[OFXMLElementElementBuilderDelegate alloc] init]);
+    OFXMLElement *element;
+    @try {
+        OFXMLParser *parser = [OFXMLParser parser];
+        OFXMLElementBuilder *builder = [OFXMLElementBuilder builder];
+        OFXMLElementElementBuilderDelegate *delegate =
+          objc_autorelease([[OFXMLElementElementBuilderDelegate alloc] init]);
 
-		parser.delegate = builder;
-		builder.delegate = delegate;
+        parser.delegate = builder;
+        builder.delegate = delegate;
 
-		[parser parseStream: stream];
+        [parser parseStream: stream];
 
-		if (!parser.hasFinishedParsing)
-			@throw [OFMalformedXMLException
-			    exceptionWithParser: parser];
+        if (!parser.hasFinishedParsing)
+            @throw [OFMalformedXMLException exceptionWithParser: parser];
 
-		element = delegate->_element;
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        element = delegate->_element;
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	self = [self initWithName: element->_name
-			namespace: element->_namespace];
+    self = [self initWithName: element->_name namespace: element->_namespace];
 
-	@try {
-		/*
-		 * No need for -[mutableCopy] here, as we own `element` and
-		 * never pass it to anyone.
-		 */
+    @try {
+        /*
+         * No need for -[mutableCopy] here, as we own `element` and never pass
+         * it to anyone.
+         */
 
-		objc_release(_namespaces);
-		_namespaces = objc_retain(element->_namespaces);
+        objc_release(_namespaces);
+        _namespaces = objc_retain(element->_namespaces);
 
-		objc_release(_attributes);
-		_attributes = objc_retain(element->_attributes);
+        objc_release(_attributes);
+        _attributes = objc_retain(element->_attributes);
 
-		objc_release(_attributeMap);
-		_attributeMap = objc_retain(element->_attributeMap);
+        objc_release(_attributeMap);
+        _attributeMap = objc_retain(element->_attributeMap);
 
-		objc_release(_children);
-		_children = objc_retain(element->_children);
+        objc_release(_children);
+        _children = objc_retain(element->_children);
 
-		objc_autoreleasePoolPop(pool);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        objc_autoreleasePoolPop(pool);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_name);
-	objc_release(_namespace);
-	objc_release(_namespaces);
-	objc_release(_attributes);
-	objc_release(_attributeMap);
-	objc_release(_children);
+    objc_release(_name);
+    objc_release(_namespace);
+    objc_release(_namespaces);
+    objc_release(_attributes);
+    objc_release(_attributeMap);
+    objc_release(_children);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (void)setAttributes: (OFArray *)attributes
 {
-	OFMutableDictionary *newAttributeMap =
-	    [[OFMutableDictionary alloc] init];
-	@try {
-		for (OFXMLAttribute *attribute in attributes) {
-			if (![attribute isKindOfClass: [OFXMLAttribute class]])
-				@throw [OFInvalidArgumentException exception];
+    OFMutableDictionary *newAttributeMap = [[OFMutableDictionary alloc] init];
+    @try {
+        for (OFXMLAttribute *attribute in attributes) {
+            if (![attribute isKindOfClass: [OFXMLAttribute class]])
+                @throw [OFInvalidArgumentException exception];
 
-			OFPair *key = [[OFPair alloc]
-			    initWithFirstObject: attribute.namespace
-				   secondObject: attribute.name];
-			@try {
-				if ([newAttributeMap objectForKey: key] != nil)
-					@throw [OFInvalidArgumentException
-					    exception];
+            OFPair *key = [[OFPair alloc]
+              initWithFirstObject: attribute.namespace
+                     secondObject: attribute.name];
+            @try {
+                if ([newAttributeMap objectForKey: key] != nil)
+                    @throw [OFInvalidArgumentException exception];
 
-				[newAttributeMap setObject: attribute
-						    forKey: key];
-			} @finally {
-				objc_release(key);
-			}
-		}
+                [newAttributeMap setObject: attribute forKey: key];
+            } @finally {
+                objc_release(key);
+            }
+        }
 
-		objc_release(_attributeMap);
-		_attributeMap = newAttributeMap;
-	} @catch (id e) {
-		objc_release(newAttributeMap);
-		@throw e;
-	}
+        objc_release(_attributeMap);
+        _attributeMap = newAttributeMap;
+    } @catch (id e) {
+        objc_release(newAttributeMap);
+        @throw e;
+    }
 
-	OFArray *old = _attributes;
-	_attributes = [attributes mutableCopy];
-	objc_release(old);
+    OFArray *old = _attributes;
+    _attributes = [attributes mutableCopy];
+    objc_release(old);
 
-	if (_attributes == nil)
-		_attributes = [[OFMutableArray alloc] init];
+    if (_attributes == nil)
+        _attributes = [[OFMutableArray alloc] init];
 }
 
 - (OFArray *)attributes
 {
-	return objc_autoreleaseReturnValue([_attributes copy]);
+    return objc_autoreleaseReturnValue([_attributes copy]);
 }
 
 - (void)setChildren: (OFArray *)children
 {
-	for (id child in children)
-		if (![child isKindOfClass: [OFXMLNode class]] ||
-		    [child isKindOfClass: [OFXMLAttribute class]])
-			@throw [OFInvalidArgumentException exception];
+    for (id child in children)
+        if (![child isKindOfClass: [OFXMLNode class]] ||
+          [child isKindOfClass: [OFXMLAttribute class]])
+            @throw [OFInvalidArgumentException exception];
 
-	OFArray *old = _children;
-	_children = [children mutableCopy];
-	objc_release(old);
+    OFArray *old = _children;
+    _children = [children mutableCopy];
+    objc_release(old);
 
-	if (_children == nil)
-		_children = [[OFMutableArray alloc] init];
+    if (_children == nil)
+        _children = [[OFMutableArray alloc] init];
 }
 
 - (OFArray *)children
 {
-	return objc_autoreleaseReturnValue([_children copy]);
+    return objc_autoreleaseReturnValue([_children copy]);
 }
 
 - (void)setStringValue: (OFString *)stringValue
 {
-	void *pool = objc_autoreleasePoolPush();
+    void *pool = objc_autoreleasePoolPush();
 
-	self.children = [OFArray arrayWithObject:
-	    [OFXMLCharacters charactersWithString: stringValue]];
+    self.children = [OFArray arrayWithObject:
+       [OFXMLCharacters charactersWithString: stringValue]];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (OFString *)stringValue
 {
-	OFMutableString *ret;
+    if (_children.count == 0)
+        return @"";
 
-	if (_children.count == 0)
-		return @"";
+    OFMutableString *ret = [OFMutableString string];
 
-	ret = [OFMutableString string];
+    for (OFXMLNode *child in _children) {
+        void *pool = objc_autoreleasePoolPush();
+        [ret appendString: child.stringValue];
+        objc_autoreleasePoolPop(pool);
+    }
 
-	for (OFXMLNode *child in _children) {
-		void *pool = objc_autoreleasePoolPush();
+    [ret makeImmutable];
 
-		[ret appendString: child.stringValue];
-
-		objc_autoreleasePoolPop(pool);
-	}
-
-	[ret makeImmutable];
-
-	return ret;
+    return ret;
 }
 
 - (OFString *)of_XMLStringWithDefaultNS: (OFString *)defaultNS
-			     namespaces: (OFDictionary *)allNS
-			    indentation: (unsigned int)indentation
-				  level: (unsigned int)level OF_DIRECT
+                             namespaces: (OFDictionary *)allNS
+                            indentation: (unsigned int)indentation
+                                  level: (unsigned int)level OF_DIRECT
 {
-	void *pool;
-	char *cString;
-	size_t length, i;
-	OFString *prefix, *ret;
+    void *pool = objc_autoreleasePoolPush();
 
-	pool = objc_autoreleasePoolPush();
+    /* Add the namespaces of the current element */
+    if (allNS != nil) {
+        OFMutableDictionary *tmp = objc_autorelease([allNS mutableCopy]);
 
-	/* Add the namespaces of the current element */
-	if (allNS != nil) {
-		OFEnumerator *keyEnumerator = [_namespaces keyEnumerator];
-		OFEnumerator *objectEnumerator = [_namespaces objectEnumerator];
-		OFMutableDictionary *tmp;
-		OFString *key, *object;
+        OFEnumerator *keyEnumerator = [_namespaces keyEnumerator];
+        OFEnumerator *objectEnumerator = [_namespaces objectEnumerator];
+        OFString *key, *object;
+        while ((key = [keyEnumerator nextObject]) != nil &&
+          (object = [objectEnumerator nextObject]) != nil)
+            [tmp setObject: object forKey: key];
 
-		tmp = objc_autorelease([allNS mutableCopy]);
+        allNS = tmp;
+    } else
+        allNS = _namespaces;
 
-		while ((key = [keyEnumerator nextObject]) != nil &&
-		    (object = [objectEnumerator nextObject]) != nil)
-			[tmp setObject: object forKey: key];
+    OFString *prefix =
+      [allNS objectForKey: (_namespace != nil ? _namespace : (OFString *)@"")];
 
-		allNS = tmp;
-	} else
-		allNS = _namespaces;
+    size_t i = 0;
+    size_t length = _name.UTF8StringLength + 3 + (level * indentation);
 
-	prefix = [allNS objectForKey:
-	    (_namespace != nil ? _namespace : (OFString *)@"")];
+    OFString *ret;
+    char *cString = OFAllocMemory(length, 1);
+    @try {
+        OFFillMemory(cString + i, ' ', level * indentation);
+        i += level * indentation;
 
-	i = 0;
-	length = _name.UTF8StringLength + 3 + (level * indentation);
-	cString = OFAllocMemory(length, 1);
+        /* Start of tag */
+        cString[i++] = '<';
 
-	@try {
-		OFFillMemory(cString + i, ' ', level * indentation);
-		i += level * indentation;
+        if (prefix.length > 0) {
+            length += prefix.UTF8StringLength + 1;
+            cString = OFResizeMemory(cString, length, 1);
 
-		/* Start of tag */
-		cString[i++] = '<';
+            OFCopyMemory(cString + i, prefix.UTF8String,
+              prefix.UTF8StringLength);
+            i += prefix.UTF8StringLength;
+            cString[i++] = ':';
+        }
 
-		if (prefix.length > 0) {
-			length += prefix.UTF8StringLength + 1;
-			cString = OFResizeMemory(cString, length, 1);
+        OFCopyMemory(cString + i, _name.UTF8String, _name.UTF8StringLength);
+        i += _name.UTF8StringLength;
 
-			OFCopyMemory(cString + i, prefix.UTF8String,
-			    prefix.UTF8StringLength);
-			i += prefix.UTF8StringLength;
-			cString[i++] = ':';
-		}
+        /* xmlns if necessary */
+        if (prefix.length == 0 && defaultNS != _namespace &&
+          ![defaultNS isEqual: _namespace]) {
+            length += _namespace.UTF8StringLength + 9;
+            cString = OFResizeMemory(cString, length, 1);
 
-		OFCopyMemory(cString + i,
-		    _name.UTF8String, _name.UTF8StringLength);
-		i += _name.UTF8StringLength;
+            OFCopyMemory(cString + i, " xmlns='", 8);
+            i += 8;
+            OFCopyMemory(cString + i, _namespace.UTF8String,
+              _namespace.UTF8StringLength);
+            i += _namespace.UTF8StringLength;
+            cString[i++] = '\'';
 
-		/* xmlns if necessary */
-		if (prefix.length == 0 && defaultNS != _namespace &&
-		    ![defaultNS isEqual: _namespace]) {
-			length += _namespace.UTF8StringLength + 9;
-			cString = OFResizeMemory(cString, length, 1);
+            defaultNS = _namespace;
+        }
 
-			OFCopyMemory(cString + i, " xmlns='", 8);
-			i += 8;
-			OFCopyMemory(cString + i, _namespace.UTF8String,
-			    _namespace.UTF8StringLength);
-			i += _namespace.UTF8StringLength;
-			cString[i++] = '\'';
+        /* Attributes */
+        for (OFXMLAttribute *attribute in _attributes) {
+            void *pool2 = objc_autoreleasePoolPush();
+            OFString *tmp = attribute.stringValue.stringByXMLEscaping;
 
-			defaultNS = _namespace;
-		}
+            OFString *attributePrefix = nil;
+            if (attribute->_namespace != nil) {
+                attributePrefix = [allNS objectForKey: attribute->_namespace];
+                if (attributePrefix.length == 0)
+                    @throw [OFUnboundNamespaceException
+                      exceptionWithNamespace: attribute.namespace
+                                     element: self];
+            }
 
-		/* Attributes */
-		for (OFXMLAttribute *attribute in _attributes) {
-			void *pool2 = objc_autoreleasePoolPush();
-			const char *attributeNameCString =
-			    attribute->_name.UTF8String;
-			size_t attributeNameLength =
-			    attribute->_name.UTF8StringLength;
-			OFString *attributePrefix = nil;
-			OFString *tmp =
-			    attribute.stringValue.stringByXMLEscaping;
-			char delimiter = (attribute->_useDoubleQuotes
-			    ? '"' : '\'');
+            size_t attributeNameLength = attribute->_name.UTF8StringLength;
+            length += attributeNameLength + (attributePrefix != nil
+              ? attributePrefix.UTF8StringLength + 1 : 0) +
+              tmp.UTF8StringLength + 4;
+            cString = OFResizeMemory(cString, length, 1);
 
-			if (attribute->_namespace != nil &&
-			    [(attributePrefix = [allNS objectForKey:
-			    attribute->_namespace]) length] == 0)
-				@throw [OFUnboundNamespaceException
-				    exceptionWithNamespace: attribute.namespace
-						   element: self];
+            cString[i++] = ' ';
+            if (attributePrefix != nil) {
+                OFCopyMemory(cString + i,
+                  attributePrefix.UTF8String,
+                  attributePrefix.UTF8StringLength);
+                i += attributePrefix.UTF8StringLength;
+                cString[i++] = ':';
+            }
+            OFCopyMemory(cString + i, attribute->_name.UTF8String,
+              attributeNameLength);
+            i += attributeNameLength;
+            cString[i++] = '=';
+            char delimiter = (attribute->_useDoubleQuotes ? '"' : '\'');
+            cString[i++] = delimiter;
+            OFCopyMemory(cString + i, tmp.UTF8String, tmp.UTF8StringLength);
+            i += tmp.UTF8StringLength;
+            cString[i++] = delimiter;
 
-			length += attributeNameLength + (attributePrefix != nil
-			    ? attributePrefix.UTF8StringLength + 1 : 0) +
-			    tmp.UTF8StringLength + 4;
-			cString = OFResizeMemory(cString, length, 1);
+            objc_autoreleasePoolPop(pool2);
+        }
 
-			cString[i++] = ' ';
-			if (attributePrefix != nil) {
-				OFCopyMemory(cString + i,
-				    attributePrefix.UTF8String,
-				    attributePrefix.UTF8StringLength);
-				i += attributePrefix.UTF8StringLength;
-				cString[i++] = ':';
-			}
-			OFCopyMemory(cString + i, attributeNameCString,
-			    attributeNameLength);
-			i += attributeNameLength;
-			cString[i++] = '=';
-			cString[i++] = delimiter;
-			OFCopyMemory(cString + i, tmp.UTF8String,
-			    tmp.UTF8StringLength);
-			i += tmp.UTF8StringLength;
-			cString[i++] = delimiter;
+        /* Children */
+        if (_children.count > 0) {
+            OFMutableData *tmp = [OFMutableData data];
 
-			objc_autoreleasePoolPop(pool2);
-		}
+            bool indent = false;
+            if (indentation > 0) {
+                indent = true;
 
-		/* Children */
-		if (_children.count > 0) {
-			OFMutableData *tmp = [OFMutableData data];
-			bool indent;
+                for (OFXMLNode *child in _children) {
+                    if ([child isKindOfClass: [OFXMLCharacters class]] ||
+                      [child isKindOfClass: [OFXMLCDATA class]]) {
+                        indent = false;
+                        break;
+                    }
+                }
+            }
 
-			if (indentation > 0) {
-				indent = true;
+            for (OFXMLNode *child in _children) {
+                unsigned int ind = (indent ? indentation : 0);
+                if (ind)
+                    [tmp addItem: "\n"];
 
-				for (OFXMLNode *child in _children) {
-					if ([child isKindOfClass:
-					    [OFXMLCharacters class]] ||
-					    [child isKindOfClass:
-					    [OFXMLCDATA class]]) {
-						indent = false;
-						break;
-					}
-				}
-			} else
-				indent = false;
+                OFString *childString;
+                if ([child isKindOfClass: [OFXMLElement class]])
+                    childString = [(OFXMLElement *)child
+                      of_XMLStringWithDefaultNS: defaultNS
+                                     namespaces: allNS
+                                    indentation: ind
+                                          level: level + 1];
+                else {
+                    childString = child.XMLString;
+                    for (unsigned int j = 0; j < ind * (level + 1); j++)
+                        [tmp addItem: " "];
+                }
 
-			for (OFXMLNode *child in _children) {
-				OFString *childString;
-				unsigned int ind = (indent ? indentation : 0);
+                [tmp addItems: childString.UTF8String
+                        count: childString.UTF8StringLength];
+            }
 
-				if (ind)
-					[tmp addItem: "\n"];
+            if (indent)
+                [tmp addItem: "\n"];
 
-				if ([child isKindOfClass: [OFXMLElement class]])
-					childString = [(OFXMLElement *)child
-					    of_XMLStringWithDefaultNS: defaultNS
-							   namespaces: allNS
-							  indentation: ind
-								level: level +
-									   1];
-				else {
-					childString = child.XMLString;
-					for (unsigned int j = 0;
-					    j < ind * (level + 1); j++)
-						[tmp addItem: " "];
-				}
+            length += tmp.count + _name.UTF8StringLength + 2 +
+              (indent ? level * indentation : 0);
+            cString = OFResizeMemory(cString, length, 1);
 
-				[tmp addItems: childString.UTF8String
-					count: childString.UTF8StringLength];
-			}
+            cString[i++] = '>';
 
-			if (indent)
-				[tmp addItem: "\n"];
+            OFCopyMemory(cString + i, tmp.items, tmp.count);
+            i += tmp.count;
 
-			length += tmp.count + _name.UTF8StringLength + 2 +
-			    (indent ? level * indentation : 0);
-			cString = OFResizeMemory(cString, length, 1);
+            if (indent) {
+                OFFillMemory(cString + i, ' ', level * indentation);
+                i += level * indentation;
+            }
 
-			cString[i++] = '>';
+            cString[i++] = '<';
+            cString[i++] = '/';
+            if (prefix.length > 0) {
+                length += prefix.UTF8StringLength + 1;
+                cString = OFResizeMemory(cString, length, 1);
 
-			OFCopyMemory(cString + i, tmp.items, tmp.count);
-			i += tmp.count;
+                OFCopyMemory(cString + i, prefix.UTF8String,
+                  prefix.UTF8StringLength);
+                i += prefix.UTF8StringLength;
+                cString[i++] = ':';
+            }
+            OFCopyMemory(cString + i, _name.UTF8String, _name.UTF8StringLength);
+            i += _name.UTF8StringLength;
+        } else
+            cString[i++] = '/';
 
-			if (indent) {
-				OFFillMemory(cString + i, ' ',
-				    level * indentation);
-				i += level * indentation;
-			}
+        cString[i++] = '>';
+        OFAssert(i == length);
 
-			cString[i++] = '<';
-			cString[i++] = '/';
-			if (prefix.length > 0) {
-				length += prefix.UTF8StringLength + 1;
-				cString = OFResizeMemory(cString, length, 1);
+        objc_autoreleasePoolPop(pool);
 
-				OFCopyMemory(cString + i, prefix.UTF8String,
-				    prefix.UTF8StringLength);
-				i += prefix.UTF8StringLength;
-				cString[i++] = ':';
-			}
-			OFCopyMemory(cString + i, _name.UTF8String,
-			    _name.UTF8StringLength);
-			i += _name.UTF8StringLength;
-		} else
-			cString[i++] = '/';
+        ret = [OFString stringWithUTF8String: cString length: length];
+    } @finally {
+        OFFreeMemory(cString);
+    }
 
-		cString[i++] = '>';
-		OFAssert(i == length);
-
-		objc_autoreleasePoolPop(pool);
-
-		ret = [OFString stringWithUTF8String: cString
-					      length: length];
-	} @finally {
-		OFFreeMemory(cString);
-	}
-	return ret;
+    return ret;
 }
 
 - (OFString *)XMLString
 {
-	return [self of_XMLStringWithDefaultNS: nil
-				    namespaces: nil
-				   indentation: 0
-					 level: 0];
+    return [self of_XMLStringWithDefaultNS: nil
+                                namespaces: nil
+                               indentation: 0
+                                     level: 0];
 }
 
 - (OFString *)XMLStringWithIndentation: (unsigned int)indentation
 {
-	return [self of_XMLStringWithDefaultNS: nil
-				    namespaces: nil
-				   indentation: indentation
-					 level: 0];
+    return [self of_XMLStringWithDefaultNS: nil
+                                namespaces: nil
+                               indentation: indentation
+                                     level: 0];
 }
 
 - (OFString *)XMLStringWithDefaultNamespace: (OFString *)defaultNS
-				indentation: (unsigned int)indentation
+                                indentation: (unsigned int)indentation
 {
-	return [self of_XMLStringWithDefaultNS: defaultNS
-				    namespaces: nil
-				   indentation: indentation
-					 level: 0];
+    return [self of_XMLStringWithDefaultNS: defaultNS
+                                namespaces: nil
+                               indentation: indentation
+                                     level: 0];
 }
 
 - (void)addAttribute: (OFXMLAttribute *)attribute
 {
-	if (![attribute isKindOfClass: [OFXMLAttribute class]])
-		@throw [OFInvalidArgumentException exception];
+    if (![attribute isKindOfClass: [OFXMLAttribute class]])
+        @throw [OFInvalidArgumentException exception];
 
-	OFPair *key = [[OFPair alloc] initWithFirstObject: attribute.namespace
-					     secondObject: attribute.name];
-	@try {
-		if ([_attributeMap objectForKey: key] == nil) {
-			[_attributes addObject: attribute];
-			[_attributeMap setObject: attribute forKey: key];
-		}
-	} @finally {
-		objc_release(key);
-	}
+    OFPair *key = [[OFPair alloc] initWithFirstObject: attribute.namespace
+                                         secondObject: attribute.name];
+    @try {
+        if ([_attributeMap objectForKey: key] == nil) {
+            [_attributes addObject: attribute];
+            [_attributeMap setObject: attribute forKey: key];
+        }
+    } @finally {
+        objc_release(key);
+    }
 }
 
 - (void)addAttributeWithName: (OFString *)name
-		 stringValue: (OFString *)stringValue
+                 stringValue: (OFString *)stringValue
 {
-	[self addAttributeWithName: name
-			 namespace: nil
-		       stringValue: stringValue];
+    [self addAttributeWithName: name
+                     namespace: nil
+                   stringValue: stringValue];
 }
 
 - (void)addAttributeWithName: (OFString *)name
-		   namespace: (OFString *)namespace
-		 stringValue: (OFString *)stringValue
+                   namespace: (OFString *)namespace
+                 stringValue: (OFString *)stringValue
 {
-	void *pool = objc_autoreleasePoolPush();
+    void *pool = objc_autoreleasePoolPush();
 
-	[self addAttribute: [OFXMLAttribute attributeWithName: name
-						    namespace: namespace
-						  stringValue: stringValue]];
+    [self addAttribute: [OFXMLAttribute attributeWithName: name
+             namespace: namespace
+           stringValue: stringValue]];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (OFXMLAttribute *)attributeForName: (OFString *)attributeName
 {
-	return [self attributeForName: attributeName namespace: nil];
+    return [self attributeForName: attributeName namespace: nil];
 }
 
 - (OFXMLAttribute *)attributeForName: (OFString *)attributeName
-			   namespace: (OFString *)attributeNS
+                           namespace: (OFString *)attributeNS
 {
-	OFXMLAttribute *attribute;
+    OFXMLAttribute *attribute;
+    OFPair *key = [[OFPair alloc] initWithFirstObject: attributeNS
+                                         secondObject: attributeName];
+    @try {
+        attribute = [_attributeMap objectForKey: key];
+    } @finally {
+        objc_release(key);
+    }
 
-	OFPair *key = [[OFPair alloc] initWithFirstObject: attributeNS
-					     secondObject: attributeName];
-	@try {
-		attribute = [_attributeMap objectForKey: key];
-	} @finally {
-		objc_release(key);
-	}
-
-	return attribute;
+    return attribute;
 }
 
 - (void)removeAttributeForName: (OFString *)attributeName
 {
-	OFXMLAttribute *const *objects = _attributes.objects;
-	size_t count = _attributes.count;
+    OFXMLAttribute *const *objects = _attributes.objects;
+    size_t count = _attributes.count;
 
-	for (size_t i = 0; i < count; i++) {
-		if (objects[i]->_namespace == nil &&
-		    [objects[i]->_name isEqual: attributeName]) {
-			OFPair *key = [[OFPair alloc]
-			    initWithFirstObject: objects[i].namespace
-				   secondObject: objects[i].name];
-			@try {
-				[_attributes removeObjectAtIndex: i];
-				[_attributeMap removeObjectForKey: key];
-			} @finally {
-				objc_release(key);
-			}
+    for (size_t i = 0; i < count; i++) {
+        if (objects[i]->_namespace == nil &&
+          [objects[i]->_name isEqual: attributeName]) {
+            OFPair *key = [[OFPair alloc]
+              initWithFirstObject: objects[i].namespace
+                     secondObject: objects[i].name];
+            @try {
+                [_attributes removeObjectAtIndex: i];
+                [_attributeMap removeObjectForKey: key];
+            } @finally {
+                objc_release(key);
+            }
 
-			return;
-		}
-	}
+            return;
+        }
+    }
 }
 
 - (void)removeAttributeForName: (OFString *)attributeName
-		     namespace: (OFString *)attributeNS
+                     namespace: (OFString *)attributeNS
 {
-	OFXMLAttribute *const *objects;
-	size_t count;
+    if (attributeNS == nil) {
+        [self removeAttributeForName: attributeName];
+        return;
+    }
 
-	if (attributeNS == nil) {
-		[self removeAttributeForName: attributeName];
-		return;
-	}
+    OFXMLAttribute *const *objects = _attributes.objects;
+    size_t count = _attributes.count;
 
-	objects = _attributes.objects;
-	count = _attributes.count;
+    for (size_t i = 0; i < count; i++) {
+        if ([objects[i]->_namespace isEqual: attributeNS] &&
+          [objects[i]->_name isEqual: attributeName]) {
+            OFPair *key = [[OFPair alloc]
+              initWithFirstObject: objects[i].namespace
+                     secondObject: objects[i].name];
+            @try {
+                [_attributes removeObjectAtIndex: i];
+                [_attributeMap removeObjectForKey: key];
+            } @finally {
+                objc_release(key);
+            }
 
-	for (size_t i = 0; i < count; i++) {
-		if ([objects[i]->_namespace isEqual: attributeNS] &&
-		    [objects[i]->_name isEqual: attributeName]) {
-			OFPair *key = [[OFPair alloc]
-			    initWithFirstObject: objects[i].namespace
-				   secondObject: objects[i].name];
-			@try {
-				[_attributes removeObjectAtIndex: i];
-				[_attributeMap removeObjectForKey: key];
-			} @finally {
-				objc_release(key);
-			}
-
-			return;
-		}
-	}
+            return;
+        }
+    }
 }
 
 - (void)setPrefix: (OFString *)prefix forNamespace: (OFString *)namespace
 {
-	if (prefix.length == 0)
-		@throw [OFInvalidArgumentException exception];
+    if (prefix.length == 0)
+        @throw [OFInvalidArgumentException exception];
 
-	[_namespaces setObject: prefix forKey: namespace];
+    [_namespaces setObject: prefix forKey: namespace];
 }
 
 - (void)bindPrefix: (OFString *)prefix forNamespace: (OFString *)namespace
 {
-	[self setPrefix: prefix forNamespace: namespace];
-	[self addAttributeWithName: prefix
-			 namespace: @"http://www.w3.org/2000/xmlns/"
-		       stringValue: namespace];
+    [self setPrefix: prefix forNamespace: namespace];
+    [self addAttributeWithName: prefix
+                     namespace: @"http://www.w3.org/2000/xmlns/"
+                   stringValue: namespace];
 }
 
 - (void)addChild: (OFXMLNode *)child
 {
-	if (![child isKindOfClass: [OFXMLNode class]] ||
-	    [child isKindOfClass: [OFXMLAttribute class]])
-		@throw [OFInvalidArgumentException exception];
+    if (![child isKindOfClass: [OFXMLNode class]] ||
+      [child isKindOfClass: [OFXMLAttribute class]])
+        @throw [OFInvalidArgumentException exception];
 
-	[_children addObject: child];
+    [_children addObject: child];
 }
 
 - (void)insertChild: (OFXMLNode *)child atIndex: (size_t)idx
 {
-	if (![child isKindOfClass: [OFXMLNode class]] ||
-	    [child isKindOfClass: [OFXMLAttribute class]])
-		@throw [OFInvalidArgumentException exception];
+    if (![child isKindOfClass: [OFXMLNode class]] ||
+      [child isKindOfClass: [OFXMLAttribute class]])
+        @throw [OFInvalidArgumentException exception];
 
-	[_children insertObject: child atIndex: idx];
+    [_children insertObject: child atIndex: idx];
 }
 
 - (void)insertChildren: (OFArray *)children atIndex: (size_t)idx
 {
-	for (id child in children)
-		if (![child isKindOfClass: [OFXMLNode class]] ||
-		    [child isKindOfClass: [OFXMLAttribute class]])
-			@throw [OFInvalidArgumentException exception];
+    for (id child in children)
+        if (![child isKindOfClass: [OFXMLNode class]] ||
+          [child isKindOfClass: [OFXMLAttribute class]])
+            @throw [OFInvalidArgumentException exception];
 
-	[_children insertObjectsFromArray: children atIndex: idx];
+    [_children insertObjectsFromArray: children atIndex: idx];
 }
 
 - (void)removeChild: (OFXMLNode *)child
 {
-	if (![child isKindOfClass: [OFXMLNode class]] ||
-	    [child isKindOfClass: [OFXMLAttribute class]])
-		@throw [OFInvalidArgumentException exception];
+    if (![child isKindOfClass: [OFXMLNode class]] ||
+      [child isKindOfClass: [OFXMLAttribute class]])
+        @throw [OFInvalidArgumentException exception];
 
-	[_children removeObject: child];
+    [_children removeObject: child];
 }
 
 - (void)removeChildAtIndex: (size_t)idx
 {
-	[_children removeObjectAtIndex: idx];
+    [_children removeObjectAtIndex: idx];
 }
 
 - (void)replaceChild: (OFXMLNode *)child withNode: (OFXMLNode *)node
 {
-	if (![child isKindOfClass: [OFXMLNode class]] ||
-	    [child isKindOfClass: [OFXMLAttribute class]])
-		@throw [OFInvalidArgumentException exception];
+    if (![child isKindOfClass: [OFXMLNode class]] ||
+      [child isKindOfClass: [OFXMLAttribute class]])
+        @throw [OFInvalidArgumentException exception];
 
-	if (![node isKindOfClass: [OFXMLNode class]] ||
-	    [node isKindOfClass: [OFXMLAttribute class]])
-		@throw [OFInvalidArgumentException exception];
+    if (![node isKindOfClass: [OFXMLNode class]] ||
+      [node isKindOfClass: [OFXMLAttribute class]])
+        @throw [OFInvalidArgumentException exception];
 
-	[_children replaceObject: child withObject: node];
+    [_children replaceObject: child withObject: node];
 }
 
 - (void)replaceChildAtIndex: (size_t)idx withNode: (OFXMLNode *)node
 {
-	if (![node isKindOfClass: [OFXMLNode class]] ||
-	    [node isKindOfClass: [OFXMLAttribute class]])
-		@throw [OFInvalidArgumentException exception];
+    if (![node isKindOfClass: [OFXMLNode class]] ||
+      [node isKindOfClass: [OFXMLAttribute class]])
+        @throw [OFInvalidArgumentException exception];
 
-	[_children replaceObjectAtIndex: idx withObject: node];
+    [_children replaceObjectAtIndex: idx withObject: node];
 }
 
 - (OFXMLElement *)elementForName: (OFString *)elementName
 {
-	return [self elementsForName: elementName].firstObject;
+    return [self elementsForName: elementName].firstObject;
 }
 
 - (OFXMLElement *)elementForName: (OFString *)elementName
-		       namespace: (OFString *)elementNS
+                       namespace: (OFString *)elementNS
 {
-	return [self elementsForName: elementName
-			   namespace: elementNS].firstObject;
+    return [self elementsForName: elementName namespace: elementNS].firstObject;
 }
 
 - (OFArray *)elements
 {
-	OFMutableArray OF_GENERIC(OFXMLElement *) *ret = [OFMutableArray array];
+    OFMutableArray OF_GENERIC(OFXMLElement *) *ret = [OFMutableArray array];
 
-	for (OFXMLNode *child in _children)
-		if ([child isKindOfClass: [OFXMLElement class]])
-			[ret addObject: (OFXMLElement *)child];
+    for (OFXMLNode *child in _children)
+        if ([child isKindOfClass: [OFXMLElement class]])
+            [ret addObject: (OFXMLElement *)child];
 
-	[ret makeImmutable];
+    [ret makeImmutable];
 
-	return ret;
+    return ret;
 }
 
 - (OFArray *)elementsForName: (OFString *)elementName
 {
-	OFMutableArray OF_GENERIC(OFXMLElement *) *ret = [OFMutableArray array];
+    OFMutableArray OF_GENERIC(OFXMLElement *) *ret = [OFMutableArray array];
 
-	for (OFXMLNode *child in _children) {
-		if ([child isKindOfClass: [OFXMLElement class]]) {
-			OFXMLElement *element = (OFXMLElement *)child;
+    for (OFXMLNode *child in _children) {
+        if ([child isKindOfClass: [OFXMLElement class]]) {
+            OFXMLElement *element = (OFXMLElement *)child;
 
-			if (element->_namespace == nil &&
-			    [element->_name isEqual: elementName])
-				[ret addObject: element];
-		}
-	}
+            if (element->_namespace == nil &&
+              [element->_name isEqual: elementName])
+                [ret addObject: element];
+        }
+    }
 
-	[ret makeImmutable];
+    [ret makeImmutable];
 
-	return ret;
+    return ret;
 }
 
 - (OFArray *)elementsForNamespace: (OFString *)elementNS
 {
-	OFMutableArray OF_GENERIC(OFXMLElement *) *ret = [OFMutableArray array];
+    OFMutableArray OF_GENERIC(OFXMLElement *) *ret = [OFMutableArray array];
 
-	for (OFXMLNode *child in _children) {
-		if ([child isKindOfClass: [OFXMLElement class]]) {
-			OFXMLElement *element = (OFXMLElement *)child;
+    for (OFXMLNode *child in _children) {
+        if ([child isKindOfClass: [OFXMLElement class]]) {
+            OFXMLElement *element = (OFXMLElement *)child;
 
-			if (element->_name != nil &&
-			    [element->_namespace isEqual: elementNS])
-				[ret addObject: element];
-		}
-	}
+            if (element->_name != nil &&
+              [element->_namespace isEqual: elementNS])
+                [ret addObject: element];
+        }
+    }
 
-	[ret makeImmutable];
+    [ret makeImmutable];
 
-	return ret;
+    return ret;
 }
 
 - (OFArray *)elementsForName: (OFString *)elementName
-		   namespace: (OFString *)elementNS
+                   namespace: (OFString *)elementNS
 {
-	OFMutableArray OF_GENERIC(OFXMLElement *) *ret;
+    if (elementNS == nil)
+        return [self elementsForName: elementName];
 
-	if (elementNS == nil)
-		return [self elementsForName: elementName];
+    OFMutableArray OF_GENERIC(OFXMLElement *) *ret = [OFMutableArray array];
 
-	ret = [OFMutableArray array];
+    for (OFXMLNode *child in _children) {
+        if ([child isKindOfClass: [OFXMLElement class]]) {
+            OFXMLElement *element = (OFXMLElement *)child;
 
-	for (OFXMLNode *child in _children) {
-		if ([child isKindOfClass: [OFXMLElement class]]) {
-			OFXMLElement *element = (OFXMLElement *)child;
+            if ([element->_namespace isEqual: elementNS] &&
+              [element->_name isEqual: elementName])
+                [ret addObject: element];
+        }
+    }
 
-			if ([element->_namespace isEqual: elementNS] &&
-			    [element->_name isEqual: elementName])
-				[ret addObject: element];
-		}
-	}
+    [ret makeImmutable];
 
-	[ret makeImmutable];
-
-	return ret;
+    return ret;
 }
 
 - (bool)isEqual: (id)object
 {
-	OFXMLElement *element;
+    if (object == self)
+        return true;
 
-	if (object == self)
-		return true;
+    if (![object isKindOfClass: [OFXMLElement class]])
+        return false;
 
-	if (![object isKindOfClass: [OFXMLElement class]])
-		return false;
+    OFXMLElement *element = object;
 
-	element = object;
+    if (element->_name != _name && ![element->_name isEqual: _name])
+        return false;
+    if (element->_namespace != _namespace &&
+      ![element->_namespace isEqual: _namespace])
+        return false;
+    if (element->_namespaces != _namespaces &&
+      ![element->_namespaces isEqual: _namespaces])
+        return false;
+    if (element->_attributes != _attributes &&
+      ![element->_attributes isEqual: _attributes])
+        return false;
+    if (element->_children != _children &&
+      ![element->_children isEqual: _children])
+        return false;
 
-	if (element->_name != _name && ![element->_name isEqual: _name])
-		return false;
-	if (element->_namespace != _namespace &&
-	    ![element->_namespace isEqual: _namespace])
-		return false;
-	if (element->_namespaces != _namespaces &&
-	    ![element->_namespaces isEqual: _namespaces])
-		return false;
-	if (element->_attributes != _attributes &&
-	    ![element->_attributes isEqual: _attributes])
-		return false;
-	if (element->_children != _children &&
-	    ![element->_children isEqual: _children])
-		return false;
-
-	return true;
+    return true;
 }
 
 - (unsigned long)hash
 {
-	unsigned long hash;
+    unsigned long hash;
 
-	OFHashInit(&hash);
+    OFHashInit(&hash);
 
-	OFHashAddHash(&hash, _name.hash);
-	OFHashAddHash(&hash, _namespace.hash);
-	OFHashAddHash(&hash, _namespaces.hash);
-	OFHashAddHash(&hash, _attributes.hash);
-	OFHashAddHash(&hash, _children.hash);
+    OFHashAddHash(&hash, _name.hash);
+    OFHashAddHash(&hash, _namespace.hash);
+    OFHashAddHash(&hash, _namespaces.hash);
+    OFHashAddHash(&hash, _attributes.hash);
+    OFHashAddHash(&hash, _children.hash);
 
-	OFHashFinalize(&hash);
+    OFHashFinalize(&hash);
 
-	return hash;
+    return hash;
 }
 
 - (id)copy
 {
-	return [[OFXMLElement alloc] initWithElement: self];
+    return [[OFXMLElement alloc] initWithElement: self];
 }
 @end

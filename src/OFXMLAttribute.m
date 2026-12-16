@@ -30,113 +30,107 @@
 @synthesize name = _name, namespace = _namespace;
 
 + (instancetype)attributeWithName: (OFString *)name
-			namespace: (OFString *)namespace
-		      stringValue: (OFString *)stringValue
+                        namespace: (OFString *)namespace
+                      stringValue: (OFString *)stringValue
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithName: name
-			     namespace: namespace
-			   stringValue: stringValue]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithName: name
+                       namespace: namespace
+                     stringValue: stringValue]);
 }
 
 + (instancetype)attributeWithName: (OFString *)name
-		      stringValue: (OFString *)stringValue
+                      stringValue: (OFString *)stringValue
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithName: name
-			   stringValue: stringValue]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithName: name stringValue: stringValue]);
 }
 
 - (instancetype)initWithName: (OFString *)name
-		 stringValue: (OFString *)stringValue
+                 stringValue: (OFString *)stringValue
 {
-	return [self initWithName: name
-			namespace: nil
-		      stringValue: stringValue];
+    return [self initWithName: name namespace: nil stringValue: stringValue];
 }
 
 - (instancetype)initWithName: (OFString *)name
-		   namespace: (OFString *)namespace
-		 stringValue: (OFString *)stringValue
+                   namespace: (OFString *)namespace
+                 stringValue: (OFString *)stringValue
 {
-	self = [super of_init];
+    self = [super of_init];
 
-	@try {
-		_name = [name copy];
-		_namespace = [namespace copy];
-		_stringValue = [stringValue copy];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _name = [name copy];
+        _namespace = [namespace copy];
+        _stringValue = [stringValue copy];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_name);
-	objc_release(_namespace);
-	objc_release(_stringValue);
+    objc_release(_name);
+    objc_release(_namespace);
+    objc_release(_stringValue);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)stringValue
 {
-	return objc_autoreleaseReturnValue([_stringValue copy]);
+    return objc_autoreleaseReturnValue([_stringValue copy]);
 }
 
 - (void)setStringValue: (OFString *)stringValue
 {
-	OFString *old = _stringValue;
-	_stringValue = [stringValue copy];
-	objc_release(old);
+    OFString *old = _stringValue;
+    _stringValue = [stringValue copy];
+    objc_release(old);
 }
 
 - (bool)isEqual: (id)object
 {
-	OFXMLAttribute *attribute;
+    if (object == self)
+        return true;
 
-	if (object == self)
-		return true;
+    if (![object isKindOfClass: [OFXMLAttribute class]])
+        return false;
 
-	if (![object isKindOfClass: [OFXMLAttribute class]])
-		return false;
+    OFXMLAttribute *attribute = object;
 
-	attribute = object;
+    if (![attribute->_name isEqual: _name])
+        return false;
+    if (attribute->_namespace != _namespace &&
+      ![attribute->_namespace isEqual: _namespace])
+        return false;
+    if (![attribute->_stringValue isEqual: _stringValue])
+        return false;
 
-	if (![attribute->_name isEqual: _name])
-		return false;
-	if (attribute->_namespace != _namespace &&
-	    ![attribute->_namespace isEqual: _namespace])
-		return false;
-	if (![attribute->_stringValue isEqual: _stringValue])
-		return false;
-
-	return true;
+    return true;
 }
 
 - (unsigned long)hash
 {
-	unsigned long hash;
+    unsigned long hash;
 
-	OFHashInit(&hash);
+    OFHashInit(&hash);
 
-	OFHashAddHash(&hash, _name.hash);
-	OFHashAddHash(&hash, _namespace.hash);
-	OFHashAddHash(&hash, _stringValue.hash);
+    OFHashAddHash(&hash, _name.hash);
+    OFHashAddHash(&hash, _namespace.hash);
+    OFHashAddHash(&hash, _stringValue.hash);
 
-	OFHashFinalize(&hash);
+    OFHashFinalize(&hash);
 
-	return hash;
+    return hash;
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat: @"<%@: name=%@, namespace=%@, "
-					   @"stringValue=%@>",
-					   self.class, _name, _namespace,
-					   _stringValue];
+    return [OFString stringWithFormat:
+      @"<%@: name=%@, namespace=%@, stringValue=%@>",
+      self.class, _name, _namespace, _stringValue];
 }
 @end

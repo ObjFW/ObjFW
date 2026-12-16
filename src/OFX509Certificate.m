@@ -48,141 +48,138 @@ void *_OFX509CertificatePrivateKeyKey = &_OFX509CertificatePrivateKeyKey;
 
 + (bool)supportsPEMFiles
 {
-	return true;
+    return true;
 }
 
 + (bool)supportsPKCS12Files
 {
-	return false;
+    return false;
 }
 
 static void
 parseCertificates(OFString *section, OFData *data, void *ctx)
 {
-	if (![section isEqual: @"CERTIFICATE"])
-		return;
+    if (![section isEqual: @"CERTIFICATE"])
+        return;
 
-	OFASN1Sequence *sequence = data.valueByParsingDER;
-	if (![sequence isKindOfClass: [OFASN1Sequence class]])
-		@throw [OFInvalidFormatException exception];
+    OFASN1Sequence *sequence = data.valueByParsingDER;
+    if (![sequence isKindOfClass: [OFASN1Sequence class]])
+        @throw [OFInvalidFormatException exception];
 
-	[(OFMutableArray *)ctx addObject:
-	    [sequence parsedAs: [OFX509Certificate class]]];
+    [(OFMutableArray *)ctx addObject:
+      [sequence parsedAs: [OFX509Certificate class]]];
 }
 
 + (OFArray OF_GENERIC(OFX509Certificate *) *)
-    certificateChainFromPEMFileAtIRI: (OFIRI *)IRI
+  certificateChainFromPEMFileAtIRI: (OFIRI *)IRI
 {
-	OFMutableArray *certificateChain = [OFMutableArray array];
+    OFMutableArray *certificateChain = [OFMutableArray array];
 
-	void *pool = objc_autoreleasePoolPush();
-	OFParsePEM([OFIRIHandler openItemAtIRI: IRI mode: @"r"],
-	    parseCertificates, certificateChain);
-	objc_autoreleasePoolPop(pool);
+    void *pool = objc_autoreleasePoolPush();
+    OFParsePEM([OFIRIHandler openItemAtIRI: IRI mode: @"r"], parseCertificates,
+      certificateChain);
+    objc_autoreleasePoolPop(pool);
 
-	return certificateChain;
+    return certificateChain;
 }
 
 + (OFArray OF_GENERIC(OFX509Certificate *) *)
-    certificateChainFromPEMFileAtIRI: (OFIRI *)certificatesIRI
-		       privateKeyIRI: (OFIRI *)privateKeyIRI
+  certificateChainFromPEMFileAtIRI: (OFIRI *)certificatesIRI
+                     privateKeyIRI: (OFIRI *)privateKeyIRI
 {
-	OFArray *certificateChain =
-	    [self certificateChainFromPEMFileAtIRI: certificatesIRI];
+    OFArray *certificateChain =
+      [self certificateChainFromPEMFileAtIRI: certificatesIRI];
 
-	if (privateKeyIRI != nil && certificateChain.count > 0) {
-		void *pool = objc_autoreleasePoolPush();
+    if (privateKeyIRI != nil && certificateChain.count > 0) {
+        void *pool = objc_autoreleasePoolPush();
 
-		OFPKCS8PrivateKey *privateKey = [OFPKCS8PrivateKey
-		    privateKeyFromPEMFileAtIRI: privateKeyIRI];
-		objc_setAssociatedObject(certificateChain.firstObject,
-		    _OFX509CertificatePrivateKeyKey, privateKey,
-		    OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        OFPKCS8PrivateKey *privateKey =
+          [OFPKCS8PrivateKey privateKeyFromPEMFileAtIRI: privateKeyIRI];
+        objc_setAssociatedObject(certificateChain.firstObject,
+          _OFX509CertificatePrivateKeyKey, privateKey,
+          OBJC_ASSOCIATION_RETAIN_NONATOMIC);
 
-		objc_autoreleasePoolPop(pool);
-	}
+        objc_autoreleasePoolPop(pool);
+    }
 
-	return certificateChain;
+    return certificateChain;
 }
 
 + (OFArray OF_GENERIC(OFX509Certificate *) *)
-    certificateChainFromPKCS12FileAtIRI: (OFIRI *)IRI
-			     passphrase: (OFString *)passphrase
+  certificateChainFromPKCS12FileAtIRI: (OFIRI *)IRI
+                           passphrase: (OFString *)passphrase
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (instancetype)initWithComponents: (OFArray OF_GENERIC(OF_KINDOF(
-					OFASN1Value *)) *)components
-			  tagClass: (OFASN1TagClass)tagClass
-			 tagNumber: (OFASN1TagNumber)tagNumber
+                                      OFASN1Value *)) *)components
+                          tagClass: (OFASN1TagClass)tagClass
+                         tagNumber: (OFASN1TagNumber)tagNumber
 {
-	self = [super initWithComponents: components
-				tagClass: tagClass
-			       tagNumber: tagNumber];
+    self = [super initWithComponents: components
+                            tagClass: tagClass
+                           tagNumber: tagNumber];
 
-	@try {
-		void *pool = objc_autoreleasePoolPush();
-		OFEnumerator *enumerator = [components objectEnumerator];
+    @try {
+        void *pool = objc_autoreleasePoolPush();
+        OFEnumerator *enumerator = [components objectEnumerator];
 
-		OF_KINDOF(OFASN1Value *) value = [enumerator nextObject];
-		if (![value isKindOfClass: [OFASN1Sequence class]])
-			@throw [OFInvalidFormatException exception];
-		_TBSCertificate = objc_retain(
-		    [value parsedAs: [OFX509TBSCertificate class]]);
+        OF_KINDOF(OFASN1Value *) value = [enumerator nextObject];
+        if (![value isKindOfClass: [OFASN1Sequence class]])
+            @throw [OFInvalidFormatException exception];
+        _TBSCertificate =
+          objc_retain([value parsedAs: [OFX509TBSCertificate class]]);
 
-		value = [enumerator nextObject];
-		if (![value isKindOfClass: [OFASN1Sequence class]])
-			@throw [OFInvalidFormatException exception];
-		_signatureAlgorithm = objc_retain(
-		    [value parsedAs: [OFX509AlgorithmIdentifier class]]);
+        value = [enumerator nextObject];
+        if (![value isKindOfClass: [OFASN1Sequence class]])
+            @throw [OFInvalidFormatException exception];
+        _signatureAlgorithm =
+          objc_retain([value parsedAs: [OFX509AlgorithmIdentifier class]]);
 
-		value = [enumerator nextObject];
-		if (![value isKindOfClass: [OFASN1BitString class]])
-			@throw [OFInvalidFormatException exception];
-		_signatureValue = objc_retain(value);
+        value = [enumerator nextObject];
+        if (![value isKindOfClass: [OFASN1BitString class]])
+            @throw [OFInvalidFormatException exception];
+        _signatureValue = objc_retain(value);
 
-		if ([enumerator nextObject] != nil)
-			@throw [OFInvalidFormatException exception];
+        if ([enumerator nextObject] != nil)
+            @throw [OFInvalidFormatException exception];
 
-		objc_autoreleasePoolPop(pool);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        objc_autoreleasePoolPop(pool);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_TBSCertificate);
-	objc_release(_signatureAlgorithm);
-	objc_release(_signatureValue);
+    objc_release(_TBSCertificate);
+    objc_release(_signatureAlgorithm);
+    objc_release(_signatureValue);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	OFString *TBSCertificate = [_TBSCertificate.description
-	    stringByReplacingOccurrencesOfString: @"\n"
-				      withString: @"\n\t"];
-	OFString *signatureAlgorithm = [_signatureAlgorithm.description
-	    stringByReplacingOccurrencesOfString: @"\n"
-				      withString: @"\n\t"];
-	OFString *signatureValue = [_signatureValue.description
-	    stringByReplacingOccurrencesOfString: @"\n"
-				      withString: @"\n\t"];
+    OFString *TBSCertificate = [_TBSCertificate.description
+      stringByReplacingOccurrencesOfString: @"\n" withString: @"\n\t"];
+    OFString *signatureAlgorithm = [_signatureAlgorithm.description
+      stringByReplacingOccurrencesOfString: @"\n" withString: @"\n\t"];
+    OFString *signatureValue = [_signatureValue.description
+      stringByReplacingOccurrencesOfString: @"\n" withString: @"\n\t"];
 
-	return [OFString stringWithFormat:
-	    @"<%@ [%@ %@]:\n"
-	    @"\tTBSCertificate = %@\n"
-	    @"\tSignature algorithm = %@\n"
-	    @"\tSignature value = %@\n"
-	    @">",
-	    self.class, OFASN1TagClassDescription(_tagClass),
-	    OFASN1TagNumberDescription(_tagClass, _tagNumber), TBSCertificate,
-	    signatureAlgorithm, signatureValue];
+    return [OFString stringWithFormat:
+      @"<%@ [%@ %@]:\n"
+      @"\tTBSCertificate = %@\n"
+      @"\tSignature algorithm = %@\n"
+      @"\tSignature value = %@\n"
+      @">",
+      self.class, OFASN1TagClassDescription(_tagClass),
+      OFASN1TagNumberDescription(_tagClass, _tagNumber), TBSCertificate,
+      signatureAlgorithm, signatureValue];
 }
 @end

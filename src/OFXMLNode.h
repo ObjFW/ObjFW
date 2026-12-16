@@ -28,7 +28,7 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFXMLNode: OFObject <OFCopying>
 {
-	OF_RESERVE_IVARS(OFXMLNode, 4)
+    OF_RESERVE_IVARS(OFXMLNode, 4)
 }
 
 /**
@@ -47,7 +47,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @throw OFInvalidFormatException The node cannot be parsed as a `long long`
  */
 @property (readonly, nonatomic) long long longLongValue
-    OF_DEPRECATED(ObjFW, 1, 3, "Use .stringValue.longLongValue instead");
+  OF_DEPRECATED(ObjFW, 1, 3, "Use .stringValue.longLongValue instead");
 
 /**
  * @brief The contents of the receiver as an `unsigned long long` value.
@@ -55,11 +55,10 @@ OF_ASSUME_NONNULL_BEGIN
  * @deprecated Use `.stringValue.unsignedLongLongValue` instead.
  *
  * @throw OFInvalidFormatException The node cannot be parsed as an
- *				   `unsigned long long`
+ *                                 `unsigned long long`
  */
 @property (readonly, nonatomic) unsigned long long unsignedLongLongValue
-    OF_DEPRECATED(ObjFW, 1, 3,
-	"Use .stringValue.unsignedLongLongValue instead");
+  OF_DEPRECATED(ObjFW, 1, 3, "Use .stringValue.unsignedLongLongValue instead");
 
 /**
  * @brief The contents of the receiver as a float value.
@@ -69,7 +68,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @throw OFInvalidFormatException The node cannot be parsed as a `float`
  */
 @property (readonly, nonatomic) float floatValue
-    OF_DEPRECATED(ObjFW, 1, 3, "Use .stringValue.floatValue instead");
+  OF_DEPRECATED(ObjFW, 1, 3, "Use .stringValue.floatValue instead");
 
 /**
  * @brief The contents of the receiver as a double value.
@@ -79,14 +78,14 @@ OF_ASSUME_NONNULL_BEGIN
  * @throw OFInvalidFormatException The node cannot be parsed as a `double`
  */
 @property (readonly, nonatomic) double doubleValue
-    OF_DEPRECATED(ObjFW, 1, 3, "Use .doubleValue.floatValue instead");
+  OF_DEPRECATED(ObjFW, 1, 3, "Use .doubleValue.floatValue instead");
 
 /**
  * @brief A string representing the node as an XML string.
  *
  * @throw OFUnboundNamespaceException The node uses a namespace that was not
- *				      bound to a prefix in a context where it
- *				      needs a prefix
+ *                                    bound to a prefix in a context where it
+ *                                    needs a prefix
  */
 @property (readonly, nonatomic) OFString *XMLString;
 
@@ -94,37 +93,37 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief The contents of the receiver as a `long long` value in the specified
- *	  base.
+ *        base.
  *
  * @deprecated Use `[node.stringValue longLongValueWithBase:]` instead.
  *
  * @param base The base to use. If the base is 0, base 16 is assumed if the
- *	       string starts with 0x (after stripping white spaces). If the
- *	       string starts with 0, base 8 is assumed. Otherwise, base 10 is
- *	       assumed.
+ *             string starts with `0x` (after stripping white spaces). If the
+ *             string starts with 0, base 8 is assumed. Otherwise, base 10 is
+ *             assumed.
  * @return The contents of the receiver as a `long long` value in the specified
- *	   base
+ *         base
  */
 - (long long)longLongValueWithBase: (unsigned char)base
-    OF_DEPRECATED(ObjFW, 1, 3,
-	"Use [node.stringValue longLongValueWithBase:] instead");
+  OF_DEPRECATED(ObjFW, 1, 3,
+    "Use [node.stringValue longLongValueWithBase:] instead");
 
 /**
  * @brief The contents of the receiver as an `unsigned long long` value in the
- *	  specified base.
+ *        specified base.
  *
  * @deprecated Use `[node.stringValue unsignedLongLongValueWithBase:]` instead.
  *
  * @param base The base to use. If the base is 0, base 16 is assumed if the
- *	       string starts with 0x (after stripping white spaces). If the
- *	       string starts with 0, base 8 is assumed. Otherwise, base 10 is
- *	       assumed.
+ *             string starts with `0x` (after stripping white spaces). If the
+ *             string starts with 0, base 8 is assumed. Otherwise, base 10 is
+ *             assumed.
  * @return The contents of the receiver as an `unsigned long long` value in the
- *	   specified base
+ *         specified base
  */
 - (unsigned long long)unsignedLongLongValueWithBase: (unsigned char)base
-    OF_DEPRECATED(ObjFW, 1, 3,
-	"Use [node.stringValue unsignedLongLongValueWithBase:] instead");
+  OF_DEPRECATED(ObjFW, 1, 3,
+    "Use [node.stringValue unsignedLongLongValueWithBase:] instead");
 @end
 
 OF_ASSUME_NONNULL_END

@@ -32,8 +32,8 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OFX509SubjectPublicKeyInfo: OFASN1Sequence
 {
-	OFX509AlgorithmIdentifier *_algorithm;
-	OFASN1BitString *_subjectPublicKey;
+    OFX509AlgorithmIdentifier *_algorithm;
+    OFASN1BitString *_subjectPublicKey;
 }
 
 /**

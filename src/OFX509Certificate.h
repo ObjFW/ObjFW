@@ -35,9 +35,9 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OFX509Certificate: OFASN1Sequence
 {
-	OFX509TBSCertificate *_TBSCertificate;
-	OFX509AlgorithmIdentifier *_signatureAlgorithm;
-	OFASN1BitString *_signatureValue;
+    OFX509TBSCertificate *_TBSCertificate;
+    OFX509AlgorithmIdentifier *_signatureAlgorithm;
+    OFASN1BitString *_signatureValue;
 }
 
 #ifdef OF_HAVE_CLASS_PROPERTIES
@@ -62,7 +62,7 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief Returns whether creating a certificate chain from PEM files is
- *	  supported.
+ *        supported.
  *
  * @return Whether creating a certificate chain from PEM files is supported
  */
@@ -70,15 +70,15 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief Returns whether creating a certificate chain from a PKCS #12 file is
- *	  supported.
+ *        supported.
  *
  * @deprecated PKCS #12 is no longer supported, so this always returns `false`.
  *
  * @return Whether creating a certificate chain from a PKCS #12 file is
- *	   supported
+ *         supported
  */
 + (bool)supportsPKCS12Files
-    OF_DEPRECATED(ObjFW, 1, 6, "PKCS #12 is no longer supported");
+  OF_DEPRECATED(ObjFW, 1, 6, "PKCS #12 is no longer supported");
 
 /**
  * @brief Returns the certificate chain from the PEM file at the specified IRI.
@@ -91,14 +91,17 @@ OF_SUBCLASSING_RESTRICTED
  * @throw OFInvalidFormatException The format of the item is invalid
  */
 + (OFArray OF_GENERIC(OFX509Certificate *) *)
-    certificateChainFromPEMFileAtIRI: (OFIRI *)IRI;
+  certificateChainFromPEMFileAtIRI: (OFIRI *)IRI;
 
 /**
  * @brief Returns the certificate chain from the PEM file at the specified IRI.
  *
+ * @deprecated Use @ref certificateChainFromPEMFileAtIRI: and
+ *             @ref OFPKCS8PrivateKey.
+ *
  * @param certificatesIRI The IRI to the PEM file with the certificate chain
  * @param privateKeyIRI An optional IRI to the PEM file with the private key or
- *			`nil`
+ *                      `nil`
  * @return An array of @ref OFX509Certificate
  * @throw OFOpenItemFailedException Opening the item failed
  * @throw OFUnsupportedProtocolException The specified IRI is not supported
@@ -106,17 +109,17 @@ OF_SUBCLASSING_RESTRICTED
  * @throw OFInvalidFormatException The format of the item is invalid
  */
 + (OFArray OF_GENERIC(OFX509Certificate *) *)
-    certificateChainFromPEMFileAtIRI: (OFIRI *)certificatesIRI
-		       privateKeyIRI: (nullable OFIRI *)privateKeyIRI
-    OF_DEPRECATED(ObjFW, 1, 6,
-	"Use -[certificateChainFromPEMFileAtIRI:] and OFPKCS8PrivateKey");
+  certificateChainFromPEMFileAtIRI: (OFIRI *)certificatesIRI
+                     privateKeyIRI: (nullable OFIRI *)privateKeyIRI
+  OF_DEPRECATED(ObjFW, 1, 6,
+    "Use -[certificateChainFromPEMFileAtIRI:] and OFPKCS8PrivateKey");
 
 /**
  * @brief Returns the certificate chain from the PKCS #12 file at the specified
- *	  IRI.
+ *        IRI.
  *
- * @deprecated PKCS #12 is no longer supported, so this always throws @ref
- *	       OFNotImplementedException.
+ * @deprecated PKCS #12 is no longer supported, so this always throws
+ *             @ref OFNotImplementedException.
  *
  * @param IRI The IRI to the PKCS #12 file with the certificate chain
  * @param passphrase The passphrase for the PKCS #12 file
@@ -127,9 +130,9 @@ OF_SUBCLASSING_RESTRICTED
  * @throw OFInvalidFormatException The format of the item is invalid
  */
 + (OFArray OF_GENERIC(OFX509Certificate *) *)
-    certificateChainFromPKCS12FileAtIRI: (OFIRI *)IRI
-			     passphrase: (nullable OFString *)passphrase
-    OF_DEPRECATED(ObjFW, 1, 6, "PKCS #12 is no longer supported");
+  certificateChainFromPKCS12FileAtIRI: (OFIRI *)IRI
+                           passphrase: (nullable OFString *)passphrase
+  OF_DEPRECATED(ObjFW, 1, 6, "PKCS #12 is no longer supported");
 @end
 
 OF_ASSUME_NONNULL_END

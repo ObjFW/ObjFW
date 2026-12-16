@@ -30,7 +30,7 @@
 #endif
 
 #if (defined(__x86_64__) || defined(__amd64__)) && \
-    (defined(__LP64__) || defined(_WIN64))
+  (defined(__LP64__) || defined(_WIN64))
 # define OF_AMD64
 #elif defined(__i386__)
 # define OF_X86
@@ -43,14 +43,14 @@
 #elif defined(__arm__) || defined(__ARM__)
 # define OF_ARM
 # if defined(__ARM_ARCH_7__) || defined(__ARM_ARCH_7A__) || \
-    defined(__ARM_ARCH_7R__) || defined(__ARM_ARCH_7M__) || \
-    defined(__ARM_ARCH_7EM__)
+  defined(__ARM_ARCH_7R__) || defined(__ARM_ARCH_7M__) || \
+  defined(__ARM_ARCH_7EM__)
 #  define OF_ARMV7
 # endif
 # if defined(OF_ARMV7) || defined(__ARM_ARCH_6__) || \
-    defined(__ARM_ARCH_6J__) || defined(__ARM_ARCH_6K__) || \
-    defined(__ARM_ARCH_6Z__) || defined(__ARM_ARCH_6ZK__) || \
-    defined(__ARM_ARCH_6T2__)
+  defined(__ARM_ARCH_6J__) || defined(__ARM_ARCH_6K__) || \
+  defined(__ARM_ARCH_6Z__) || defined(__ARM_ARCH_6ZK__) || \
+  defined(__ARM_ARCH_6T2__)
 #  define OF_ARMV6
 # endif
 #elif defined(_MIPS_SIM)
@@ -113,7 +113,7 @@
 #if defined(__APPLE__)
 # include <TargetConditionals.h>
 # if (defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE) || \
-    (defined(TARGET_OS_SIMULATOR) && TARGET_OS_SIMULATOR)
+  (defined(TARGET_OS_SIMULATOR) && TARGET_OS_SIMULATOR)
 #  define OF_IOS
 # else
 #  define OF_MACOS

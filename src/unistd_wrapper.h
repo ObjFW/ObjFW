@@ -19,11 +19,11 @@
 
 #include "config.h"
 
-#include <stdlib.h>	/* Make sure we have any libc include */
+#include <stdlib.h> /* Make sure we have any libc include */
 
 #ifdef HAVE_UNISTD_H
 # ifdef __GLIBC__
-#  undef __USE_XOPEN	/* Needed to avoid old glibc using __block */
+#  undef __USE_XOPEN /* Needed to avoid old glibc using __block */
 # endif
 # include <unistd.h>
 # ifdef __GLIBC__

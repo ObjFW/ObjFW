@@ -35,21 +35,21 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OFZooArchive: OFObject
 {
-	OF_KINDOF(OFStream *) _stream;
-	uint_least8_t _mode;
-	OFStringEncoding _encoding;
-	uint16_t _minVersionNeeded;
-	uint8_t _headerType;
-	OFString *_Nullable _archiveComment;
-	OFZooArchiveEntry *_Nullable _currentEntry;
+    OF_KINDOF(OFStream *) _stream;
+    uint_least8_t _mode;
+    OFStringEncoding _encoding;
+    uint16_t _minVersionNeeded;
+    uint8_t _headerType;
+    OFString *_Nullable _archiveComment;
+    OFZooArchiveEntry *_Nullable _currentEntry;
 #ifdef OF_ZOO_ARCHIVE_M
 @public
 #endif
-	OFStream *_Nullable _lastReturnedStream;
+    OFStream *_Nullable _lastReturnedStream;
 @protected
-	OFStreamOffset _lastHeaderOffset;
-	OFMutableSet OF_GENERIC(OFNumber *) *_seenHeaderOffsets;
-	size_t _lastHeaderLength;
+    OFStreamOffset _lastHeaderOffset;
+    OFMutableSet OF_GENERIC(OFNumber *) *_seenHeaderOffsets;
+    size_t _lastHeaderLength;
 }
 
 /**
@@ -66,10 +66,11 @@ OF_SUBCLASSING_RESTRICTED
  * @brief Creates a new OFZooArchive object with the specified stream.
  *
  * @param stream A stream from which the Zoo archive will be read.
- *		 This needs to be an OFSeekableStream. For writing, the stream
- *		 needs to support both reading and writing at the same time.
+ *               This needs to be an @ref OFSeekableStream. For writing, the
+ *               stream needs to support both reading and writing at the same
+ *               time.
  * @param mode The mode for the Zoo file. Valid modes are "r" for reading and
- *	       "w" for creating a new file.
+ *             "w" for creating a new file.
  * @return A new, autoreleased OFZooArchive
  */
 + (instancetype)archiveWithStream: (OFStream *)stream mode: (OFString *)mode;
@@ -79,19 +80,19 @@ OF_SUBCLASSING_RESTRICTED
  *
  * @param IRI The IRI to the Zoo file
  * @param mode The mode for the Zoo file. Valid modes are "r" for reading and
- *	       "w" for creating a new file.
+ *             "w" for creating a new file.
  * @return A new, autoreleased OFZooArchive
  */
 + (instancetype)archiveWithIRI: (OFIRI *)IRI mode: (OFString *)mode;
 
 /**
  * @brief Creates an IRI for accessing the specified file within the specified
- *	  Zoo archive.
+ *        Zoo archive.
  *
  * @param path The path of the file within the archive
  * @param IRI The IRI of the archive
  * @return An IRI for accessing the specified file within the specified Zoo
- *	   archive
+ *         archive
  */
 + (OFIRI *)IRIForFilePath: (OFString *)path inArchiveWithIRI: (OFIRI *)IRI;
 
@@ -99,46 +100,46 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief Initializes an already allocated OFZooArchive object with the
- *	  specified stream.
+ *        specified stream.
  *
  * @param stream A stream from which the Zoo archive will be read.
- *		 This needs to be an OFSeekableStream. For writing, the stream
- *		 needs to support both reading and writing at the same time.
+ *               This needs to be an @ref OFSeekableStream. For writing, the
+ *               stream needs to support both reading and writing at the same
+ *               time.
  * @param mode The mode for the Zoo file. Valid modes are "r" for reading and
- *	       "w" for creating a new file.
+ *             "w" for creating a new file.
  * @return An initialized OFZooArchive
  */
 - (instancetype)initWithStream: (OFStream *)stream
-			  mode: (OFString *)mode OF_DESIGNATED_INITIALIZER;
+                          mode: (OFString *)mode OF_DESIGNATED_INITIALIZER;
 
 /**
  * @brief Initializes an already allocated OFZooArchive object with the
- *	  specified file.
+ *        specified file.
  *
  * @param IRI The IRI to the Zoo file
  * @param mode The mode for the Zoo file. Valid modes is "r" for reading and
- *	       "w" for creating a new file.
+ *             "w" for creating a new file.
  * @return An initialized OFZooArchive
  */
 - (instancetype)initWithIRI: (OFIRI *)IRI mode: (OFString *)mode;
 
 /**
  * @brief Returns the next entry from the Zoo archive or `nil` if all entries
- *	  have been read.
+ *        have been read.
  *
  * @note This is only available in read mode.
  *
  * @warning Calling @ref nextEntry will invalidate all streams returned by
- *	    @ref streamForReadingCurrentEntry or
- *	    @ref streamForWritingEntry:! Reading from or writing to an
- *	    invalidated stream will throw an @ref OFReadFailedException or
- *	    @ref OFWriteFailedException!
+ *          @ref streamForReadingCurrentEntry or @ref streamForWritingEntry:!
+ *          Reading from or writing to an invalidated stream will throw an
+ *          @ref OFReadFailedException or @ref OFWriteFailedException!
  *
  * @return The next entry from the Zoo archive or `nil` if all entries have
- *	   been read
+ *         been read
  * @throw OFInvalidFormatException The archive's format is invalid
  * @throw OFUnsupportedVersionException The archive's format is of an
- *					unsupported version
+ *                                      unsupported version
  * @throw OFTruncatedDataException The archive was truncated
  */
 - (nullable OFZooArchiveEntry *)nextEntry;
@@ -149,7 +150,7 @@ OF_SUBCLASSING_RESTRICTED
  * @note This is only available in read mode.
  *
  * @note The returned stream conforms to @ref OFReadyForReadingObserving if the
- *	 underlying stream does so, too.
+ *       underlying stream does so, too.
  *
  * @return A stream for reading the current entry
  * @throw OFSeekFailedException Seeking to the data in the archive failed
@@ -162,21 +163,21 @@ OF_SUBCLASSING_RESTRICTED
  * @note This is only available in write and append mode.
  *
  * @note The returned stream conforms to @ref OFReadyForWritingObserving if the
- *	 underlying stream does so, too.
+ *       underlying stream does so, too.
  *
  * @warning Calling @ref streamForWritingEntry: will invalidate all streams
- *	    returned by @ref streamForReadingCurrentEntry or
- *	    @ref streamForWritingEntry:! Reading from or writing to an
- *	    invalidated stream will throw an @ref OFReadFailedException or
- *	    @ref OFWriteFailedException!
+ *          returned by @ref streamForReadingCurrentEntry or
+ *          @ref streamForWritingEntry:! Reading from or writing to an
+ *          invalidated stream will throw an @ref OFReadFailedException or
+ *          @ref OFWriteFailedException!
  *
  * @param entry The entry for which a stream for writing should be returned.@n
- *	        The following parts of the specified entry will be ignored:
- *	          * The header type.
- *	          * The minimum version needed.
- *	          * The compressed size.
- *	          * The uncompressed size.
- *	          * The CRC16.
+ *              The following parts of the specified entry will be ignored:
+ *               * The header type.
+ *               * The minimum version needed.
+ *               * The compressed size.
+ *               * The uncompressed size.
+ *               * The CRC16.
  * @return A stream for writing the specified entry
  */
 - (OFStream *)streamForWritingEntry: (OFZooArchiveEntry *)entry;

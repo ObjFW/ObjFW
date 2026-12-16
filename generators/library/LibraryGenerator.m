@@ -37,56 +37,54 @@ OF_APPLICATION_DELEGATE(LibraryGenerator)
 @implementation LibraryGenerator
 - (void)generateInDirectory: (OFString *)directory
 {
-	OFIRI *sourcesIRI = [[OFFileManager defaultManager].currentDirectoryIRI
-	    IRIByAppendingPathComponent: directory];
-	OFIRI *libraryIRI = [sourcesIRI
-	    IRIByAppendingPathComponent: @"amiga-library.xml"];
-	OFIRI *linkLibIRI = [sourcesIRI
-	    IRIByAppendingPathComponent: @"linklib/linklib.m"];
-	OFIRI *glueHeaderIRI = [sourcesIRI
-	    IRIByAppendingPathComponent: @"amiga-library-glue.h"];
-	OFIRI *glueIRI = [sourcesIRI
-	    IRIByAppendingPathComponent: @"amiga-library-glue.m"];
-	OFIRI *funcArrayIRI = [sourcesIRI
-	    IRIByAppendingPathComponent: @"amiga-library-funcarray.inc"];
-	OFXMLElement *library = [OFXMLElement elementWithStream:
-	    [OFFile fileWithPath: libraryIRI.fileSystemRepresentation
-			    mode: @"r"]];
-	OFFile *linkLib =
-	    [OFFile fileWithPath: linkLibIRI.fileSystemRepresentation
-			    mode: @"w"];
-	OFFile *glueHeader =
-	    [OFFile fileWithPath: glueHeaderIRI.fileSystemRepresentation
-			    mode: @"w"];
-	OFFile *glue =
-	    [OFFile fileWithPath: glueIRI.fileSystemRepresentation
-			    mode: @"w"];
-	OFFile *funcArray =
-	    [OFFile fileWithPath: funcArrayIRI.fileSystemRepresentation
-			    mode: @"w"];
-	LinkLibGenerator *linkLibGenerator = objc_autorelease(
-	    [[LinkLibGenerator alloc] initWithLibrary: library
-				       implementation: linkLib]);
-	GlueGenerator *glueGenerator = objc_autorelease(
-	    [[GlueGenerator alloc] initWithLibrary: library
-					    header: glueHeader
-				    implementation: glue]);
-	FuncArrayGenerator *funcArrayGenerator = objc_autorelease(
-	    [[FuncArrayGenerator alloc] initWithLibrary: library
-						include: funcArray]);
+    OFIRI *sourcesIRI = [[OFFileManager defaultManager].currentDirectoryIRI
+      IRIByAppendingPathComponent: directory];
+    OFIRI *libraryIRI =
+      [sourcesIRI IRIByAppendingPathComponent: @"amiga-library.xml"];
+    OFIRI *linkLibIRI =
+      [sourcesIRI IRIByAppendingPathComponent: @"linklib/linklib.m"];
+    OFIRI *glueHeaderIRI =
+      [sourcesIRI IRIByAppendingPathComponent: @"amiga-library-glue.h"];
+    OFIRI *glueIRI =
+      [sourcesIRI IRIByAppendingPathComponent: @"amiga-library-glue.m"];
+    OFIRI *funcArrayIRI =
+      [sourcesIRI IRIByAppendingPathComponent: @"amiga-library-funcarray.inc"];
+    OFXMLElement *library = [OFXMLElement elementWithStream:
+      [OFFile fileWithPath: libraryIRI.fileSystemRepresentation
+                      mode: @"r"]];
+    OFFile *linkLib = [OFFile fileWithPath: linkLibIRI.fileSystemRepresentation
+                                      mode: @"w"];
+    OFFile *glueHeader =
+      [OFFile fileWithPath: glueHeaderIRI.fileSystemRepresentation
+                      mode: @"w"];
+    OFFile *glue = [OFFile fileWithPath: glueIRI.fileSystemRepresentation
+                                   mode: @"w"];
+    OFFile *funcArray =
+      [OFFile fileWithPath: funcArrayIRI.fileSystemRepresentation
+                      mode: @"w"];
+    LinkLibGenerator *linkLibGenerator =
+      objc_autorelease([[LinkLibGenerator alloc] initWithLibrary: library
+                                                  implementation: linkLib]);
+    GlueGenerator *glueGenerator =
+      objc_autorelease([[GlueGenerator alloc] initWithLibrary: library
+                                                       header: glueHeader
+                                               implementation: glue]);
+    FuncArrayGenerator *funcArrayGenerator =
+      objc_autorelease([[FuncArrayGenerator alloc] initWithLibrary: library
+                                                           include: funcArray]);
 
-	[linkLibGenerator generate];
-	[glueGenerator generate];
-	[funcArrayGenerator generate];
+    [linkLibGenerator generate];
+    [glueGenerator generate];
+    [funcArrayGenerator generate];
 }
 
 - (void)applicationDidFinishLaunching: (OFNotification *)notification
 {
-	[self generateInDirectory: @"../../src"];
-	[self generateInDirectory: @"../../src/runtime"];
-	[self generateInDirectory: @"../../src/tls"];
-	[self generateInDirectory: @"../../src/hid"];
+    [self generateInDirectory: @"../../src"];
+    [self generateInDirectory: @"../../src/runtime"];
+    [self generateInDirectory: @"../../src/tls"];
+    [self generateInDirectory: @"../../src/hid"];
 
-	[OFApplication terminate];
+    [OFApplication terminate];
 }
 @end

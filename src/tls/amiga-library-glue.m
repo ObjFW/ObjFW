@@ -24,15 +24,15 @@
 #import "amiga-library-glue.h"
 
 __asm__ (
-    ".section .text\n"
-    ".align 2\n"
-    "__restore_r13:\n"
-    "	lwz	%r13, 44(%r12)\n"
-    "	blr\n"
+  ".section .text\n"
+  ".align 2\n"
+  "__restore_r13:\n"
+  "\tlwz     %r13, 44(%r12)\n"
+  "\tblr\n"
 );
 
 bool __saveds
 glue_OFTLSInit(unsigned int version, struct OFTLSLinklibContext *_Nonnull ctx)
 {
-	return OFTLSInit(version, ctx);
+    return OFTLSInit(version, ctx);
 }

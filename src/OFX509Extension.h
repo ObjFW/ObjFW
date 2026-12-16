@@ -31,16 +31,16 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OFX509Extension: OFASN1Sequence
 {
-	OFASN1ObjectIdentifier *_extensionID;
-	bool _critical;
-	OFData *_extensionValueData;
-	OF_KINDOF(OFASN1Value *) _extensionValue;
+    OFASN1ObjectIdentifier *_extensionID;
+    bool _critical;
+    OFData *_extensionValueData;
+    OF_KINDOF(OFASN1Value *) _extensionValue;
 }
 
 #ifdef OF_HAVE_CLASS_PROPERTIES
 @property (class, readonly, nonatomic) OFASN1ObjectIdentifier *keyUsageOID;
 @property (class, readonly, nonatomic)
-    OFASN1ObjectIdentifier *basicConstraintsOID;
+  OFASN1ObjectIdentifier *basicConstraintsOID;
 #endif
 
 /**
@@ -57,13 +57,13 @@ OF_SUBCLASSING_RESTRICTED
  * @brief The extnValue of the Extension for known extensions, otherwise `nil`.
  *
  * @note While the standard specifies the value always needs to be DER-encoded,
- *	 in practice, there are extensions that don't encode the Extension
- *	 value in DER (e.g. Yubico), in violation of the standard. Therefore,
- *	 only known Extensions are parsed. To get the raw Extension value, use
- *	 @ref extensionValueData instead.
+ *       in practice, there are extensions that don't encode the Extension
+ *       value in DER (e.g. Yubico), in violation of the standard. Therefore,
+ *       only known Extensions are parsed. To get the raw Extension value, use
+ *       @ref extensionValueData instead.
  */
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic)
-    OF_KINDOF(OFASN1Value *) extensionValue;
+  OF_KINDOF(OFASN1Value *) extensionValue;
 
 /**
  * @brief The extnValue of the Extension as data.

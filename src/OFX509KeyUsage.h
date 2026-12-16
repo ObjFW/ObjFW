@@ -29,60 +29,60 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OFX509KeyUsage: OFASN1BitString
 {
-	uint16_t _keyUsage;
+    uint16_t _keyUsage;
 }
 
 /**
  * @brief Whether the key contained in the certificate can be used for
- *	  `digitalSignature`.
+ *        `digitalSignature`.
  */
 @property (readonly, nonatomic) bool digitalSignature;
 
 /**
  * @brief Whether the key contained in the certificate can be used for
- *	  `nonRepudiation`.
+ *        `nonRepudiation`.
  */
 @property (readonly, nonatomic) bool nonRepudiation;
 
 /**
  * @brief Whether the key contained in the certificate can be used for
- *	  `keyEncipherment`.
+ *        `keyEncipherment`.
  */
 @property (readonly, nonatomic) bool keyEncipherment;
 
 /**
  * @brief Whether the key contained in the certificate can be used for
- *	  `dataEncipherment`.
+ *        `dataEncipherment`.
  */
 @property (readonly, nonatomic) bool dataEncipherment;
 
 /**
  * @brief Whether the key contained in the certificate can be used for
- *	  `keyAgreement`.
+ *        `keyAgreement`.
  */
 @property (readonly, nonatomic) bool keyAgreement;
 
 /**
  * @brief Whether the key contained in the certificate can be used for
- *	  `keyCertSign`.
+ *        `keyCertSign`.
  */
 @property (readonly, nonatomic) bool keyCertSign;
 
 /**
  * @brief Whether the key contained in the certificate can be used for
- *	  `cRLSign`.
+ *        `cRLSign`.
  */
 @property (readonly, nonatomic) bool CRLSign;
 
 /**
  * @brief Whether the key contained in the certificate can be used for
- *	  `encipherOnly`.
+ *        `encipherOnly`.
  */
 @property (readonly, nonatomic) bool encipherOnly;
 
 /**
  * @brief Whether the key contained in the certificate can be used for
- *	  `decipherOnly`.
+ *        `decipherOnly`.
  */
 @property (readonly, nonatomic) bool decipherOnly;
 @end

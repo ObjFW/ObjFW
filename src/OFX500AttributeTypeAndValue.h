@@ -37,15 +37,15 @@ typedef OF_KINDOF(OFASN1Value *) OFX500AttributeValue;
 
 /**
  * @class OFX500AttributeTypeAndValue OFX500AttributeTypeAndValue.h
- *	  ObjFW/ObjFW.h
+ *        ObjFW/ObjFW.h
  *
  * @brief An X.500 AttributeTypeAndValue.
  */
 OF_SUBCLASSING_RESTRICTED
 @interface OFX500AttributeTypeAndValue: OFASN1Sequence
 {
-	OFX500AttributeType *_attributeType;
-	OFX500AttributeValue _attributeValue;
+    OFX500AttributeType *_attributeType;
+    OFX500AttributeValue _attributeValue;
 }
 
 /**

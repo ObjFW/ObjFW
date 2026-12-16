@@ -65,13 +65,13 @@
 #define OF_OPTIONS(name) typedef unsigned name; enum
 
 #if __STDC_VERSION__ >= 201112L && __STDC_VERSION__ < 202000L && \
-    !defined(static_assert)
+  !defined(static_assert)
 /* C11 compiler, but old libc */
 # define static_assert _Static_assert
 #endif
 
 #if defined(OF_HAVE__THREAD_LOCAL) && __STDC_VERSION__ < 202000L && \
-    __cplusplus < 201103L
+  __cplusplus < 201103L
 # define OF_HAVE_COMPILER_TLS
 # ifdef OF_HAVE_THREADS_H
 #  include <threads.h>
@@ -84,7 +84,7 @@
 #  define thread_local _Thread_local
 # endif
 #elif defined(OF_HAVE___THREAD) && __STDC_VERSION__ < 202000L && \
-    __cplusplus < 201103L
+  __cplusplus < 201103L
 # define OF_HAVE_COMPILER_TLS
 # define thread_local __thread
 #endif
@@ -125,7 +125,7 @@
 #endif
 
 #if __STDC_VERSION__ >= 201112L && (!defined(__clang__) || \
-    __clang_major__ > 3 || (__clang_major__ == 3 && __clang_minor__ >= 3))
+  __clang_major__ > 3 || (__clang_major__ == 3 && __clang_minor__ >= 3))
 # define OF_ALIGN(size) _Alignas(size)
 # define OF_ALIGNOF(type) _Alignof(type)
 # define OF_ALIGNAS(type) _Alignas(type)
@@ -162,9 +162,9 @@
 #ifdef OF_HAVE_NONFRAGILE_IVARS
 # define OF_RESERVE_IVARS(cls, num)
 #else
-# define OF_RESERVE_IVARS(cls, num)					   \
-	@private							   \
-		void *OF_PREPROCESSOR_CONCAT(_reserved_, cls)[num];
+# define OF_RESERVE_IVARS(cls, num)                         \
+    @private                                                \
+        void *OF_PREPROCESSOR_CONCAT(_reserved_, cls)[num];
 #endif
 
 #ifdef __GNUC__
@@ -206,9 +206,9 @@
 # define OF_RETURNS_RETAINED __attribute__((__ns_returns_retained__))
 # define OF_RETURNS_NOT_RETAINED __attribute__((__ns_returns_not_retained__))
 # if !defined(__clang__) || __clang_major__ > 3 || \
-    (__clang_major__ == 3 && __clang_minor__ >= 4)
+  (__clang_major__ == 3 && __clang_minor__ >= 4)
 #  define OF_RETURNS_INNER_POINTER \
-    __attribute__((__objc_returns_inner_pointer__))
+  __attribute__((__objc_returns_inner_pointer__))
 # else
 #  define OF_RETURNS_INNER_POINTER
 # endif
@@ -307,7 +307,7 @@
 
 #if __has_attribute(__objc_subclassing_restricted__)
 # define OF_SUBCLASSING_RESTRICTED \
-    __attribute__((__objc_subclassing_restricted__))
+  __attribute__((__objc_subclassing_restricted__))
 #else
 # define OF_SUBCLASSING_RESTRICTED
 #endif
@@ -320,18 +320,18 @@
 
 #if __has_attribute(__objc_designated_initializer__)
 # define OF_DESIGNATED_INITIALIZER \
-    __attribute__((__objc_designated_initializer__))
+  __attribute__((__objc_designated_initializer__))
 #else
 # define OF_DESIGNATED_INITIALIZER
 #endif
 
 #if defined(__clang__) || OF_GCC_VERSION >= 405
-# define OF_DEPRECATED(project, major, minor, msg)		\
-    __attribute__((__deprecated__("Deprecated in " #project " "	\
-    #major "." #minor ": " msg)))
+# define OF_DEPRECATED(project, major, minor, msg)              \
+    __attribute__((__deprecated__("Deprecated in " #project " " \
+      #major "." #minor ": " msg)))
 #elif defined(__GNUC__)
 # define OF_DEPRECATED(project, major, minor, msg) \
-    __attribute__((__deprecated__))
+  __attribute__((__deprecated__))
 #else
 # define OF_DEPRECATED(project, major, minor, msg)
 #endif
@@ -349,7 +349,7 @@
 #endif
 
 #if defined(OF_APPLE_RUNTIME) || (defined(OF_OBJFW_RUNTIME) && \
-    defined(__clang_major__) && __clang_major__ >= 21)
+  defined(__clang_major__) && __clang_major__ >= 21)
 # if __has_attribute(__objc_direct__)
 #  define OF_DIRECT __attribute__((__objc_direct__))
 #  define OF_DIRECT_PROPERTY(...) (__VA_ARGS__, direct)
@@ -370,18 +370,18 @@
 
 #ifdef OF_APPLE_RUNTIME
 # if defined(OF_AMD64) || defined(OF_X86) || defined(OF_ARM64) || \
-    defined(OF_ARM) || defined(OF_POWERPC)
+  defined(OF_ARM) || defined(OF_POWERPC)
 #  define OF_HAVE_FORWARDING_TARGET_FOR_SELECTOR
 #  define OF_HAVE_FORWARDING_TARGET_FOR_SELECTOR_STRET
 # endif
 #else
 # if defined(OF_ELF)
 #  if defined(OF_AMD64) || defined(OF_X86) || \
-    defined(OF_ARM64) || defined(OF_ARM) || \
-    defined(OF_POWERPC) || defined(OF_POWERPC64) || \
-    defined(OF_MIPS64_N64) || defined(OF_MIPS) || \
-    defined(OF_SPARC64) || defined(OF_SPARC) || \
-    defined(OF_RISCV64) || defined(OF_LOONGARCH64)
+  defined(OF_ARM64) || defined(OF_ARM) || \
+  defined(OF_POWERPC) || defined(OF_POWERPC64) || \
+  defined(OF_MIPS64_N64) || defined(OF_MIPS) || \
+  defined(OF_SPARC64) || defined(OF_SPARC) || \
+  defined(OF_RISCV64) || defined(OF_LOONGARCH64)
 #   define OF_HAVE_FORWARDING_TARGET_FOR_SELECTOR
 #   if __OBJFW_RUNTIME_ABI__ >= 800
 #    define OF_HAVE_FORWARDING_TARGET_FOR_SELECTOR_STRET
@@ -407,13 +407,13 @@
 #define OFMaxRetainCount UINT_MAX
 
 #ifdef OBJC_COMPILING_RUNTIME
-# define OFEnsure(cond)							\
-	do {								\
-		if OF_UNLIKELY (!(cond))				\
-			objc_error("ObjFWRT @ " __FILE__ ":"		\
-			    OF_PREPROCESSOR_STRINGIFY(__LINE__)		\
-			    "Failed to ensure condition:\n" #cond);	\
-	} while(0)
+# define OFEnsure(cond)                               \
+    do {                                              \
+        if OF_UNLIKELY (!(cond))                      \
+            objc_error("ObjFWRT @ " __FILE__ ":"      \
+              OF_PREPROCESSOR_STRINGIFY(__LINE__)     \
+              "Failed to ensure condition:\n" #cond); \
+    } while(0)
 #else
 @class OFConstantString;
 # ifdef __cplusplus
@@ -423,14 +423,14 @@ extern void OFLog(OFConstantString *_Nonnull, ...);
 # ifdef __cplusplus
 }
 # endif
-# define OFEnsure(cond)							\
-	do {								\
-		if OF_UNLIKELY (!(cond)) {				\
-			OFLog(@"Failed to ensure condition in "		\
-			    @__FILE__ ":%d: " @#cond, __LINE__);	\
-			abort();					\
-		}							\
-	} while (0)
+# define OFEnsure(cond)                             \
+    do {                                            \
+        if OF_UNLIKELY (!(cond)) {                  \
+            OFLog(@"Failed to ensure condition in " \
+              @__FILE__ ":%d: " @#cond, __LINE__);  \
+            abort();                                \
+        }                                           \
+    } while (0)
 #endif
 
 #ifndef NDEBUG
@@ -443,172 +443,169 @@ extern void OFLog(OFConstantString *_Nonnull, ...);
 #if __has_feature(objc_arc)
 # define OF_INVALID_INIT_METHOD OFMethodNotFound(self, _cmd);
 #else
-# define OF_INVALID_INIT_METHOD				\
-	@try {						\
-		OFMethodNotFound(self, _cmd);		\
-	} @catch (id e) {				\
-		objc_release(self);			\
-		@throw e;				\
-	}						\
-							\
-	abort();
+# define OF_INVALID_INIT_METHOD       \
+    @try {                            \
+        OFMethodNotFound(self, _cmd); \
+    } @catch (id e) {                 \
+        objc_release(self);           \
+        @throw e;                     \
+    }                                 \
+                                      \
+    abort();
 #endif
 #ifdef __clang__
-# define OF_DEALLOC_UNSUPPORTED						\
-	[self doesNotRecognizeSelector: _cmd];				\
-									\
-	abort();							\
-									\
-	_Pragma("clang diagnostic push");				\
-	_Pragma("clang diagnostic ignored \"-Wunreachable-code\"");	\
-	[super dealloc];	/* Get rid of a stupid warning */	\
-	_Pragma("clang diagnostic pop");
+# define OF_DEALLOC_UNSUPPORTED                                 \
+    [self doesNotRecognizeSelector: _cmd];                      \
+                                                                \
+    abort();                                                    \
+                                                                \
+    _Pragma("clang diagnostic push");                           \
+    _Pragma("clang diagnostic ignored \"-Wunreachable-code\""); \
+    [super dealloc]; /* Get rid of a stupid warning */          \
+    _Pragma("clang diagnostic pop");
 #else
-# define OF_DEALLOC_UNSUPPORTED						\
-	[self doesNotRecognizeSelector: _cmd];				\
-									\
-	abort();							\
-									\
-	[super dealloc];	/* Get rid of a stupid warning */
+# define OF_DEALLOC_UNSUPPORTED                        \
+    [self doesNotRecognizeSelector: _cmd];             \
+                                                       \
+    abort();                                           \
+                                                       \
+    [super dealloc]; /* Get rid of a stupid warning */
 #endif
-#define OF_SINGLETON_METHODS			\
-	- (instancetype)autorelease		\
-	{					\
-		return self;			\
-	}					\
-						\
-	- (instancetype)retain			\
-	{					\
-		return self;			\
-	}					\
-						\
-	- (void)release				\
-	{					\
-	}					\
-						\
-	- (unsigned int)retainCount		\
-	{					\
-		return OFMaxRetainCount;	\
-	}					\
-						\
-	- (void)dealloc				\
-	{					\
-		OF_DEALLOC_UNSUPPORTED		\
-	}
+#define OF_SINGLETON_METHODS     \
+    - (instancetype)autorelease  \
+    {                            \
+        return self;             \
+    }                            \
+                                 \
+    - (instancetype)retain       \
+    {                            \
+        return self;             \
+    }                            \
+                                 \
+    - (void)release              \
+    {                            \
+    }                            \
+                                 \
+    - (unsigned int)retainCount  \
+    {                            \
+        return OFMaxRetainCount; \
+    }                            \
+                                 \
+    - (void)dealloc              \
+    {                            \
+        OF_DEALLOC_UNSUPPORTED   \
+    }
 
-#define OF_CONSTRUCTOR(prio)					\
-	static void __attribute__((__constructor__(prio)))	\
-	OF_PREPROCESSOR_CONCAT(constructor, __LINE__)(void)
-#define OF_DESTRUCTOR(prio)					\
-	static void __attribute__((__destructor__(prio)))	\
-	OF_PREPROCESSOR_CONCAT(destructor, __LINE__)(void)
+#define OF_CONSTRUCTOR(prio)                            \
+    static void __attribute__((__constructor__(prio)))  \
+    OF_PREPROCESSOR_CONCAT(constructor, __LINE__)(void)
+#define OF_DESTRUCTOR(prio)                           \
+    static void __attribute__((__destructor__(prio))) \
+    OF_PREPROCESSOR_CONCAT(destructor, __LINE__)(void)
 
-#define _OFByteSwap16Const(i)						\
-	(((i) & UINT16_C(0xFF00)) >> 8 | ((i) & UINT16_C(0x00FF)) << 8)
-#define _OFByteSwap32Const(i)				\
-	(((i) & UINT32_C(0xFF000000)) >> 24 |		\
-	    ((i) & UINT32_C(0x00FF0000)) >>  8 |	\
-	    ((i) & UINT32_C(0x0000FF00)) <<  8 |	\
-	    ((i) & UINT32_C(0x000000FF)) << 24)
-#define _OFByteSwap64Const(i)					\
-	(((i) & UINT64_C(0xFF00000000000000)) >> 56 |		\
-	    ((i) & UINT64_C(0x00FF000000000000)) >> 40 |	\
-	    ((i) & UINT64_C(0x0000FF0000000000)) >> 24 |	\
-	    ((i) & UINT64_C(0x000000FF00000000)) >>  8 |	\
-	    ((i) & UINT64_C(0x00000000FF000000)) <<  8 |	\
-	    ((i) & UINT64_C(0x0000000000FF0000)) << 24 |	\
-	    ((i) & UINT64_C(0x000000000000FF00)) << 40 |	\
-	    ((i) & UINT64_C(0x00000000000000FF)) << 56)
+#define _OFByteSwap16Const(i)                                       \
+    (((i) & UINT16_C(0xFF00)) >> 8 | ((i) & UINT16_C(0x00FF)) << 8)
+#define _OFByteSwap32Const(i)              \
+    (((i) & UINT32_C(0xFF000000)) >> 24 |  \
+      ((i) & UINT32_C(0x00FF0000)) >>  8 | \
+      ((i) & UINT32_C(0x0000FF00)) <<  8 | \
+      ((i) & UINT32_C(0x000000FF)) << 24)
+#define _OFByteSwap64Const(i)                      \
+    (((i) & UINT64_C(0xFF00000000000000)) >> 56 |  \
+      ((i) & UINT64_C(0x00FF000000000000)) >> 40 | \
+      ((i) & UINT64_C(0x0000FF0000000000)) >> 24 | \
+      ((i) & UINT64_C(0x000000FF00000000)) >>  8 | \
+      ((i) & UINT64_C(0x00000000FF000000)) <<  8 | \
+      ((i) & UINT64_C(0x0000000000FF0000)) << 24 | \
+      ((i) & UINT64_C(0x000000000000FF00)) << 40 | \
+      ((i) & UINT64_C(0x00000000000000FF)) << 56)
 
 static OF_INLINE uint16_t OF_CONST_FUNC
 _OFByteSwap16NonConst(uint16_t i)
 {
 #if defined(OF_HAVE_BUILTIN_BSWAP16)
-	return __builtin_bswap16(i);
+    return __builtin_bswap16(i);
 #elif (defined(OF_AMD64) || defined(OF_X86)) && defined(__GNUC__)
-	__asm__ (
-	    "xchg{b}	{ %h0, %b0 | %b0, %h0 }"
-	    : "=Q" (i)
-	    : "0" (i)
-	);
+    __asm__ (
+      "xchg{b} { %h0, %b0 | %b0, %h0 }"
+      : "=Q" (i)
+      : "0" (i)
+    );
 #elif defined(OF_POWERPC) && defined(__GNUC__)
-	__asm__ (
-	    "lhbrx	%0, 0, %1"
-	    : "=r" (i)
-	    : "r" (&i),
-	      "m" (i)
-	);
+    __asm__ (
+      "lhbrx   %0, 0, %1"
+      : "=r" (i)
+      : "r" (&i),
+      "m" (i)
+    );
 #elif defined(OF_ARMV6) && defined(__GNUC__)
-	__asm__ (
-	    "rev16	%0, %0"
-	    : "=r" (i)
-	    : "0" (i)
-	);
+    __asm__ (
+      "rev16   %0, %0"
+      : "=r" (i)
+      : "0" (i)
+    );
 #else
-	i = (i & UINT16_C(0xFF00)) >> 8 |
-	    (i & UINT16_C(0x00FF)) << 8;
+    return (i & UINT16_C(0xFF00)) >> 8 | (i & UINT16_C(0x00FF)) << 8;
 #endif
-	return i;
+    return i;
 }
 
 static OF_INLINE uint32_t OF_CONST_FUNC
 _OFByteSwap32NonConst(uint32_t i)
 {
 #if defined(OF_HAVE_BUILTIN_BSWAP32)
-	return __builtin_bswap32(i);
+    return __builtin_bswap32(i);
 #elif (defined(OF_AMD64) || defined(OF_X86)) && defined(__GNUC__)
-	__asm__ (
-	    "bswap	%0"
-	    : "=q" (i)
-	    : "0" (i)
-	);
+    __asm__ (
+      "bswap   %0"
+      : "=q" (i)
+      : "0" (i)
+    );
 #elif defined(OF_POWERPC) && defined(__GNUC__)
-	__asm__ (
-	    "lwbrx	%0, 0, %1"
-	    : "=r" (i)
-	    : "r" (&i),
-	      "m" (i)
-	);
+    __asm__ (
+      "lwbrx   %0, 0, %1"
+      : "=r" (i)
+      : "r" (&i),
+      "m" (i)
+    );
 #elif defined(OF_ARMV6) && defined(__GNUC__)
-	__asm__ (
-	    "rev	%0, %0"
-	    : "=r" (i)
-	    : "0" (i)
-	);
+    __asm__ (
+      "rev     %0, %0"
+      : "=r" (i)
+      : "0" (i)
+    );
 #else
-	i = (i & UINT32_C(0xFF000000)) >> 24 |
-	    (i & UINT32_C(0x00FF0000)) >>  8 |
-	    (i & UINT32_C(0x0000FF00)) <<  8 |
-	    (i & UINT32_C(0x000000FF)) << 24;
+    return (i & UINT32_C(0xFF000000)) >> 24 | (i & UINT32_C(0x00FF0000)) >> 8 |
+      (i & UINT32_C(0x0000FF00)) << 8| (i & UINT32_C(0x000000FF)) << 24;
 #endif
-	return i;
+    return i;
 }
 
 static OF_INLINE uint64_t OF_CONST_FUNC
 _OFByteSwap64NonConst(uint64_t i)
 {
 #if defined(OF_HAVE_BUILTIN_BSWAP64)
-	return __builtin_bswap64(i);
+    return __builtin_bswap64(i);
 #elif defined(OF_AMD64) && defined(__GNUC__)
-	__asm__ (
-	    "bswap	%0"
-	    : "=r" (i)
-	    : "0" (i)
-	);
+    __asm__ (
+      "bswap   %0"
+      : "=r" (i)
+      : "0" (i)
+    );
 #elif defined(OF_X86) && defined(__GNUC__)
-	__asm__ (
-	    "bswap	{%%}eax\n\t"
-	    "bswap	{%%}edx\n\t"
-	    "xchg{l}	{ %%eax, %%edx | edx, eax }"
-	    : "=A" (i)
-	    : "0" (i)
-	);
+    __asm__ (
+      "bswap   {%%}eax\n\t"
+      "bswap   {%%}edx\n\t"
+      "xchg{l} { %%eax, %%edx | edx, eax }"
+      : "=A" (i)
+      : "0" (i)
+    );
 #else
-	i = (uint64_t)_OFByteSwap32NonConst(
-	    (uint32_t)(i & UINT32_C(0xFFFFFFFF))) << 32 |
-	    _OFByteSwap32NonConst((uint32_t)(i >> 32));
+    return (uint64_t)_OFByteSwap32NonConst(
+      (uint32_t)(i & UINT32_C(0xFFFFFFFF))) << 32 |
+      _OFByteSwap32NonConst((uint32_t)(i >> 32));
 #endif
-	return i;
+    return i;
 }
 
 #if defined(__GNUC__) || defined(DOXYGEN)
@@ -619,7 +616,7 @@ _OFByteSwap64NonConst(uint64_t i)
  * @return The byte swapped integer
  */
 # define OFByteSwap16(i) \
-    (__builtin_constant_p(i) ? _OFByteSwap16Const(i) : _OFByteSwap16NonConst(i))
+  (__builtin_constant_p(i) ? _OFByteSwap16Const(i) : _OFByteSwap16NonConst(i))
 
 /**
  * @brief Byte swaps the specified 32 bit integer.
@@ -628,7 +625,7 @@ _OFByteSwap64NonConst(uint64_t i)
  * @return The byte swapped integer
  */
 # define OFByteSwap32(i) \
-    (__builtin_constant_p(i) ? _OFByteSwap32Const(i) : _OFByteSwap32NonConst(i))
+  (__builtin_constant_p(i) ? _OFByteSwap32Const(i) : _OFByteSwap32NonConst(i))
 
 /**
  * @brief Byte swaps the specified 64 bit integer.
@@ -637,7 +634,7 @@ _OFByteSwap64NonConst(uint64_t i)
  * @return The byte swapped integer
  */
 # define OFByteSwap64(i) \
-    (__builtin_constant_p(i) ? _OFByteSwap64Const(i) : _OFByteSwap64NonConst(i))
+  (__builtin_constant_p(i) ? _OFByteSwap64Const(i) : _OFByteSwap64NonConst(i))
 #else
 # define OFByteSwap16(i) _OFByteSwap16Const(i)
 # define OFByteSwap32(i) _OFByteSwap32Const(i)
@@ -648,12 +645,12 @@ _OFByteSwap64NonConst(uint64_t i)
  * @brief A result of a comparison.
  */
 typedef enum {
-	/** The left object is smaller than the right */
-	OFOrderedAscending = -1,
-	/** Both objects are equal */
-	OFOrderedSame = 0,
-	/** The left object is bigger than the right */
-	OFOrderedDescending = 1
+    /** The left object is smaller than the right */
+    OFOrderedAscending = -1,
+    /** Both objects are equal */
+    OFOrderedSame = 0,
+    /** The left object is bigger than the right */
+    OFOrderedDescending = 1
 } OFComparisonResult;
 
 /**
@@ -671,12 +668,12 @@ static OF_INLINE
 #endif
 void
 OFCopyMemory(void *restrict _Nullable destination,
-    const void *restrict _Nullable source, size_t size)
+  const void *restrict _Nullable source, size_t size)
 {
-	if OF_UNLIKELY (size == 0)
-		return;
+    if OF_UNLIKELY (size == 0)
+        return;
 
-	memcpy(destination, source, size);
+    memcpy(destination, source, size);
 }
 
 /**
@@ -694,12 +691,12 @@ OFCopyMemory(void *restrict _Nullable destination,
  */
 static OF_INLINE void
 OFMoveMemory(void *_Nullable destination, const void *_Nullable source,
-    size_t size)
+  size_t size)
 {
-	if OF_UNLIKELY (size == 0)
-		return;
+    if OF_UNLIKELY (size == 0)
+        return;
 
-	memmove(destination, source, size);
+    memmove(destination, source, size);
 }
 
 /**
@@ -714,10 +711,10 @@ OFMoveMemory(void *_Nullable destination, const void *_Nullable source,
 static OF_INLINE void
 OFFillMemory(void *_Nullable destination, uint8_t byte, size_t size)
 {
-	if OF_UNLIKELY (size == 0)
-		return;
+    if OF_UNLIKELY (size == 0)
+        return;
 
-	memset(destination, byte, size);
+    memset(destination, byte, size);
 }
 
 /**
@@ -733,17 +730,18 @@ OFFillMemory(void *_Nullable destination, uint8_t byte, size_t size)
  */
 static OF_INLINE OFComparisonResult
 OFCompareMemory(const void *_Nullable left, const void *_Nullable right,
-    size_t size)
+  size_t size)
 {
-	if OF_UNLIKELY (size == 0)
-		return OFOrderedSame;
+    if OF_UNLIKELY (size == 0)
+        return OFOrderedSame;
 
-	int ret = memcmp(left, right, size);
-	if (ret < 0)
-		return OFOrderedAscending;
-	if (ret > 0)
-		return OFOrderedDescending;
-	return OFOrderedSame;
+    int ret = memcmp(left, right, size);
+    if (ret < 0)
+        return OFOrderedAscending;
+    if (ret > 0)
+        return OFOrderedDescending;
+
+    return OFOrderedSame;
 }
 
 /**
@@ -755,9 +753,9 @@ OFCompareMemory(const void *_Nullable left, const void *_Nullable right,
 static OF_INLINE uint32_t OF_CONST_FUNC
 OFBitConvertFloatToUInt32(float f)
 {
-	uint32_t ret;
-	OFCopyMemory(&ret, &f, 4);
-	return ret;
+    uint32_t ret;
+    OFCopyMemory(&ret, &f, 4);
+    return ret;
 }
 
 /**
@@ -769,9 +767,9 @@ OFBitConvertFloatToUInt32(float f)
 static OF_INLINE float OF_CONST_FUNC
 OFBitConvertUInt32ToFloat(uint32_t uInt32)
 {
-	float ret;
-	OFCopyMemory(&ret, &uInt32, 4);
-	return ret;
+    float ret;
+    OFCopyMemory(&ret, &uInt32, 4);
+    return ret;
 }
 
 /**
@@ -783,9 +781,9 @@ OFBitConvertUInt32ToFloat(uint32_t uInt32)
 static OF_INLINE uint64_t OF_CONST_FUNC
 OFBitConvertDoubleToUInt64(double d)
 {
-	uint64_t ret;
-	OFCopyMemory(&ret, &d, 8);
-	return ret;
+    uint64_t ret;
+    OFCopyMemory(&ret, &d, 8);
+    return ret;
 }
 
 /**
@@ -797,9 +795,9 @@ OFBitConvertDoubleToUInt64(double d)
 static OF_INLINE double OF_CONST_FUNC
 OFBitConvertUInt64ToDouble(uint64_t uInt64)
 {
-	double ret;
-	OFCopyMemory(&ret, &uInt64, 8);
-	return ret;
+    double ret;
+    OFCopyMemory(&ret, &uInt64, 8);
+    return ret;
 }
 
 /**
@@ -811,8 +809,8 @@ OFBitConvertUInt64ToDouble(uint64_t uInt64)
 static OF_INLINE float OF_CONST_FUNC
 OFByteSwapFloat(float f)
 {
-	return OFBitConvertUInt32ToFloat(OFByteSwap32(
-	    OFBitConvertFloatToUInt32(f)));
+    return OFBitConvertUInt32ToFloat(
+      OFByteSwap32(OFBitConvertFloatToUInt32(f)));
 }
 
 /**
@@ -824,14 +822,14 @@ OFByteSwapFloat(float f)
 static OF_INLINE double OF_CONST_FUNC
 OFByteSwapDouble(double d)
 {
-	return OFBitConvertUInt64ToDouble(OFByteSwap64(
-	    OFBitConvertDoubleToUInt64(d)));
+    return OFBitConvertUInt64ToDouble(
+      OFByteSwap64(OFBitConvertDoubleToUInt64(d)));
 }
 
 #if defined(OF_BIG_ENDIAN) || defined(DOXYGEN)
 /**
  * @brief Converts the specified 16 bit integer from big endian to native
- *	  endian.
+ *        endian.
  *
  * @param i The 16 bit integer to convert
  * @return The 16 bit integer converted to native endian
@@ -840,7 +838,7 @@ OFByteSwapDouble(double d)
 
 /**
  * @brief Converts the specified 32 bit integer from big endian to native
- *	  endian.
+ *        endian.
  *
  * @param i The 32 bit integer to convert
  * @return The 32 bit integer converted to native endian
@@ -849,7 +847,7 @@ OFByteSwapDouble(double d)
 
 /**
  * @brief Converts the specified 64 bit integer from big endian to native
- *	  endian.
+ *        endian.
  *
  * @param i The 64 bit integer to convert
  * @return The 64 bit integer converted to native endian
@@ -858,7 +856,7 @@ OFByteSwapDouble(double d)
 
 /**
  * @brief Converts the specified 16 bit integer from little endian to native
- *	  endian.
+ *        endian.
  *
  * @param i The 16 bit integer to convert
  * @return The 16 bit integer converted to native endian
@@ -867,7 +865,7 @@ OFByteSwapDouble(double d)
 
 /**
  * @brief Converts the specified 32 bit integer from little endian to native
- *	  endian.
+ *        endian.
  *
  * @param i The 32 bit integer to convert
  * @return The 32 bit integer converted to native endian
@@ -876,7 +874,7 @@ OFByteSwapDouble(double d)
 
 /**
  * @brief Converts the specified 64 bit integer from little endian to native
- *	  endian.
+ *        endian.
  *
  * @param i The 64 bit integer to convert
  * @return The 64 bit integer converted to native endian
@@ -885,7 +883,7 @@ OFByteSwapDouble(double d)
 
 /**
  * @brief Converts the specified 16 bit integer from native endian to big
- *	  endian.
+ *        endian.
  *
  * @param i The 16 bit integer to convert
  * @return The 16 bit integer converted to big endian
@@ -894,7 +892,7 @@ OFByteSwapDouble(double d)
 
 /**
  * @brief Converts the specified 32 bit integer from native endian to big
- *	  endian.
+ *        endian.
  *
  * @param i The 32 bit integer to convert
  * @return The 32 bit integer converted to big endian
@@ -903,7 +901,7 @@ OFByteSwapDouble(double d)
 
 /**
  * @brief Converts the specified 64 bit integer from native endian to big
- *	  endian.
+ *        endian.
  *
  * @param i The 64 bit integer to convert
  * @return The 64 bit integer converted to big endian
@@ -912,7 +910,7 @@ OFByteSwapDouble(double d)
 
 /**
  * @brief Converts the specified 16 bit integer from native endian to little
- *	  endian.
+ *        endian.
  *
  * @param i The 16 bit integer to convert
  * @return The 16 bit integer converted to little endian
@@ -921,7 +919,7 @@ OFByteSwapDouble(double d)
 
 /**
  * @brief Converts the specified 32 bit integer from native endian to little
- *	  endian.
+ *        endian.
  *
  * @param i The 32 bit integer to convert
  * @return The 32 bit integer converted to little endian
@@ -930,7 +928,7 @@ OFByteSwapDouble(double d)
 
 /**
  * @brief Converts the specified 64 bit integer from native endian to little
- *	  endian.
+ *        endian.
  *
  * @param i The 64 bit integer to convert
  * @return The 64 bit integer converted to little endian
@@ -1033,11 +1031,11 @@ OFByteSwapDouble(double d)
  * @param bits The number of bits to rotate left the value by
  * @return The value rotated left by the specified amount of bits
  */
-#define OFRotateLeft(value, bits)					\
-    (((bits) % (sizeof(value) * 8)) > 0					\
-    ? ((value) << ((bits) % (sizeof(value) * 8))) |			\
-    ((value) >> (sizeof(value) * 8 - ((bits) % (sizeof(value) * 8))))	\
-    : (value))
+#define OFRotateLeft(value, bits)                                   \
+  (((bits) % (sizeof(value) * 8)) > 0                               \
+  ? ((value) << ((bits) % (sizeof(value) * 8))) |                   \
+  ((value) >> (sizeof(value) * 8 - ((bits) % (sizeof(value) * 8)))) \
+  : (value))
 
 /**
  * @brief Rotates the specified value right by the specified amount of bits.
@@ -1046,11 +1044,11 @@ OFByteSwapDouble(double d)
  * @param bits The number of bits to rotate right the value by
  * @return The value rotated right by the specified amount of bits
  */
-#define OFRotateRight(value, bits)					\
-    (((bits) % (sizeof(value) * 8)) > 0					\
-    ? ((value) >> ((bits) % (sizeof(value) * 8))) |			\
-    ((value) << (sizeof(value) * 8 - ((bits) % (sizeof(value) * 8))))	\
-    : (value))
+#define OFRotateRight(value, bits)                                  \
+  (((bits) % (sizeof(value) * 8)) > 0                               \
+  ? ((value) >> ((bits) % (sizeof(value) * 8))) |                   \
+  ((value) << (sizeof(value) * 8 - ((bits) % (sizeof(value) * 8)))) \
+  : (value))
 
 /**
  * @brief Rounds up the specified value to the specified power of two.
@@ -1059,8 +1057,8 @@ OFByteSwapDouble(double d)
  * @param value The value to round up to the specified power of two
  * @return The specified value rounded up to the specified power of two
  */
-#define OFRoundUpToPowerOf2(pow2, value)	\
-    (((value) + (pow2) - 1) & ~((pow2) - 1))
+#define OFRoundUpToPowerOf2(pow2, value)   \
+  (((value) + (pow2) - 1) & ~((pow2) - 1))
 
 #define OF_ULONG_BIT (sizeof(unsigned long) * CHAR_BIT)
 
@@ -1073,13 +1071,13 @@ __extension__ typedef _Float16 OFFloat16;
 static OF_INLINE OFFloat16
 OFFloat16FromFloat(float value)
 {
-	return value;
+    return value;
 }
 
 static OF_INLINE float
 OFFloat16ToFloat(OFFloat16 value)
 {
-	return value;
+    return value;
 }
 #else
 typedef uint16_t OFFloat16;
@@ -1087,116 +1085,110 @@ typedef uint16_t OFFloat16;
 static OF_INLINE OFFloat16
 OFFloat16FromFloat(float value)
 {
-	uint32_t uint32 = OFBitConvertFloatToUInt32(value);
-	uint16_t uint16;
-
+    uint32_t uint32 = OFBitConvertFloatToUInt32(value);
 # if (defined(OF_BIG_ENDIAN) && !defined(OF_FLOAT_BIG_ENDIAN)) || \
-    (!defined(OF_BIG_ENDIAN) && defined(OF_FLOAT_BIG_ENDIAN))
-	uint32 = OFByteSwap32(uint32);
+  (!defined(OF_BIG_ENDIAN) && defined(OF_FLOAT_BIG_ENDIAN))
+    uint32 = OFByteSwap32(uint32);
 # endif
 
-	uint16 = (uint32 >> 16) & 0x8000;
+    uint16_t uint16 = (uint32 >> 16) & 0x8000;
 
-	if (uint32 & 0x7F800000)
-		uint16 |= (((uint32 & 0x7F800000) - 0x38000000) >> 13) & 0x7C00;
+    if (uint32 & 0x7F800000)
+        uint16 |= (((uint32 & 0x7F800000) - 0x38000000) >> 13) & 0x7C00;
 
-	uint16 |= (uint32 >> 13) & 0x3FF;
-
+    uint16 |= (uint32 >> 13) & 0x3FF;
 # if (defined(OF_BIG_ENDIAN) && !defined(OF_FLOAT_BIG_ENDIAN)) || \
-    (!defined(OF_BIG_ENDIAN) && defined(OF_FLOAT_BIG_ENDIAN))
-	uint16 = OFByteSwap16(uint16);
+  (!defined(OF_BIG_ENDIAN) && defined(OF_FLOAT_BIG_ENDIAN))
+    uint16 = OFByteSwap16(uint16);
 # endif
 
-	return uint16;
+    return uint16;
 }
 
 static OF_INLINE float
 OFFloat16ToFloat(OFFloat16 value)
 {
-	uint32_t uint32;
+    uint32_t uint32;
+# if (defined(OF_BIG_ENDIAN) && !defined(OF_FLOAT_BIG_ENDIAN)) || \
+  (!defined(OF_BIG_ENDIAN) && defined(OF_FLOAT_BIG_ENDIAN))
+    value = OFByteSwap16(value);
+# endif
+    uint32 = (value & 0x8000) << 16;
+
+    if (value & 0x7C00)
+        uint32 |= (((value & 0x7C00) + 0x1C000) & 0x3FC00) << 13;
+
+    uint32 |= (value & 0x3FF) << 13;
 
 # if (defined(OF_BIG_ENDIAN) && !defined(OF_FLOAT_BIG_ENDIAN)) || \
     (!defined(OF_BIG_ENDIAN) && defined(OF_FLOAT_BIG_ENDIAN))
-	value = OFByteSwap16(value);
+    uint32 = OFByteSwap32(uint32);
 # endif
-
-	uint32 = (value & 0x8000) << 16;
-
-	if (value & 0x7C00)
-		uint32 |= (((value & 0x7C00) + 0x1C000) & 0x3FC00) << 13;
-
-	uint32 |= (value & 0x3FF) << 13;
-
-# if (defined(OF_BIG_ENDIAN) && !defined(OF_FLOAT_BIG_ENDIAN)) || \
-    (!defined(OF_BIG_ENDIAN) && defined(OF_FLOAT_BIG_ENDIAN))
-	uint32 = OFByteSwap32(uint32);
-# endif
-
-	return OFBitConvertUInt32ToFloat(uint32);
+    return OFBitConvertUInt32ToFloat(uint32);
 }
 #endif
 
 static OF_INLINE bool
 OFBitSetIsSet(unsigned long *_Nonnull storage, size_t idx)
 {
-	return storage[idx / OF_ULONG_BIT] & (1ul << (idx % OF_ULONG_BIT));
+    return storage[idx / OF_ULONG_BIT] & (1ul << (idx % OF_ULONG_BIT));
 }
 
 static OF_INLINE void
 OFBitSetSet(unsigned long *_Nonnull storage, size_t idx)
 {
-	storage[idx / OF_ULONG_BIT] |= (1ul << (idx % OF_ULONG_BIT));
+    storage[idx / OF_ULONG_BIT] |= (1ul << (idx % OF_ULONG_BIT));
 }
 
 static OF_INLINE void
 OFBitSetClear(unsigned long *_Nonnull storage, size_t idx)
 {
-	storage[idx / OF_ULONG_BIT] &= ~(1ul << (idx % OF_ULONG_BIT));
+    storage[idx / OF_ULONG_BIT] &= ~(1ul << (idx % OF_ULONG_BIT));
 }
 
 static OF_INLINE void
 OFZeroMemory(void *_Nonnull buffer_, size_t length)
 {
-	volatile unsigned char *buffer = (volatile unsigned char *)buffer_;
+    volatile unsigned char *buffer = (volatile unsigned char *)buffer_;
 
-	while (buffer < (unsigned char *)buffer_ + length)
-		*buffer++ = '\0';
+    while (buffer < (unsigned char *)buffer_ + length)
+        *buffer++ = '\0';
 }
 
 static OF_INLINE bool
 OFASCIIIsAlpha(char c)
 {
-	return ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'));
+    return ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'));
 }
 
 static OF_INLINE bool
 OFASCIIIsDigit(char c)
 {
-	return (c >= '0' && c <= '9');
+    return (c >= '0' && c <= '9');
 }
 
 static OF_INLINE bool
 OFASCIIIsAlnum(char c)
 {
-	return (OFASCIIIsAlpha(c) || OFASCIIIsDigit(c));
+    return (OFASCIIIsAlpha(c) || OFASCIIIsDigit(c));
 }
 
 static OF_INLINE bool
 OFASCIIIsSpace(char c)
 {
-	return (c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' ||
-	    c == '\v');
+    return (c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' ||
+      c == '\v');
 }
 
 static OF_INLINE char
 OFASCIIToUpper(char c)
 {
-	return (c >= 'a' && c <= 'z' ? 'A' + (c - 'a') : c);
+    return (c >= 'a' && c <= 'z' ? 'A' + (c - 'a') : c);
 }
 
 static OF_INLINE char
 OFASCIIToLower(char c)
 {
-	return (c >= 'A' && c <= 'Z' ? 'a' + (c - 'A') : c);
+    return (c >= 'A' && c <= 'Z' ? 'a' + (c - 'A') : c);
 }
 #endif

@@ -39,31 +39,31 @@ OF_ASSUME_NONNULL_BEGIN
 @optional
 /**
  * @brief This callback is called when the XML parser found a processing
- *	  instruction.
+ *        instruction.
  *
  * @param parser The parser which found a processing instruction
  * @param target The target of the processing instruction
  * @param text The text of the processing instruction
  */
--			  (void)parser: (OFXMLParser *)parser
+-                         (void)parser: (OFXMLParser *)parser
   foundProcessingInstructionWithTarget: (OFString *)target
-				  text: (nullable OFString *)text;
+                                  text: (nullable OFString *)text;
 
 /**
  * @brief This callback is called when the XML parser found the start of a new
- *	  tag.
+ *        tag.
  *
  * @param parser The parser which found a new tag
  * @param name The name of the tag which just started
  * @param prefix The prefix of the tag which just started or `nil`
  * @param nameSpace The namespace of the tag which just started or `nil`
  * @param attributes The attributes included in the tag which just started or
- *		     `nil`
+ *                   `nil`
  */
 -    (void)parser: (OFXMLParser *)parser
   didStartElement: (OFString *)name
-	   prefix: (nullable OFString *)prefix
-	namespace: (nullable OFString *)nameSpace
+           prefix: (nullable OFString *)prefix
+        namespace: (nullable OFString *)nameSpace
        attributes: (nullable OFArray OF_GENERIC(OFXMLAttribute *) *)attributes;
 
 /**
@@ -76,7 +76,7 @@ OF_ASSUME_NONNULL_BEGIN
  */
 -  (void)parser: (OFXMLParser *)parser
   didEndElement: (OFString *)name
-	 prefix: (nullable OFString *)prefix
+         prefix: (nullable OFString *)prefix
       namespace: (nullable OFString *)nameSpace;
 
 /**
@@ -108,7 +108,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief This callback is called when the XML parser found an entity it
- *	  doesn't know.
+ *        doesn't know.
  *
  * The callback is supposed to return a substitution for the entity or `nil` if
  * it is not known to the callback as well, in which case an exception will be
@@ -133,32 +133,31 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OFXMLParser: OFObject
 {
-	id <OFXMLParserDelegate> _Nullable _delegate;
-	uint_least8_t _state;
-	size_t _i, _last;
-	const char *_Nullable _data;
-	OFMutableData *_buffer;
-	OFString *_Nullable _name, *_Nullable _prefix;
-	OFMutableArray
-	    OF_GENERIC(OFMutableDictionary OF_GENERIC(OFString *, OFString *) *)
-	    *_namespaces;
-	OFMutableArray OF_GENERIC(OFXMLAttribute *) *_attributes;
-	OFString *_Nullable _attributeName, *_Nullable _attributePrefix;
-	char _delimiter;
-	OFMutableArray OF_GENERIC(OFString *) *_previous;
-	size_t _level;
-	bool _acceptProlog;
-	size_t _lineNumber;
-	bool _lastCarriageReturn, _finishedParsing;
-	OFStringEncoding _encoding;
-	size_t _depthLimit;
+    id <OFXMLParserDelegate> _Nullable _delegate;
+    uint_least8_t _state;
+    size_t _i, _last;
+    const char *_Nullable _data;
+    OFMutableData *_buffer;
+    OFString *_Nullable _name, *_Nullable _prefix;
+    OFMutableArray OF_GENERIC(OFMutableDictionary OF_GENERIC(OFString *,
+      OFString *) *) *_namespaces;
+    OFMutableArray OF_GENERIC(OFXMLAttribute *) *_attributes;
+    OFString *_Nullable _attributeName, *_Nullable _attributePrefix;
+    char _delimiter;
+    OFMutableArray OF_GENERIC(OFString *) *_previous;
+    size_t _level;
+    bool _acceptProlog;
+    size_t _lineNumber;
+    bool _lastCarriageReturn, _finishedParsing;
+    OFStringEncoding _encoding;
+    size_t _depthLimit;
 }
 
 /**
  * @brief The delegate that is used by the XML parser.
  */
 @property OF_NULLABLE_PROPERTY (assign, nonatomic)
-    id <OFXMLParserDelegate> delegate;
+  id <OFXMLParserDelegate> delegate;
 
 /**
  * @brief The current line number.
@@ -193,7 +192,7 @@ OF_SUBCLASSING_RESTRICTED
  * @param length The length of the buffer
  * @throw OFMalformedXMLException The XML was malformed
  * @throw OFUnboundPrefixException A prefix was used that was not bound to any
- *				   namespace
+ *                                 namespace
  * @throw OFInvalidEncodingException The XML is not in the encoding it specified
  */
 - (void)parseBuffer: (const char *)buffer length: (size_t)length;
@@ -204,7 +203,7 @@ OF_SUBCLASSING_RESTRICTED
  * @param string The string to parse
  * @throw OFMalformedXMLException The XML was malformed
  * @throw OFUnboundPrefixException A prefix was used that was not bound to any
- *				   namespace
+ *                                 namespace
  * @throw OFInvalidEncodingException The XML is not in the encoding it specified
  */
 - (void)parseString: (OFString *)string;
@@ -215,7 +214,7 @@ OF_SUBCLASSING_RESTRICTED
  * @param stream The stream to parse
  * @throw OFMalformedXMLException The XML was malformed
  * @throw OFUnboundPrefixException A prefix was used that was not bound to any
- *				   namespace
+ *                                 namespace
  * @throw OFInvalidEncodingException The XML is not in the encoding it specified
  */
 - (void)parseStream: (OFStream *)stream;

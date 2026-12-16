@@ -102,8 +102,8 @@ OFUNIXSocketCredentialsKey OFUNIXSocketCredentialsProcessID =
         fcntl(_socket, F_SETFD, flags | FD_CLOEXEC);
 #endif
 
-    if (bind(_socket, (struct sockaddr *)&address.sockaddr,
-      address.length) != 0) {
+    if (bind(_socket, (struct sockaddr *)&address.sockaddr, address.length) !=
+      0) {
         int errNo = _OFSocketErrNo();
 
         closesocket(_socket);

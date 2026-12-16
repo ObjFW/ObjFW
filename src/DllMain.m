@@ -28,13 +28,13 @@ extern void _OFPlainThreadExitHandler(void);
 WINBOOL WINAPI
 DllMain(HINSTANCE hinst, DWORD reason, LPVOID reserved)
 {
-	switch (reason) {
-	case DLL_THREAD_DETACH:
+    switch (reason) {
+    case DLL_THREAD_DETACH:
 #ifdef OF_HAVE_THREADS
-		_OFPlainThreadExitHandler();
+        _OFPlainThreadExitHandler();
 #endif
-		break;
-	}
+        break;
+    }
 
-	return TRUE;
+    return TRUE;
 }

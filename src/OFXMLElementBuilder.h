@@ -30,15 +30,16 @@ OF_ASSUME_NONNULL_BEGIN
  * @protocol OFXMLElementBuilderDelegate OFXMLElementBuilder.h ObjFW/ObjFW.h
  *
  * @brief A protocol that needs to be implemented by delegates for
- * OFXMLElementBuilder.
+ *        @ref OFXMLElementBuilder.
  */
 @protocol OFXMLElementBuilderDelegate <OFObject>
 /**
- * @brief This callback is called when the OFXMLElementBuilder built an element.
+ * @brief This callback is called when the @ref OFXMLElementBuilder built an
+ *        element.
  *
- * If the OFXMLElementBuilder was used as a delegate for the OFXMLParser since
- * parsing started, this will return the complete document as an OFXMLElement
- * with all children.
+ * If the @ref OFXMLElementBuilder was used as a delegate for the
+ * @ref OFXMLParser since parsing started, this will return the complete
+ * document as an @ref OFXMLElement with all children.
  *
  * @param builder The builder which built an OFXMLElement
  * @param element The OFXMLElement the OFXMLElementBuilder built
@@ -48,8 +49,8 @@ OF_ASSUME_NONNULL_BEGIN
 
 @optional
 /**
- * @brief This callback is called when the OFXMLElementBuilder built an
- *	  OFXMLNode which is not inside an element.
+ * @brief This callback is called when the @ref OFXMLElementBuilder built an
+ *        @ref OFXMLNode which is not inside an element.
  *
  * This is usually called for comments or whitespace character data before the
  * root element.
@@ -61,17 +62,17 @@ OF_ASSUME_NONNULL_BEGIN
     didBuildOrphanNode: (OFXMLNode *)node;
 
 /**
- * @brief This callback is called when the OFXMLElementBuilder gets a close tag
- *	  which does not belong there.
+ * @brief This callback is called when the @ref OFXMLElementBuilder gets a
+ *        close tag which does not belong there.
  *
- * Most likely, the OFXMLElementBuilder was used to build XML only of a child
- * of the root element and the root element was closed. Often the delegate is
- * set to the OFXMLElementBuilder when a certain element is found, this can be
- * used then to set the delegate back after that certain element has been
- * closed.
+ * Most likely, the @ref OFXMLElementBuilder was used to build XML only of a
+ * child of the root element and the root element was closed. Often the
+ * delegate is set to the @ref OFXMLElementBuilder when a certain element is
+ * found, this can be used then to set the delegate back after that certain
+ * element has been closed.
  *
  * If this method is not implemented in the delegate, the default is to throw
- * an OFMalformedXMLException.
+ * an @ref OFMalformedXMLException.
  *
  * @param builder The builder which did not expect the close tag
  * @param name The name of the close tag
@@ -80,12 +81,12 @@ OF_ASSUME_NONNULL_BEGIN
  */
 - (void)elementBuilder: (OFXMLElementBuilder *)builder
   didNotExpectCloseTag: (OFString *)name
-		prefix: (nullable OFString *)prefix
-	     namespace: (nullable OFString *)nameSpace;
+                prefix: (nullable OFString *)prefix
+             namespace: (nullable OFString *)nameSpace;
 
 /**
  * @brief This callback is called when the XML parser for the element builder
- *	  found an unknown entity.
+ *        found an unknown entity.
  *
  * @param builder The element builder which found an unknown entity
  * @param entity The name of the entity
@@ -98,25 +99,25 @@ OF_ASSUME_NONNULL_BEGIN
 /**
  * @class OFXMLElementBuilder OFXMLElementBuilder.h ObjFW/ObjFW.h
  *
- * @brief A class implementing the OFXMLParserDelegate protocol that can build
- * OFXMLElements from the document parsed by the OFXMLParser.
+ * @brief A class implementing the @ref OFXMLParserDelegate protocol that can
+ * build XML elements from the document parsed by the @ref OFXMLParser.
  *
- * It can also be used to build OFXMLElements from parts of the document by
- * first parsing stuff using the OFXMLParser with another delegate and then
+ * It can also be used to build XML elements from parts of the document by
+ * first parsing using the @ref OFXMLParser with another delegate and then
  * setting the OFXMLElementBuilder as delegate for the parser.
  */
 @interface OFXMLElementBuilder: OFObject <OFXMLParserDelegate>
 {
-	OFMutableArray OF_GENERIC(OFXMLElement *) *_stack;
-	id <OFXMLElementBuilderDelegate> _Nullable _delegate;
-	OF_RESERVE_IVARS(OFXMLElementBuilder, 4)
+    OFMutableArray OF_GENERIC(OFXMLElement *) *_stack;
+    id <OFXMLElementBuilderDelegate> _Nullable _delegate;
+    OF_RESERVE_IVARS(OFXMLElementBuilder, 4)
 }
 
 /**
  * @brief The delegate for the OFXMLElementBuilder.
  */
 @property OF_NULLABLE_PROPERTY (assign, nonatomic)
-    id <OFXMLElementBuilderDelegate> delegate;
+  id <OFXMLElementBuilderDelegate> delegate;
 
 /**
  * @brief Creates a new element builder.

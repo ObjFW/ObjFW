@@ -31,27 +31,27 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OFX509AlgorithmIdentifier: OFASN1Sequence
 {
-	OFASN1ObjectIdentifier *_algorithm;
-	OFASN1Value *_Nullable _parameters;
+    OFASN1ObjectIdentifier *_algorithm;
+    OFASN1Value *_Nullable _parameters;
 }
 
 #ifdef OF_HAVE_CLASS_PROPERTIES
 @property (class, readonly, nonatomic)
-    OFASN1ObjectIdentifier *SHA256WithRSAEncryptionOID;
+  OFASN1ObjectIdentifier *SHA256WithRSAEncryptionOID;
 @property (class, readonly, nonatomic)
-    OFASN1ObjectIdentifier *SHA384WithRSAEncryptionOID;
+  OFASN1ObjectIdentifier *SHA384WithRSAEncryptionOID;
 @property (class, readonly, nonatomic)
-    OFASN1ObjectIdentifier *SHA512WithRSAEncryptionOID;
+  OFASN1ObjectIdentifier *SHA512WithRSAEncryptionOID;
 @property (class, readonly, nonatomic)
-    OFASN1ObjectIdentifier *SHA224WithRSAEncryptionOID;
+  OFASN1ObjectIdentifier *SHA224WithRSAEncryptionOID;
 @property (class, readonly, nonatomic)
-    OFASN1ObjectIdentifier *ECDSAWithSHA224OID;
+  OFASN1ObjectIdentifier *ECDSAWithSHA224OID;
 @property (class, readonly, nonatomic)
-    OFASN1ObjectIdentifier *ECDSAWithSHA256OID;
+  OFASN1ObjectIdentifier *ECDSAWithSHA256OID;
 @property (class, readonly, nonatomic)
-    OFASN1ObjectIdentifier *ECDSAWithSHA384OID;
+  OFASN1ObjectIdentifier *ECDSAWithSHA384OID;
 @property (class, readonly, nonatomic)
-    OFASN1ObjectIdentifier *ECDSAWithSHA512OID;
+  OFASN1ObjectIdentifier *ECDSAWithSHA512OID;
 @property (class, readonly, nonatomic) OFASN1ObjectIdentifier *Ed25519OID;
 @property (class, readonly, nonatomic) OFASN1ObjectIdentifier *Ed448OID;
 #endif
@@ -63,10 +63,10 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief The optional, algorithm-specific parameters of the X.509
- *	  AlgorithmIdentifier.
+ *        AlgorithmIdentifier.
  */
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic)
-    OF_KINDOF(OFASN1Value *) parameters;
+  OF_KINDOF(OFASN1Value *) parameters;
 
 /**
  * @brief Returns the OID for SHA-256 with RSA encryption.

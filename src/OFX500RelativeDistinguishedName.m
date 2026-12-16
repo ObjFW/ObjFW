@@ -26,45 +26,45 @@
 
 @implementation OFX500RelativeDistinguishedName
 - (instancetype)initWithComponents: (OFArray OF_GENERIC(OF_KINDOF(
-					OFASN1Value *)) *)components
-			  tagClass: (OFASN1TagClass)tagClass
-			 tagNumber: (OFASN1TagNumber)tagNumber
+                                      OFASN1Value *)) *)components
+                          tagClass: (OFASN1TagClass)tagClass
+                         tagNumber: (OFASN1TagNumber)tagNumber
 {
-	void *pool = objc_autoreleasePoolPush();
+    void *pool = objc_autoreleasePoolPush();
 
-	OFMutableArray *ATAVs;
-	@try {
-		if (components.count == 0)
-			@throw [OFInvalidFormatException exception];
+    OFMutableArray *ATAVs;
+    @try {
+        if (components.count == 0)
+            @throw [OFInvalidFormatException exception];
 
-		ATAVs = [OFMutableArray arrayWithCapacity: components.count];
+        ATAVs = [OFMutableArray arrayWithCapacity: components.count];
 
-		for (OF_KINDOF(OFASN1Value *) component in components) {
-			if (![component isKindOfClass: [OFASN1Sequence class]])
-				@throw [OFInvalidFormatException exception];
+        for (OF_KINDOF(OFASN1Value *) component in components) {
+            if (![component isKindOfClass: [OFASN1Sequence class]])
+                @throw [OFInvalidFormatException exception];
 
-			component = [component parsedAs:
-			    [OFX500AttributeTypeAndValue class]];
-			[ATAVs addObject: component];
-		}
+            component = [component parsedAs:
+              [OFX500AttributeTypeAndValue class]];
+            [ATAVs addObject: component];
+        }
 
-		[ATAVs makeImmutable];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        [ATAVs makeImmutable];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	self = [super initWithComponents: ATAVs
-				tagClass: tagClass
-			       tagNumber: tagNumber];
+    self = [super initWithComponents: ATAVs
+                            tagClass: tagClass
+                           tagNumber: tagNumber];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return self;
+    return self;
 }
 
 - (OFArray OF_GENERIC(OFX500AttributeTypeAndValue *) *)attributeTypesAndValues
 {
-	return (OFArray *)_components;
+    return (OFArray *)_components;
 }
 @end

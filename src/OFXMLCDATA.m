@@ -28,78 +28,75 @@
 @implementation OFXMLCDATA
 + (instancetype)CDATAWithString: (OFString *)string
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithString: string]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithString: string]);
 }
 
 - (instancetype)initWithString: (OFString *)string
 {
-	self = [super of_init];
+    self = [super of_init];
 
-	@try {
-		_CDATA = [string copy];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _CDATA = [string copy];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_CDATA);
+    objc_release(_CDATA);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (bool)isEqual: (id)object
 {
-	OFXMLCDATA *CDATA;
+    if (object == self)
+        return true;
 
-	if (object == self)
-		return true;
+    if (![object isKindOfClass: [OFXMLCDATA class]])
+        return false;
 
-	if (![object isKindOfClass: [OFXMLCDATA class]])
-		return false;
+    OFXMLCDATA *CDATA = object;
 
-	CDATA = object;
-
-	return ([CDATA->_CDATA isEqual: _CDATA]);
+    return ([CDATA->_CDATA isEqual: _CDATA]);
 }
 
 - (unsigned long)hash
 {
-	return _CDATA.hash;
+    return _CDATA.hash;
 }
 
 - (OFString *)stringValue
 {
-	return objc_autoreleaseReturnValue([_CDATA copy]);
+    return objc_autoreleaseReturnValue([_CDATA copy]);
 }
 
 - (void)setStringValue: (OFString *)stringValue
 {
-	OFString *old = _CDATA;
-	_CDATA = [stringValue copy];
-	objc_release(old);
+    OFString *old = _CDATA;
+    _CDATA = [stringValue copy];
+    objc_release(old);
 }
 
 - (OFString *)XMLString
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFString *tmp = [_CDATA
-	    stringByReplacingOccurrencesOfString: @"]]>"
-				      withString: @"]]>]]&gt;<![CDATA["];
-	OFString *ret = [OFString stringWithFormat: @"<![CDATA[%@]]>", tmp];
+    void *pool = objc_autoreleasePoolPush();
+    OFString *tmp = [_CDATA
+      stringByReplacingOccurrencesOfString: @"]]>"
+                                withString: @"]]>]]&gt;<![CDATA["];
+    OFString *ret = [OFString stringWithFormat: @"<![CDATA[%@]]>", tmp];
 
-	objc_retain(ret);
-	objc_autoreleasePoolPop(pool);
-	return objc_autoreleaseReturnValue(ret);
+    objc_retain(ret);
+    objc_autoreleasePoolPop(pool);
+    return objc_autoreleaseReturnValue(ret);
 }
 
 - (OFString *)description
 {
-	return self.XMLString;
+    return self.XMLString;
 }
 @end

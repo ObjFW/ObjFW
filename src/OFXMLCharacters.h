@@ -29,7 +29,7 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OFXMLCharacters: OFXMLNode
 {
-	OFString *_characters;
+    OFString *_characters;
 }
 
 /**
@@ -42,7 +42,7 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief Initializes an already allocated OFXMLCharacters with the specified
- *	  string.
+ *        string.
  *
  * @param string The string value for the characters
  * @return An initialized OFXMLCharacters

@@ -23,11 +23,11 @@
 
 @interface LinkLibGenerator: OFObject
 {
-	OFXMLElement *_library;
-	OFStream *_impl;
+    OFXMLElement *_library;
+    OFStream *_impl;
 }
 
 - (instancetype)initWithLibrary: (OFXMLElement *)library
-		 implementation: (OFStream *)impl;
+                 implementation: (OFStream *)impl;
 - (void)generate;
 @end

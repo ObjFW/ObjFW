@@ -32,10 +32,10 @@ struct Library *ObjFWTLSBase;
 bool __attribute__((__weak__))
 OFTLSInit(unsigned int version, struct OFTLSLinklibContext *_Nonnull ctx)
 {
-	__asm__ __volatile__ (
-	    "mr		%%r12, %0"
-	    :: "r" (ObjFWTLSBase) : "r12"
-	);
+    __asm__ __volatile__ (
+      "mr      %%r12, %0"
+      :: "r" (ObjFWTLSBase) : "r12"
+    );
 
-	return __extension__ ((bool (*)(unsigned int, struct OFTLSLinklibContext *_Nonnull))*(void **)(((uintptr_t)ObjFWTLSBase) - 28))(version, ctx);
+    return __extension__ ((bool (*)(unsigned int, struct OFTLSLinklibContext *_Nonnull))*(void **)(((uintptr_t)ObjFWTLSBase) - 28))(version, ctx);
 }

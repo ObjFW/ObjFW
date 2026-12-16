@@ -37,13 +37,13 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OFXMLElement: OFXMLNode
 {
-	OFString *_name, *_Nullable _namespace;
-	OFMutableDictionary OF_GENERIC(OFString *, OFString *) *_namespaces;
-	OFMutableArray OF_GENERIC(OFXMLAttribute *) *_attributes;
-	OFMutableArray OF_GENERIC(OFXMLNode *) *_children;
-	OFMutableDictionary OF_GENERIC(OFPair OF_GENERIC(OFString *,
-	    OFString *) *, OFXMLAttribute *) *_attributeMap;
-	OF_RESERVE_IVARS(OFXMLElement, 3)
+    OFString *_name, *_Nullable _namespace;
+    OFMutableDictionary OF_GENERIC(OFString *, OFString *) *_namespaces;
+    OFMutableArray OF_GENERIC(OFXMLAttribute *) *_attributes;
+    OFMutableArray OF_GENERIC(OFXMLNode *) *_children;
+    OFMutableDictionary OF_GENERIC(OFPair OF_GENERIC(OFString *, OFString *) *,
+      OFXMLAttribute *) *_attributeMap;
+    OF_RESERVE_IVARS(OFXMLElement, 3)
 }
 
 /**
@@ -58,20 +58,20 @@ OF_ASSUME_NONNULL_BEGIN
 @property OF_NULLABLE_PROPERTY (copy, nonatomic) OFString *namespace;
 #else
 @property OF_NULLABLE_PROPERTY (copy, nonatomic,
-    getter=namespace, setter=setNamespace:) OFString *nameSpace;
+  getter=namespace, setter=setNamespace:) OFString *nameSpace;
 #endif
 
 /**
  * @brief An array with the attributes of the element.
  */
 @property OF_NULL_RESETTABLE_PROPERTY (copy, nonatomic)
-    OFArray OF_GENERIC(OFXMLAttribute *) *attributes;
+  OFArray OF_GENERIC(OFXMLAttribute *) *attributes;
 
 /**
  * @brief An array of @ref OFXMLNode with all children of the element.
  */
 @property OF_NULL_RESETTABLE_PROPERTY (copy, nonatomic)
-    OFArray OF_GENERIC(OFXMLNode *) *children;
+  OFArray OF_GENERIC(OFXMLNode *) *children;
 
 /**
  * @brief All children that are elements.
@@ -92,10 +92,10 @@ OF_ASSUME_NONNULL_BEGIN
  * @param name The name for the element
  * @param stringValue The value for the element
  * @return A new autoreleased OFXMLElement with the specified element name and
- *	   value
+ *         value
  */
 + (instancetype)elementWithName: (OFString *)name
-		    stringValue: (nullable OFString *)stringValue;
+                    stringValue: (nullable OFString *)stringValue;
 
 /**
  * @brief Creates a new XML element with the specified name and namespace.
@@ -103,24 +103,24 @@ OF_ASSUME_NONNULL_BEGIN
  * @param name The name for the element
  * @param nameSpace The namespace for the element
  * @return A new autoreleased OFXMLElement with the specified element name and
- *	   namespace
+ *         namespace
  */
 + (instancetype)elementWithName: (OFString *)name
-		      namespace: (nullable OFString *)nameSpace;
+                      namespace: (nullable OFString *)nameSpace;
 
 /**
  * @brief Creates a new XML element with the specified name, namespace and
- *	  string value.
+ *        string value.
  *
  * @param name The name for the element
  * @param nameSpace The namespace for the element
  * @param stringValue The value for the element
  * @return A new autoreleased OFXMLElement with the specified element name,
- *	   namespace and value
+ *         namespace and value
  */
 + (instancetype)elementWithName: (OFString *)name
-		      namespace: (nullable OFString *)nameSpace
-		    stringValue: (nullable OFString *)stringValue;
+                      namespace: (nullable OFString *)nameSpace
+                    stringValue: (nullable OFString *)stringValue;
 
 /**
  * @brief Creates a new XML element with the specified element.
@@ -137,7 +137,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return A new autoreleased OFXMLElement with the contents of the string
  * @throw OFMalformedXMLException The XML was malformed
  * @throw OFUnboundPrefixException A prefix was used that was not bound to any
- *				   namespace
+ *                                 namespace
  * @throw OFInvalidEncodingException The XML is not in the encoding it specified
  */
 + (instancetype)elementWithXMLString: (OFString *)string;
@@ -147,10 +147,10 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * @param stream The stream to parse
  * @return A new autoreleased OFXMLElement with the contents of the specified
- *	   stream
+ *         stream
  * @throw OFMalformedXMLException The XML was malformed
  * @throw OFUnboundPrefixException A prefix was used that was not bound to any
- *				   namespace
+ *                                 namespace
  * @throw OFInvalidEncodingException The XML is not in the encoding it specified
  */
 + (instancetype)elementWithStream: (OFStream *)stream;
@@ -167,46 +167,46 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Initializes an already allocated OFXMLElement with the specified name
- *	  and string value.
+ *        and string value.
  *
  * @param name The name for the element
  * @param stringValue The value for the element
  * @return An initialized OFXMLElement with the specified element name and
- *	   value
+ *         value
  */
 - (instancetype)initWithName: (OFString *)name
-		 stringValue: (nullable OFString *)stringValue;
+                 stringValue: (nullable OFString *)stringValue;
 
 /**
  * @brief Initializes an already allocated OFXMLElement with the specified name
- *	  and namespace.
+ *        and namespace.
  *
  * @param name The name for the element
  * @param nameSpace The namespace for the element
  * @return An initialized OFXMLElement with the specified element name and
- *	   namespace
+ *         namespace
  */
 - (instancetype)initWithName: (OFString *)name
-		   namespace: (nullable OFString *)nameSpace
-    OF_DESIGNATED_INITIALIZER;
+                   namespace: (nullable OFString *)nameSpace
+  OF_DESIGNATED_INITIALIZER;
 
 /**
  * @brief Initializes an already allocated OFXMLElement with the specified name,
- *	  namespace and value.
+ *        namespace and value.
  *
  * @param name The name for the element
  * @param nameSpace The namespace for the element
  * @param stringValue The value for the element
  * @return An initialized OFXMLElement with the specified element name,
- *	   namespace and value
+ *         namespace and value
  */
 - (instancetype)initWithName: (OFString *)name
-		   namespace: (nullable OFString *)nameSpace
-		 stringValue: (nullable OFString *)stringValue;
+                   namespace: (nullable OFString *)nameSpace
+                 stringValue: (nullable OFString *)stringValue;
 
 /**
  * @brief Initializes an already allocated OFXMLElement with the specified
- *	  element.
+ *        element.
  *
  * @param element The element for the element
  * @return An initialized OFXMLElement with the specified element
@@ -215,26 +215,26 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Parses the string and initializes an already allocated OFXMLElement
- *	  with it.
+ *        with it.
  *
  * @param string The string to parse
  * @return An initialized OFXMLElement with the contents of the string
  * @throw OFMalformedXMLException The XML was malformed
  * @throw OFUnboundPrefixException A prefix was used that was not bound to any
- *				   namespace
+ *                                 namespace
  * @throw OFInvalidEncodingException The XML is not in the encoding it specified
  */
 - (instancetype)initWithXMLString: (OFString *)string;
 
 /**
  * @brief Parses the specified stream and initializes an already allocated
- *	  OFXMLElement with it.
+ *        OFXMLElement with it.
  *
  * @param stream The stream to parse
  * @return An initialized OFXMLElement with the contents of the specified stream
  * @throw OFMalformedXMLException The XML was malformed
  * @throw OFUnboundPrefixException A prefix was used that was not bound to any
- *				   namespace
+ *                                 namespace
  * @throw OFInvalidEncodingException The XML is not in the encoding it specified
  */
 - (instancetype)initWithStream: (OFStream *)stream;
@@ -275,11 +275,11 @@ OF_ASSUME_NONNULL_BEGIN
  * @param stringValue The value of the attribute
  */
 - (void)addAttributeWithName: (OFString *)name
-		 stringValue: (OFString *)stringValue;
+                 stringValue: (OFString *)stringValue;
 
 /**
  * @brief Adds the specified attribute with the specified namespace and string
- *	  value.
+ *        value.
  *
  * If an attribute with the same name and namespace already exists, it is not
  * added.
@@ -289,8 +289,8 @@ OF_ASSUME_NONNULL_BEGIN
  * @param stringValue The value of the attribute
  */
 - (void)addAttributeWithName: (OFString *)name
-		   namespace: (nullable OFString *)nameSpace
-		 stringValue: (OFString *)stringValue;
+                   namespace: (nullable OFString *)nameSpace
+                 stringValue: (OFString *)stringValue;
 
 /**
  * @brief Returns the attribute with the specified name.
@@ -308,7 +308,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return The attribute with the specified name and namespace
  */
 - (nullable OFXMLAttribute *)attributeForName: (OFString *)attributeName
-				    namespace: (nullable OFString *)attributeNS;
+                                    namespace: (nullable OFString *)attributeNS;
 
 /**
  * @brief Removes the attribute with the specified name.
@@ -324,7 +324,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @param attributeNS The namespace of the attribute
  */
 - (void)removeAttributeForName: (OFString *)attributeName
-		     namespace: (nullable OFString *)attributeNS;
+                     namespace: (nullable OFString *)attributeNS;
 
 /**
  * @brief Adds a child to the OFXMLElement.
@@ -348,7 +348,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @param index The index where the child is added
  */
 - (void)insertChildren: (OFArray OF_GENERIC(OFXMLNode *) *)children
-	       atIndex: (size_t)index;
+               atIndex: (size_t)index;
 
 /**
  * @brief Removes the first child that is equal to the specified OFXMLNode.
@@ -366,7 +366,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Replaces the first child that is equal to the specified OFXMLNode
- *	  with the specified node.
+ *        with the specified node.
  *
  * @param child The child to replace
  * @param node The node to replace the child with
@@ -387,7 +387,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return All children that have the specified namespace
  */
 - (OFArray OF_GENERIC(OFXMLElement *) *)
-    elementsForNamespace: (nullable OFString *)elementNS;
+  elementsForNamespace: (nullable OFString *)elementNS;
 
 /**
  * @brief Returns the first child element with the specified name.
@@ -404,7 +404,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return The child elements with the specified name
  */
 - (OFArray OF_GENERIC(OFXMLElement *) *)
-    elementsForName: (OFString *)elementName;
+  elementsForName: (OFString *)elementName;
 
 /**
  * @brief Returns the first child element with the specified name and namespace.
@@ -414,7 +414,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return The first child element with the specified name and namespace
  */
 - (nullable OFXMLElement *)elementForName: (OFString *)elementName
-				namespace: (nullable OFString *)elementNS;
+                                namespace: (nullable OFString *)elementNS;
 
 /**
  * @brief Returns the child elements with the specified name and namespace.
@@ -424,36 +424,36 @@ OF_ASSUME_NONNULL_BEGIN
  * @return The child elements with the specified name and namespace
  */
 - (OFArray OF_GENERIC(OFXMLElement *) *)
-    elementsForName: (OFString *)elementName
-	  namespace: (nullable OFString *)elementNS;
+  elementsForName: (OFString *)elementName
+        namespace: (nullable OFString *)elementNS;
 
 /**
  * @brief Returns an OFString representing the OFXMLElement as an XML string
- *	  with the specified indentation per level.
+ *        with the specified indentation per level.
  *
  * @param indentation The indentation per level
- * @return An OFString representing the OFXMLNode as an XML string with
- *	   indentation
+ * @return An @ref OFString representing the OFXMLNode as an XML string with
+ *         indentation
  * @throw OFUnboundNamespaceException The node uses a namespace that was not
- *				      bound to a prefix in a context where it
- *				      needs a prefix
+ *                                    bound to a prefix in a context where it
+ *                                    needs a prefix
  */
 - (OFString *)XMLStringWithIndentation: (unsigned int)indentation;
 
 /**
  * @brief Returns an OFString representing the OFXMLElement as an XML string
- *	  with the specified default namespace and indentation per level.
+ *        with the specified default namespace and indentation per level.
  *
  * @param defaultNS The default namespace
  * @param indentation The indentation per level
- * @return An OFString representing the OFXMLNode as an XML string with
- *	   indentation
+ * @return An @ref OFString representing the OFXMLNode as an XML string with
+ *         indentation
  * @throw OFUnboundNamespaceException The node uses a namespace that was not
- *				      bound to a prefix in a context where it
- *				      needs a prefix
+ *                                    bound to a prefix in a context where it
+ *                                    needs a prefix
  */
 - (OFString *)XMLStringWithDefaultNamespace: (OFString *)defaultNS
-				indentation: (unsigned int)indentation;
+                                indentation: (unsigned int)indentation;
 @end
 
 OF_ASSUME_NONNULL_END

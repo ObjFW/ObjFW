@@ -34,8 +34,8 @@ OF_SUBCLASSING_RESTRICTED
 #if defined(OF_XML_ELEMENT_M) || defined(OF_XML_PARSER_M)
 @public
 #endif
-	OFString *_name, *_Nullable _namespace, *_stringValue;
-	bool _useDoubleQuotes;
+    OFString *_name, *_Nullable _namespace, *_stringValue;
+    bool _useDoubleQuotes;
 }
 
 /**
@@ -50,7 +50,7 @@ OF_SUBCLASSING_RESTRICTED
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic) OFString *namespace;
 #else
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic, getter=namespace)
-    OFString *nameSpace;
+  OFString *nameSpace;
 #endif
 
 /**
@@ -61,7 +61,7 @@ OF_SUBCLASSING_RESTRICTED
  * @return A new autoreleased OFXMLAttribute with the specified parameters
  */
 + (instancetype)attributeWithName: (OFString *)name
-		      stringValue: (OFString *)stringValue;
+                      stringValue: (OFString *)stringValue;
 
 /**
  * @brief Creates a new XML attribute.
@@ -72,8 +72,8 @@ OF_SUBCLASSING_RESTRICTED
  * @return A new autoreleased OFXMLAttribute with the specified parameters
  */
 + (instancetype)attributeWithName: (OFString *)name
-			namespace: (nullable OFString *)nameSpace
-		      stringValue: (OFString *)stringValue;
+                        namespace: (nullable OFString *)nameSpace
+                      stringValue: (OFString *)stringValue;
 
 /**
  * @brief Initializes an already allocated OFXMLAttribute.
@@ -83,7 +83,7 @@ OF_SUBCLASSING_RESTRICTED
  * @return An initialized OFXMLAttribute with the specified parameters
  */
 - (instancetype)initWithName: (OFString *)name
-		 stringValue: (OFString *)stringValue;
+                 stringValue: (OFString *)stringValue;
 
 /**
  * @brief Initializes an already allocated OFXMLAttribute.
@@ -94,8 +94,8 @@ OF_SUBCLASSING_RESTRICTED
  * @return An initialized OFXMLAttribute with the specified parameters
  */
 - (instancetype)initWithName: (OFString *)name
-		   namespace: (nullable OFString *)nameSpace
-		 stringValue: (OFString *)stringValue OF_DESIGNATED_INITIALIZER;
+                   namespace: (nullable OFString *)nameSpace
+                 stringValue: (OFString *)stringValue OF_DESIGNATED_INITIALIZER;
 @end
 
 OF_ASSUME_NONNULL_END

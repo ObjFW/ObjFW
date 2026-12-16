@@ -32,65 +32,63 @@
 
 + (instancetype)commentWithText: (OFString *)text
 {
-	return objc_autoreleaseReturnValue([[self alloc] initWithText: text]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithText: text]);
 }
 
 - (instancetype)initWithText: (OFString *)text
 {
-	self = [super of_init];
+    self = [super of_init];
 
-	@try {
-		if ([text containsString: @"--"] || [text hasSuffix: @"-"])
-			@throw [OFInvalidArgumentException exception];
+    @try {
+        if ([text containsString: @"--"] || [text hasSuffix: @"-"])
+            @throw [OFInvalidArgumentException exception];
 
-		_text = [text copy];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        _text = [text copy];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_text);
+    objc_release(_text);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (bool)isEqual: (id)object
 {
-	OFXMLComment *comment;
+    if (object == self)
+        return true;
 
-	if (object == self)
-		return true;
+    if (![object isKindOfClass: [OFXMLComment class]])
+        return false;
 
-	if (![object isKindOfClass: [OFXMLComment class]])
-		return false;
+    OFXMLComment *comment = object;
 
-	comment = object;
-
-	return ([comment->_text isEqual: _text]);
+    return ([comment->_text isEqual: _text]);
 }
 
 - (unsigned long)hash
 {
-	return _text.hash;
+    return _text.hash;
 }
 
 - (OFString *)stringValue
 {
-	return @"";
+    return @"";
 }
 
 - (OFString *)XMLString
 {
-	return [OFString stringWithFormat: @"<!--%@-->", _text];
+    return [OFString stringWithFormat: @"<!--%@-->", _text];
 }
 
 - (OFString *)description
 {
-	return self.XMLString;
+    return self.XMLString;
 }
 @end

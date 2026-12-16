@@ -36,148 +36,140 @@
 
 + (instancetype)builder
 {
-	return objc_autoreleaseReturnValue([[self alloc] init]);
+    return objc_autoreleaseReturnValue([[self alloc] init]);
 }
 
 - (instancetype)init
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_stack = [[OFMutableArray alloc] init];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _stack = [[OFMutableArray alloc] init];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_stack);
+    objc_release(_stack);
 
-	[super dealloc];
+    [super dealloc];
 }
 
--			  (void)parser: (OFXMLParser *)parser
+-                         (void)parser: (OFXMLParser *)parser
   foundProcessingInstructionWithTarget: (OFString *)target
-				  text: (OFString *)text
+                                  text: (OFString *)text
 {
-	OFXMLProcessingInstruction *node = [OFXMLProcessingInstruction
-	    processingInstructionWithTarget: target
-				       text: text];
-	OFXMLElement *parent = _stack.lastObject;
+    OFXMLProcessingInstruction *node = [OFXMLProcessingInstruction
+      processingInstructionWithTarget: target text: text];
+    OFXMLElement *parent = _stack.lastObject;
 
-	if (parent != nil)
-		[parent addChild: node];
-	else if ([_delegate respondsToSelector:
-	    @selector(elementBuilder:didBuildOrphanNode:)])
-		[_delegate elementBuilder: self didBuildOrphanNode: node];
+    if (parent != nil)
+        [parent addChild: node];
+    else if ([_delegate respondsToSelector:
+      @selector(elementBuilder:didBuildOrphanNode:)])
+        [_delegate elementBuilder: self didBuildOrphanNode: node];
 }
 
 -    (void)parser: (OFXMLParser *)parser
   didStartElement: (OFString *)name
-	   prefix: (OFString *)prefix
-	namespace: (OFString *)namespace
+           prefix: (OFString *)prefix
+        namespace: (OFString *)namespace
        attributes: (OFArray *)attributes
 {
-	OFXMLElement *element = [OFXMLElement elementWithName: name
-						    namespace: namespace];
+    OFXMLElement *element = [OFXMLElement elementWithName: name
+                                                namespace: namespace];
 
-	for (OFXMLAttribute *attribute in attributes) {
-		if (attribute.namespace == nil &&
-		    [attribute.name isEqual: @"xmlns"])
-			continue;
+    for (OFXMLAttribute *attribute in attributes) {
+        if (attribute.namespace == nil && [attribute.name isEqual: @"xmlns"])
+            continue;
 
-		if ([attribute.namespace isEqual:
-		    @"http://www.w3.org/2000/xmlns/"])
-			[element setPrefix: attribute.name
-			      forNamespace: attribute.stringValue];
+        if ([attribute.namespace isEqual: @"http://www.w3.org/2000/xmlns/"])
+            [element setPrefix: attribute.name
+                  forNamespace: attribute.stringValue];
 
-		[element addAttribute: attribute];
-	}
+        [element addAttribute: attribute];
+    }
 
-	[_stack.lastObject addChild: element];
-	[_stack addObject: element];
+    [_stack.lastObject addChild: element];
+    [_stack addObject: element];
 }
 
 -  (void)parser: (OFXMLParser *)parser
   didEndElement: (OFString *)name
-	 prefix: (OFString *)prefix
+         prefix: (OFString *)prefix
       namespace: (OFString *)namespace
 {
-	switch (_stack.count) {
-	case 0:
-		if ([_delegate respondsToSelector: @selector(elementBuilder:
-		    didNotExpectCloseTag:prefix:namespace:)])
-			[_delegate elementBuilder: self
-			     didNotExpectCloseTag: name
-					   prefix: prefix
-					namespace: namespace];
-		else
-			@throw [OFMalformedXMLException exception];
+    switch (_stack.count) {
+    case 0:
+        if ([_delegate respondsToSelector:
+          @selector(elementBuilder:didNotExpectCloseTag:prefix:namespace:)])
+            [_delegate elementBuilder: self
+                 didNotExpectCloseTag: name
+                               prefix: prefix
+                            namespace: namespace];
+        else
+            @throw [OFMalformedXMLException exception];
 
-		return;
-	case 1:
-		[_delegate elementBuilder: self
-			  didBuildElement: _stack.firstObject];
-		break;
-	}
+        return;
+    case 1:
+        [_delegate elementBuilder: self didBuildElement: _stack.firstObject];
+        break;
+    }
 
-	[_stack removeLastObject];
+    [_stack removeLastObject];
 }
 
 -    (void)parser: (OFXMLParser *)parser
   foundCharacters: (OFString *)characters
 {
-	OFXMLCharacters *node;
-	OFXMLElement *parent;
+    OFXMLCharacters *node = [OFXMLCharacters charactersWithString: characters];
+    OFXMLElement *parent = _stack.lastObject;
 
-	node = [OFXMLCharacters charactersWithString: characters];
-	parent = _stack.lastObject;
-
-	if (parent != nil)
-		[parent addChild: node];
-	else if ([_delegate respondsToSelector:
-	    @selector(elementBuilder:didBuildOrphanNode:)])
-		[_delegate elementBuilder: self didBuildOrphanNode: node];
+    if (parent != nil)
+        [parent addChild: node];
+    else if ([_delegate respondsToSelector:
+      @selector(elementBuilder:didBuildOrphanNode:)])
+        [_delegate elementBuilder: self didBuildOrphanNode: node];
 }
 
 - (void)parser: (OFXMLParser *)parser
     foundCDATA: (OFString *)CDATA
 {
-	OFXMLCDATA *node = [OFXMLCDATA CDATAWithString: CDATA];
-	OFXMLElement *parent = _stack.lastObject;
+    OFXMLCDATA *node = [OFXMLCDATA CDATAWithString: CDATA];
+    OFXMLElement *parent = _stack.lastObject;
 
-	if (parent != nil)
-		[parent addChild: node];
-	else if ([_delegate respondsToSelector:
-	    @selector(elementBuilder:didBuildOrphanNode:)])
-		[_delegate elementBuilder: self didBuildOrphanNode: node];
+    if (parent != nil)
+        [parent addChild: node];
+    else if ([_delegate respondsToSelector:
+      @selector(elementBuilder:didBuildOrphanNode:)])
+        [_delegate elementBuilder: self didBuildOrphanNode: node];
 }
 
 - (void)parser: (OFXMLParser *)parser
   foundComment: (OFString *)comment
 {
-	OFXMLComment *node = [OFXMLComment commentWithText: comment];
-	OFXMLElement *parent = _stack.lastObject;
+    OFXMLComment *node = [OFXMLComment commentWithText: comment];
+    OFXMLElement *parent = _stack.lastObject;
 
-	if (parent != nil)
-		[parent addChild: node];
-	else if ([_delegate respondsToSelector:
-	    @selector(elementBuilder:didBuildOrphanNode:)])
-		[_delegate elementBuilder: self didBuildOrphanNode: node];
+    if (parent != nil)
+        [parent addChild: node];
+    else if ([_delegate respondsToSelector:
+      @selector(elementBuilder:didBuildOrphanNode:)])
+        [_delegate elementBuilder: self didBuildOrphanNode: node];
 }
 
 -      (OFString *)parser: (OFXMLParser *)parser
   foundUnknownEntityNamed: (OFString *)entity
 {
-	if ([_delegate respondsToSelector:
-	    @selector(elementBuilder:foundUnknownEntityNamed:)])
-		return [_delegate elementBuilder: self
-			 foundUnknownEntityNamed: entity];
+    if ([_delegate respondsToSelector:
+      @selector(elementBuilder:foundUnknownEntityNamed:)])
+        return [_delegate elementBuilder: self foundUnknownEntityNamed: entity];
 
-	return nil;
+    return nil;
 }
 @end

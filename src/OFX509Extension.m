@@ -36,99 +36,98 @@
 
 + (OFASN1ObjectIdentifier *)keyUsageOID
 {
-	return [OFASN1ObjectIdentifier identifierWithString: @"2.5.29.15"];
+    return [OFASN1ObjectIdentifier identifierWithString: @"2.5.29.15"];
 }
 
 + (OFASN1ObjectIdentifier *)basicConstraintsOID
 {
-	return [OFASN1ObjectIdentifier identifierWithString: @"2.5.29.19"];
+    return [OFASN1ObjectIdentifier identifierWithString: @"2.5.29.19"];
 }
 
 - (instancetype)initWithComponents: (OFArray OF_GENERIC(OF_KINDOF(
-					OFASN1Value *)) *)components
-			  tagClass: (OFASN1TagClass)tagClass
-			 tagNumber: (OFASN1TagNumber)tagNumber
+                                      OFASN1Value *)) *)components
+                          tagClass: (OFASN1TagClass)tagClass
+                         tagNumber: (OFASN1TagNumber)tagNumber
 {
-	self = [super initWithComponents: components
-				tagClass: tagClass
-			       tagNumber: tagNumber];
+    self = [super initWithComponents: components
+                            tagClass: tagClass
+                           tagNumber: tagNumber];
 
-	@try {
-		void *pool = objc_autoreleasePoolPush();
-		OFEnumerator *enumerator = [components objectEnumerator];
+    @try {
+        void *pool = objc_autoreleasePoolPush();
+        OFEnumerator *enumerator = [components objectEnumerator];
 
-		OF_KINDOF(OFASN1Value *) value = [enumerator nextObject];
-		if (![value isKindOfClass: [OFASN1ObjectIdentifier class]])
-			@throw [OFInvalidFormatException exception];
-		_extensionID = objc_retain(value);
+        OF_KINDOF(OFASN1Value *) value = [enumerator nextObject];
+        if (![value isKindOfClass: [OFASN1ObjectIdentifier class]])
+            @throw [OFInvalidFormatException exception];
+        _extensionID = objc_retain(value);
 
-		value = [enumerator nextObject];
-		if ([value isKindOfClass: [OFASN1Boolean class]]) {
-			if (![value boolValue])
-				@throw [OFInvalidFormatException exception];
+        value = [enumerator nextObject];
+        if ([value isKindOfClass: [OFASN1Boolean class]]) {
+            if (![value boolValue])
+                @throw [OFInvalidFormatException exception];
 
-			_critical = true;
-			value = [enumerator nextObject];
-		}
+            _critical = true;
+            value = [enumerator nextObject];
+        }
 
-		if (![value isKindOfClass: [OFASN1OctetString class]])
-			@throw [OFInvalidFormatException exception];
-		_extensionValueData = objc_retain([value octets]);
+        if (![value isKindOfClass: [OFASN1OctetString class]])
+            @throw [OFInvalidFormatException exception];
+        _extensionValueData = objc_retain([value octets]);
 
-		if ([enumerator nextObject] != nil)
-			@throw [OFInvalidFormatException exception];
+        if ([enumerator nextObject] != nil)
+            @throw [OFInvalidFormatException exception];
 
-		if ([_extensionID isEqual: [OFX509Extension keyUsageOID]]) {
-			value = _extensionValueData.valueByParsingDER;
-			if (![value isKindOfClass: [OFASN1BitString class]])
-				@throw [OFInvalidFormatException exception];
+        if ([_extensionID isEqual: [OFX509Extension keyUsageOID]]) {
+            value = _extensionValueData.valueByParsingDER;
+            if (![value isKindOfClass: [OFASN1BitString class]])
+                @throw [OFInvalidFormatException exception];
 
-			_extensionValue = objc_retain(
-			    [value parsedAs: [OFX509KeyUsage class]]);
-		} else if ([_extensionID isEqual:
-		    [OFX509Extension basicConstraintsOID]]) {
-			value = _extensionValueData.valueByParsingDER;
-			if (![value isKindOfClass: [OFASN1Sequence class]])
-				@throw [OFInvalidFormatException exception];
+            _extensionValue =
+              objc_retain([value parsedAs: [OFX509KeyUsage class]]);
+        } else if ([_extensionID isEqual:
+          [OFX509Extension basicConstraintsOID]]) {
+            value = _extensionValueData.valueByParsingDER;
+            if (![value isKindOfClass: [OFASN1Sequence class]])
+                @throw [OFInvalidFormatException exception];
 
-			_extensionValue = objc_retain(
-			    [value parsedAs: [OFX509BasicConstraints class]]);
-		}
+            _extensionValue =
+              objc_retain([value parsedAs: [OFX509BasicConstraints class]]);
+        }
 
-		objc_autoreleasePoolPop(pool);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        objc_autoreleasePoolPop(pool);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_extensionID);
-	objc_release(_extensionValue);
-	objc_release(_extensionValueData);
+    objc_release(_extensionID);
+    objc_release(_extensionValue);
+    objc_release(_extensionValueData);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	id extensionValue = [[_extensionValue description]
-	    stringByReplacingOccurrencesOfString: @"\n"
-				      withString: @"\n\t"];
+    id extensionValue = [[_extensionValue description]
+      stringByReplacingOccurrencesOfString: @"\n" withString: @"\n\t"];
 
-	return [OFString stringWithFormat:
-	    @"<%@ [%@ %@]:\n"
-	    @"\tExtension ID = %@\n"
-	    @"\tCritical = %@\n"
-	    @"\tExtension %@ = %@\n"
-	    @">",
-	    self.class, OFASN1TagClassDescription(_tagClass),
-	    OFASN1TagNumberDescription(_tagClass, _tagNumber), _extensionID,
-	    (_critical ? @"true" : @"false"),
-	    (extensionValue != nil ? @"value" : @"value data"),
-	    (extensionValue != nil ? extensionValue : _extensionValueData)];
+    return [OFString stringWithFormat:
+      @"<%@ [%@ %@]:\n"
+      @"\tExtension ID = %@\n"
+      @"\tCritical = %@\n"
+      @"\tExtension %@ = %@\n"
+      @">",
+      self.class, OFASN1TagClassDescription(_tagClass),
+      OFASN1TagNumberDescription(_tagClass, _tagNumber), _extensionID,
+      (_critical ? @"true" : @"false"),
+      (extensionValue != nil ? @"value" : @"value data"),
+      (extensionValue != nil ? extensionValue : _extensionValueData)];
 }
 @end

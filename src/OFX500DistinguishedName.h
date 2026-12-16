@@ -32,10 +32,10 @@ OF_SUBCLASSING_RESTRICTED
 @interface OFX500DistinguishedName: OFASN1Sequence
 /**
  * @brief The SEQUENCE OF RelativeDistinguishedName of the X.500
- *	  DistinguishedName.
+ *        DistinguishedName.
  */
 @property (readonly, nonatomic) OFArray OF_GENERIC(
-    OFX500RelativeDistinguishedName *) *relativeDistinguishedNames;
+  OFX500RelativeDistinguishedName *) *relativeDistinguishedNames;
 @end
 
 OF_ASSUME_NONNULL_END

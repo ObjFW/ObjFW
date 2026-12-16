@@ -29,7 +29,7 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OFXMLComment: OFXMLNode
 {
-	OFString *_text;
+    OFString *_text;
 }
 
 /**
@@ -47,7 +47,7 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief Initializes an already allocated OFXMLComment with the specified
- *	  text.
+ *        text.
  *
  * @param text The text for the comment
  * @return An initialized OFXMLComment

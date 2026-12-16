@@ -28,70 +28,67 @@
 @implementation OFXMLCharacters
 + (instancetype)charactersWithString: (OFString *)string
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithString: string]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithString: string]);
 }
 
 - (instancetype)initWithString: (OFString *)string
 {
-	self = [super of_init];
+    self = [super of_init];
 
-	@try {
-		_characters = [string copy];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _characters = [string copy];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_characters);
+    objc_release(_characters);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (bool)isEqual: (id)object
 {
-	OFXMLCharacters *characters;
+    if (object == self)
+        return true;
 
-	if (object == self)
-		return true;
+    if (![object isKindOfClass: [OFXMLCharacters class]])
+        return false;
 
-	if (![object isKindOfClass: [OFXMLCharacters class]])
-		return false;
+    OFXMLCharacters *characters = object;
 
-	characters = object;
-
-	return ([characters->_characters isEqual: _characters]);
+    return ([characters->_characters isEqual: _characters]);
 }
 
 - (unsigned long)hash
 {
-	return _characters.hash;
+    return _characters.hash;
 }
 
 - (OFString *)stringValue
 {
-	return objc_autoreleaseReturnValue([_characters copy]);
+    return objc_autoreleaseReturnValue([_characters copy]);
 }
 
 - (void)setStringValue: (OFString *)stringValue
 {
-	OFString *old = _characters;
-	_characters = [stringValue copy];
-	objc_release(old);
+    OFString *old = _characters;
+    _characters = [stringValue copy];
+    objc_release(old);
 }
 
 - (OFString *)XMLString
 {
-	return _characters.stringByXMLEscaping;
+    return _characters.stringByXMLEscaping;
 }
 
 - (OFString *)description
 {
-	return self.XMLString;
+    return self.XMLString;
 }
 @end

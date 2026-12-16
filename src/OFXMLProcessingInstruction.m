@@ -32,90 +32,84 @@
 @synthesize target = _target, text = _text;
 
 + (instancetype)processingInstructionWithTarget: (OFString *)target
-					   text: (OFString *)text
+                                           text: (OFString *)text
 {
-	return objc_autoreleaseReturnValue([[self alloc] initWithTarget: target
-								   text: text]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithTarget: target
+                                                               text: text]);
 }
 
 - (instancetype)initWithTarget: (OFString *)target
-			  text: (OFString *)text
+                          text: (OFString *)text
 {
-	self = [super of_init];
+    self = [super of_init];
 
-	@try {
-		if ([target containsString: @"?>"] ||
-		    [text containsString: @"?>"])
-			@throw [OFInvalidArgumentException exception];
+    @try {
+        if ([target containsString: @"?>"] || [text containsString: @"?>"])
+            @throw [OFInvalidArgumentException exception];
 
-		_target = [target copy];
-		_text = [text copy];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        _target = [target copy];
+        _text = [text copy];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_target);
-	objc_release(_text);
+    objc_release(_target);
+    objc_release(_text);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (bool)isEqual: (id)object
 {
-	OFXMLProcessingInstruction *processingInstruction;
+    if (object == self)
+        return true;
 
-	if (object == self)
-		return true;
+    if (![object isKindOfClass: [OFXMLProcessingInstruction class]])
+        return false;
 
-	if (![object isKindOfClass: [OFXMLProcessingInstruction class]])
-		return false;
+    OFXMLProcessingInstruction *PI = object;
 
-	processingInstruction = object;
+    if (![PI->_target isEqual: _target])
+        return false;
+    if (PI->_text != _text && ![PI->_text isEqual: _text])
+        return false;
 
-	if (![processingInstruction->_target isEqual: _target])
-		return false;
-
-	if (processingInstruction->_text != _text &&
-	    ![processingInstruction->_text isEqual: _text])
-		return false;
-
-	return true;
+    return true;
 }
 
 - (unsigned long)hash
 {
-	unsigned long hash;
+    unsigned long hash;
 
-	OFHashInit(&hash);
-	OFHashAddHash(&hash, _target.hash);
-	OFHashAddHash(&hash, _text.hash);
-	OFHashFinalize(&hash);
+    OFHashInit(&hash);
+    OFHashAddHash(&hash, _target.hash);
+    OFHashAddHash(&hash, _text.hash);
+    OFHashFinalize(&hash);
 
-	return hash;
+    return hash;
 }
 
 - (OFString *)stringValue
 {
-	return @"";
+    return @"";
 }
 
 - (OFString *)XMLString
 {
-	if (_text.length > 0)
-		return [OFString stringWithFormat: @"<?%@ %@?>",
-						   _target, _text];
-	else
-		return [OFString stringWithFormat: @"<?%@?>", _target];
+    if (_text.length > 0)
+        return [OFString stringWithFormat: @"<?%@ %@?>", _target, _text];
+    else
+        return [OFString stringWithFormat: @"<?%@?>", _target];
 }
 
 - (OFString *)description
 {
-	return self.XMLString;
+    return self.XMLString;
 }
 @end

@@ -29,7 +29,7 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OFXMLProcessingInstruction: OFXMLNode
 {
-	OFString *_target, *_Nullable _text;
+    OFString *_target, *_Nullable _text;
 }
 
 /**
@@ -44,25 +44,25 @@ OF_SUBCLASSING_RESTRICTED
 
 /**
  * @brief Creates a new OFXMLProcessingInstruction with the specified target
- *	  and text.
+ *        and text.
  *
  * @param target The target for the processing instruction
  * @param text The text for the processing instruction
  * @return A new OFXMLProcessingInstruction
  */
 + (instancetype)processingInstructionWithTarget: (OFString *)target
-					   text: (OFString *)text;
+                                           text: (OFString *)text;
 
 /**
  * @brief Initializes an already allocated OFXMLProcessingInstruction with the
- *	  specified target and text.
+ *        specified target and text.
  *
  * @param target The target for the processing instruction
  * @param text The text for the processing instruction
  * @return An initialized OFXMLProcessingInstruction
  */
 - (instancetype)initWithTarget: (OFString *)target
-			  text: (OFString *)text OF_DESIGNATED_INITIALIZER;
+                          text: (OFString *)text OF_DESIGNATED_INITIALIZER;
 @end
 
 OF_ASSUME_NONNULL_END

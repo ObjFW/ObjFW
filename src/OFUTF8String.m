@@ -819,9 +819,9 @@ _OFUTF8StringIndexToPosition(const char *string, size_t idx, size_t length)
 {
     switch (encoding) {
     case OFStringEncodingUTF8:
-   case OFStringEncodingASCII:
+    case OFStringEncodingASCII:
         return _s->cStringLength;
-   default:
+    default:
         return [super cStringLengthWithEncoding: encoding];
     }
 }

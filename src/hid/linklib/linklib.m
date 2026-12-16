@@ -32,10 +32,10 @@ struct Library *ObjFWHIDBase;
 bool __attribute__((__weak__))
 OHInit(unsigned int version, struct OHLinklibContext *_Nonnull ctx)
 {
-	__asm__ __volatile__ (
-	    "mr		%%r12, %0"
-	    :: "r" (ObjFWHIDBase) : "r12"
-	);
+    __asm__ __volatile__ (
+      "mr      %%r12, %0"
+      :: "r" (ObjFWHIDBase) : "r12"
+    );
 
-	return __extension__ ((bool (*)(unsigned int, struct OHLinklibContext *_Nonnull))*(void **)(((uintptr_t)ObjFWHIDBase) - 28))(version, ctx);
+    return __extension__ ((bool (*)(unsigned int, struct OHLinklibContext *_Nonnull))*(void **)(((uintptr_t)ObjFWHIDBase) - 28))(version, ctx);
 }

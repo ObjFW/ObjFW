@@ -28,60 +28,59 @@
 @synthesize attributeType = _attributeType, attributeValue = _attributeValue;
 
 - (instancetype)initWithComponents: (OFArray OF_GENERIC(OF_KINDOF(
-					OFASN1Value *)) *)components
-			  tagClass: (OFASN1TagClass)tagClass
-			 tagNumber: (OFASN1TagNumber)tagNumber
+                                      OFASN1Value *)) *)components
+                          tagClass: (OFASN1TagClass)tagClass
+                         tagNumber: (OFASN1TagNumber)tagNumber
 {
-	self = [super initWithComponents: components
-				tagClass: tagClass
-			       tagNumber: tagNumber];
+    self = [super initWithComponents: components
+                            tagClass: tagClass
+                           tagNumber: tagNumber];
 
-	@try {
-		void *pool = objc_autoreleasePoolPush();
-		OFEnumerator *enumerator = [components objectEnumerator];
+    @try {
+        void *pool = objc_autoreleasePoolPush();
+        OFEnumerator *enumerator = [components objectEnumerator];
 
-		OF_KINDOF(OFASN1Value *) value = [enumerator nextObject];
-		if (![value isKindOfClass: [OFASN1ObjectIdentifier class]])
-			@throw [OFInvalidFormatException exception];
-		_attributeType = objc_retain(value);
+        OF_KINDOF(OFASN1Value *) value = [enumerator nextObject];
+        if (![value isKindOfClass: [OFASN1ObjectIdentifier class]])
+            @throw [OFInvalidFormatException exception];
+        _attributeType = objc_retain(value);
 
-		if ((value = [enumerator nextObject]) == nil)
-			@throw [OFInvalidFormatException exception];
-		_attributeValue = objc_retain(value);
+        if ((value = [enumerator nextObject]) == nil)
+            @throw [OFInvalidFormatException exception];
+        _attributeValue = objc_retain(value);
 
-		if ([enumerator nextObject] != nil)
-			@throw [OFInvalidFormatException exception];
+        if ([enumerator nextObject] != nil)
+            @throw [OFInvalidFormatException exception];
 
-		objc_autoreleasePoolPop(pool);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        objc_autoreleasePoolPop(pool);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_attributeType);
-	objc_release(_attributeValue);
+    objc_release(_attributeType);
+    objc_release(_attributeValue);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	OFString *attributeValue = [[_attributeValue description]
-	    stringByReplacingOccurrencesOfString: @"\n"
-				      withString: @"\n\t"];
+    OFString *attributeValue = [[_attributeValue description]
+      stringByReplacingOccurrencesOfString: @"\n" withString: @"\n\t"];
 
-	return [OFString stringWithFormat:
-	    @"<%@ [%@ %@]:\n"
-	    @"\tType = %@\n"
-	    @"\tValue = %@\n"
-	    @">",
-	    self.class, OFASN1TagClassDescription(_tagClass),
-	    OFASN1TagNumberDescription(_tagClass, _tagNumber), _attributeType,
-	    attributeValue];
+    return [OFString stringWithFormat:
+      @"<%@ [%@ %@]:\n"
+      @"\tType = %@\n"
+      @"\tValue = %@\n"
+      @">",
+      self.class, OFASN1TagClassDescription(_tagClass),
+      OFASN1TagNumberDescription(_tagClass, _tagNumber), _attributeType,
+      attributeValue];
 }
 @end

@@ -24,11 +24,11 @@
 
 @interface FuncArrayGenerator: OFObject
 {
-	OFXMLElement *_library;
-	OFStream *_include;
+    OFXMLElement *_library;
+    OFStream *_include;
 }
 
 - (instancetype)initWithLibrary: (OFXMLElement *)library
-			include: (OFStream *)include;
+                        include: (OFStream *)include;
 - (void)generate;
 @end

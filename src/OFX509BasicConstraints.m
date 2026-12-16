@@ -30,70 +30,70 @@
 @synthesize CA = _CA, pathLengthConstraint = _pathLengthConstraint;
 
 - (instancetype)initWithComponents: (OFArray OF_GENERIC(OF_KINDOF(
-					OFASN1Value *)) *)components
-			  tagClass: (OFASN1TagClass)tagClass
-			 tagNumber: (OFASN1TagNumber)tagNumber
+                                      OFASN1Value *)) *)components
+                          tagClass: (OFASN1TagClass)tagClass
+                         tagNumber: (OFASN1TagNumber)tagNumber
 {
-	self = [super initWithComponents: components
-				tagClass: tagClass
-			       tagNumber: tagNumber];
+    self = [super initWithComponents: components
+                            tagClass: tagClass
+                           tagNumber: tagNumber];
 
-	@try {
-		void *pool = objc_autoreleasePoolPush();
-		OFEnumerator *enumerator = [components objectEnumerator];
+    @try {
+        void *pool = objc_autoreleasePoolPush();
+        OFEnumerator *enumerator = [components objectEnumerator];
 
-		OF_KINDOF(OFASN1Value *) value = [enumerator nextObject];
-		if ([value isKindOfClass: [OFASN1Boolean class]]) {
-			_CA = [value boolValue];
+        OF_KINDOF(OFASN1Value *) value = [enumerator nextObject];
+        if ([value isKindOfClass: [OFASN1Boolean class]]) {
+            _CA = [value boolValue];
 
-			if (!_CA)
-				@throw [OFInvalidFormatException exception];
+            if (!_CA)
+                @throw [OFInvalidFormatException exception];
 
-			value = [enumerator nextObject];
-		}
+            value = [enumerator nextObject];
+        }
 
-		if (!_CA && value != nil)
-			@throw [OFInvalidFormatException exception];
+        if (!_CA && value != nil)
+            @throw [OFInvalidFormatException exception];
 
-		if (value != nil) {
-			if (![value isKindOfClass: [OFASN1Integer class]])
-				@throw [OFInvalidFormatException exception];
+        if (value != nil) {
+            if (![value isKindOfClass: [OFASN1Integer class]])
+                @throw [OFInvalidFormatException exception];
 
-			if (*(unsigned char*)[[value DEREncodedContents]
-			    itemAtIndex: 0] & 0x80)
-				@throw [OFInvalidFormatException exception];
+            if (*(unsigned char*)[[value DEREncodedContents] itemAtIndex: 0] &
+              0x80)
+                @throw [OFInvalidFormatException exception];
 
-			_pathLengthConstraint = objc_retain(value);
-		}
+            _pathLengthConstraint = objc_retain(value);
+        }
 
-		if ([enumerator nextObject] != nil)
-			@throw [OFInvalidFormatException exception];
+        if ([enumerator nextObject] != nil)
+            @throw [OFInvalidFormatException exception];
 
-		objc_autoreleasePoolPop(pool);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        objc_autoreleasePoolPop(pool);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_pathLengthConstraint);
+    objc_release(_pathLengthConstraint);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat:
-	    @"<%@ [%@ %@]:\n"
-	    @"\tCA = %@\n"
-	    @"\tPath length constraint = %@\n"
-	    @">",
-	    self.class, OFASN1TagClassDescription(_tagClass),
-	    OFASN1TagNumberDescription(_tagClass, _tagNumber),
-	    (_CA ? @"true" : @"false"), _pathLengthConstraint];
+    return [OFString stringWithFormat:
+      @"<%@ [%@ %@]:\n"
+      @"\tCA = %@\n"
+      @"\tPath length constraint = %@\n"
+      @">",
+      self.class, OFASN1TagClassDescription(_tagClass),
+      OFASN1TagNumberDescription(_tagClass, _tagNumber),
+      (_CA ? @"true" : @"false"), _pathLengthConstraint];
 }
 @end

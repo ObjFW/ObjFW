@@ -36,19 +36,19 @@ extern void NSAutoreleaseObject(id object);
 void *
 objc_autoreleasePoolPush(void)
 {
-	return NSPushAutoreleasePool(0);
+    return NSPushAutoreleasePool(0);
 }
 
 void
 objc_autoreleasePoolPop(void *pool)
 {
-	NSPopAutoreleasePool(pool);
+    NSPopAutoreleasePool(pool);
 }
 
 id
 _objc_rootAutorelease(id object)
 {
-	NSAutoreleaseObject(object);
+    NSAutoreleaseObject(object);
 
-	return object;
+    return object;
 }

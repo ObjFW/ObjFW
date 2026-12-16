@@ -25,7 +25,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OFX500RelativeDistinguishedName OFX500RelativeDistinguishedName.h
- *	  ObjFW/ObjFW.h
+ *        ObjFW/ObjFW.h
  *
  * @brief An X.500 RelativeDistinguishedName.
  */
@@ -33,10 +33,10 @@ OF_SUBCLASSING_RESTRICTED
 @interface OFX500RelativeDistinguishedName: OFASN1Set
 /**
  * @brief The SET OF AttributeTypeAndValue of the X.500
- *	  RelativeDistinguishedName.
+ *        RelativeDistinguishedName.
  */
 @property (readonly, nonatomic) OFArray OF_GENERIC(
-    OFX500AttributeTypeAndValue *) *attributeTypesAndValues;
+  OFX500AttributeTypeAndValue *) *attributeTypesAndValues;
 @end
 
 OF_ASSUME_NONNULL_END

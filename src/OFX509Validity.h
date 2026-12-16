@@ -31,7 +31,7 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OFX509Validity: OFASN1Sequence
 {
-	OFDate *_notBefore, *_notAfter;
+    OFDate *_notBefore, *_notAfter;
 }
 
 /**
