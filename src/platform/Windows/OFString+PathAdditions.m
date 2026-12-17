@@ -37,379 +37,354 @@ int _OFString_PathAdditions_reference;
 @implementation OFString (PathAdditions)
 + (OFString *)pathWithComponents: (OFArray *)components
 {
-	OFMutableString *ret = [OFMutableString string];
-	void *pool = objc_autoreleasePoolPush();
-	bool first = true;
+    OFMutableString *ret = [OFMutableString string];
 
-	for (OFString *component in components) {
-		if (component.length == 0)
-			continue;
+    void *pool = objc_autoreleasePoolPush();
 
-		if (!first && ![ret hasSuffix: @":"] &&
-		    ([component isEqual: @"\\"] || [component isEqual: @"/"]))
-			continue;
+    bool first = true;
+    for (OFString *component in components) {
+        if (component.length == 0)
+            continue;
 
-		if (!first && ![ret hasSuffix: @"\\"] &&
-		    ![ret hasSuffix: @"/"] && ![ret hasSuffix: @":"])
-			[ret appendString: @"\\"];
+        if (!first && ![ret hasSuffix: @":"] && ([component isEqual: @"\\"] ||
+          [component isEqual: @"/"]))
+            continue;
 
-		[ret appendString: component];
+        if (!first && ![ret hasSuffix: @"\\"] && ![ret hasSuffix: @"/"] &&
+          ![ret hasSuffix: @":"])
+            [ret appendString: @"\\"];
 
-		first = false;
-	}
+        [ret appendString: component];
 
-	[ret makeImmutable];
+        first = false;
+    }
 
-	objc_autoreleasePoolPop(pool);
+    [ret makeImmutable];
 
-	return ret;
+    objc_autoreleasePoolPop(pool);
+
+    return ret;
 }
 
 - (bool)isAbsolutePath
 {
 #ifdef OF_WINDOWS
-	if ([self hasPrefix: @"\\\\"])
-		return true;
+    if ([self hasPrefix: @"\\\\"])
+        return true;
 #endif
 
-	return ([self containsString: @":\\"] || [self containsString: @":/"]);
+    return ([self containsString: @":\\"] || [self containsString: @":/"]);
 }
 
 - (OFArray *)pathComponents
 {
-	OFMutableArray OF_GENERIC(OFString *) *ret = [OFMutableArray array];
-	void *pool;
-	const char *cString;
-	size_t i, last = 0, cStringLength = self.UTF8StringLength;
-	bool isUNC = false;
+    OFMutableArray OF_GENERIC(OFString *) *ret = [OFMutableArray array];
 
-	if (cStringLength == 0)
-		return ret;
+    size_t cStringLength = self.UTF8StringLength;
+    if (cStringLength == 0)
+        return ret;
 
-	pool = objc_autoreleasePoolPush();
-	cString = self.UTF8String;
+    void *pool = objc_autoreleasePoolPush();
 
+    const char *cString = self.UTF8String;
+
+    bool isUNC = false;
 #ifdef OF_WINDOWS
-	if ([self hasPrefix: @"\\\\"]) {
-		isUNC = true;
-		[ret addObject: @"\\\\"];
+    if ([self hasPrefix: @"\\\\"]) {
+        isUNC = true;
+        [ret addObject: @"\\\\"];
 
-		cString += 2;
-		cStringLength -= 2;
-	}
+        cString += 2;
+        cStringLength -= 2;
+    }
 #endif
 
-	for (i = 0; i < cStringLength; i++) {
-		if (cString[i] == '\\' || cString[i] == '/') {
-			if (i == 0)
-				[ret addObject: [OFString
-				    stringWithUTF8String: cString
-						  length: 1]];
-			else if (i - last != 0)
-				[ret addObject: [OFString
-				    stringWithUTF8String: cString + last
-						  length: i - last]];
+    size_t i, last = 0;
+    for (i = 0; i < cStringLength; i++) {
+        if (cString[i] == '\\' || cString[i] == '/') {
+            if (i == 0)
+                [ret addObject: [OFString stringWithUTF8String: cString
+                                                        length: 1]];
+            else if (i - last != 0)
+                [ret addObject: [OFString stringWithUTF8String: cString + last
+                                                        length: i - last]];
 
-			last = i + 1;
-		} else if (!isUNC && cString[i] == ':') {
-			if (i + 1 < cStringLength &&
-			    (cString[i + 1] == '\\' || cString[i + 1] == '/'))
-				i++;
+            last = i + 1;
+        } else if (!isUNC && cString[i] == ':') {
+            if (i + 1 < cStringLength &&
+              (cString[i + 1] == '\\' || cString[i + 1] == '/'))
+                i++;
 
-			[ret addObject: [OFString
-			    stringWithUTF8String: cString + last
-					  length: i - last + 1]];
+            [ret addObject: [OFString stringWithUTF8String: cString + last
+                                                    length: i - last + 1]];
 
-			last = i + 1;
-		}
-	}
-	if (i - last != 0)
-		[ret addObject: [OFString stringWithUTF8String: cString + last
-							length: i - last]];
+            last = i + 1;
+        }
+    }
+    if (i - last != 0)
+        [ret addObject: [OFString stringWithUTF8String: cString + last
+                                                length: i - last]];
 
-	[ret makeImmutable];
+    [ret makeImmutable];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return ret;
+    return ret;
 }
 
 - (OFString *)lastPathComponent
 {
-	/*
-	 * Windows/DOS need the full parsing to determine the last path
-	 * component. This could be optimized by not creating the temporary
-	 * objects, though.
-	 */
-	void *pool = objc_autoreleasePoolPush();
-	OFString *ret = self.pathComponents.lastObject;
+    /*
+     * Windows/DOS need the full parsing to determine the last path component.
+     * This could be optimized by not creating the temporary objects, though.
+     */
+    void *pool = objc_autoreleasePoolPush();
 
-	if (ret == nil) {
-		objc_autoreleasePoolPop(pool);
-		return @"";
-	}
+    OFString *ret = self.pathComponents.lastObject;
+    if (ret == nil) {
+        objc_autoreleasePoolPop(pool);
+        return @"";
+    }
 
-	objc_retain(ret);
-	objc_autoreleasePoolPop(pool);
-	return objc_autoreleaseReturnValue(ret);
+    objc_retain(ret);
+    objc_autoreleasePoolPop(pool);
+    return objc_autoreleaseReturnValue(ret);
 }
 
 - (OFString *)pathExtension
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFString *ret, *fileName;
-	size_t pos;
+    void *pool = objc_autoreleasePoolPush();
 
-	fileName = self.lastPathComponent;
-	pos = [fileName rangeOfString: @"."
-			      options: OFStringSearchBackwards].location;
-	if (pos == OFNotFound || pos == 0) {
-		objc_autoreleasePoolPop(pool);
-		return @"";
-	}
+    OFString *fileName = self.lastPathComponent;
+    size_t pos = [fileName rangeOfString: @"."
+                                 options: OFStringSearchBackwards].location;
+    if (pos == OFNotFound || pos == 0) {
+        objc_autoreleasePoolPop(pool);
+        return @"";
+    }
 
-	ret = [fileName substringFromIndex: pos + 1];
+    OFString *ret = objc_retain([fileName substringFromIndex: pos + 1]);
 
-	objc_retain(ret);
-	objc_autoreleasePoolPop(pool);
-	return objc_autoreleaseReturnValue(ret);
+    objc_autoreleasePoolPop(pool);
+
+    return objc_autoreleaseReturnValue(ret);
 }
 
 - (OFString *)stringByDeletingLastPathComponent
 {
-	/*
-	 * Windows/DOS need the full parsing to delete the last path component.
-	 * This could be optimized, though.
-	 */
-	void *pool = objc_autoreleasePoolPush();
-	OFArray OF_GENERIC(OFString *) *components = self.pathComponents;
-	size_t count = components.count;
-	OFString *ret;
+    /*
+     * Windows/DOS need the full parsing to delete the last path component.
+     * This could be optimized, though.
+     */
+    void *pool = objc_autoreleasePoolPush();
 
-	if (count == 0) {
-		objc_autoreleasePoolPop(pool);
-		return @"";
-	}
+    OFArray OF_GENERIC(OFString *) *components = self.pathComponents;
+    size_t count = components.count;
 
-	if (count == 1) {
-		OFString *firstComponent = components.firstObject;
+    if (count == 0) {
+        objc_autoreleasePoolPop(pool);
+        return @"";
+    }
 
-		if ([firstComponent hasSuffix: @":"] ||
-		    [firstComponent hasSuffix: @":\\"] ||
-		    [firstComponent hasSuffix: @":/"] ||
-		    [firstComponent hasPrefix: @"\\"]) {
-			ret = objc_retain(firstComponent);
-			objc_autoreleasePoolPop(pool);
-			return objc_autoreleaseReturnValue(ret);
-		}
+    if (count == 1) {
+        OFString *firstComponent = components.firstObject;
 
-		objc_autoreleasePoolPop(pool);
-		return @".";
-	}
+        if ([firstComponent hasSuffix: @":"] ||
+          [firstComponent hasSuffix: @":\\"] ||
+          [firstComponent hasSuffix: @":/"] ||
+          [firstComponent hasPrefix: @"\\"]) {
+            OFString *ret = objc_retain(firstComponent);
+            objc_autoreleasePoolPop(pool);
+            return objc_autoreleaseReturnValue(ret);
+        }
 
-	components = [components objectsInRange:
-	    OFMakeRange(0, components.count - 1)];
-	ret = [OFString pathWithComponents: components];
+        objc_autoreleasePoolPop(pool);
+        return @".";
+    }
 
-	objc_retain(ret);
-	objc_autoreleasePoolPop(pool);
-	return objc_autoreleaseReturnValue(ret);
+    components =
+      [components objectsInRange: OFMakeRange(0, components.count - 1)];
+    OFString *ret = objc_retain([OFString pathWithComponents: components]);
+
+    objc_autoreleasePoolPop(pool);
+
+    return objc_autoreleaseReturnValue(ret);
 }
 
 - (OFString *)stringByDeletingPathExtension
 {
-	void *pool;
-	OFMutableArray OF_GENERIC(OFString *) *components;
-	OFString *ret, *fileName;
-	size_t pos;
+    if (self.length == 0)
+        return objc_autoreleaseReturnValue([self copy]);
 
-	if (self.length == 0)
-		return objc_autoreleaseReturnValue([self copy]);
+    void *pool = objc_autoreleasePoolPush();
 
-	pool = objc_autoreleasePoolPush();
-	components = objc_autorelease([self.pathComponents mutableCopy]);
-	fileName = components.lastObject;
+    OFMutableArray *components =
+      objc_autorelease([self.pathComponents mutableCopy]);
+    OFString *fileName = components.lastObject;
 
-	pos = [fileName rangeOfString: @"."
-			      options: OFStringSearchBackwards].location;
-	if (pos == OFNotFound || pos == 0) {
-		objc_autoreleasePoolPop(pool);
-		return objc_autoreleaseReturnValue([self copy]);
-	}
+    size_t pos = [fileName rangeOfString: @"."
+                                 options: OFStringSearchBackwards].location;
+    if (pos == OFNotFound || pos == 0) {
+        objc_autoreleasePoolPop(pool);
+        return objc_autoreleaseReturnValue([self copy]);
+    }
 
-	fileName = [fileName substringToIndex: pos];
-	[components replaceObjectAtIndex: components.count - 1
-			      withObject: fileName];
+    fileName = [fileName substringToIndex: pos];
+    [components replaceObjectAtIndex: components.count - 1
+                          withObject: fileName];
 
-	ret = [OFString pathWithComponents: components];
+    OFString *ret = objc_retain([OFString pathWithComponents: components]);
 
-	objc_retain(ret);
-	objc_autoreleasePoolPop(pool);
-	return objc_autoreleaseReturnValue(ret);
+    objc_autoreleasePoolPop(pool);
+
+    return objc_autoreleaseReturnValue(ret);
 }
 
 - (OFString *)stringByStandardizingPath
 {
-	void *pool;
-	OFArray OF_GENERIC(OFString *) *components;
-	OFMutableArray OF_GENERIC(OFString *) *array;
-	OFString *ret;
-	bool done = false;
+    if (self.length == 0)
+        return @"";
 
-	if (self.length == 0)
-		return @"";
+    void *pool = objc_autoreleasePoolPush();
 
-	pool = objc_autoreleasePoolPush();
-	components = self.pathComponents;
+    OFArray OF_GENERIC(OFString *) *components = self.pathComponents;
+    if (components.count == 1) {
+        objc_autoreleasePoolPop(pool);
+        return objc_autoreleaseReturnValue([self copy]);
+    }
 
-	if (components.count == 1) {
-		objc_autoreleasePoolPop(pool);
-		return objc_autoreleaseReturnValue([self copy]);
-	}
+    OFMutableArray *array = objc_autorelease([components mutableCopy]);
 
-	array = objc_autorelease([components mutableCopy]);
+    bool done = false;
+    while (!done) {
+        done = true;
 
-	while (!done) {
-		size_t length = array.count;
+        size_t length = array.count;
+        for (size_t i = 0; i < length; i++) {
+            OFString *component = [array objectAtIndex: i];
+            OFString *parent = (i > 0 ? [array objectAtIndex: i - 1] : 0);
 
-		done = true;
+            if ([component isEqual: @"."] || component.length == 0) {
+                [array removeObjectAtIndex: i];
 
-		for (size_t i = 0; i < length; i++) {
-			OFString *component = [array objectAtIndex: i];
-			OFString *parent =
-			    (i > 0 ? [array objectAtIndex: i - 1] : 0);
+                done = false;
+                break;
+            }
 
-			if ([component isEqual: @"."] ||
-			   component.length == 0) {
-				[array removeObjectAtIndex: i];
+            if ([component isEqual: @".."] && parent != nil &&
+              ![parent isEqual: @".."] && ![parent hasSuffix: @":"] &&
+              ![parent hasSuffix: @":\\"] && ![parent hasSuffix: @"://"] &&
+              (![parent hasPrefix: @"\\"] || i != 1)) {
+                [array removeObjectsInRange: OFMakeRange(i - 1, 2)];
 
-				done = false;
-				break;
-			}
+                done = false;
+                break;
+            }
+        }
+    }
 
-			if ([component isEqual: @".."] && parent != nil &&
-			    ![parent isEqual: @".."] &&
-			    ![parent hasSuffix: @":"] &&
-			    ![parent hasSuffix: @":\\"] &&
-			    ![parent hasSuffix: @"://"] &&
-			    (![parent hasPrefix: @"\\"] || i != 1)) {
-				[array removeObjectsInRange:
-				    OFMakeRange(i - 1, 2)];
+    OFString *ret = objc_retain([OFString pathWithComponents: array]);
 
-				done = false;
-				break;
-			}
-		}
-	}
+    objc_autoreleasePoolPop(pool);
 
-	ret = objc_retain([OFString pathWithComponents: array]);
-
-	objc_autoreleasePoolPop(pool);
-
-	return objc_autoreleaseReturnValue(ret);
+    return objc_autoreleaseReturnValue(ret);
 }
 
 - (OFString *)stringByAppendingPathComponent: (OFString *)component
 {
-	if (self.length == 0)
-		return component;
+    if (self.length == 0)
+        return component;
 
-	if ([self hasSuffix: @"\\"] || [self hasSuffix: @"/"])
-		return [self stringByAppendingString: component];
-	else {
-		OFMutableString *ret = objc_autorelease([self mutableCopy]);
+    if ([self hasSuffix: @"\\"] || [self hasSuffix: @"/"])
+        return [self stringByAppendingString: component];
+    else {
+        OFMutableString *ret = objc_autorelease([self mutableCopy]);
 
-		[ret appendString: @"\\"];
-		[ret appendString: component];
+        [ret appendString: @"\\"];
+        [ret appendString: component];
 
-		[ret makeImmutable];
+        [ret makeImmutable];
 
-		return ret;
-	}
+        return ret;
+    }
 }
 
 - (OFString *)stringByAppendingPathExtension: (OFString *)extension
 {
-	if ([self hasSuffix: @"\\"] || [self hasSuffix: @"/"]) {
-		void *pool = objc_autoreleasePoolPush();
-		OFMutableArray *components;
-		OFString *fileName, *ret;
+    if ([self hasSuffix: @"\\"] || [self hasSuffix: @"/"]) {
+        void *pool = objc_autoreleasePoolPush();
 
-		components = objc_autorelease(
-		    [self.pathComponents mutableCopy]);
-		fileName = [components.lastObject
-		    stringByAppendingFormat: @".%@", extension];
-		[components replaceObjectAtIndex: components.count - 1
-				      withObject: fileName];
+        OFMutableArray *components =
+          objc_autorelease([self.pathComponents mutableCopy]);
+        OFString *fileName = [components.lastObject stringByAppendingFormat:
+          @".%@", extension];
+        [components replaceObjectAtIndex: components.count - 1
+                              withObject: fileName];
 
-		ret = objc_retain([OFString pathWithComponents: components]);
-		objc_autoreleasePoolPop(pool);
-		return objc_autoreleaseReturnValue(ret);
-	} else
-		return [self stringByAppendingFormat: @".%@", extension];
+        OFString *ret = objc_retain([OFString pathWithComponents: components]);
+
+        objc_autoreleasePoolPop(pool);
+
+        return objc_autoreleaseReturnValue(ret);
+    } else
+        return [self stringByAppendingFormat: @".%@", extension];
 }
 
 - (bool)of_isDirectoryPath
 {
-	return ([self hasSuffix: @"\\"] || [self hasSuffix: @"/"] ||
-	    [OFFileIRIHandler of_directoryExistsAtPath: self]);
+    return ([self hasSuffix: @"\\"] || [self hasSuffix: @"/"] ||
+      [OFFileIRIHandler of_directoryExistsAtPath: self]);
 }
 
 - (OFString *)of_pathToIRIPathWithPercentEncodedHost:
-    (OFString **)percentEncodedHost
+  (OFString **)percentEncodedHost
 {
-	OFString *path = self;
+    OFString *path = self;
 
-	if ([path hasPrefix: @"\\\\"]) {
-		OFArray *components = path.pathComponents;
+    if ([path hasPrefix: @"\\\\"]) {
+        OFArray *components = path.pathComponents;
 
-		if (components.count < 2)
-			@throw [OFInvalidFormatException exception];
+        if (components.count < 2)
+            @throw [OFInvalidFormatException exception];
 
-		*percentEncodedHost = [[components objectAtIndex: 1]
-		     stringByAddingPercentEncodingWithAllowedCharacters:
-		     [OFCharacterSet IRIHostAllowedCharacterSet]];
-		path = [OFString pathWithComponents: [components
-		    objectsInRange: OFMakeRange(2, components.count - 2)]];
-	}
+        *percentEncodedHost = [[components objectAtIndex: 1]
+          stringByAddingPercentEncodingWithAllowedCharacters:
+          [OFCharacterSet IRIHostAllowedCharacterSet]];
+        path = [OFString pathWithComponents:
+          [components objectsInRange: OFMakeRange(2, components.count - 2)]];
+    }
 
-	path = [path stringByReplacingOccurrencesOfString: @"\\"
-					       withString: @"/"];
-	path = [@"/" stringByAppendingString: path];
+    path = [path stringByReplacingOccurrencesOfString: @"\\" withString: @"/"];
+    path = [@"/" stringByAppendingString: path];
 
-	return path;
+    return path;
 }
 
 - (OFString *)of_IRIPathToPathWithPercentEncodedHost:
-    (OFString *)percentEncodedHost
+  (OFString *)percentEncodedHost
 {
-	OFString *path = self;
+    OFString *path = self;
 
-	if (path.length > 1 && [path hasSuffix: @"/"] &&
-	    ![path hasSuffix: @":/"])
-		path = [path substringToIndex: path.length - 1];
+    if (path.length > 1 && [path hasSuffix: @"/"] && ![path hasSuffix: @":/"])
+        path = [path substringToIndex: path.length - 1];
 
-	path = [path substringFromIndex: 1];
-	path = [path stringByReplacingOccurrencesOfString: @"/"
-					       withString: @"\\"];
+    path = [path substringFromIndex: 1];
+    path = [path stringByReplacingOccurrencesOfString: @"/" withString: @"\\"];
 
-	if (percentEncodedHost != nil) {
-		OFString *host = [percentEncodedHost
-		    stringByRemovingPercentEncoding];
+    if (percentEncodedHost != nil) {
+        OFString *host = percentEncodedHost.stringByRemovingPercentEncoding;
 
-		if (path.length == 0)
-			path = [OFString stringWithFormat: @"\\\\%@", host];
-		else
-			path = [OFString stringWithFormat: @"\\\\%@\\%@",
-							   host, path];
-	}
+        if (path.length == 0)
+            path = [OFString stringWithFormat: @"\\\\%@", host];
+        else
+            path = [OFString stringWithFormat: @"\\\\%@\\%@", host, path];
+    }
 
-	return path;
+    return path;
 }
 
 - (OFString *)of_pathComponentToIRIPathComponent
 {
-	return [self stringByReplacingOccurrencesOfString: @"\\"
-					       withString: @"/"];
+    return [self stringByReplacingOccurrencesOfString: @"\\" withString: @"/"];
 }
 @end

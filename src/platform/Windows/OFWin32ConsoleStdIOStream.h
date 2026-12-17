@@ -23,11 +23,11 @@ OF_ASSUME_NONNULL_BEGIN
 
 @interface OFWin32ConsoleStdIOStream: OFStdIOStream
 {
-	HANDLE _handle;
-	WORD _attributes;
-	OFChar16 _incompleteUTF16Surrogate;
-	char _incompleteUTF8Surrogate[4];
-	size_t _incompleteUTF8SurrogateLen;
+    HANDLE _handle;
+    WORD _attributes;
+    OFChar16 _incompleteUTF16Surrogate;
+    char _incompleteUTF8Surrogate[4];
+    size_t _incompleteUTF8SurrogateLen;
 }
 @end
 

@@ -175,6 +175,7 @@ OFStrError(int errNo)
 
 #if defined(STRERROR_R_RETURNS_CHARP)
     /* glibc uses a different strerror_r when _GNU_SOURCE is defined */
+    char buffer[256];
     char *string = strerror_r(errNo, buffer, 256);
     if (string == NULL)
         return @"Unknown error (strerror_r failed)";
@@ -189,11 +190,12 @@ OFStrError(int errNo)
     OFString *ret =
       [OFString stringWithCString: buffer encoding: [OFLocale encoding]];
 #else
+    OFString *ret;
+
 # ifdef OF_HAVE_THREADS
     if (OFPlainMutexLock(&mutex) != 0)
         @throw [OFLockFailedException exception];
 
-    OFString *ret;
     @try {
 # endif
         ret = [OFString stringWithCString: strerror(errNo)

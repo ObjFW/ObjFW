@@ -36,9 +36,9 @@
 static int minPrio = 0, maxPrio = 0, normalPrio = 0;
 
 struct ThreadContext {
-	void (*function)(id object);
-	id object;
-	char *name;
+    void (*function)(id object);
+    id object;
+    char *name;
 };
 
 /*
@@ -47,192 +47,183 @@ struct ThreadContext {
  */
 OF_CONSTRUCTOR()
 {
-	pthread_attr_t attr;
-
-	if (pthread_attr_init(&attr) == 0) {
+    pthread_attr_t attr;
+    if (pthread_attr_init(&attr) == 0) {
 #ifdef HAVE_PTHREAD_ATTR_GETSCHEDPOLICY
-		int policy;
-		if (pthread_attr_getschedpolicy(&attr, &policy) == 0) {
-			bool error = false;
+        int policy;
+        if (pthread_attr_getschedpolicy(&attr, &policy) == 0) {
+            bool error = false;
 
-			errno = 0;
-			minPrio = sched_get_priority_min(policy);
-			if (minPrio == -1 && errno != 0)
-				error = true;
+            errno = 0;
+            minPrio = sched_get_priority_min(policy);
+            if (minPrio == -1 && errno != 0)
+                error = true;
 
-			errno = 0;
-			maxPrio = sched_get_priority_max(policy);
-			if (maxPrio == -1 && errno != 0)
-				error = true;
+            errno = 0;
+            maxPrio = sched_get_priority_max(policy);
+            if (maxPrio == -1 && errno != 0)
+                error = true;
 
-			if (error)
-				minPrio = maxPrio = 0;
-		}
+            if (error)
+                minPrio = maxPrio = 0;
+        }
 #endif
 
-		struct sched_param param;
-		if (pthread_attr_getschedparam(&attr, &param) == 0)
-			normalPrio = param.sched_priority;
-		else
-			minPrio = maxPrio = 0;
+        struct sched_param param;
+        if (pthread_attr_getschedparam(&attr, &param) == 0)
+            normalPrio = param.sched_priority;
+        else
+            minPrio = maxPrio = 0;
 
-		pthread_attr_destroy(&attr);
-	}
+        pthread_attr_destroy(&attr);
+    }
 }
 
 static void *
 functionWrapper(void *data)
 {
-	struct ThreadContext *ctx = data;
+    struct ThreadContext *ctx = data;
 
-	if (ctx->name != NULL) {
-		OFSetThreadName(ctx->name);
-		free(ctx->name);
-	}
+    if (ctx->name != NULL) {
+        OFSetThreadName(ctx->name);
+        free(ctx->name);
+    }
 
-	pthread_cleanup_push(free, data);
+    pthread_cleanup_push(free, data);
 
-	ctx->function(ctx->object);
+    ctx->function(ctx->object);
 
-	pthread_cleanup_pop(1);
-	return NULL;
+    pthread_cleanup_pop(1);
+    return NULL;
 }
 
 int
 OFPlainThreadAttributesInit(OFPlainThreadAttributes *attr)
 {
-	int error;
-	pthread_attr_t POSIXAttr;
+    attr->priority = 0;
+    attr->stackSize = 0;
 
-	attr->priority = 0;
-	attr->stackSize = 0;
+    pthread_attr_t POSIXAttr;
+    int error = pthread_attr_init(&POSIXAttr);
+    if (error != 0) {
+        if (error == ENOSYS)
+            return 0;
 
-	if ((error = pthread_attr_init(&POSIXAttr)) != 0) {
-		if (error == ENOSYS)
-			return 0;
+        return error;
+    }
 
-		return error;
-	}
+    error = pthread_attr_getstacksize(&POSIXAttr, &attr->stackSize);
 
-	error = pthread_attr_getstacksize(&POSIXAttr, &attr->stackSize);
+    pthread_attr_destroy(&POSIXAttr);
 
-	pthread_attr_destroy(&POSIXAttr);
-
-	return error;
+    return error;
 }
 
 int
 OFPlainThreadNew(OFPlainThread *thread, const char *name, void (*function)(id),
-    id object, const OFPlainThreadAttributes *attr)
+  id object, const OFPlainThreadAttributes *attr)
 {
-	int error = 0;
+    bool POSIXAttrAvailable = true;
+    pthread_attr_t POSIXAttr;
+    int error = pthread_attr_init(&POSIXAttr);
+    if (error != 0) {
+        if (error != ENOSYS)
+            return error;
 
-	bool POSIXAttrAvailable = true;
-	pthread_attr_t POSIXAttr;
-	if ((error = pthread_attr_init(&POSIXAttr)) != 0) {
-		if (error == ENOSYS)
-			POSIXAttrAvailable = false;
-		else
-			return error;
-	}
+        POSIXAttrAvailable = false;
+    }
 
-	@try {
-
-		if (attr != NULL && POSIXAttrAvailable) {
-			if (attr->priority < -1 || attr->priority > 1)
-				return EINVAL;
+    @try {
+        if (attr != NULL && POSIXAttrAvailable) {
+            if (attr->priority < -1 || attr->priority > 1)
+                return EINVAL;
 
 #ifndef OF_HPUX
 # ifdef HAVE_PTHREAD_ATTR_SETINHERITSCHED
-			if ((error = pthread_attr_setinheritsched(&POSIXAttr,
-			    PTHREAD_EXPLICIT_SCHED)) != 0)
-				return error;
+            if ((error = pthread_attr_setinheritsched(&POSIXAttr,
+              PTHREAD_EXPLICIT_SCHED)) != 0)
+                return error;
 # endif
 
-			struct sched_param param;
-			if ((error = pthread_attr_getschedparam(&POSIXAttr,
-			    &param)) != 0)
-				return error;
+            struct sched_param param;
+            if ((error = pthread_attr_getschedparam(&POSIXAttr, &param)) != 0)
+                return error;
 
-			if (attr->priority < 0.0f) {
-				param.sched_priority = minPrio +
-				    (1.0f + attr->priority) *
-				    (normalPrio - minPrio);
-			} else
-				param.sched_priority = normalPrio +
-				    attr->priority * (maxPrio - normalPrio);
+            if (attr->priority < 0.0f) {
+                param.sched_priority = minPrio +
+                  (1.0f + attr->priority) * (normalPrio - minPrio);
+            } else
+                param.sched_priority = normalPrio +
+                  attr->priority * (maxPrio - normalPrio);
 
-			if ((error = pthread_attr_setschedparam(&POSIXAttr,
-			    &param)) != 0)
-				return error;
+            if ((error = pthread_attr_setschedparam(&POSIXAttr, &param)) != 0)
+                return error;
 #endif
 
-			if (attr->stackSize > 0) {
-				if ((error = pthread_attr_setstacksize(
-				    &POSIXAttr, attr->stackSize)) != 0)
-					return error;
-			}
-		}
+            if (attr->stackSize > 0) {
+                error = pthread_attr_setstacksize(&POSIXAttr, attr->stackSize);
+                if (error != 0)
+                    return error;
+            }
+        }
 
-		struct ThreadContext *ctx = malloc(sizeof(*ctx));
-		if (ctx == NULL)
-			return ENOMEM;
+        struct ThreadContext *ctx = malloc(sizeof(*ctx));
+        if (ctx == NULL)
+            return ENOMEM;
 
-		ctx->function = function;
-		ctx->object = object;
+        ctx->function = function;
+        ctx->object = object;
 
-		if (name != NULL) {
-			size_t length = strlen(name) + 1;
-			if ((ctx->name = malloc(length)) != NULL)
-				OFCopyMemory(ctx->name, name, length);
-		} else
-			ctx->name = NULL;
+        if (name != NULL) {
+            size_t length = strlen(name) + 1;
+            if ((ctx->name = malloc(length)) != NULL)
+                OFCopyMemory(ctx->name, name, length);
+        } else
+            ctx->name = NULL;
 
-		if ((error = pthread_create(thread,
-		    (POSIXAttrAvailable ? &POSIXAttr : NULL), functionWrapper,
-		    ctx)) != 0) {
-			free(ctx->name);
-			free(ctx);
-		}
-	} @finally {
-		if (POSIXAttrAvailable)
-			pthread_attr_destroy(&POSIXAttr);
-	}
+        if ((error = pthread_create(thread,
+          (POSIXAttrAvailable ? &POSIXAttr : NULL), functionWrapper, ctx)) !=
+          0) {
+            free(ctx->name);
+            free(ctx);
+        }
+    } @finally {
+        if (POSIXAttrAvailable)
+            pthread_attr_destroy(&POSIXAttr);
+    }
 
-	return error;
+    return error;
 }
 
 int
 OFPlainThreadJoin(OFPlainThread thread)
 {
-	void *ret;
-
-	return pthread_join(thread, &ret);
+    void *ret;
+    return pthread_join(thread, &ret);
 }
 
 int
 OFPlainThreadDetach(OFPlainThread thread)
 {
-	return pthread_detach(thread);
+    return pthread_detach(thread);
 }
 
 void
 OFSetThreadName(const char *name)
 {
 #if defined(OF_HAIKU)
-	rename_thread(find_thread(NULL), name);
+    rename_thread(find_thread(NULL), name);
 #elif defined(HAVE_PTHREAD_SET_NAME_NP)
-	pthread_set_name_np(pthread_self(), name);
+    pthread_set_name_np(pthread_self(), name);
 #elif defined(HAVE_PTHREAD_SETNAME_NP)
 # if defined(OF_MACOS) || defined(OF_IOS)
-	pthread_setname_np(name);
+    pthread_setname_np(name);
 # elif defined(__GLIBC__)
-	char buffer[16];
+    char buffer[16];
+    strncpy(buffer, name, 15);
+    buffer[15] = 0;
 
-	strncpy(buffer, name, 15);
-	buffer[15] = 0;
-
-	pthread_setname_np(pthread_self(), buffer);
+    pthread_setname_np(pthread_self(), buffer);
 # endif
 #endif
 }

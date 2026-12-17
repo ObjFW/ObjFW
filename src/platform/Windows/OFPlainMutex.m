@@ -32,123 +32,123 @@ static WINAPI BOOLEAN (*TryEnterCriticalSectionFuncPtr)(LPCRITICAL_SECTION);
 static void
 initIsNT()
 {
-	if (!(GetVersion() & 0x80000000)) {
-		HMODULE kernel32;
-		if ((kernel32 = GetModuleHandleA("kernel32.dll")) != NULL)
-			TryEnterCriticalSectionFuncPtr =
-			    (WINAPI BOOLEAN (*)(LPCRITICAL_SECTION))
-			    GetProcAddress(kernel32, "TryEnterCriticalSection");
-	}
+    if (!(GetVersion() & 0x80000000)) {
+        HMODULE kernel32 = GetModuleHandleA("kernel32.dll");
+        if (kernel32 != NULL)
+            TryEnterCriticalSectionFuncPtr =
+              (WINAPI BOOLEAN (*)(LPCRITICAL_SECTION))
+              GetProcAddress(kernel32, "TryEnterCriticalSection");
+    }
 }
 
 int
 OFPlainMutexNew(OFPlainMutex *mutex)
 {
-	OFOnce(&onceControl, initIsNT);
+    OFOnce(&onceControl, initIsNT);
 
-	if (TryEnterCriticalSectionFuncPtr != NULL) {
-		InitializeCriticalSection(mutex);
-		return 0;
-	} else {
-		if ((*(HANDLE *)mutex = CreateMutex(NULL, FALSE, NULL)) == NULL)
-			return ENOMEM;
+    if (TryEnterCriticalSectionFuncPtr != NULL) {
+        InitializeCriticalSection(mutex);
+        return 0;
+    } else {
+        if ((*(HANDLE *)mutex = CreateMutex(NULL, FALSE, NULL)) == NULL)
+            return ENOMEM;
 
-		return 0;
-	}
+        return 0;
+    }
 }
 
 int
 OFPlainMutexLock(OFPlainMutex *mutex)
 {
-	if (TryEnterCriticalSectionFuncPtr != NULL) {
-		EnterCriticalSection(mutex);
-		return 0;
-	} else {
-		switch (WaitForSingleObject(*(HANDLE *)mutex, INFINITE)) {
-		case WAIT_OBJECT_0:
-		case WAIT_ABANDONED:
-			return 0;
-		default:
-			return EINVAL;
-		}
-	}
+    if (TryEnterCriticalSectionFuncPtr != NULL) {
+        EnterCriticalSection(mutex);
+        return 0;
+    } else {
+        switch (WaitForSingleObject(*(HANDLE *)mutex, INFINITE)) {
+        case WAIT_OBJECT_0:
+        case WAIT_ABANDONED:
+            return 0;
+        default:
+            return EINVAL;
+        }
+    }
 }
 
 int
 OFPlainMutexTryLock(OFPlainMutex *mutex)
 {
-	if (TryEnterCriticalSectionFuncPtr != NULL) {
-		if (!TryEnterCriticalSectionFuncPtr(mutex))
-			return EBUSY;
+    if (TryEnterCriticalSectionFuncPtr != NULL) {
+        if (!TryEnterCriticalSectionFuncPtr(mutex))
+            return EBUSY;
 
-		return 0;
-	} else {
-		switch (WaitForSingleObject(*(HANDLE *)mutex, 0)) {
-		case WAIT_OBJECT_0:
-		case WAIT_ABANDONED:
-			return 0;
-		case WAIT_TIMEOUT:
-			return EBUSY;
-		default:
-			return EINVAL;
-		}
-	}
+        return 0;
+    } else {
+        switch (WaitForSingleObject(*(HANDLE *)mutex, 0)) {
+        case WAIT_OBJECT_0:
+        case WAIT_ABANDONED:
+            return 0;
+        case WAIT_TIMEOUT:
+            return EBUSY;
+        default:
+            return EINVAL;
+        }
+    }
 }
 
 int
 OFPlainMutexUnlock(OFPlainMutex *mutex)
 {
-	if (TryEnterCriticalSectionFuncPtr != NULL) {
-		LeaveCriticalSection(mutex);
-		return 0;
-	} else {
-		if (!ReleaseMutex(*(HANDLE *)mutex))
-			return EINVAL;
+    if (TryEnterCriticalSectionFuncPtr != NULL) {
+        LeaveCriticalSection(mutex);
+        return 0;
+    } else {
+        if (!ReleaseMutex(*(HANDLE *)mutex))
+            return EINVAL;
 
-		return 0;
-	}
+        return 0;
+    }
 }
 
 int
 OFPlainMutexFree(OFPlainMutex *mutex)
 {
-	if (TryEnterCriticalSectionFuncPtr != NULL) {
-		DeleteCriticalSection(mutex);
-		return 0;
-	} else {
-		if (!CloseHandle(*(HANDLE *)mutex))
-			return EINVAL;
+    if (TryEnterCriticalSectionFuncPtr != NULL) {
+        DeleteCriticalSection(mutex);
+        return 0;
+    } else {
+        if (!CloseHandle(*(HANDLE *)mutex))
+            return EINVAL;
 
-		return 0;
-	}
+        return 0;
+    }
 }
 
 int
 OFPlainRecursiveMutexNew(OFPlainRecursiveMutex *rmutex)
 {
-	return OFPlainMutexNew(rmutex);
+    return OFPlainMutexNew(rmutex);
 }
 
 int
 OFPlainRecursiveMutexLock(OFPlainRecursiveMutex *rmutex)
 {
-	return OFPlainMutexLock(rmutex);
+    return OFPlainMutexLock(rmutex);
 }
 
 int
 OFPlainRecursiveMutexTryLock(OFPlainRecursiveMutex *rmutex)
 {
-	return OFPlainMutexTryLock(rmutex);
+    return OFPlainMutexTryLock(rmutex);
 }
 
 int
 OFPlainRecursiveMutexUnlock(OFPlainRecursiveMutex *rmutex)
 {
-	return OFPlainMutexUnlock(rmutex);
+    return OFPlainMutexUnlock(rmutex);
 }
 
 int
 OFPlainRecursiveMutexFree(OFPlainRecursiveMutex *rmutex)
 {
-	return OFPlainMutexFree(rmutex);
+    return OFPlainMutexFree(rmutex);
 }

@@ -30,68 +30,65 @@
 int
 OFPlainMutexNew(OFPlainMutex *mutex)
 {
-	InitSemaphore(mutex);
-
-	return 0;
+    InitSemaphore(mutex);
+    return 0;
 }
 
 int
 OFPlainMutexLock(OFPlainMutex *mutex)
 {
-	ObtainSemaphore(mutex);
-
-	return 0;
+    ObtainSemaphore(mutex);
+    return 0;
 }
 
 int
 OFPlainMutexTryLock(OFPlainMutex *mutex)
 {
-	if (!AttemptSemaphore(mutex))
-		return EBUSY;
+    if (!AttemptSemaphore(mutex))
+        return EBUSY;
 
-	return 0;
+    return 0;
 }
 
 int
 OFPlainMutexUnlock(OFPlainMutex *mutex)
 {
-	ReleaseSemaphore(mutex);
-
-	return 0;
+    ReleaseSemaphore(mutex);
+    return 0;
 }
 
 int
 OFPlainMutexFree(OFPlainMutex *mutex)
 {
-	return 0;
+    return 0;
 }
 
 int
 OFPlainRecursiveMutexNew(OFPlainRecursiveMutex *rmutex)
 {
-	return OFPlainMutexNew(rmutex);
+    return OFPlainMutexNew(rmutex);
 }
 
 int
 OFPlainRecursiveMutexLock(OFPlainRecursiveMutex *rmutex)
 {
-	return OFPlainMutexLock(rmutex);
+    return OFPlainMutexLock(rmutex);
 }
 
 int
 OFPlainRecursiveMutexTryLock(OFPlainRecursiveMutex *rmutex)
 {
-	return OFPlainMutexTryLock(rmutex);
+    return OFPlainMutexTryLock(rmutex);
 }
 
 int
 OFPlainRecursiveMutexUnlock(OFPlainRecursiveMutex *rmutex)
 {
-	return OFPlainMutexUnlock(rmutex);
+    return OFPlainMutexUnlock(rmutex);
 }
 
 int
 OFPlainRecursiveMutexFree(OFPlainRecursiveMutex *rmutex)
 {
-	return OFPlainMutexFree(rmutex);
+    return OFPlainMutexFree(rmutex);
 }

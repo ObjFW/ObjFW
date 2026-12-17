@@ -29,118 +29,112 @@
 int
 OFPlainConditionNew(OFPlainCondition *condition)
 {
-	condition->count = 0;
+    condition->count = 0;
 
-	if ((condition->event = CreateEvent(NULL, FALSE, 0, NULL)) == NULL)
-		return EAGAIN;
+    if ((condition->event = CreateEvent(NULL, FALSE, 0, NULL)) == NULL)
+        return EAGAIN;
 
-	return 0;
+    return 0;
 }
 
 int
 OFPlainConditionSignal(OFPlainCondition *condition)
 {
-	if (!SetEvent(condition->event)) {
-		switch (GetLastError()) {
-		case ERROR_INVALID_HANDLE:
-			return EINVAL;
-		default:
-			OFEnsure(0);
-		}
-	}
+    if (!SetEvent(condition->event)) {
+        switch (GetLastError()) {
+        case ERROR_INVALID_HANDLE:
+            return EINVAL;
+        default:
+            OFEnsure(0);
+        }
+    }
 
-	return 0;
+    return 0;
 }
 
 int
 OFPlainConditionBroadcast(OFPlainCondition *condition)
 {
-	int count = condition->count;
+    for (int i = 0; i < condition->count; i++) {
+        if (!SetEvent(condition->event)) {
+            switch (GetLastError()) {
+            case ERROR_INVALID_HANDLE:
+                return EINVAL;
+            default:
+                OFEnsure(0);
+            }
+        }
+    }
 
-	for (int i = 0; i < count; i++) {
-		if (!SetEvent(condition->event)) {
-			switch (GetLastError()) {
-			case ERROR_INVALID_HANDLE:
-				return EINVAL;
-			default:
-				OFEnsure(0);
-			}
-		}
-	}
-
-	return 0;
+    return 0;
 }
 
 int
 OFPlainConditionWait(OFPlainCondition *condition, OFPlainMutex *mutex)
 {
-	int error;
-	DWORD status;
+    int error = OFPlainMutexUnlock(mutex);
+    if (error != 0)
+        return error;
 
-	if ((error = OFPlainMutexUnlock(mutex)) != 0)
-		return error;
+    OFAtomicIntIncrease(&condition->count);
+    DWORD status = WaitForSingleObject(condition->event, INFINITE);
+    OFAtomicIntDecrease(&condition->count);
 
-	OFAtomicIntIncrease(&condition->count);
-	status = WaitForSingleObject(condition->event, INFINITE);
-	OFAtomicIntDecrease(&condition->count);
+    if ((error = OFPlainMutexLock(mutex)) != 0)
+        return error;
 
-	if ((error = OFPlainMutexLock(mutex)) != 0)
-		return error;
-
-	switch (status) {
-	case WAIT_OBJECT_0:
-		return 0;
-	case WAIT_FAILED:
-		switch (GetLastError()) {
-		case ERROR_INVALID_HANDLE:
-			return EINVAL;
-		default:
-			OFEnsure(0);
-		}
-	default:
-		OFEnsure(0);
-	}
+    switch (status) {
+    case WAIT_OBJECT_0:
+        return 0;
+    case WAIT_FAILED:
+        switch (GetLastError()) {
+        case ERROR_INVALID_HANDLE:
+            return EINVAL;
+        default:
+            OFEnsure(0);
+        }
+    default:
+        OFEnsure(0);
+    }
 }
 
 int
 OFPlainConditionTimedWait(OFPlainCondition *condition, OFPlainMutex *mutex,
-    OFTimeInterval timeout)
+  OFTimeInterval timeout)
 {
-	int error;
-	DWORD status;
+    int error = OFPlainMutexUnlock(mutex);
+    if (error != 0)
+        return error;
 
-	if ((error = OFPlainMutexUnlock(mutex)) != 0)
-		return error;
+    OFAtomicIntIncrease(&condition->count);
+    DWORD status = WaitForSingleObject(condition->event, timeout * 1000);
+    OFAtomicIntDecrease(&condition->count);
 
-	OFAtomicIntIncrease(&condition->count);
-	status = WaitForSingleObject(condition->event, timeout * 1000);
-	OFAtomicIntDecrease(&condition->count);
+    if ((error = OFPlainMutexLock(mutex)) != 0)
+        return error;
 
-	if ((error = OFPlainMutexLock(mutex)) != 0)
-		return error;
-
-	switch (status) {
-	case WAIT_OBJECT_0:
-		return 0;
-	case WAIT_TIMEOUT:
-		return ETIMEDOUT;
-	case WAIT_FAILED:
-		switch (GetLastError()) {
-		case ERROR_INVALID_HANDLE:
-			return EINVAL;
-		default:
-			OFEnsure(0);
-		}
-	default:
-		OFEnsure(0);
-	}
+    switch (status) {
+    case WAIT_OBJECT_0:
+        return 0;
+    case WAIT_TIMEOUT:
+        return ETIMEDOUT;
+    case WAIT_FAILED:
+        switch (GetLastError()) {
+        case ERROR_INVALID_HANDLE:
+            return EINVAL;
+        default:
+            OFEnsure(0);
+        }
+    default:
+        OFEnsure(0);
+    }
 }
 
 int
 OFPlainConditionFree(OFPlainCondition *condition)
 {
-	if (condition->count != 0)
-		return EBUSY;
+    if (condition->count != 0)
+        return EBUSY;
 
-	return (CloseHandle(condition->event) ? 0 : EINVAL);
+    return (CloseHandle(condition->event) ? 0 : EINVAL);
 }

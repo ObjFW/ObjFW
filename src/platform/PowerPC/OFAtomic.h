@@ -20,226 +20,222 @@
 static OF_INLINE int
 OFAtomicIntAdd(volatile int *_Nonnull p, int i)
 {
-	__asm__ __volatile__ (
-	    "0:\n\t"
-	    "lwarx	%0, 0, %2\n\t"
-	    "add	%0, %0, %1\n\t"
-	    "stwcx.	%0, 0, %2\n\t"
-	    "bne-	0b"
-	    : "=&r" (i)
-	    : "r" (i),
-	      "r" (p)
-	    : "cc", "memory"
-	);
+    __asm__ __volatile__ (
+      "0:\n\t"
+      "lwarx   %0, 0, %2\n\t"
+      "add     %0, %0, %1\n\t"
+      "stwcx.  %0, 0, %2\n\t"
+      "bne-    0b"
+      : "=&r" (i)
+      : "r" (i),
+        "r" (p)
+      : "cc", "memory"
+    );
 
-	return i;
+    return i;
 }
 
 static OF_INLINE void *_Nullable
 OFAtomicPointerAdd(void *volatile _Nullable *_Nonnull p, intptr_t i)
 {
-	__asm__ __volatile__ (
-	    "0:\n\t"
-	    "lwarx	%0, 0, %2\n\t"
-	    "add	%0, %0, %1\n\t"
-	    "stwcx.	%0, 0, %2\n\t"
-	    "bne-	0b"
-	    : "=&r" (i)
-	    : "r" (i),
-	      "r" (p)
-	    : "cc", "memory"
-	);
+    __asm__ __volatile__ (
+      "0:\n\t"
+      "lwarx   %0, 0, %2\n\t"
+      "add     %0, %0, %1\n\t"
+      "stwcx.  %0, 0, %2\n\t"
+      "bne-    0b"
+      : "=&r" (i)
+      : "r" (i),
+        "r" (p)
+      : "cc", "memory"
+    );
 
-	return (void *)i;
+    return (void *)i;
 }
 
 static OF_INLINE int
 OFAtomicIntSubtract(volatile int *_Nonnull p, int i)
 {
-	__asm__ __volatile__ (
-	    "0:\n\t"
-	    "lwarx	%0, 0, %2\n\t"
-	    "sub	%0, %0, %1\n\t"
-	    "stwcx.	%0, 0, %2\n\t"
-	    "bne-	0b"
-	    : "=&r" (i)
-	    : "r" (i),
-	      "r" (p)
-	    : "cc", "memory"
-	);
+    __asm__ __volatile__ (
+      "0:\n\t"
+      "lwarx   %0, 0, %2\n\t"
+      "sub     %0, %0, %1\n\t"
+      "stwcx.  %0, 0, %2\n\t"
+      "bne-    0b"
+      : "=&r" (i)
+      : "r" (i),
+        "r" (p)
+      : "cc", "memory"
+    );
 
-	return i;
+    return i;
 }
 
 static OF_INLINE void *_Nullable
 OFAtomicPointerSubtract(void *volatile _Nullable *_Nonnull p, intptr_t i)
 {
-	__asm__ __volatile__ (
-	    "0:\n\t"
-	    "lwarx	%0, 0, %2\n\t"
-	    "sub	%0, %0, %1\n\t"
-	    "stwcx.	%0, 0, %2\n\t"
-	    "bne-	0b"
-	    : "=&r" (i)
-	    : "r" (i),
-	      "r" (p)
-	    : "cc", "memory"
-	);
+    __asm__ __volatile__ (
+      "0:\n\t"
+      "lwarx   %0, 0, %2\n\t"
+      "sub     %0, %0, %1\n\t"
+      "stwcx.  %0, 0, %2\n\t"
+      "bne-    0b"
+      : "=&r" (i)
+      : "r" (i),
+        "r" (p)
+      : "cc", "memory"
+    );
 
-	return (void *)i;
+    return (void *)i;
 }
 
 static OF_INLINE int
 OFAtomicIntIncrease(volatile int *_Nonnull p)
 {
-	int i;
+    int i;
+    __asm__ __volatile__ (
+      "0:\n\t"
+      "lwarx   %0, 0, %1\n\t"
+      "addi    %0, %0, 1\n\t"
+      "stwcx.  %0, 0, %1\n\t"
+      "bne-    0b"
+      : "=&r" (i)
+      : "r" (p)
+      : "cc", "memory"
+    );
 
-	__asm__ __volatile__ (
-	    "0:\n\t"
-	    "lwarx	%0, 0, %1\n\t"
-	    "addi	%0, %0, 1\n\t"
-	    "stwcx.	%0, 0, %1\n\t"
-	    "bne-	0b"
-	    : "=&r" (i)
-	    : "r" (p)
-	    : "cc", "memory"
-	);
-
-	return i;
+    return i;
 }
 
 static OF_INLINE int
 OFAtomicIntDecrease(volatile int *_Nonnull p)
 {
-	int i;
+    int i;
+    __asm__ __volatile__ (
+      "0:\n\t"
+      "lwarx   %0, 0, %1\n\t"
+      "subi    %0, %0, 1\n\t"
+      "stwcx.  %0, 0, %1\n\t"
+      "bne-    0b"
+      : "=&r" (i)
+      : "r" (p)
+      : "cc", "memory"
+    );
 
-	__asm__ __volatile__ (
-	    "0:\n\t"
-	    "lwarx	%0, 0, %1\n\t"
-	    "subi	%0, %0, 1\n\t"
-	    "stwcx.	%0, 0, %1\n\t"
-	    "bne-	0b"
-	    : "=&r" (i)
-	    : "r" (p)
-	    : "cc", "memory"
-	);
-
-	return i;
+    return i;
 }
 
 static OF_INLINE unsigned int
 OFAtomicIntOr(volatile unsigned int *_Nonnull p, unsigned int i)
 {
-	__asm__ __volatile__ (
-	    "0:\n\t"
-	    "lwarx	%0, 0, %2\n\t"
-	    "or		%0, %0, %1\n\t"
-	    "stwcx.	%0, 0, %2\n\t"
-	    "bne-	0b"
-	    : "=&r" (i)
-	    : "r" (i),
-	      "r" (p)
-	    : "cc", "memory"
-	);
+    __asm__ __volatile__ (
+      "0:\n\t"
+      "lwarx   %0, 0, %2\n\t"
+      "or      %0, %0, %1\n\t"
+      "stwcx.  %0, 0, %2\n\t"
+      "bne-    0b"
+      : "=&r" (i)
+      : "r" (i),
+        "r" (p)
+      : "cc", "memory"
+    );
 
-	return i;
+    return i;
 }
 
 static OF_INLINE unsigned int
 OFAtomicIntAnd(volatile unsigned int *_Nonnull p, unsigned int i)
 {
-	__asm__ __volatile__ (
-	    "0:\n\t"
-	    "lwarx	%0, 0, %2\n\t"
-	    "and	%0, %0, %1\n\t"
-	    "stwcx.	%0, 0, %2\n\t"
-	    "bne-	0b"
-	    : "=&r" (i)
-	    : "r" (i),
-	      "r" (p)
-	    : "cc", "memory"
-	);
+    __asm__ __volatile__ (
+      "0:\n\t"
+      "lwarx   %0, 0, %2\n\t"
+      "and     %0, %0, %1\n\t"
+      "stwcx.  %0, 0, %2\n\t"
+      "bne-    0b"
+      : "=&r" (i)
+      : "r" (i),
+        "r" (p)
+      : "cc", "memory"
+    );
 
-	return i;
+    return i;
 }
 
 static OF_INLINE bool
 OFAtomicIntCompareAndSwap(volatile int *_Nonnull p, int o, int n)
 {
-	int r;
+    int r;
+    __asm__ __volatile__ (
+      "0:\n\t"
+      "lwarx   %0, 0, %3\n\t"
+      "cmpw    %0, %1\n\t"
+      "bne     1f\n\t"
+      "stwcx.  %2, 0, %3\n\t"
+      "bne-    0b\n\t"
+      "li      %0, 1\n\t"
+      "b       2f\n\t"
+      "1:\n\t"
+      "stwcx.  %0, 0, %3\n\t"
+      "li      %0, 0\n\t"
+      "2:"
+        : "=&r" (r)
+        : "r" (o),
+          "r" (n),
+          "r" (p)
+        : "cc", "memory"
+    );
 
-	__asm__ __volatile__ (
-	    "0:\n\t"
-	    "lwarx	%0, 0, %3\n\t"
-	    "cmpw	%0, %1\n\t"
-	    "bne	1f\n\t"
-	    "stwcx.	%2, 0, %3\n\t"
-	    "bne-	0b\n\t"
-	    "li		%0, 1\n\t"
-	    "b		2f\n\t"
-	    "1:\n\t"
-	    "stwcx.	%0, 0, %3\n\t"
-	    "li		%0, 0\n\t"
-	    "2:"
-	    : "=&r" (r)
-	    : "r" (o),
-	      "r" (n),
-	      "r" (p)
-	    : "cc", "memory"
-	);
-
-	return r;
+    return r;
 }
 
 static OF_INLINE bool
 OFAtomicPointerCompareAndSwap(void *volatile _Nullable *_Nonnull p,
-    void *_Nullable o, void *_Nullable n)
+  void *_Nullable o, void *_Nullable n)
 {
-	int r;
+    int r;
+    __asm__ __volatile__ (
+      "0:\n\t"
+      "lwarx   %0, 0, %3\n\t"
+      "cmpw    %0, %1\n\t"
+      "bne     1f\n\t"
+      "stwcx.  %2, 0, %3\n\t"
+      "bne-    0b\n\t"
+      "li      %0, 1\n\t"
+      "b       2f\n\t"
+      "1:\n\t"
+      "stwcx.  %0, 0, %3\n\t"
+      "li      %0, 0\n\t"
+      "2:"
+      : "=&r" (r)
+      : "r" (o),
+        "r" (n),
+        "r" (p)
+      : "cc", "memory"
+    );
 
-	__asm__ __volatile__ (
-	    "0:\n\t"
-	    "lwarx	%0, 0, %3\n\t"
-	    "cmpw	%0, %1\n\t"
-	    "bne	1f\n\t"
-	    "stwcx.	%2, 0, %3\n\t"
-	    "bne-	0b\n\t"
-	    "li		%0, 1\n\t"
-	    "b		2f\n\t"
-	    "1:\n\t"
-	    "stwcx.	%0, 0, %3\n\t"
-	    "li		%0, 0\n\t"
-	    "2:"
-	    : "=&r" (r)
-	    : "r" (o),
-	      "r" (n),
-	      "r" (p)
-	    : "cc", "memory"
-	);
-
-	return r;
+    return r;
 }
 
 static OF_INLINE void
 OFMemoryBarrier(void)
 {
-	__asm__ __volatile__ (
-	    ".long 0x7C0004AC /* sync */" ::: "memory"
-	);
+    __asm__ __volatile__ (
+      ".long 0x7C0004AC /* sync */" ::: "memory"
+    );
 }
 
 static OF_INLINE void
 OFAcquireMemoryBarrier(void)
 {
-	__asm__ __volatile__ (
-	    ".long 0x7C2004AC /* lwsync */" ::: "memory"
-	);
+    __asm__ __volatile__ (
+      ".long 0x7C2004AC /* lwsync */" ::: "memory"
+    );
 }
 
 static OF_INLINE void
 OFReleaseMemoryBarrier(void)
 {
-	__asm__ __volatile__ (
-	    ".long 0x7C2004AC /* lwsync */" ::: "memory"
-	);
+    __asm__ __volatile__ (
+      ".long 0x7C2004AC /* lwsync */" ::: "memory"
+    );
 }

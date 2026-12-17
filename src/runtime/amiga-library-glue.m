@@ -28,8 +28,8 @@ __asm__ (
   ".section .text\n"
   ".align 2\n"
   "__restore_r13:\n"
-  "\tlwz     %r13, 44(%r12)\n"
-  "\tblr\n"
+  "    lwz     %r13, 44(%r12)\n"
+  "    blr\n"
 );
 
 bool __saveds

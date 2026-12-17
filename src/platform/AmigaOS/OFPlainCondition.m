@@ -40,229 +40,221 @@ extern struct timerequest OFTimeRequest;
 int
 OFPlainConditionNew(OFPlainCondition *condition)
 {
-	condition->waitingTasks = NULL;
-
-	return 0;
+    condition->waitingTasks = NULL;
+    return 0;
 }
 
 int
 OFPlainConditionSignal(OFPlainCondition *condition)
 {
-	Forbid();
-	@try {
-		if (condition->waitingTasks == NULL)
-			return 0;
+    Forbid();
+    @try {
+        if (condition->waitingTasks == NULL)
+            return 0;
 
-		Signal(condition->waitingTasks->task,
-		    (1ul << condition->waitingTasks->sigBit));
+        Signal(condition->waitingTasks->task,
+          (1ul << condition->waitingTasks->sigBit));
 
-		condition->waitingTasks = condition->waitingTasks->next;
-	} @finally {
-		Permit();
-	}
+        condition->waitingTasks = condition->waitingTasks->next;
+    } @finally {
+        Permit();
+    }
 
-	return 0;
+    return 0;
 }
 
 int
 OFPlainConditionBroadcast(OFPlainCondition *condition)
 {
-	Forbid();
-	@try {
-		if (condition->waitingTasks == NULL)
-			return 0;
+    Forbid();
+    @try {
+        if (condition->waitingTasks == NULL)
+            return 0;
 
-		while (condition->waitingTasks != NULL) {
-			Signal(condition->waitingTasks->task,
-			    (1ul << condition->waitingTasks->sigBit));
+        while (condition->waitingTasks != NULL) {
+            Signal(condition->waitingTasks->task,
+              (1ul << condition->waitingTasks->sigBit));
 
-			condition->waitingTasks = condition->waitingTasks->next;
-		}
-	} @finally {
-		Permit();
-	}
+            condition->waitingTasks = condition->waitingTasks->next;
+        }
+    } @finally {
+        Permit();
+    }
 
-	return 0;
+    return 0;
 }
 
 int
 OFPlainConditionWait(OFPlainCondition *condition, OFPlainMutex *mutex)
 {
-	ULONG signalMask = 0;
-
-	return OFPlainConditionWaitOrExecSignal(condition, mutex, &signalMask);
+    ULONG signalMask = 0;
+    return OFPlainConditionWaitOrExecSignal(condition, mutex, &signalMask);
 }
 
 int
 OFPlainConditionWaitOrExecSignal(OFPlainCondition *condition,
-    OFPlainMutex *mutex, ULONG *signalMask)
+  OFPlainMutex *mutex, ULONG *signalMask)
 {
-	struct _OFPlainConditionWaitingTask waitingTask = {
-		.task = FindTask(NULL),
-		.sigBit = AllocSignal(-1)
-	};
-	int error = 0;
-	ULONG mask;
+    struct _OFPlainConditionWaitingTask waitingTask = {
+        .task = FindTask(NULL),
+        .sigBit = AllocSignal(-1)
+    };
+    if (waitingTask.sigBit == 0xFF)
+        return EAGAIN;
 
-	if (waitingTask.sigBit == 0xFF)
-		return EAGAIN;
+    Forbid();
 
-	Forbid();
+    int error = OFPlainMutexUnlock(mutex);
+    if (error != 0) {
+        Permit();
+        FreeSignal(waitingTask.sigBit);
+        return error;
+    }
 
-	if ((error = OFPlainMutexUnlock(mutex)) != 0) {
-		Permit();
-		FreeSignal(waitingTask.sigBit);
-		return error;
-	}
+    waitingTask.next = condition->waitingTasks;
+    condition->waitingTasks = &waitingTask;
 
-	waitingTask.next = condition->waitingTasks;
-	condition->waitingTasks = &waitingTask;
+    ULONG mask = Wait((1ul << waitingTask.sigBit) | *signalMask);
+    error = OFPlainMutexLock(mutex);
 
-	mask = Wait((1ul << waitingTask.sigBit) | *signalMask);
-	error = OFPlainMutexLock(mutex);
+    if (!(mask & (1ul << waitingTask.sigBit)) && !(*signalMask &= mask))
+        /*
+         * This should not happen - it means something interrupted the Wait(),
+         * so the best we can do is return EINTR.
+         */
+        error = EINTR;
 
-	if (!(mask & (1ul << waitingTask.sigBit)) && !(*signalMask &= mask))
-		/*
-		 * This should not happen - it means something interrupted the
-		 * Wait(), so the best we can do is return EINTR.
-		 */
-		error = EINTR;
+    FreeSignal(waitingTask.sigBit);
 
-	FreeSignal(waitingTask.sigBit);
+    Permit();
 
-	Permit();
-
-	return error;
+    return error;
 }
 
 int
 OFPlainConditionTimedWait(OFPlainCondition *condition, OFPlainMutex *mutex,
-    OFTimeInterval timeout)
+  OFTimeInterval timeout)
 {
-	ULONG signalMask = 0;
-
-	return OFPlainConditionTimedWaitOrExecSignal(condition, mutex, timeout,
-	    &signalMask);
+    ULONG signalMask = 0;
+    return OFPlainConditionTimedWaitOrExecSignal(condition, mutex, timeout,
+      &signalMask);
 }
 
 int
 OFPlainConditionTimedWaitOrExecSignal(OFPlainCondition *condition,
-    OFPlainMutex *mutex, OFTimeInterval timeout, ULONG *signalMask)
+  OFPlainMutex *mutex, OFTimeInterval timeout, ULONG *signalMask)
 {
-	struct _OFPlainConditionWaitingTask waitingTask = {
-		.task = FindTask(NULL),
-		.sigBit = AllocSignal(-1)
-	};
-	struct MsgPort port = {
-		.mp_Node = {
-			.ln_Type = NT_MSGPORT
-		},
-		.mp_Flags = PA_SIGNAL,
-		.mp_SigTask = waitingTask.task,
-		.mp_SigBit = AllocSignal(-1)
-	};
+    struct _OFPlainConditionWaitingTask waitingTask = {
+        .task = FindTask(NULL),
+        .sigBit = AllocSignal(-1)
+    };
+    struct MsgPort port = {
+        .mp_Node = {
+            .ln_Type = NT_MSGPORT
+        },
+        .mp_Flags = PA_SIGNAL,
+        .mp_SigTask = waitingTask.task,
+        .mp_SigBit = AllocSignal(-1)
+    };
 #ifdef OF_AMIGAOS4
-	struct TimeRequest request = {
-		.Request = {
+    struct TimeRequest request = {
+        .Request = {
 #else
-	struct timerequest request = {
-		.tr_node = {
+    struct timerequest request = {
+        .tr_node = {
 #endif
-			.io_Message = {
-				.mn_Node = {
-					.ln_Type = NT_MESSAGE
-				},
-				.mn_ReplyPort = &port,
-				.mn_Length = sizeof(request)
-			},
+            .io_Message = {
+                .mn_Node = {
+                    .ln_Type = NT_MESSAGE
+                },
+                .mn_ReplyPort = &port,
+                .mn_Length = sizeof(request)
+            },
 #ifdef OF_AMIGAOS4
-			.io_Device = OFTimeRequest.Request.io_Device,
-			.io_Unit = OFTimeRequest.Request.io_Unit,
+            .io_Device = OFTimeRequest.Request.io_Device,
+            .io_Unit = OFTimeRequest.Request.io_Unit,
 #else
-			.io_Device = OFTimeRequest.tr_node.io_Device,
-			.io_Unit = OFTimeRequest.tr_node.io_Unit,
+            .io_Device = OFTimeRequest.tr_node.io_Device,
+            .io_Unit = OFTimeRequest.tr_node.io_Unit,
 #endif
-			.io_Command = TR_ADDREQUEST
-		},
+            .io_Command = TR_ADDREQUEST
+        },
 #ifdef OF_AMIGAOS4
-		.Time = {
-			.Seconds = (ULONG)timeout,
-			.Microseconds =
-			    (timeout - request.Time.Seconds) * 1000000
+        .Time = {
+            .Seconds = (ULONG)timeout,
+            .Microseconds = (timeout - request.Time.Seconds) * 1000000
 #else
-		.tr_time = {
-			.tv_secs = (ULONG)timeout,
-			.tv_micro =
-			    (timeout - request.tr_time.tv_secs) * 1000000
+        .tr_time = {
+            .tv_secs = (ULONG)timeout,
+            .tv_micro =
+              (timeout - request.tr_time.tv_secs) * 1000000
 #endif
-		}
-	};
-	int error = 0;
-	ULONG mask;
+        }
+    };
 
-	NewList(&port.mp_MsgList);
+    NewList(&port.mp_MsgList);
 
-	if (waitingTask.sigBit == 0xFF || port.mp_SigBit == 0xFF) {
-		error = EAGAIN;
-		goto fail;
-	}
+    int error = 0;
+    if (waitingTask.sigBit == 0xFF || port.mp_SigBit == 0xFF) {
+        error = EAGAIN;
+        goto fail;
+    }
 
-	Forbid();
+    Forbid();
 
-	if ((error = OFPlainMutexUnlock(mutex)) != 0) {
-		Permit();
-		goto fail;
-	}
+    if ((error = OFPlainMutexUnlock(mutex)) != 0) {
+        Permit();
+        goto fail;
+    }
 
-	waitingTask.next = condition->waitingTasks;
-	condition->waitingTasks = &waitingTask;
+    waitingTask.next = condition->waitingTasks;
+    condition->waitingTasks = &waitingTask;
 
-	SendIO((struct IORequest *)&request);
+    SendIO((struct IORequest *)&request);
 
-	mask = Wait((1ul << waitingTask.sigBit) | (1ul << port.mp_SigBit) |
-	    *signalMask);
-	error = OFPlainMutexLock(mutex);
+    ULONG mask = Wait((1ul << waitingTask.sigBit) | (1ul << port.mp_SigBit) |
+      *signalMask);
+    error = OFPlainMutexLock(mutex);
 
-	if (!(mask & (1ul << waitingTask.sigBit)) && !(*signalMask &= mask)) {
-		if (mask & (1ul << port.mp_SigBit))
-			error = ETIMEDOUT;
-		else
-			/*
-			 * This should not happen - it means something
-			 * interrupted the Wait(), so the best we can do is
-			 * return EINTR.
-			 */
-			error = EINTR;
-	}
+    if (!(mask & (1ul << waitingTask.sigBit)) && !(*signalMask &= mask)) {
+        if (mask & (1ul << port.mp_SigBit))
+            error = ETIMEDOUT;
+        else
+            /*
+             * This should not happen - it means something interrupted the
+             * Wait(), so the best we can do is return EINTR.
+             */
+            error = EINTR;
+    }
 
-	condition->waitingTasks = waitingTask.next;
+    condition->waitingTasks = waitingTask.next;
 
-	if (!CheckIO((struct IORequest *)&request)) {
-		AbortIO((struct IORequest *)&request);
-		WaitIO((struct IORequest *)&request);
-	}
+    if (!CheckIO((struct IORequest *)&request)) {
+        AbortIO((struct IORequest *)&request);
+        WaitIO((struct IORequest *)&request);
+    }
 
-	Permit();
+    Permit();
 
 fail:
-	if (waitingTask.sigBit != 0xFF)
-		FreeSignal(waitingTask.sigBit);
-	if (port.mp_SigBit != 0xFF)
-		FreeSignal(port.mp_SigBit);
+    if (waitingTask.sigBit != 0xFF)
+        FreeSignal(waitingTask.sigBit);
+    if (port.mp_SigBit != 0xFF)
+        FreeSignal(port.mp_SigBit);
 
-	return error;
+    return error;
 }
 
 int
 OFPlainConditionFree(OFPlainCondition *condition)
 {
-	Forbid();
-	@try {
-		if (condition->waitingTasks != NULL)
-			return EBUSY;
-	} @finally {
-		Permit();
-	}
+    Forbid();
+    @try {
+        if (condition->waitingTasks != NULL)
+            return EBUSY;
+    } @finally {
+        Permit();
+    }
 
-	return 0;
+    return 0;
 }

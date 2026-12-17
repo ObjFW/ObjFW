@@ -88,11 +88,11 @@ _OFUnicodeToISO8859_15(const OFUnichar *input, unsigned char *output,
             CASE_MISSING_IS_ERROR(1)
             CASE_MISSING_IS_ERROR(20)
             default:
-            if (lossy) {
-                output[i] = '?';
-                continue;
-            } else
-                return false;
+                if (lossy) {
+                    output[i] = '?';
+                    continue;
+                } else
+                    return false;
             }
         } else
             output[i] = (unsigned char)c;

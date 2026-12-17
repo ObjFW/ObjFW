@@ -73,11 +73,11 @@
     if (![object isKindOfClass: [OFXMLProcessingInstruction class]])
         return false;
 
-    OFXMLProcessingInstruction *PI = object;
+    OFXMLProcessingInstruction *PI_ = object;
 
-    if (![PI->_target isEqual: _target])
+    if (![PI_->_target isEqual: _target])
         return false;
-    if (PI->_text != _text && ![PI->_text isEqual: _text])
+    if (PI_->_text != _text && ![PI_->_text isEqual: _text])
         return false;
 
     return true;

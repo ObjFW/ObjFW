@@ -24,16 +24,15 @@
 int
 OFTLSKeyNew(OFTLSKey *key)
 {
-	*key = TlsAlloc();
+    *key = TlsAlloc();
+    if (*key == TLS_OUT_OF_INDEXES)
+        return EAGAIN;
 
-	if (*key == TLS_OUT_OF_INDEXES)
-		return EAGAIN;
-
-	return 0;
+    return 0;
 }
 
 int
 OFTLSKeyFree(OFTLSKey key)
 {
-	return (TlsFree(key) ? 0 : EINVAL);
+    return (TlsFree(key) ? 0 : EINVAL);
 }

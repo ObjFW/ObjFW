@@ -47,405 +47,382 @@ OF_DIRECT_MEMBERS
 @implementation OFSubprocess
 + (instancetype)subprocessWithProgram: (OFString *)program
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithProgram: program]);
+    return objc_autoreleaseReturnValue([[self alloc] initWithProgram: program]);
 }
 
 + (instancetype)subprocessWithProgram: (OFString *)program
-			    arguments: (OFArray *)arguments
+                            arguments: (OFArray *)arguments
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithProgram: program
-				arguments: arguments]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithProgram: program
+                          arguments: arguments]);
 }
 
 + (instancetype)subprocessWithProgram: (OFString *)program
-			  programName: (OFString *)programName
-			    arguments: (OFArray *)arguments
+                          programName: (OFString *)programName
+                            arguments: (OFArray *)arguments
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithProgram: program
-			      programName: programName
-				arguments: arguments]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithProgram: program
+                        programName: programName
+                          arguments: arguments]);
 }
 
 + (instancetype)subprocessWithProgram: (OFString *)program
-			  programName: (OFString *)programName
-			    arguments: (OFArray *)arguments
-			  environment: (OFDictionary *)environment
+                          programName: (OFString *)programName
+                            arguments: (OFArray *)arguments
+                          environment: (OFDictionary *)environment
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithProgram: program
-			      programName: programName
-				arguments: arguments
-			      environment: environment]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithProgram: program
+                        programName: programName
+                          arguments: arguments
+                        environment: environment]);
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)initWithProgram: (OFString *)program
 {
-	return [self initWithProgram: program
-			 programName: program
-			   arguments: nil
-			 environment: nil];
+    return [self initWithProgram: program
+                     programName: program
+                       arguments: nil
+                     environment: nil];
 }
 
 - (instancetype)initWithProgram: (OFString *)program
-		      arguments: (OFArray *)arguments
+                      arguments: (OFArray *)arguments
 {
-	return [self initWithProgram: program
-			 programName: program
-			   arguments: arguments
-			 environment: nil];
+    return [self initWithProgram: program
+                     programName: program
+                       arguments: arguments
+                     environment: nil];
 }
 
 - (instancetype)initWithProgram: (OFString *)program
-		    programName: (OFString *)programName
-		      arguments: (OFArray *)arguments
+                    programName: (OFString *)programName
+                      arguments: (OFArray *)arguments
 {
-	return [self initWithProgram: program
-			 programName: program
-			   arguments: arguments
-			 environment: nil];
+    return [self initWithProgram: program
+                     programName: program
+                       arguments: arguments
+                     environment: nil];
 }
 
 - (instancetype)initWithProgram: (OFString *)program
-		    programName: (OFString *)programName
-		      arguments: (OFArray *)arguments
-		    environment: (OFDictionary *)environment
+                    programName: (OFString *)programName
+                      arguments: (OFArray *)arguments
+                    environment: (OFDictionary *)environment
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		SECURITY_ATTRIBUTES sa;
-		PROCESS_INFORMATION pi;
-		void *pool;
-		OFMutableString *argumentsString;
+    @try {
+        _handle = INVALID_HANDLE_VALUE;
+        _readPipe[0] = _writePipe[1] = NULL;
 
-		_handle = INVALID_HANDLE_VALUE;
-		_readPipe[0] = _writePipe[1] = NULL;
+        SECURITY_ATTRIBUTES sa = {
+            .nLength = sizeof(sa),
+            .bInheritHandle = TRUE,
+            .lpSecurityDescriptor = NULL
+        };
+        if (!CreatePipe(&_readPipe[0], &_readPipe[1], &sa, 0))
+            @throw [OFCreateSubprocessFailedException
+              exceptionWithProgram: program
+                       programName: programName
+                         arguments: arguments
+                       environment: environment
+                             errNo: 0];
 
-		sa.nLength = sizeof(sa);
-		sa.bInheritHandle = TRUE;
-		sa.lpSecurityDescriptor = NULL;
+        if (!SetHandleInformation(_readPipe[0], HANDLE_FLAG_INHERIT, 0))
+            if (GetLastError() != ERROR_CALL_NOT_IMPLEMENTED)
+                @throw [OFCreateSubprocessFailedException
+                  exceptionWithProgram: program
+                           programName: programName
+                             arguments: arguments
+                           environment: environment
+                                 errNo: 0];
 
-		if (!CreatePipe(&_readPipe[0], &_readPipe[1], &sa, 0))
-			@throw [OFCreateSubprocessFailedException
-			    exceptionWithProgram: program
-				     programName: programName
-				       arguments: arguments
-				     environment: environment
-					   errNo: 0];
+        if (!CreatePipe(&_writePipe[0], &_writePipe[1], &sa, 0))
+            @throw [OFCreateSubprocessFailedException
+              exceptionWithProgram: program
+                       programName: programName
+                         arguments: arguments
+                       environment: environment
+                             errNo: 0];
 
-		if (!SetHandleInformation(_readPipe[0], HANDLE_FLAG_INHERIT, 0))
-			if (GetLastError() != ERROR_CALL_NOT_IMPLEMENTED)
-				@throw [OFCreateSubprocessFailedException
-				    exceptionWithProgram: program
-					     programName: programName
-					       arguments: arguments
-					     environment: environment
-						   errNo: 0];
+        if (!SetHandleInformation(_writePipe[1], HANDLE_FLAG_INHERIT, 0))
+            if (GetLastError() != ERROR_CALL_NOT_IMPLEMENTED)
+                @throw [OFCreateSubprocessFailedException
+                  exceptionWithProgram: program
+                           programName: programName
+                             arguments: arguments
+                           environment: environment
+                                 errNo: 0];
 
-		if (!CreatePipe(&_writePipe[0], &_writePipe[1], &sa, 0))
-			@throw [OFCreateSubprocessFailedException
-			    exceptionWithProgram: program
-				     programName: programName
-				       arguments: arguments
-				     environment: environment
-					   errNo: 0];
+        void *pool = objc_autoreleasePoolPush();
 
-		if (!SetHandleInformation(_writePipe[1],
-		    HANDLE_FLAG_INHERIT, 0))
-			if (GetLastError() != ERROR_CALL_NOT_IMPLEMENTED)
-				@throw [OFCreateSubprocessFailedException
-				    exceptionWithProgram: program
-					     programName: programName
-					       arguments: arguments
-					     environment: environment
-						   errNo: 0];
+        OFMutableString *argumentsString =
+          [OFMutableString stringWithString: program];
+        [argumentsString replaceOccurrencesOfString: @"\\\""
+                                         withString: @"\\\\\""];
+        [argumentsString replaceOccurrencesOfString: @"\"" withString: @"\\\""];
 
-		OFFillMemory(&pi, 0, sizeof(pi));
+        if ([argumentsString containsString: @" "]) {
+            [argumentsString insertString: @"\"" atIndex: 0];
+            [argumentsString appendString: @"\""];
+        }
 
-		pool = objc_autoreleasePoolPush();
+        for (OFString *argument in arguments) {
+            OFMutableString *tmp = objc_autorelease([argument mutableCopy]);
+            bool containsSpaces = [tmp containsString: @" "];
 
-		argumentsString =
-		    [OFMutableString stringWithString: program];
-		[argumentsString replaceOccurrencesOfString: @"\\\""
-						 withString: @"\\\\\""];
-		[argumentsString replaceOccurrencesOfString: @"\""
-						 withString: @"\\\""];
+            [argumentsString appendString: @" "];
 
-		if ([argumentsString containsString: @" "]) {
-			[argumentsString insertString: @"\"" atIndex: 0];
-			[argumentsString appendString: @"\""];
-		}
+            if (containsSpaces)
+                [argumentsString appendString: @"\""];
 
-		for (OFString *argument in arguments) {
-			OFMutableString *tmp =
-			    objc_autorelease([argument mutableCopy]);
-			bool containsSpaces = [tmp containsString: @" "];
+            [tmp replaceOccurrencesOfString: @"\\\"" withString: @"\\\\\""];
+            [tmp replaceOccurrencesOfString: @"\"" withString: @"\\\""];
 
-			[argumentsString appendString: @" "];
+            [argumentsString appendString: tmp];
 
-			if (containsSpaces)
-				[argumentsString appendString: @"\""];
+            if (containsSpaces)
+                [argumentsString appendString: @"\""];
+        }
 
-			[tmp replaceOccurrencesOfString: @"\\\""
-					     withString: @"\\\\\""];
-			[tmp replaceOccurrencesOfString: @"\""
-					     withString: @"\\\""];
+        PROCESS_INFORMATION pi = { 0 };
+        if ([OFSystemInfo isWindowsNT]) {
+            size_t length = argumentsString.UTF16StringLength;
+            OFChar16 *argumentsCopy =
+              OFAllocMemory(length + 1, sizeof(OFChar16));
+            @try {
+                OFCopyMemory(argumentsCopy, argumentsString.UTF16String,
+                  (length + 1) * 2);
 
-			[argumentsString appendString: tmp];
+                STARTUPINFOW si = {
+                    .cb = sizeof(si),
+                    .hStdInput = _writePipe[0],
+                    .hStdOutput = _readPipe[1],
+                    .hStdError = GetStdHandle(STD_ERROR_HANDLE),
+                    .dwFlags = STARTF_USESTDHANDLES
+                };
+                if (!CreateProcessW(NULL, argumentsCopy, NULL, NULL, TRUE,
+                  CREATE_UNICODE_ENVIRONMENT,
+                  [self of_wideEnvironmentForDictionary: environment], NULL,
+                  &si, &pi))
+                    @throw [OFCreateSubprocessFailedException
+                      exceptionWithProgram: program
+                               programName: programName
+                                 arguments: arguments
+                               environment: environment
+                                     errNo: 0];
+            } @finally {
+                OFFreeMemory(argumentsCopy);
+            }
+        } else {
+            OFStringEncoding encoding = [OFLocale encoding];
 
-			if (containsSpaces)
-				[argumentsString appendString: @"\""];
-		}
+            STARTUPINFOA si = {
+                .cb = sizeof(si),
+                .hStdInput = _writePipe[0],
+                .hStdOutput = _readPipe[1],
+                .hStdError = GetStdHandle(STD_ERROR_HANDLE),
+                .dwFlags = STARTF_USESTDHANDLES
+            };
+            if (!CreateProcessA(NULL,
+              (char *)[argumentsString cStringWithEncoding: encoding], NULL,
+              NULL, TRUE, 0, [self of_environmentForDictionary: environment],
+              NULL, &si, &pi))
+                @throw [OFCreateSubprocessFailedException
+                  exceptionWithProgram: program
+                           programName: programName
+                             arguments: arguments
+                           environment: environment
+                                 errNo: 0];
+        }
 
-		if ([OFSystemInfo isWindowsNT]) {
-			STARTUPINFOW si = {
-				.cb = sizeof(si),
-				.hStdInput = _writePipe[0],
-				.hStdOutput = _readPipe[1],
-				.hStdError = GetStdHandle(STD_ERROR_HANDLE),
-				.dwFlags = STARTF_USESTDHANDLES
-			};
+        objc_autoreleasePoolPop(pool);
 
-			size_t length = argumentsString.UTF16StringLength;
-			OFChar16 *argumentsCopy = OFAllocMemory(length + 1,
-			    sizeof(OFChar16));
-			OFCopyMemory(argumentsCopy, argumentsString.UTF16String,
-			    (length + 1) * 2);
-			@try {
-				if (!CreateProcessW(NULL, argumentsCopy, NULL,
-				    NULL, TRUE, CREATE_UNICODE_ENVIRONMENT,
-				    [self of_wideEnvironmentForDictionary:
-				    environment], NULL, &si, &pi))
-					@throw
-					    [OFCreateSubprocessFailedException
-					    exceptionWithProgram: program
-						     programName: programName
-						       arguments: arguments
-						     environment: environment
-							   errNo: 0];
-			} @finally {
-				OFFreeMemory(argumentsCopy);
-			}
-		} else {
-			OFStringEncoding encoding = [OFLocale encoding];
-			STARTUPINFO si = {
-				.cb = sizeof(si),
-				.hStdInput = _writePipe[0],
-				.hStdOutput = _readPipe[1],
-				.hStdError = GetStdHandle(STD_ERROR_HANDLE),
-				.dwFlags = STARTF_USESTDHANDLES
-			};
+        _handle = pi.hProcess;
+        CloseHandle(pi.hThread);
 
-			if (!CreateProcessA(NULL, (char *)[argumentsString
-			    cStringWithEncoding: encoding], NULL, NULL, TRUE, 0,
-			    [self of_environmentForDictionary: environment],
-			    NULL, &si, &pi))
-				@throw [OFCreateSubprocessFailedException
-				    exceptionWithProgram: program
-					     programName: programName
-					       arguments: arguments
-					     environment: environment
-						   errNo: 0];
-		}
+        CloseHandle(_readPipe[1]);
+        CloseHandle(_writePipe[0]);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-		objc_autoreleasePoolPop(pool);
-
-		_handle = pi.hProcess;
-		CloseHandle(pi.hThread);
-
-		CloseHandle(_readPipe[1]);
-		CloseHandle(_writePipe[0]);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
-
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	if (_readPipe[0] != NULL)
-		[self close];
+    if (_readPipe[0] != NULL)
+        [self close];
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFChar16 *)of_wideEnvironmentForDictionary: (OFDictionary *)environment
 {
-	OFMutableData *env;
-	OFEnumerator *keyEnumerator, *objectEnumerator;
-	OFString *key, *object;
-	const OFChar16 equal = '=';
-	const OFChar16 zero[2] = { 0, 0 };
+    if (environment == nil)
+        return NULL;
 
-	if (environment == nil)
-		return NULL;
+    OFMutableData *env = [OFMutableData dataWithItemSize: sizeof(OFChar16)];
 
-	env = [OFMutableData dataWithItemSize: sizeof(OFChar16)];
+    static const OFChar16 zero[2] = { 0, 0 };
+    OFEnumerator *keyEnumerator = [environment keyEnumerator];
+    OFEnumerator *objectEnumerator = [environment objectEnumerator];
+    OFString *key, *object;
+    while ((key = [keyEnumerator nextObject]) != nil &&
+      (object = [objectEnumerator nextObject]) != nil) {
+        [env addItems: key.UTF16String count: key.UTF16StringLength];
+        static const OFChar16 equal = '=';
+        [env addItems: &equal count: 1];
+        [env addItems: object.UTF16String count: object.UTF16StringLength];
+        [env addItems: &zero count: 1];
+    }
+    [env addItems: zero count: 2];
 
-	keyEnumerator = [environment keyEnumerator];
-	objectEnumerator = [environment objectEnumerator];
-	while ((key = [keyEnumerator nextObject]) != nil &&
-	    (object = [objectEnumerator nextObject]) != nil) {
-		[env addItems: key.UTF16String count: key.UTF16StringLength];
-		[env addItems: &equal count: 1];
-		[env addItems: object.UTF16String
-			count: object.UTF16StringLength];
-		[env addItems: &zero count: 1];
-	}
-	[env addItems: zero count: 2];
-
-	return env.mutableItems;
+    return env.mutableItems;
 }
 
 - (char *)of_environmentForDictionary: (OFDictionary *)environment
 {
-	OFStringEncoding encoding = [OFLocale encoding];
-	OFMutableData *env;
-	OFEnumerator *keyEnumerator, *objectEnumerator;
-	OFString *key, *object;
+    if (environment == nil)
+        return NULL;
 
-	if (environment == nil)
-		return NULL;
+    OFStringEncoding encoding = [OFLocale encoding];
+    OFMutableData *env = [OFMutableData data];
 
-	env = [OFMutableData data];
+    OFEnumerator *keyEnumerator = [environment keyEnumerator];
+    OFEnumerator *objectEnumerator = [environment objectEnumerator];
+    OFString *key, *object;
+    while ((key = [keyEnumerator nextObject]) != nil &&
+      (object = [objectEnumerator nextObject]) != nil) {
+        [env addItems: [key cStringWithEncoding: encoding]
+                count: [key cStringLengthWithEncoding: encoding]];
+        [env addItems: "=" count: 1];
+        [env addItems: [object cStringWithEncoding: encoding]
+                count: [object cStringLengthWithEncoding: encoding]];
+        [env addItems: "" count: 1];
+    }
+    [env addItems: "\0" count: 2];
 
-	keyEnumerator = [environment keyEnumerator];
-	objectEnumerator = [environment objectEnumerator];
-	while ((key = [keyEnumerator nextObject]) != nil &&
-	    (object = [objectEnumerator nextObject]) != nil) {
-		[env addItems: [key cStringWithEncoding: encoding]
-			count: [key cStringLengthWithEncoding: encoding]];
-		[env addItems: "=" count: 1];
-		[env addItems: [object cStringWithEncoding: encoding]
-			count: [object cStringLengthWithEncoding: encoding]];
-		[env addItems: "" count: 1];
-	}
-	[env addItems: "\0" count: 2];
-
-	return env.mutableItems;
+    return env.mutableItems;
 }
 
 - (bool)lowlevelIsAtEndOfStream
 {
-	if (_readPipe[0] == NULL)
-		@throw [OFNotOpenException exceptionWithObject: self];
+    if (_readPipe[0] == NULL)
+        @throw [OFNotOpenException exceptionWithObject: self];
 
-	return _atEndOfStream;
+    return _atEndOfStream;
 }
 
 - (size_t)lowlevelReadIntoBuffer: (void *)buffer length: (size_t)length
 {
-	DWORD ret;
+    if (length > UINT32_MAX)
+        @throw [OFOutOfRangeException exception];
 
-	if (length > UINT32_MAX)
-		@throw [OFOutOfRangeException exception];
+    if (_readPipe[0] == NULL)
+        @throw [OFNotOpenException exceptionWithObject: self];
 
-	if (_readPipe[0] == NULL)
-		@throw [OFNotOpenException exceptionWithObject: self];
+    DWORD ret;
+    if (!ReadFile(_readPipe[0], buffer, (DWORD)length, &ret, NULL)) {
+        if (GetLastError() == ERROR_BROKEN_PIPE) {
+            _atEndOfStream = true;
+            return 0;
+        }
 
-	if (!ReadFile(_readPipe[0], buffer, (DWORD)length, &ret, NULL)) {
-		if (GetLastError() == ERROR_BROKEN_PIPE) {
-			_atEndOfStream = true;
-			return 0;
-		}
+        @throw [OFReadFailedException exceptionWithObject: self
+                                          requestedLength: length
+                                                    errNo: EIO];
+    }
 
-		@throw [OFReadFailedException exceptionWithObject: self
-						  requestedLength: length
-							    errNo: EIO];
-	}
+    if (ret == 0)
+        _atEndOfStream = true;
 
-	if (ret == 0)
-		_atEndOfStream = true;
-
-	return ret;
+    return ret;
 }
 
 - (size_t)lowlevelWriteBuffer: (const void *)buffer length: (size_t)length
 {
-	DWORD bytesWritten = 0;
+    if (length > UINT32_MAX)
+        @throw [OFOutOfRangeException exception];
 
-	if (length > UINT32_MAX)
-		@throw [OFOutOfRangeException exception];
+    if (_writePipe[1] == NULL)
+        @throw [OFNotOpenException exceptionWithObject: self];
 
-	if (_writePipe[1] == NULL)
-		@throw [OFNotOpenException exceptionWithObject: self];
+    DWORD bytesWritten = 0;
+    if (!WriteFile(_writePipe[1], buffer, (DWORD)length, &bytesWritten, NULL)) {
+        int errNo = EIO;
 
-	if (!WriteFile(_writePipe[1], buffer, (DWORD)length, &bytesWritten,
-	    NULL)) {
-		int errNo = EIO;
+        if (GetLastError() == ERROR_BROKEN_PIPE)
+            errNo = EPIPE;
 
-		if (GetLastError() == ERROR_BROKEN_PIPE)
-			errNo = EPIPE;
+        @throw [OFWriteFailedException exceptionWithObject: self
+                                           requestedLength: length
+                                              bytesWritten: bytesWritten
+                                                     errNo: errNo];
+    }
 
-		@throw [OFWriteFailedException exceptionWithObject: self
-						   requestedLength: length
-						      bytesWritten: bytesWritten
-							     errNo: errNo];
-	}
-
-	return (size_t)bytesWritten;
+    return (size_t)bytesWritten;
 }
 
 - (void)closeForWriting
 {
-	if (_readPipe[0] == NULL || _writePipe[1] == NULL)
-		@throw [OFNotOpenException exceptionWithObject: self];
+    if (_readPipe[0] == NULL || _writePipe[1] == NULL)
+        @throw [OFNotOpenException exceptionWithObject: self];
 
-	CloseHandle(_writePipe[1]);
+    CloseHandle(_writePipe[1]);
 
-	_writePipe[1] = NULL;
+    _writePipe[1] = NULL;
 }
 
 - (void)close
 {
-	if (_readPipe[0] == NULL)
-		@throw [OFNotOpenException exceptionWithObject: self];
+    if (_readPipe[0] == NULL)
+        @throw [OFNotOpenException exceptionWithObject: self];
 
-	if (_writePipe[1] != NULL)
-		[self closeForWriting];
+    if (_writePipe[1] != NULL)
+        [self closeForWriting];
 
-	CloseHandle(_readPipe[0]);
+    CloseHandle(_readPipe[0]);
 
-	if (_handle != INVALID_HANDLE_VALUE) {
-		TerminateProcess(_handle, 0);
-		CloseHandle(_handle);
-	}
+    if (_handle != INVALID_HANDLE_VALUE) {
+        TerminateProcess(_handle, 0);
+        CloseHandle(_handle);
+    }
 
-	_handle = INVALID_HANDLE_VALUE;
-	_readPipe[0] = NULL;
+    _handle = INVALID_HANDLE_VALUE;
+    _readPipe[0] = NULL;
 
-	[super close];
+    [super close];
 }
 
 - (int)waitForTermination
 {
-	if (_readPipe[0] == NULL)
-		@throw [OFNotOpenException exceptionWithObject: self];
+    if (_readPipe[0] == NULL)
+        @throw [OFNotOpenException exceptionWithObject: self];
 
-	if (_handle != INVALID_HANDLE_VALUE) {
-		DWORD exitCode;
+    if (_handle != INVALID_HANDLE_VALUE) {
+        WaitForSingleObject(_handle, INFINITE);
 
-		WaitForSingleObject(_handle, INFINITE);
+        DWORD exitCode;
+        if (GetExitCodeProcess(_handle, &exitCode))
+            _status = exitCode;
+        else
+            _status = GetLastError();
 
-		if (GetExitCodeProcess(_handle, &exitCode))
-			_status = exitCode;
-		else
-			_status = GetLastError();
+        CloseHandle(_handle);
+        _handle = INVALID_HANDLE_VALUE;
+    }
 
-		CloseHandle(_handle);
-		_handle = INVALID_HANDLE_VALUE;
-	}
-
-	return _status;
+    return _status;
 }
 @end

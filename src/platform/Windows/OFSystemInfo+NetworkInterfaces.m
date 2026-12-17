@@ -36,247 +36,219 @@
 
 static HMODULE iphlpapi;
 static WINAPI ULONG (*GetAdaptersAddressesFuncPtr)(ULONG, ULONG, PVOID,
-    PIP_ADAPTER_ADDRESSES, PULONG);
+  PIP_ADAPTER_ADDRESSES, PULONG);
 static WINAPI ULONG (*GetAdaptersInfoFuncPtr)(PIP_ADAPTER_INFO, PULONG);
 
 OF_DESTRUCTOR()
 {
-	if (iphlpapi != NULL)
-		FreeLibrary(iphlpapi);
+    if (iphlpapi != NULL)
+        FreeLibrary(iphlpapi);
 }
 
 static void
 init(void)
 {
-	if ((iphlpapi = LoadLibraryA("iphlpapi.dll")) != NULL) {
-		GetAdaptersAddressesFuncPtr = (WINAPI ULONG (*)(ULONG, ULONG,
-		    PVOID, PIP_ADAPTER_ADDRESSES, PULONG))
-		    GetProcAddress(iphlpapi, "GetAdaptersAddresses");
-		GetAdaptersInfoFuncPtr = (WINAPI ULONG (*)(PIP_ADAPTER_INFO,
-		    PULONG))GetProcAddress(iphlpapi, "GetAdaptersInfo");
-	}
+    if ((iphlpapi = LoadLibraryA("iphlpapi.dll")) != NULL) {
+        GetAdaptersAddressesFuncPtr =
+          (WINAPI ULONG (*)(ULONG, ULONG, PVOID, PIP_ADAPTER_ADDRESSES, PULONG))
+          GetProcAddress(iphlpapi, "GetAdaptersAddresses");
+        GetAdaptersInfoFuncPtr = (WINAPI ULONG (*)(PIP_ADAPTER_INFO,
+          PULONG))GetProcAddress(iphlpapi, "GetAdaptersInfo");
+    }
 }
 
 static OFMutableDictionary OF_GENERIC(OFString *, OFNetworkInterface) *
 networkInterfacesFromGetAdaptersAddresses(void)
 {
-	OFMutableDictionary *ret = [OFMutableDictionary dictionary];
-	ULONG adapterAddressesSize = sizeof(IP_ADAPTER_ADDRESSES);
-	PIP_ADAPTER_ADDRESSES adapterAddresses;
+    ULONG adapterAddressesSize = sizeof(IP_ADAPTER_ADDRESSES);
+    PIP_ADAPTER_ADDRESSES adapterAddresses = malloc(adapterAddressesSize);
+    if (adapterAddresses == NULL)
+        return nil;
 
-	if ((adapterAddresses = malloc(adapterAddressesSize)) == NULL)
-		return nil;
+    OFMutableDictionary *ret = [OFMutableDictionary dictionary];
 
-	@try {
-		OFStringEncoding encoding = [OFLocale encoding];
-		ULONG error = GetAdaptersAddressesFuncPtr(AF_UNSPEC, 0, NULL,
-		    adapterAddresses, &adapterAddressesSize);
+    @try {
+        ULONG error = GetAdaptersAddressesFuncPtr(AF_UNSPEC, 0, NULL,
+          adapterAddresses, &adapterAddressesSize);
 
-		if (error == ERROR_BUFFER_OVERFLOW) {
-			PIP_ADAPTER_ADDRESSES newAdapterAddresses =
-			    realloc(adapterAddresses, adapterAddressesSize);
+        if (error == ERROR_BUFFER_OVERFLOW) {
+            PIP_ADAPTER_ADDRESSES newAdapterAddresses =
+              realloc(adapterAddresses, adapterAddressesSize);
+            if (newAdapterAddresses == NULL)
+                return nil;
 
-			if (newAdapterAddresses == NULL)
-				return nil;
+            adapterAddresses = newAdapterAddresses;
+            error = GetAdaptersAddressesFuncPtr(AF_UNSPEC, 0, NULL,
+              adapterAddresses, &adapterAddressesSize);
+        }
 
-			adapterAddresses = newAdapterAddresses;
-			error = GetAdaptersAddressesFuncPtr(AF_UNSPEC, 0, NULL,
-			    adapterAddresses, &adapterAddressesSize);
-		}
+        if (error != ERROR_SUCCESS)
+            return nil;
 
-		if (error != ERROR_SUCCESS)
-			return nil;
+        OFStringEncoding encoding = [OFLocale encoding];
+        for (PIP_ADAPTER_ADDRESSES iter = adapterAddresses; iter != NULL;
+          iter = iter->Next) {
+            OFString *name = [OFString stringWithCString: iter->AdapterName
+                                                encoding: encoding];
+            OFMutableDictionary *interface = [ret objectForKey: name];
+            if (interface == nil) {
+                interface = [OFMutableDictionary dictionary];
+                [ret setObject: interface forKey: name];
+            }
 
-		for (PIP_ADAPTER_ADDRESSES iter = adapterAddresses;
-		    iter != NULL; iter = iter->Next) {
-			OFString *name;
-			OFMutableDictionary *interface;
-			OFNumber *index;
+            OFNumber *index = [OFNumber numberWithUnsignedInt: iter->IfIndex];
+            [interface setObject: index
+                          forKey: OFNetworkInterfaceIndex];
 
-			name = [OFString stringWithCString: iter->AdapterName
-						  encoding: encoding];
+            if (iter->PhysicalAddressLength > 0) {
+                OFData *address =
+                  [OFData dataWithItems: iter->PhysicalAddress
+                                  count: iter->PhysicalAddressLength];
+                [interface setObject: address
+                              forKey: OFNetworkInterfaceHardwareAddress];
+            }
 
-			if ((interface = [ret objectForKey: name]) == nil) {
-				interface = [OFMutableDictionary dictionary];
-				[ret setObject: interface forKey: name];
-			}
+            for (__typeof__(iter->FirstUnicastAddress) addrIter =
+              iter->FirstUnicastAddress; addrIter != NULL;
+              addrIter = addrIter->Next) {
+                OFSocketAddress address = { 0 };
+                int length = (int)sizeof(address.sockaddr);
+                if (length > addrIter->Address.iSockaddrLength)
+                    length = addrIter->Address.iSockaddrLength;
 
-			index = [OFNumber numberWithUnsignedInt: iter->IfIndex];
-			[interface setObject: index
-				      forKey: OFNetworkInterfaceIndex];
+                OFCopyMemory(&address.sockaddr, addrIter->Address.lpSockaddr,
+                  (size_t)length);
 
-			if (iter->PhysicalAddressLength > 0) {
-				const OFNetworkInterfaceKey key =
-				    OFNetworkInterfaceHardwareAddress;
-				OFData *address = [OFData
-				    dataWithItems: iter->PhysicalAddress
-					    count: iter->PhysicalAddressLength];
-				[interface setObject: address forKey: key];
-			}
+                OFNetworkInterfaceKey key;
+                switch (address.sockaddr.in.sin_family) {
+                case AF_INET:
+                    address.family = OFSocketAddressFamilyIPv4;
+                    key = OFNetworkInterfaceIPv4Addresses;
+                    break;
+                case AF_INET6:
+                    address.family = OFSocketAddressFamilyIPv6;
+                    key = OFNetworkInterfaceIPv6Addresses;
+                    break;
+                default:
+                    continue;
+                }
 
-			for (__typeof__(iter->FirstUnicastAddress) addrIter =
-			    iter->FirstUnicastAddress; addrIter != NULL;
-			    addrIter = addrIter->Next) {
-				OFSocketAddress address = { 0 };
-				int length = (int)sizeof(address.sockaddr);
-				if (length > addrIter->Address.iSockaddrLength)
-					length =
-					    addrIter->Address.iSockaddrLength;
+                OFMutableData *addresses = [interface objectForKey: key];
+                if (addresses == nil) {
+                    addresses =
+                      [OFMutableData dataWithItemSize: sizeof(OFSocketAddress)];
+                    [interface setObject: addresses forKey: key];
+                }
 
-				OFCopyMemory(&address.sockaddr,
-				    addrIter->Address.lpSockaddr,
-				    (size_t)length);
+                [addresses addItem: &address];
+            }
 
-				OFNetworkInterfaceKey key;
-				switch (address.sockaddr.in.sin_family) {
-				case AF_INET:
-					address.family =
-					    OFSocketAddressFamilyIPv4;
-					key = OFNetworkInterfaceIPv4Addresses;
-					break;
-				case AF_INET6:
-					address.family =
-					    OFSocketAddressFamilyIPv6;
-					key = OFNetworkInterfaceIPv6Addresses;
-					break;
-				default:
-					continue;
-				}
+            [[interface objectForKey: OFNetworkInterfaceIPv4Addresses]
+              makeImmutable];
+            [[interface objectForKey: OFNetworkInterfaceIPv6Addresses]
+              makeImmutable];
+        }
+    } @finally {
+        free(adapterAddresses);
+    }
 
-				OFMutableData *addresses =
-				    [interface objectForKey: key];
-				if (addresses == nil) {
-					addresses = [OFMutableData
-					    dataWithItemSize:
-					    sizeof(OFSocketAddress)];
-					[interface setObject: addresses
-						      forKey: key];
-				}
-
-				[addresses addItem: &address];
-			}
-
-			[[interface objectForKey:
-			    OFNetworkInterfaceIPv4Addresses] makeImmutable];
-			[[interface objectForKey:
-			    OFNetworkInterfaceIPv6Addresses] makeImmutable];
-		}
-	} @finally {
-		free(adapterAddresses);
-	}
-
-	return ret;
+    return ret;
 }
 
 static OFMutableDictionary OF_GENERIC(OFString *, OFNetworkInterface) *
 networkInterfacesFromGetAdaptersInfo(void)
 {
-	OFMutableDictionary *ret = [OFMutableDictionary dictionary];
-	OFStringEncoding encoding = [OFLocale encoding];
-	ULONG adapterInfoSize = sizeof(IP_ADAPTER_INFO);
-	PIP_ADAPTER_INFO adapterInfo;
+    ULONG adapterInfoSize = sizeof(IP_ADAPTER_INFO);
+    PIP_ADAPTER_INFO adapterInfo = malloc(adapterInfoSize);
+    if (adapterInfo == NULL)
+        return nil;
 
-	if ((adapterInfo = malloc(adapterInfoSize)) == NULL)
-		return nil;
+    OFMutableDictionary *ret = [OFMutableDictionary dictionary];
 
-	@try {
-		ULONG error = GetAdaptersInfoFuncPtr(adapterInfo,
-		    &adapterInfoSize);
+    @try {
+        ULONG error = GetAdaptersInfoFuncPtr(adapterInfo, &adapterInfoSize);
+        if (error == ERROR_BUFFER_OVERFLOW) {
+            PIP_ADAPTER_INFO newAdapterInfo =
+              realloc(adapterInfo, adapterInfoSize);
+            if (newAdapterInfo == NULL)
+                return nil;
 
-		if (error == ERROR_BUFFER_OVERFLOW) {
-			PIP_ADAPTER_INFO newAdapterInfo =
-			    realloc(adapterInfo, adapterInfoSize);
+            adapterInfo = newAdapterInfo;
+            error = GetAdaptersInfoFuncPtr(adapterInfo, &adapterInfoSize);
+        }
 
-			if (newAdapterInfo == NULL)
-				return nil;
+        if (error != ERROR_SUCCESS)
+            return nil;
 
-			adapterInfo = newAdapterInfo;
-			error = GetAdaptersInfoFuncPtr(adapterInfo,
-			    &adapterInfoSize);
-		}
+        OFStringEncoding encoding = [OFLocale encoding];
+        for (PIP_ADAPTER_INFO iter = adapterInfo; iter != NULL;
+          iter = iter->Next) {
+            OFString *name = [OFString stringWithFormat: @"%u", iter->Index];
+            OFMutableDictionary *interface = [ret objectForKey: name];
+            if (interface == nil) {
+                interface = [OFMutableDictionary dictionary];
+                [ret setObject: interface forKey: name];
+            }
 
-		if (error != ERROR_SUCCESS)
-			return nil;
+            OFNumber *index = [OFNumber numberWithUnsignedInt: iter->Index];
+            [interface setObject: index forKey: OFNetworkInterfaceIndex];
 
-		for (PIP_ADAPTER_INFO iter = adapterInfo; iter != NULL;
-		    iter = iter->Next) {
-			OFMutableDictionary *interface;
-			OFString *name, *IPString;
-			OFNumber *index;
-			OFSocketAddress IPv4Address;
-			OFData *addresses;
+            if (iter->AddressLength > 0) {
+                OFData *address = [OFData dataWithItems: iter->Address
+                                                  count: iter->AddressLength];
+                [interface setObject: address
+                              forKey: OFNetworkInterfaceHardwareAddress];
+            }
 
-			name = [OFString stringWithFormat: @"%u", iter->Index];
+            OFString *IPString =
+              [OFString stringWithCString: iter->IpAddressList.IpAddress.String
+                                 encoding: encoding];
+            if ([IPString isEqual: @"0.0.0.0"])
+                continue;
 
-			if ((interface = [ret objectForKey: name]) == nil) {
-				interface = [OFMutableDictionary dictionary];
-				[ret setObject: interface forKey: name];
-			}
+            OFSocketAddress IPv4Address = OFSocketAddressParseIPv4(IPString, 0);
+            OFData *addresses = [OFData dataWithItems: &IPv4Address
+                                                count: 1
+                                             itemSize: sizeof(IPv4Address)];
+            [interface setObject: addresses
+                          forKey: OFNetworkInterfaceIPv4Addresses];
+        }
+    } @finally {
+        free(adapterInfo);
+    }
 
-			index = [OFNumber numberWithUnsignedInt: iter->Index];
-			[interface setObject: index
-				      forKey: OFNetworkInterfaceIndex];
-
-			if (iter->AddressLength > 0) {
-				const OFNetworkInterfaceKey key =
-				    OFNetworkInterfaceHardwareAddress;
-				OFData *address = [OFData
-				    dataWithItems: iter->Address
-					    count: iter->AddressLength];
-				[interface setObject: address forKey: key];
-			}
-
-			IPString = [OFString
-			    stringWithCString: iter->IpAddressList.IpAddress
-						   .String
-				     encoding: encoding];
-
-			if ([IPString isEqual: @"0.0.0.0"])
-				continue;
-
-			IPv4Address = OFSocketAddressParseIPv4(IPString, 0);
-			addresses = [OFData dataWithItems: &IPv4Address
-						    count: 1
-						 itemSize: sizeof(IPv4Address)];
-			[interface setObject: addresses
-				      forKey: OFNetworkInterfaceIPv4Addresses];
-		}
-	} @finally {
-		free(adapterInfo);
-	}
-
-	return ret;
+    return ret;
 }
 
 @implementation OFSystemInfo (NetworkInterfaces)
 + (OFDictionary OF_GENERIC(OFString *, OFNetworkInterface) *)networkInterfaces
 {
-	static OFOnceControl onceControl = OFOnceControlInitValue;
-	void *pool = objc_autoreleasePoolPush();
-	OFMutableDictionary *ret;
-	OFEnumerator *enumerator;
-	OFMutableDictionary *interface;
+    static OFOnceControl onceControl = OFOnceControlInitValue;
+    OFOnce(&onceControl, init);
 
-	OFOnce(&onceControl, init);
+    void *pool = objc_autoreleasePoolPush();
 
-	if (GetAdaptersAddressesFuncPtr != NULL)
-		ret = networkInterfacesFromGetAdaptersAddresses();
-	else if (GetAdaptersInfoFuncPtr != NULL)
-		ret = networkInterfacesFromGetAdaptersInfo();
-	else {
-		objc_autoreleasePoolPop(pool);
-		return [OFDictionary dictionary];
-	}
+    OFMutableDictionary *ret;
+    if (GetAdaptersAddressesFuncPtr != NULL)
+        ret = networkInterfacesFromGetAdaptersAddresses();
+    else if (GetAdaptersInfoFuncPtr != NULL)
+        ret = networkInterfacesFromGetAdaptersInfo();
+    else {
+        objc_autoreleasePoolPop(pool);
+        return [OFDictionary dictionary];
+    }
 
-	enumerator = [ret objectEnumerator];
-	while ((interface = [enumerator nextObject]) != nil)
-		[interface makeImmutable];
+    OFEnumerator *enumerator = [ret objectEnumerator];
+    OFMutableDictionary *interface;
+    while ((interface = [enumerator nextObject]) != nil)
+        [interface makeImmutable];
 
-	[ret makeImmutable];
-	objc_retain(ret);
+    [ret makeImmutable];
 
-	objc_autoreleasePoolPop(pool);
+    objc_retain(ret);
 
-	return objc_autoreleaseReturnValue(ret);
+    objc_autoreleasePoolPop(pool);
+
+    return objc_autoreleaseReturnValue(ret);
 }
 @end

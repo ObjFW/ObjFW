@@ -24,16 +24,15 @@
 int
 OFTLSKeyNew(OFTLSKey *key)
 {
-	*key = TLSAllocA(NULL);
+    *key = TLSAllocA(NULL);
+    if (*key == TLS_INVALID_INDEX)
+        return EAGAIN;
 
-	if (*key == TLS_INVALID_INDEX)
-		return EAGAIN;
-
-	return 0;
+    return 0;
 }
 
 int
 OFTLSKeyFree(OFTLSKey key)
 {
-	return (TLSFree(key) ? 0 : EINVAL);
+    return (TLSFree(key) ? 0 : EINVAL);
 }

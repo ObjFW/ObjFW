@@ -20,80 +20,80 @@
 static OF_INLINE int
 OFAtomicIntAdd(volatile int *_Nonnull p, int i)
 {
-	return __atomic_add_fetch(p, i, __ATOMIC_RELAXED);
+    return __atomic_add_fetch(p, i, __ATOMIC_RELAXED);
 }
 
 static OF_INLINE void *_Nullable
 OFAtomicPointerAdd(void *volatile _Nullable *_Nonnull p, intptr_t i)
 {
-	return __atomic_add_fetch(p, i, __ATOMIC_RELAXED);
+    return __atomic_add_fetch(p, i, __ATOMIC_RELAXED);
 }
 
 static OF_INLINE int
 OFAtomicIntSubtract(volatile int *_Nonnull p, int i)
 {
-	return __atomic_sub_fetch(p, i, __ATOMIC_RELAXED);
+    return __atomic_sub_fetch(p, i, __ATOMIC_RELAXED);
 }
 
 static OF_INLINE void *_Nullable
 OFAtomicPointerSubtract(void *volatile _Nullable *_Nonnull p, intptr_t i)
 {
-	return __atomic_sub_fetch(p, i, __ATOMIC_RELAXED);
+    return __atomic_sub_fetch(p, i, __ATOMIC_RELAXED);
 }
 
 static OF_INLINE int
 OFAtomicIntIncrease(volatile int *_Nonnull p)
 {
-	return __atomic_add_fetch(p, 1, __ATOMIC_RELAXED);
+    return __atomic_add_fetch(p, 1, __ATOMIC_RELAXED);
 }
 
 static OF_INLINE int
 OFAtomicIntDecrease(volatile int *_Nonnull p)
 {
-	return __atomic_sub_fetch(p, 1, __ATOMIC_RELAXED);
+    return __atomic_sub_fetch(p, 1, __ATOMIC_RELAXED);
 }
 
 static OF_INLINE unsigned int
 OFAtomicIntOr(volatile unsigned int *_Nonnull p, unsigned int i)
 {
-	return __atomic_or_fetch(p, i, __ATOMIC_RELAXED);
+    return __atomic_or_fetch(p, i, __ATOMIC_RELAXED);
 }
 
 static OF_INLINE unsigned int
 OFAtomicIntAnd(volatile unsigned int *_Nonnull p, unsigned int i)
 {
-	return __atomic_and_fetch(p, i, __ATOMIC_RELAXED);
+    return __atomic_and_fetch(p, i, __ATOMIC_RELAXED);
 }
 
 static OF_INLINE bool
 OFAtomicIntCompareAndSwap(volatile int *_Nonnull p, int o, int n)
 {
-	return __atomic_compare_exchange(p, &o, &n, false,
-	    __ATOMIC_RELAXED, __ATOMIC_RELAXED);
+    return __atomic_compare_exchange(p, &o, &n, false, __ATOMIC_RELAXED,
+      __ATOMIC_RELAXED);
 }
 
 static OF_INLINE bool
 OFAtomicPointerCompareAndSwap(void *volatile _Nullable *_Nonnull p,
-    void *_Nullable o, void *_Nullable n)
+  void *_Nullable o, void *_Nullable n)
 {
-	return __atomic_compare_exchange(p, &o, &n, false,
-	    __ATOMIC_RELAXED, __ATOMIC_RELAXED);
+    return __atomic_compare_exchange(p, &o, &n, false, __ATOMIC_RELAXED,
+      __ATOMIC_RELAXED);
 }
 
 static OF_INLINE void
 OFMemoryBarrier(void)
 {
-	__atomic_thread_fence(__ATOMIC_SEQ_CST);
+    __atomic_thread_fence(__ATOMIC_SEQ_CST);
 }
 
 static OF_INLINE void
 OFAcquireMemoryBarrier(void)
 {
-	__atomic_thread_fence(__ATOMIC_ACQUIRE);
+    __atomic_thread_fence(__ATOMIC_ACQUIRE);
 }
 
 static OF_INLINE void
 OFReleaseMemoryBarrier(void)
 {
-	__atomic_thread_fence(__ATOMIC_RELEASE);
+    __atomic_thread_fence(__ATOMIC_RELEASE);
 }

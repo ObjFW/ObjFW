@@ -28,9 +28,9 @@
 #include <windows.h>
 
 struct ThreadContext {
-	void (*function)(id);
-	id object;
-	HANDLE handle;
+    void (*function)(id);
+    id object;
+    HANDLE handle;
 };
 
 static OFTLSKey currentThreadKey;
@@ -38,137 +38,130 @@ static OFTLSKey foreignThreadKey;
 
 OF_CONSTRUCTOR()
 {
-	OFEnsure(OFTLSKeyNew(&currentThreadKey) == 0);
-	OFEnsure(OFTLSKeyNew(&foreignThreadKey) == 0);
+    OFEnsure(OFTLSKeyNew(&currentThreadKey) == 0);
+    OFEnsure(OFTLSKeyNew(&foreignThreadKey) == 0);
 }
 
 static WINAPI void
 functionWrapper(struct ThreadContext *context)
 {
-	OFTLSKeySet(currentThreadKey, context->handle);
+    OFTLSKeySet(currentThreadKey, context->handle);
 
-	context->function(context->object);
+    context->function(context->object);
 
-	free(context);
+    free(context);
 }
 
 int
 OFPlainThreadAttributesInit(OFPlainThreadAttributes *attr)
 {
-	attr->priority = 0;
-	attr->stackSize = 0;
+    attr->priority = 0;
+    attr->stackSize = 0;
 
-	return 0;
+    return 0;
 }
 
 int
 OFPlainThreadNew(OFPlainThread *thread, const char *name, void (*function)(id),
-    id object, const OFPlainThreadAttributes *attr)
+  id object, const OFPlainThreadAttributes *attr)
 {
-	DWORD priority = THREAD_PRIORITY_NORMAL;
-	struct ThreadContext *context;
-	DWORD threadID;
+    DWORD priority = THREAD_PRIORITY_NORMAL;
+    if (attr != NULL && attr->priority != 0) {
+        if (attr->priority < -1 || attr->priority > 1)
+            return EINVAL;
 
-	if (attr != NULL && attr->priority != 0) {
-		if (attr->priority < -1 || attr->priority > 1)
-			return EINVAL;
+        if (attr->priority < 0)
+            priority = THREAD_PRIORITY_LOWEST + (1.0 + attr->priority) *
+              (THREAD_PRIORITY_NORMAL - THREAD_PRIORITY_LOWEST);
+        else
+            priority = THREAD_PRIORITY_NORMAL + attr->priority *
+              (THREAD_PRIORITY_HIGHEST - THREAD_PRIORITY_NORMAL);
+    }
 
-		if (attr->priority < 0)
-			priority = THREAD_PRIORITY_LOWEST +
-			    (1.0 + attr->priority) *
-			    (THREAD_PRIORITY_NORMAL - THREAD_PRIORITY_LOWEST);
-		else
-			priority = THREAD_PRIORITY_NORMAL +
-			    attr->priority *
-			    (THREAD_PRIORITY_HIGHEST - THREAD_PRIORITY_NORMAL);
-	}
+    struct ThreadContext *context = malloc(sizeof(*context));
+    if (context == NULL)
+        return ENOMEM;
 
-	if ((context = malloc(sizeof(*context))) == NULL)
-		return ENOMEM;
+    context->function = function;
+    context->object = object;
 
-	context->function = function;
-	context->object = object;
+    DWORD threadID;
+    *thread = CreateThread(NULL, (attr != NULL ? attr->stackSize : 0),
+      (LPTHREAD_START_ROUTINE)functionWrapper, context, CREATE_SUSPENDED,
+      &threadID);
+    if (*thread == NULL) {
+        int error;
+        switch (GetLastError()) {
+        case ERROR_NOT_ENOUGH_MEMORY:
+            error = ENOMEM;
+            break;
+        case ERROR_ACCESS_DENIED:
+            error = EACCES;
+            break;
+        default:
+            OFEnsure(0);
+        }
 
-	*thread = CreateThread(NULL, (attr != NULL ? attr->stackSize : 0),
-	    (LPTHREAD_START_ROUTINE)functionWrapper, context, CREATE_SUSPENDED,
-	    &threadID);
+        free(context);
+        return error;
+    }
 
-	if (*thread == NULL) {
-		int error;
+    if (attr != NULL && attr->priority != 0)
+        OFEnsure(SetThreadPriority(*thread, priority));
 
-		switch (GetLastError()) {
-		case ERROR_NOT_ENOUGH_MEMORY:
-			error = ENOMEM;
-			break;
-		case ERROR_ACCESS_DENIED:
-			error = EACCES;
-			break;
-		default:
-			OFEnsure(0);
-		}
+    context->handle = *thread;
+    ResumeThread(*thread);
 
-		free(context);
-		return error;
-	}
-
-	if (attr != NULL && attr->priority != 0)
-		OFEnsure(SetThreadPriority(*thread, priority));
-
-	context->handle = *thread;
-	ResumeThread(*thread);
-
-	return 0;
+    return 0;
 }
 
 OFPlainThread
 OFCurrentPlainThread(void)
 {
-	OFPlainThread currentThread = OFTLSKeyGet(currentThreadKey);
+    OFPlainThread currentThread = OFTLSKeyGet(currentThreadKey);
+    if (currentThread == NULL) {
+        if (!DuplicateHandle(GetCurrentProcess(), GetCurrentThread(),
+          GetCurrentProcess(), &currentThread, 0, FALSE, DUPLICATE_SAME_ACCESS))
+            return INVALID_HANDLE_VALUE;
 
-	if (currentThread == NULL) {
-		if (!DuplicateHandle(GetCurrentProcess(), GetCurrentThread(),
-		    GetCurrentProcess(), &currentThread, 0, FALSE,
-		    DUPLICATE_SAME_ACCESS))
-			return INVALID_HANDLE_VALUE;
+        OFTLSKeySet(currentThreadKey, currentThread);
+        OFTLSKeySet(foreignThreadKey, (void *)1);
+    }
 
-		OFTLSKeySet(currentThreadKey, currentThread);
-		OFTLSKeySet(foreignThreadKey, (void *)1);
-	}
-
-	return currentThread;
+    return currentThread;
 }
 
 bool
 OFPlainThreadIsCurrent(OFPlainThread thread)
 {
-	return (thread == OFCurrentPlainThread());
+    return (thread == OFCurrentPlainThread());
 }
 
 int
 OFPlainThreadJoin(OFPlainThread thread)
 {
-	switch (WaitForSingleObject(thread, INFINITE)) {
-	case WAIT_OBJECT_0:
-		CloseHandle(thread);
-		return 0;
-	case WAIT_FAILED:
-		switch (GetLastError()) {
-		case ERROR_INVALID_HANDLE:
-			return EINVAL;
-		default:
-			OFEnsure(0);
-		}
-	default:
-		OFEnsure(0);
-	}
+    switch (WaitForSingleObject(thread, INFINITE)) {
+    case WAIT_OBJECT_0:
+        CloseHandle(thread);
+        return 0;
+    case WAIT_FAILED:
+        switch (GetLastError()) {
+        case ERROR_INVALID_HANDLE:
+            return EINVAL;
+        default:
+            OFEnsure(0);
+        }
+    default:
+        OFEnsure(0);
+    }
 }
 
 int
 OFPlainThreadDetach(OFPlainThread thread)
 {
-	CloseHandle(thread);
+    CloseHandle(thread);
 
-	return 0;
+    return 0;
 }
 
 void
@@ -179,10 +172,9 @@ OFSetThreadName(const char *name)
 void OF_VISIBILITY_HIDDEN
 _OFPlainThreadExitHandler(void)
 {
-	if (OFTLSKeyGet(foreignThreadKey) == (void *)1) {
-		OFPlainThread currentThread = OFTLSKeyGet(currentThreadKey);
-
-		if (currentThread != NULL)
-			CloseHandle(currentThread);
-	}
+    if (OFTLSKeyGet(foreignThreadKey) == (void *)1) {
+        OFPlainThread currentThread = OFTLSKeyGet(currentThreadKey);
+        if (currentThread != NULL)
+            CloseHandle(currentThread);
+    }
 }

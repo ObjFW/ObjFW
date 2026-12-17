@@ -24,186 +24,180 @@
 int
 OFPlainMutexNew(OFPlainMutex *mutex)
 {
-	return pthread_mutex_init(mutex, NULL);
+    return pthread_mutex_init(mutex, NULL);
 }
 
 int
 OFPlainMutexLock(OFPlainMutex *mutex)
 {
-	return pthread_mutex_lock(mutex);
+    return pthread_mutex_lock(mutex);
 }
 
 int
 OFPlainMutexTryLock(OFPlainMutex *mutex)
 {
-	return pthread_mutex_trylock(mutex);
+    return pthread_mutex_trylock(mutex);
 }
 
 int
 OFPlainMutexUnlock(OFPlainMutex *mutex)
 {
-	return pthread_mutex_unlock(mutex);
+    return pthread_mutex_unlock(mutex);
 }
 
 int
 OFPlainMutexFree(OFPlainMutex *mutex)
 {
-	return pthread_mutex_destroy(mutex);
+    return pthread_mutex_destroy(mutex);
 }
 
 #ifdef OF_HAVE_RECURSIVE_PTHREAD_MUTEXES
 int
 OFPlainRecursiveMutexNew(OFPlainRecursiveMutex *rmutex)
 {
-	int error;
-	pthread_mutexattr_t attr;
+    pthread_mutexattr_t attr;
+    int error = pthread_mutexattr_init(&attr);
+    if (error != 0)
+        return error;
 
-	if ((error = pthread_mutexattr_init(&attr)) != 0)
-		return error;
+    error = pthread_mutexattr_settype(&attr, PTHREAD_MUTEX_RECURSIVE);
+    if (error != 0) {
+        pthread_mutexattr_destroy(&attr);
+        return error;
+    }
 
-	if ((error = pthread_mutexattr_settype(&attr,
-	    PTHREAD_MUTEX_RECURSIVE)) != 0) {
-		pthread_mutexattr_destroy(&attr);
-		return error;
-	}
+    if ((error = pthread_mutex_init(rmutex, &attr)) != 0) {
+        pthread_mutexattr_destroy(&attr);
+        return error;
+    }
 
-	if ((error = pthread_mutex_init(rmutex, &attr)) != 0) {
-		pthread_mutexattr_destroy(&attr);
-		return error;
-	}
+    if ((error = pthread_mutexattr_destroy(&attr)) != 0) {
+        pthread_mutex_destroy(rmutex);
+        return error;
+    }
 
-	if ((error = pthread_mutexattr_destroy(&attr)) != 0) {
-		pthread_mutex_destroy(rmutex);
-		return error;
-	}
-
-	return 0;
+    return 0;
 }
 
 int
 OFPlainRecursiveMutexLock(OFPlainRecursiveMutex *rmutex)
 {
-	return OFPlainMutexLock(rmutex);
+    return OFPlainMutexLock(rmutex);
 }
 
 int
 OFPlainRecursiveMutexTryLock(OFPlainRecursiveMutex *rmutex)
 {
-	return OFPlainMutexTryLock(rmutex);
+    return OFPlainMutexTryLock(rmutex);
 }
 
 int
 OFPlainRecursiveMutexUnlock(OFPlainRecursiveMutex *rmutex)
 {
-	return OFPlainMutexUnlock(rmutex);
+    return OFPlainMutexUnlock(rmutex);
 }
 
 int
 OFPlainRecursiveMutexFree(OFPlainRecursiveMutex *rmutex)
 {
-	return OFPlainMutexFree(rmutex);
+    return OFPlainMutexFree(rmutex);
 }
 #else
 int
 OFPlainRecursiveMutexNew(OFPlainRecursiveMutex *rmutex)
 {
-	int error;
+    int error = OFPlainMutexNew(&rmutex->mutex);
+    if (error != 0)
+        return error;
 
-	if ((error = OFPlainMutexNew(&rmutex->mutex)) != 0)
-		return error;
+    if ((error = OFTLSKeyNew(&rmutex->count)) != 0) {
+        OFPlainMutexFree(&rmutex->mutex);
+        return error;
+    }
 
-	if ((error = OFTLSKeyNew(&rmutex->count)) != 0) {
-		OFPlainMutexFree(&rmutex->mutex);
-		return error;
-	}
-
-	return 0;
+    return 0;
 }
 
 int
 OFPlainRecursiveMutexLock(OFPlainRecursiveMutex *rmutex)
 {
-	uintptr_t count = (uintptr_t)OFTLSKeyGet(rmutex->count);
-	int error;
+    uintptr_t count = (uintptr_t)OFTLSKeyGet(rmutex->count);
+    if (count > 0) {
+        int error = OFTLSKeySet(rmutex->count, (void *)(count + 1));
+        if (error != 0)
+            return error;
 
-	if (count > 0) {
-		if ((error = OFTLSKeySet(rmutex->count,
-		    (void *)(count + 1))) != 0)
-			return error;
+        return 0;
+    }
 
-		return 0;
-	}
+    int error = OFPlainMutexLock(&rmutex->mutex);
+    if (error != 0)
+        return error;
 
-	if ((error = OFPlainMutexLock(&rmutex->mutex)) != 0)
-		return error;
+    if ((error = OFTLSKeySet(rmutex->count, (void *)1)) != 0) {
+        OFPlainMutexUnlock(&rmutex->mutex);
+        return error;
+    }
 
-	if ((error = OFTLSKeySet(rmutex->count, (void *)1)) != 0) {
-		OFPlainMutexUnlock(&rmutex->mutex);
-		return error;
-	}
-
-	return 0;
+    return 0;
 }
 
 int
 OFPlainRecursiveMutexTryLock(OFPlainRecursiveMutex *rmutex)
 {
-	uintptr_t count = (uintptr_t)OFTLSKeyGet(rmutex->count);
-	int error;
+    uintptr_t count = (uintptr_t)OFTLSKeyGet(rmutex->count);
+    if (count > 0) {
+        int error = OFTLSKeySet(rmutex->count, (void *)(count + 1));
+        if (error != 0)
+            return error;
 
-	if (count > 0) {
-		if ((error = OFTLSKeySet(rmutex->count,
-		    (void *)(count + 1))) != 0)
-			return error;
+        return 0;
+    }
 
-		return 0;
-	}
+    int error = OFPlainMutexTryLock(&rmutex->mutex);
+    if (error != 0)
+        return error;
 
-	if ((error = OFPlainMutexTryLock(&rmutex->mutex)) != 0)
-		return error;
+    if ((error = OFTLSKeySet(rmutex->count, (void *)1)) != 0) {
+        OFPlainMutexUnlock(&rmutex->mutex);
+        return error;
+    }
 
-	if ((error = OFTLSKeySet(rmutex->count, (void *)1)) != 0) {
-		OFPlainMutexUnlock(&rmutex->mutex);
-		return error;
-	}
-
-	return 0;
+    return 0;
 }
 
 int
 OFPlainRecursiveMutexUnlock(OFPlainRecursiveMutex *rmutex)
 {
-	uintptr_t count = (uintptr_t)OFTLSKeyGet(rmutex->count);
-	int error;
+    uintptr_t count = (uintptr_t)OFTLSKeyGet(rmutex->count);
+    if (count > 1) {
+        int error = OFTLSKeySet(rmutex->count, (void *)(count - 1));
+        if (error != 0)
+            return error;
 
-	if (count > 1) {
-		if ((error = OFTLSKeySet(rmutex->count,
-		    (void *)(count - 1))) != 0)
-			return error;
+        return 0;
+    }
 
-		return 0;
-	}
+    int error = OFTLSKeySet(rmutex->count, (void *)0);
+    if (error != 0)
+        return error;
 
-	if ((error = OFTLSKeySet(rmutex->count, (void *)0)) != 0)
-		return error;
+    if ((error = OFPlainMutexUnlock(&rmutex->mutex)) != 0)
+        return error;
 
-	if ((error = OFPlainMutexUnlock(&rmutex->mutex)) != 0)
-		return error;
-
-	return 0;
+    return 0;
 }
 
 int
 OFPlainRecursiveMutexFree(OFPlainRecursiveMutex *rmutex)
 {
-	int error;
+    int error = OFPlainMutexFree(&rmutex->mutex);
+    if (error != 0)
+        return error;
 
-	if ((error = OFPlainMutexFree(&rmutex->mutex)) != 0)
-		return error;
+    if ((error = OFTLSKeyFree(rmutex->count)) != 0)
+        return error;
 
-	if ((error = OFTLSKeyFree(rmutex->count)) != 0)
-		return error;
-
-	return 0;
+    return 0;
 }
 #endif

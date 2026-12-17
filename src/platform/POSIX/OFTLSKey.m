@@ -24,11 +24,11 @@
 int
 OFTLSKeyNew(OFTLSKey *key)
 {
-	return pthread_key_create(key, NULL);
+    return pthread_key_create(key, NULL);
 }
 
 int
 OFTLSKeyFree(OFTLSKey key)
 {
-	return pthread_key_delete(key);
+    return pthread_key_delete(key);
 }

@@ -24,55 +24,55 @@
 int
 OFPlainConditionNew(OFPlainCondition *condition)
 {
-	return pthread_cond_init(condition, NULL);
+    return pthread_cond_init(condition, NULL);
 }
 
 int
 OFPlainConditionSignal(OFPlainCondition *condition)
 {
-	return pthread_cond_signal(condition);
+    return pthread_cond_signal(condition);
 }
 
 int
 OFPlainConditionBroadcast(OFPlainCondition *condition)
 {
-	return pthread_cond_broadcast(condition);
+    return pthread_cond_broadcast(condition);
 }
 
 int
 OFPlainConditionWait(OFPlainCondition *condition, OFPlainMutex *mutex)
 {
-	return pthread_cond_wait(condition, mutex);
+    return pthread_cond_wait(condition, mutex);
 }
 
 int
 OFPlainConditionTimedWait(OFPlainCondition *condition, OFPlainMutex *mutex,
-    OFTimeInterval timeout)
+  OFTimeInterval timeout)
 {
-	struct timespec ts;
+    struct timespec ts;
 
 #ifdef HAVE_CLOCK_GETTIME
-	if (clock_gettime(CLOCK_REALTIME, &ts) == -1)
-		return errno;
+    if (clock_gettime(CLOCK_REALTIME, &ts) == -1)
+        return errno;
 
-	timeout += ts.tv_sec + (OFTimeInterval)ts.tv_nsec / 1000000000;
+    timeout += ts.tv_sec + (OFTimeInterval)ts.tv_nsec / 1000000000;
 #else
-	struct timeval tv;
+    struct timeval tv;
 
-	if (gettimeofday(&tv, NULL) == -1)
-		return errno;
+    if (gettimeofday(&tv, NULL) == -1)
+        return errno;
 
-	timeout += tv.tv_sec + (OFTimeInterval)tv.tv_usec / 1000000;
+    timeout += tv.tv_sec + (OFTimeInterval)tv.tv_usec / 1000000;
 #endif
 
-	ts.tv_sec = (time_t)timeout;
-	ts.tv_nsec = (long)((timeout - ts.tv_sec) * 1000000000);
+    ts.tv_sec = (time_t)timeout;
+    ts.tv_nsec = (long)((timeout - ts.tv_sec) * 1000000000);
 
-	return pthread_cond_timedwait(condition, mutex, &ts);
+    return pthread_cond_timedwait(condition, mutex, &ts);
 }
 
 int
 OFPlainConditionFree(OFPlainCondition *condition)
 {
-	return pthread_cond_destroy(condition);
+    return pthread_cond_destroy(condition);
 }
