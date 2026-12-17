@@ -48,7 +48,8 @@ OF_DESTRUCTOR()
 static void
 init(void)
 {
-    if ((iphlpapi = LoadLibraryA("iphlpapi.dll")) != NULL) {
+    iphlpapi = LoadLibraryA("iphlpapi.dll");
+    if (iphlpapi != NULL) {
         GetAdaptersAddressesFuncPtr =
           (WINAPI ULONG (*)(ULONG, ULONG, PVOID, PIP_ADAPTER_ADDRESSES, PULONG))
           GetProcAddress(iphlpapi, "GetAdaptersAddresses");

@@ -221,7 +221,8 @@ OF_DIRECT_MEMBERS
                 posix_spawnattr_destroy(&attr);
             }
 #else
-            if ((_pid = vfork()) == 0) {
+            _pid = vfork();
+            if (_pid == 0) {
                 if (env != NULL)
                     environ = env;
 
@@ -287,8 +288,7 @@ OF_DIRECT_MEMBERS
 
         size_t i;
         for (i = 0; i < count; i++)
-            (*argv)[i + 1] =
-              (char *)[objects[i] cStringWithEncoding: encoding];
+            (*argv)[i + 1] = (char *)[objects[i] cStringWithEncoding: encoding];
 
         (*argv)[i + 1] = NULL;
     } @catch (id e) {

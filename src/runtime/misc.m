@@ -46,104 +46,98 @@ static objc_enumeration_mutation_handler enumerationMutationHandler = NULL;
 void
 objc_enumerationMutation(id object)
 {
-	if (enumerationMutationHandler != NULL)
-		enumerationMutationHandler(object);
-	else
-		_OBJC_ERROR("Object was mutated during enumeration!");
+    if (enumerationMutationHandler != NULL)
+        enumerationMutationHandler(object);
+    else
+        _OBJC_ERROR("Object was mutated during enumeration!");
 }
 
 void
 objc_setEnumerationMutationHandler(objc_enumeration_mutation_handler handler)
 {
-	enumerationMutationHandler = handler;
+    enumerationMutationHandler = handler;
 }
 
 void
 _objc_error(const char *title, const char *format, ...)
 {
 #if defined(OF_WINDOWS) || defined(OF_AMIGAOS)
-# define messageLen 512
-	char message[messageLen];
-	int status;
-	va_list args;
+    va_list args;
 
-	va_start(args, format);
-	status = vsnprintf(message, messageLen, format, args);
-	if (status <= 0 || status >= messageLen)
-		OFCopyMemory(message, "Unknown ObjC runtime error", 27);
-	va_end(args);
-# undef BUF_LEN
+    va_start(args, format);
+# define messageLen 512
+    char message[messageLen];
+    int status = vsnprintf(message, messageLen, format, args);
+    if (status <= 0 || status >= messageLen)
+        OFCopyMemory(message, "Unknown ObjC runtime error", 27);
+# undef messageLen
+    va_end(args);
 #endif
 
 #if defined(OF_WINDOWS)
-	fprintf(stderr, "[%s] %s\n", title, message);
-	fflush(stderr);
+    fprintf(stderr, "[%s] %s\n", title, message);
+    fflush(stderr);
 
-	MessageBoxA(NULL, message, title,
-	    MB_OK | MB_SYSTEMMODAL | MB_ICONERROR);
+    MessageBoxA(NULL, message, title, MB_OK | MB_SYSTEMMODAL | MB_ICONERROR);
 
-	abort();
+    abort();
 #elif defined(OF_AMIGAOS)
-	struct Library *IntuitionBase;
-# ifdef OF_AMIGAOS4
-	struct IntuitionIFace *IIntuition;
-# endif
-	struct EasyStruct easy;
+    kprintf("[%s] %s\n", title, message);
 
-	kprintf("[%s] %s\n", title, message);
-
-	if ((IntuitionBase = OpenLibrary("intuition.library", 0)) == NULL)
-		abort();
+    struct Library *IntuitionBase = OpenLibrary("intuition.library", 0);
+    if (IntuitionBase == NULL)
+        abort();
 
 # ifdef OF_AMIGAOS4
-	if ((IIntuition = (struct IntuitionIFace *)GetInterface(IntuitionBase,
-	    "main", 1, NULL)) == NULL)
-		abort();
+    struct IntuitionIFace *IIntuition =
+      (struct IntuitionIFace *)GetInterface(IntuitionBase, "main", 1, NULL);
+    if (IIntuition == NULL)
+        abort();
 # endif
 
-	easy.es_StructSize = sizeof(easy);
-	easy.es_Flags = 0;
-	easy.es_Title = (void *)title;
-	easy.es_TextFormat = (void *)"%s";
-	easy.es_GadgetFormat = (void *)"OK";
-
-	EasyRequest(NULL, &easy, NULL, (ULONG)message);
+    struct EasyStruct easy = {
+        .es_StructSize = sizeof(easy),
+        .es_Flags = 0,
+        .es_Title = (void *)title,
+        .es_TextFormat = (void *)"%s",
+        .es_GadgetFormat = (void *)"OK"
+    };
+    EasyRequest(NULL, &easy, NULL, (ULONG)message);
 
 # ifdef OF_AMIGAOS4
-	DropInterface((struct Interface *)IIntuition);
+    DropInterface((struct Interface *)IIntuition);
 # endif
+    CloseLibrary(IntuitionBase);
 
-	CloseLibrary(IntuitionBase);
-
-	abort();
+    abort();
 #else
-	va_list args;
+    va_list args;
 
-	va_start(args, format);
+    va_start(args, format);
 
-	fprintf(stderr, "[%s] ", title);
-	vfprintf(stderr, format, args);
-	fprintf(stderr, "\n");
-	fflush(stderr);
+    fprintf(stderr, "[%s] ", title);
+    vfprintf(stderr, format, args);
+    fprintf(stderr, "\n");
+    fflush(stderr);
 
-	va_end(args);
+    va_end(args);
 
-	abort();
+    abort();
 #endif
 
-	OF_UNREACHABLE
+    OF_UNREACHABLE
 }
 
 char *
 _objc_strdup(const char *string)
 {
-	char *copy;
-	size_t length = strlen(string);
+    size_t length = strlen(string);
 
-	if ((copy = (char *)malloc(length + 1)) == NULL)
-		return NULL;
+    char *copy = (char *)malloc(length + 1);
+    if (copy == NULL)
+        return NULL;
 
-	OFCopyMemory(copy, string, length + 1);
+    OFCopyMemory(copy, string, length + 1);
 
-	return copy;
+    return copy;
 }

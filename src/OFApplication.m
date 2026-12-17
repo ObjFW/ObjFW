@@ -403,7 +403,8 @@ SIGNAL_HANDLER(SIGUSR2)
             file = [OFFile fileWithPath: path mode: @"r"];
             file.encoding = encoding;
 
-            if ((value = [file readLine]) != nil)
+            value = [file readLine];
+            if (value != nil)
                 [_environment setObject: value forKey: name];
 
             objc_autoreleasePoolPop(pool2);
@@ -451,21 +452,18 @@ SIGNAL_HANDLER(SIGUSR2)
             OFStringEncoding encoding = [OFLocale encoding];
 
             for (; *env != NULL; env++) {
-                void *pool = objc_autoreleasePoolPush();
-                OFString *key, *value;
-                char *sep;
-
-                if ((sep = strchr(*env, '=')) == NULL) {
+                char *sep = strchr(*env, '=');
+                if (sep == NULL) {
                     OFLog(@"Warning: Invalid environment variable: %s", *env);
-                    objc_autoreleasePoolPop(pool);
                     continue;
                 }
 
-                key = [OFString stringWithCString: *env
-                                         encoding: encoding
-                                           length: sep - *env];
-                value = [OFString stringWithCString: sep + 1
-                                           encoding: encoding];
+                void *pool = objc_autoreleasePoolPush();
+                OFString *key = [OFString stringWithCString: *env
+                                                   encoding: encoding
+                                                     length: sep - *env];
+                OFString *value = [OFString stringWithCString: sep + 1
+                                                     encoding: encoding];
                 [_environment setObject: value forKey: key];
 
                 objc_autoreleasePoolPop(pool);
@@ -479,29 +477,37 @@ SIGNAL_HANDLER(SIGUSR2)
          */
 
         void *pool = objc_autoreleasePoolPush();
-        char *env;
 
-        if ((env = getenv("HOME")) != NULL) {
+        char *env = getenv("HOME");
+        if (env != NULL) {
             OFString *home = [OFString stringWithUTF8StringNoCopy: env
                                                      freeWhenDone: false];
             [_environment setObject: home forKey: @"HOME"];
         }
-        if ((env = getenv("PATH")) != NULL) {
+
+        env = getenv("PATH");
+        if (env != NULL) {
             OFString *path = [OFString stringWithUTF8StringNoCopy: env
                                                      freeWhenDone: false];
             [_environment setObject: path forKey: @"PATH"];
         }
-        if ((env = getenv("SHELL")) != NULL) {
+
+        env = getenv("SHELL");
+        if (env != NULL) {
             OFString *shell = [OFString stringWithUTF8StringNoCopy: env
                                                       freeWhenDone: false];
             [_environment setObject: shell forKey: @"SHELL"];
         }
-        if ((env = getenv("TMPDIR")) != NULL) {
+
+        env = getenv("TMPDIR");
+        if (env != NULL) {
             OFString *tmpdir = [OFString stringWithUTF8StringNoCopy: env
                                                        freeWhenDone: false];
             [_environment setObject: tmpdir forKey: @"TMPDIR"];
         }
-        if ((env = getenv("USER")) != NULL) {
+
+        env = getenv("USER");
+        if (env != NULL) {
             OFString *user = [OFString stringWithUTF8StringNoCopy: env
                                                      freeWhenDone: false];
             [_environment setObject: user forKey: @"USER"];

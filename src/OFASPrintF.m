@@ -96,7 +96,8 @@ static locale_t cLocale;
 
 OF_CONSTRUCTOR()
 {
-    if ((cLocale = newlocale(LC_ALL_MASK, "C", NULL)) == NULL)
+    cLocale = newlocale(LC_ALL_MASK, "C", NULL);
+    if (cLocale == NULL)
         @throw [OFInitializationFailedException exception];
 }
 #endif
@@ -115,7 +116,8 @@ vasprintf(char **string, const char *format, va_list arguments)
 
         free(*string);
 
-        if ((*string = malloc(bufferLength)) == NULL)
+        *string = malloc(bufferLength);
+        if (*string == NULL)
             return -1;
 
         va_copy(argumentsCopy, arguments);
@@ -166,8 +168,8 @@ appendString(struct Context *ctx, const char *append, size_t appendLen)
     if (SIZE_MAX - appendLen < 1 || SIZE_MAX - ctx->bufferLen < appendLen + 1)
         return false;
 
-    char *newBuf;
-    if ((newBuf = realloc(ctx->buffer, ctx->bufferLen + appendLen + 1)) == NULL)
+    char *newBuf = realloc(ctx->buffer, ctx->bufferLen + appendLen + 1);
+    if (newBuf == NULL)
         return false;
 
     OFCopyMemory(newBuf + ctx->bufferLen, append, appendLen);
@@ -486,8 +488,8 @@ formatConversionSpecifierState(struct Context *ctx)
             if (SIZE_MAX / 4 < len || (SIZE_MAX / 4) - len < 1)
                 return false;
 
-            char *buffer;
-            if ((buffer = malloc((len * 4) + 1)) == NULL)
+            char *buffer = malloc((len * 4) + 1);
+            if (buffer == NULL)
                 return false;
 
             size_t j = 0;
@@ -638,7 +640,8 @@ formatConversionSpecifierState(struct Context *ctx)
 
                 tmpLen = (int)tmpStr.UTF8StringLength;
 
-                if ((tmp2 = malloc(tmpLen)) == NULL) {
+                tmp2 = malloc(tmpLen);
+                if (tmp2 == NULL) {
                     objc_autoreleasePoolPop(pool);
                     return false;
                 }
@@ -784,7 +787,8 @@ _OFVASPrintF(char **string, const char *format, va_list arguments)
     };
     va_copy(ctx.arguments, arguments);
 
-    if ((ctx.buffer = malloc(1)) == NULL)
+    ctx.buffer = malloc(1);
+    if (ctx.buffer == NULL)
         return -1;
 
     for (ctx.i = 0; ctx.i < ctx.formatLen; ctx.i++) {

@@ -109,7 +109,8 @@ int
 OFPlainThreadNew(OFPlainThread *thread, const char *name, void (*function)(id),
   id object, const OFPlainThreadAttributes *attr)
 {
-    if ((*thread = calloc(1, sizeof(**thread))) == NULL)
+    *thread = calloc(1, sizeof(**thread));
+    if (*thread == NULL)
         return ENOMEM;
 
     OFMutableData *tags = nil;
@@ -220,7 +221,8 @@ OFPlainThreadJoin(OFPlainThread thread)
         if (thread->detached || thread->joinTask != NULL)
             return EINVAL;
 
-        if ((thread->joinSigBit = AllocSignal(-1)) == 0xFF)
+        thread->joinSigBit = AllocSignal(-1);
+        if (thread->joinSigBit == (BYTE)-1)
             return EAGAIN;
 
         thread->joinTask = FindTask(NULL);

@@ -47,16 +47,18 @@ static const OFMapTableFunctions mapFunctions = { NULL };
 
     @try {
 #ifdef HAVE_EPOLL_CREATE1
-        if ((_epfd = epoll_create1(EPOLL_CLOEXEC)) == -1)
+        _epfd = epoll_create1(EPOLL_CLOEXEC);
+        if (_epfd == -1)
             @throw [OFInitializationFailedException
               exceptionWithClass: self.class];
 #else
-        if ((_epfd = epoll_create(1)) == -1)
+        _epfd = epoll_create(1);
+        if (epfd == -1)
             @throw [OFInitializationFailedException
               exceptionWithClass: self.class];
 
-        int flags;
-        if ((flags = fcntl(_epfd, F_GETFD, 0)) != -1)
+        int flags = fcntl(_epfd, F_GETFD, 0);
+        if (flags != -1)
             fcntl(_epfd, F_SETFD, flags | FD_CLOEXEC);
 #endif
 

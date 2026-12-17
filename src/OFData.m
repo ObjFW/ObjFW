@@ -672,8 +672,8 @@ OF_SINGLETON_METHODS
     if (data == nil || data.itemSize != itemSize)
         @throw [OFInvalidArgumentException exception];
 
-    size_t searchLength;
-    if ((searchLength = data.count) == 0)
+    size_t searchLength = data.count;
+    if (searchLength == 0)
         return OFMakeRange(0, 0);
 
     if (searchLength > range.length)

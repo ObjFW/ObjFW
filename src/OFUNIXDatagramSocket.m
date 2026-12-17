@@ -50,8 +50,8 @@
         address.length = 0;
     }
 
-    if ((_socket = socket(AF_UNIX, SOCK_DGRAM | SOCK_CLOEXEC, 0)) ==
-      OFInvalidSocketHandle)
+    _socket = socket(AF_UNIX, SOCK_DGRAM | SOCK_CLOEXEC, 0);
+    if (_socket == OFInvalidSocketHandle)
         @throw [OFBindUNIXSocketFailedException
           exceptionWithPath: path
                      socket: self
@@ -60,8 +60,8 @@
     _canBlock = true;
 
 # if SOCK_CLOEXEC == 0 && defined(HAVE_FCNTL_H) && defined(FD_CLOEXEC)
-    int flags;
-    if ((flags = fcntl(_socket, F_GETFD, 0)) != -1)
+    int flags = fcntl(_socket, F_GETFD, 0);
+    if (flags != -1)
         fcntl(_socket, F_SETFD, flags | FD_CLOEXEC);
 # endif
 

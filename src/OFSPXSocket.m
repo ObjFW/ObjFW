@@ -192,15 +192,16 @@ inform_delegate:
     if (_socket != OFInvalidSocketHandle)
         @throw [OFAlreadyOpenException exceptionWithObject: self];
 
-    if ((_socket = socket(address->sockaddr.ipx.sipx_family,
-      SOCK_SEQPACKET | SOCK_CLOEXEC, NSPROTO_SPX)) == OFInvalidSocketHandle) {
+    _socket = socket(address->sockaddr.ipx.sipx_family,
+      SOCK_SEQPACKET | SOCK_CLOEXEC, NSPROTO_SPX);
+    if (_socket == OFInvalidSocketHandle) {
         *errNo = _OFSocketErrNo();
         return false;
     }
 
 #if SOCK_CLOEXEC == 0 && defined(HAVE_FCNTL) && defined(FD_CLOEXEC)
-    int flags;
-    if ((flags = fcntl(_socket, F_GETFD, 0)) != -1)
+    int flags = fcntl(_socket, F_GETFD, 0);
+    if (flags != -1)
         fcntl(_socket, F_SETFD, flags | FD_CLOEXEC);
 #endif
 
@@ -374,8 +375,9 @@ inform_delegate:
 
     OFSocketAddress address = OFSocketAddressMakeIPX(network, node, port);
 
-    if ((_socket = socket(address.sockaddr.ipx.sipx_family,
-      SOCK_SEQPACKET | SOCK_CLOEXEC, NSPROTO_SPX)) == OFInvalidSocketHandle)
+    _socket = socket(address.sockaddr.ipx.sipx_family,
+      SOCK_SEQPACKET | SOCK_CLOEXEC, NSPROTO_SPX);
+    if (_socket == OFInvalidSocketHandle)
         @throw [OFBindIPXSocketFailedException
           exceptionWithNetwork: network
                           node: node
@@ -387,8 +389,8 @@ inform_delegate:
     _canBlock = true;
 
 #if SOCK_CLOEXEC == 0 && defined(HAVE_FCNTL_H) && defined(FD_CLOEXEC)
-    int flags;
-    if ((flags = fcntl(_socket, F_GETFD, 0)) != -1)
+    int flags = fcntl(_socket, F_GETFD, 0);
+    if (flags != -1)
         fcntl(_socket, F_SETFD, flags | FD_CLOEXEC);
 #endif
 

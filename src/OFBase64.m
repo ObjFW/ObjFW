@@ -128,23 +128,26 @@ _OFBase64Decode(OFMutableData *data, const char *string, size_t length)
             done = true;
         }
 
-        int8_t tmp;
-        if ((tmp = decodeTable[buffer[i]]) == -1)
+        int8_t tmp = decodeTable[buffer[i]];
+        if (tmp == -1)
             return false;
 
         sb |= tmp << 18;
 
-        if ((tmp = decodeTable[buffer[i + 1]]) == -1)
+        tmp = decodeTable[buffer[i + 1]];
+        if (tmp == -1)
             return false;
 
         sb |= tmp << 12;
 
-        if ((tmp = decodeTable[buffer[i + 2]]) == -1)
+        tmp = decodeTable[buffer[i + 2]];
+        if (tmp == -1)
             return false;
 
         sb |= tmp << 6;
 
-        if ((tmp = decodeTable[buffer[i + 3]]) == -1)
+        tmp = decodeTable[buffer[i + 3]];
+        if (tmp == -1)
             return false;
 
         sb |= tmp;

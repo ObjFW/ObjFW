@@ -198,13 +198,15 @@ OF_DIRECT_MEMBERS
     if ([_stream readLittleEndianInt32] != ~(uint32_t)(firstHeaderOffset - 1))
         @throw [OFInvalidFormatException exception];
 
-    if ((_minVersionNeeded = [_stream readBigEndianInt16]) > 0x201)
+    _minVersionNeeded = [_stream readBigEndianInt16];
+    if (_minVersionNeeded > 0x201)
         @throw [OFUnsupportedVersionException exceptionWithVersion:
             [OFString stringWithFormat: @"%" PRIu8 @".%" PRIu8,
                                         _minVersionNeeded >> 8,
                                         _minVersionNeeded & 0xFF]];
 
-    if ((_headerType = [_stream readInt8]) > 1)
+    _headerType = [_stream readInt8];
+    if (_headerType > 1)
         @throw [OFUnsupportedVersionException exceptionWithVersion:
           [OFString stringWithFormat: @"%" PRIu8, _headerType]];
 

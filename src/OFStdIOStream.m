@@ -386,9 +386,13 @@ colorTo256Color(uint8_t red, uint8_t green, uint8_t blue)
     int fd = fileno(stdin);
     if (fd >= 0)
         OFStdIn = [[OFStdIOStream alloc] of_initWithFileDescriptor: fd];
-    if ((fd = fileno(stdout)) >= 0)
+
+    fd = fileno(stdout);
+    if (fd >= 0)
         OFStdOut = [[OFStdIOStream alloc] of_initWithFileDescriptor: fd];
-    if ((fd = fileno(stderr)) >= 0)
+
+    fd = fileno(stderr);
+    if (fd >= 0)
         OFStdErr = [[OFStdIOStream alloc] of_initWithFileDescriptor: fd];
 # endif
 }

@@ -46,16 +46,18 @@
 
     @try {
 #ifdef HAVE_KQUEUE1
-        if ((_kernelQueue = kqueue1(O_CLOEXEC)) == -1)
+        _kernelQueue = kqueue1(O_CLOEXEC);
+        if (_kernelQueue == -1)
             @throw [OFInitializationFailedException
               exceptionWithClass: self.class];
 #else
-        if ((_kernelQueue = kqueue()) == -1)
+        _kernelQueue = kqueue();
+        if (_kernelQueue == -1)
             @throw [OFInitializationFailedException
               exceptionWithClass: self.class];
 
-        int flags;
-        if ((flags = fcntl(_kernelQueue, F_GETFD, 0)) != -1)
+        int flags = fcntl(_kernelQueue, F_GETFD, 0);
+        if (flags != -1)
             fcntl(_kernelQueue, F_SETFD, flags | FD_CLOEXEC);
 #endif
 

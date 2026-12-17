@@ -69,7 +69,8 @@ OFTLSKeyNew(OFTLSKey *key)
         semaphoreInitialized = true;
     }
 
-    if ((*key = malloc(sizeof(**key))) == NULL)
+    *key = malloc(sizeof(**key));
+    if (*key == NULL)
         return ENOMEM;
 
     (*key)->table = NULL;

@@ -334,8 +334,8 @@ copyFDSet(fd_set *set, int maxFD)
         };
 
 #ifdef OF_AMIGAOS
-        BYTE cancelSignal;
-        if ((cancelSignal = AllocSignal(-1)) == (BYTE)-1)
+        BYTE cancelSignal = AllocSignal(-1);
+        if (cancelSignal == (BYTE)-1)
             @throw [OFObserveKernelEventsFailedException
               exceptionWithObserver: self
                               errNo: EAGAIN];

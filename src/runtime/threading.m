@@ -33,23 +33,23 @@ static OFPlainRecursiveMutex globalMutex;
 static void
 init(void)
 {
-	if (OFPlainRecursiveMutexNew(&globalMutex) != 0)
-		_OBJC_ERROR("Failed to create global mutex!");
+    if (OFPlainRecursiveMutexNew(&globalMutex) != 0)
+        _OBJC_ERROR("Failed to create global mutex!");
 }
 
 void
 _objc_globalMutex_lock(void)
 {
-	static OFOnceControl onceControl = OFOnceControlInitValue;
-	OFOnce(&onceControl, init);
+    static OFOnceControl onceControl = OFOnceControlInitValue;
+    OFOnce(&onceControl, init);
 
-	if (OFPlainRecursiveMutexLock(&globalMutex) != 0)
-		_OBJC_ERROR("Failed to lock global mutex!");
+    if (OFPlainRecursiveMutexLock(&globalMutex) != 0)
+        _OBJC_ERROR("Failed to lock global mutex!");
 }
 
 void
 _objc_globalMutex_unlock(void)
 {
-	if (OFPlainRecursiveMutexUnlock(&globalMutex) != 0)
-		_OBJC_ERROR("Failed to unlock global mutex!");
+    if (OFPlainRecursiveMutexUnlock(&globalMutex) != 0)
+        _OBJC_ERROR("Failed to unlock global mutex!");
 }

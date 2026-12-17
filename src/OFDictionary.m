@@ -833,8 +833,8 @@ OF_SINGLETON_METHODS
     if (key == nil)
         return nil;
 
-    id object;
-    if ((object = [_dictionary objectForKey: key]) == nil)
+    id object = [_dictionary objectForKey: key];
+    if (object == nil)
         @throw [OFInvalidArgumentException exception];
 
     return object;

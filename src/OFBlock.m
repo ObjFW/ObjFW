@@ -179,9 +179,8 @@ _Block_copy(const void *block_)
     struct Block *block = (struct Block *)block_;
 
     if ([(id)block isMemberOfClass: (Class)&_NSConcreteStackBlock]) {
-        struct Block *copy;
-
-        if ((copy = malloc(block->descriptor->size)) == NULL) {
+        struct Block *copy = malloc(block->descriptor->size);
+        if (copy == NULL) {
             object_setClass((id)&allocFailedException,
               [OFAllocFailedException class]);
             @throw (OFAllocFailedException *)&allocFailedException;
@@ -273,7 +272,8 @@ _Block_object_assign(void *dst_, const void *src_, const int flags_)
         src = src->forwarding;
 
         if ((src->flags & OFBlockRefCountMask) == 0) {
-            if ((*dst = malloc(src->size)) == NULL) {
+            *dst = malloc(src->size);
+            if (*dst == NULL) {
                 object_setClass((id)&allocFailedException,
                   [OFAllocFailedException class]);
                 @throw (OFAllocFailedException *)&allocFailedException;
@@ -398,10 +398,8 @@ _Block_object_dispose(const void *object_, const int flags_)
 #endif
 
 #ifdef OF_APPLE_RUNTIME
-    Class tmp;
-
 # if defined(__OBJC2__) && !defined(OF_POWERPC64)
-    tmp = objc_initializeClassPair(self, "OFStackBlock",
+    Class tmp = objc_initializeClassPair(self, "OFStackBlock",
       (Class)&_NSConcreteStackBlock, (Class)&_NSConcreteStackBlock_metaclass);
     if (tmp == Nil)
         @throw [OFInitializationFailedException exceptionWithClass: self];
@@ -425,19 +423,22 @@ _Block_object_dispose(const void *object_, const int flags_)
      * subclass in the ObjC1 runtime like the ObjC2 runtime does, so this
      * workaround should be fine.
      */
-    if ((tmp = objc_allocateClassPair(self, "OFStackBlock", 0)) == NULL)
+    Class tmp = objc_allocateClassPair(self, "OFStackBlock", 0);
+    if (tmp == NULL)
         @throw [OFInitializationFailedException exceptionWithClass: self];
     OFCopyMemory(&_NSConcreteStackBlock, tmp, sizeof(_NSConcreteStackBlock));
     free(tmp);
     objc_registerClassPair((Class)&_NSConcreteStackBlock);
 
-    if ((tmp = objc_allocateClassPair(self, "OFGlobalBlock", 0)) == NULL)
+    tmp = objc_allocateClassPair(self, "OFGlobalBlock", 0);
+    if (tmp == NULL)
         @throw [OFInitializationFailedException exceptionWithClass: self];
     OFCopyMemory(&_NSConcreteGlobalBlock, tmp, sizeof(_NSConcreteGlobalBlock));
     free(tmp);
     objc_registerClassPair((Class)&_NSConcreteGlobalBlock);
 
-    if ((tmp = objc_allocateClassPair(self, "OFMallocBlock", 0)) == NULL)
+    tmp = objc_allocateClassPair(self, "OFMallocBlock", 0);
+    if (tmp == NULL)
         @throw [OFInitializationFailedException exceptionWithClass: self];
     OFCopyMemory(&_NSConcreteMallocBlock, tmp, sizeof(_NSConcreteMallocBlock));
     free(tmp);

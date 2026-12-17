@@ -31,77 +31,64 @@ static size_t staticInstanceCount = 0;
 void
 _objc_initStaticInstances(struct objc_symtab *symtab)
 {
-	struct objc_static_instances **staticInstances;
+    /* Check if the class for a static instance became available */
+    for (size_t i = 0; i < staticInstanceCount; i++) {
+        Class class = objc_lookUpClass(staticInstancesList[i]->className);
+        if (class != Nil) {
+            for (id *instances = staticInstancesList[i]->instances;
+              *instances != nil; instances++)
+                object_setClass(*instances, class);
 
-	/* Check if the class for a static instance became available */
-	for (size_t i = 0; i < staticInstanceCount; i++) {
-		Class class = objc_lookUpClass(
-		    staticInstancesList[i]->className);
+            staticInstanceCount--;
 
-		if (class != Nil) {
-			for (id *instances = staticInstancesList[i]->instances;
-			    *instances != nil; instances++)
-				object_setClass(*instances, class);
+            if (staticInstanceCount == 0) {
+                free(staticInstancesList);
+                staticInstancesList = NULL;
+                break;
+            }
 
-			staticInstanceCount--;
+            staticInstancesList[i] = staticInstancesList[staticInstanceCount];
 
-			if (staticInstanceCount == 0) {
-				free(staticInstancesList);
-				staticInstancesList = NULL;
-				break;
-			}
+            staticInstancesList = realloc(staticInstancesList,
+              sizeof(*staticInstancesList) * staticInstanceCount);
+            if (staticInstancesList == NULL)
+                _OBJC_ERROR("Not enough memory for list of static instances!");
 
-			staticInstancesList[i] =
-			    staticInstancesList[staticInstanceCount];
+            /*
+             * We moved the last entry to the current index, therefore we need
+             * to run again for the current index.
+             */
+            i--;
+        }
+    }
 
-			staticInstancesList = realloc(staticInstancesList,
-			    sizeof(*staticInstancesList) *
-			    staticInstanceCount);
+    struct objc_static_instances **staticInstances =
+      (struct objc_static_instances **)
+      symtab->defs[symtab->classDefCount + symtab->categoryDefCount];
+    if (staticInstances == NULL)
+        return;
 
-			if (staticInstancesList == NULL)
-				_OBJC_ERROR("Not enough memory for list of "
-				    "static instances!");
+    for (; *staticInstances != NULL; staticInstances++) {
+        Class class = objc_lookUpClass((*staticInstances)->className);
+        if (class != Nil) {
+            for (id *instances = (*staticInstances)->instances;
+              *instances != nil; instances++)
+                object_setClass(*instances, class);
+        } else {
+            staticInstancesList = realloc(staticInstancesList,
+              sizeof(*staticInstancesList) * (staticInstanceCount + 1));
+            if (staticInstancesList == NULL)
+                _OBJC_ERROR("Not enough memory for list of static instances!");
 
-			/*
-			 * We moved the last entry to the current index,
-			 * therefore we need to run again for the current index.
-			 */
-			i--;
-		}
-	}
-
-	staticInstances = (struct objc_static_instances **)
-	    symtab->defs[symtab->classDefCount + symtab->categoryDefCount];
-
-	if (staticInstances == NULL)
-		return;
-
-	for (; *staticInstances != NULL; staticInstances++) {
-		Class class = objc_lookUpClass((*staticInstances)->className);
-
-		if (class != Nil) {
-			for (id *instances = (*staticInstances)->instances;
-			    *instances != nil; instances++)
-				object_setClass(*instances, class);
-		} else {
-			staticInstancesList = realloc(staticInstancesList,
-			    sizeof(*staticInstancesList) *
-			    (staticInstanceCount + 1));
-
-			if (staticInstancesList == NULL)
-				_OBJC_ERROR("Not enough memory for list of "
-				    "static instances!");
-
-			staticInstancesList[staticInstanceCount++] =
-			    *staticInstances;
-		}
-	}
+            staticInstancesList[staticInstanceCount++] = *staticInstances;
+        }
+    }
 }
 
 void
 _objc_forgetPendingStaticInstances(void)
 {
-	free(staticInstancesList);
-	staticInstancesList = NULL;
-	staticInstanceCount = 0;
+    free(staticInstancesList);
+    staticInstancesList = NULL;
+    staticInstanceCount = 0;
 }

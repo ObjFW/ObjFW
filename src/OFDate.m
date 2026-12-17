@@ -168,14 +168,14 @@ OF_DESTRUCTOR()
 #  define GMTIME_RET(field)                                   \
     OFTimeInterval timeInterval = self.timeIntervalSince1970; \
     time_t seconds = (time_t)floor(timeInterval);             \
-    struct tm *tm;                                            \
                                                               \
     if (seconds != floor(timeInterval))                       \
         @throw [OFOutOfRangeException exception];             \
                                                               \
     [mutex lock];                                             \
     @try {                                                    \
-        if ((tm = gmtime(&seconds)) == NULL)                  \
+        struct tm *tm = gmtime(&seconds);                     \
+        if (tm == NULL)                                       \
             @throw [OFOutOfRangeException exception];         \
                                                               \
         return tm->field;                                     \
@@ -185,14 +185,14 @@ OF_DESTRUCTOR()
 #  define LOCALTIME_RET(field)                                \
     OFTimeInterval timeInterval = self.timeIntervalSince1970; \
     time_t seconds = (time_t)floor(timeInterval);             \
-    struct tm *tm;                                            \
                                                               \
     if (seconds != floor(timeInterval))                       \
         @throw [OFOutOfRangeException exception];             \
                                                               \
     [mutex lock];                                             \
     @try {                                                    \
-        if ((tm = localtime(&seconds)) == NULL)               \
+        struct tm *tm = localtime(&seconds);                  \
+        if (tm == NULL)                                       \
             @throw [OFOutOfRangeException exception];         \
                                                               \
         return tm->field;                                     \
@@ -203,24 +203,24 @@ OF_DESTRUCTOR()
 #  define GMTIME_RET(field)                                   \
     OFTimeInterval timeInterval = self.timeIntervalSince1970; \
     time_t seconds = (time_t)floor(timeInterval);             \
-    struct tm *tm;                                            \
                                                               \
     if (seconds != floor(timeInterval))                       \
         @throw [OFOutOfRangeException exception];             \
                                                               \
-    if ((tm = gmtime(&seconds)) == NULL)                      \
+    struct tm *tm = gmtime(&seconds);                         \
+    if (tm == NULL)                                           \
         @throw [OFOutOfRangeException exception];             \
                                                               \
     return tm->field;
 #  define LOCALTIME_RET(field)                                \
     OFTimeInterval timeInterval = self.timeIntervalSince1970; \
     time_t seconds = (time_t)floor(timeInterval);             \
-    struct tm *tm;                                            \
                                                               \
     if (seconds != floor(timeInterval))                       \
         @throw [OFOutOfRangeException exception];             \
                                                               \
-    if ((tm = localtime(&seconds)) == NULL)                   \
+    struct tm *tm = localtime(&seconds);                      \
+    if (tm == NULL)                                           \
         @throw [OFOutOfRangeException exception];             \
                                                               \
     return tm->field;
@@ -335,7 +335,8 @@ OF_SINGLETON_METHODS
 #endif
 
 #if defined(OF_WINDOWS) && !defined(_UCRT)
-    if ((msvcrt = LoadLibraryA("msvcrt.dll")) != NULL)
+    msvcrt = LoadLibraryA("msvcrt.dll");
+    if (msvcrt != NULL)
         _mktime64FuncPtr = (__time64_t (*)(struct tm *))
           GetProcAddress(msvcrt, "_mktime64");
 #endif
@@ -725,9 +726,8 @@ OF_SINGLETON_METHODS
     [mutex lock];
     @try {
 # endif
-        struct tm *tmp;
-
-        if ((tmp = gmtime(&seconds)) == NULL)
+        struct tm *tmp = gmtime(&seconds);
+        if (tmp == NULL)
             @throw [OFOutOfRangeException exception];
 
         tm = *tmp;
@@ -769,9 +769,8 @@ OF_SINGLETON_METHODS
     [mutex lock];
     @try {
 # endif
-        struct tm *tmp;
-
-        if ((tmp = localtime(&seconds)) == NULL)
+        struct tm *tmp = localtime(&seconds);
+        if (tmp == NULL)
             @throw [OFOutOfRangeException exception];
 
         tm = *tmp;

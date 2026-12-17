@@ -1716,7 +1716,8 @@ stateForMode(OFRunLoop *self, OFRunLoopMode mode, bool create,
                 [state->_connectQueues removeObjectForKey: object];
             }
 
-            if ((queue = [state->_writeQueues objectForKey: object]) != nil) {
+            queue = [state->_writeQueues objectForKey: object];
+            if (queue != nil) {
                 OFAssert(queue.count > 0);
 
                 /*
@@ -1738,7 +1739,8 @@ stateForMode(OFRunLoop *self, OFRunLoopMode mode, bool create,
                 [state->_writeQueues removeObjectForKey: object];
             }
 
-            if ((queue = [state->_readQueues objectForKey: object]) != nil) {
+            queue = [state->_readQueues objectForKey: object];
+            if (queue != nil) {
                 OFAssert(queue.count > 0);
 
                 /*

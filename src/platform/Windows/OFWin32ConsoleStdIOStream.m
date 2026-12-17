@@ -93,10 +93,14 @@ codepageToEncoding(UINT codepage)
     if (fd >= 0)
         OFStdIn = [[OFWin32ConsoleStdIOStream alloc]
           of_initWithFileDescriptor: fd];
-    if ((fd = _fileno(stdout)) >= 0)
+
+    fd = _fileno(stdout);
+    if (fd >= 0)
         OFStdOut = [[OFWin32ConsoleStdIOStream alloc]
           of_initWithFileDescriptor: fd];
-    if ((fd = _fileno(stderr)) >= 0)
+
+    fd = _fileno(stderr);
+    if (fd >= 0)
         OFStdErr = [[OFWin32ConsoleStdIOStream alloc]
           of_initWithFileDescriptor: fd];
 }
@@ -172,9 +176,9 @@ codepageToEncoding(UINT codepage)
             OFUnichar c = (((_incompleteUTF16Surrogate & 0x3FF) << 10) |
                (UTF16[0] & 0x3FF)) + 0x10000;
 
-            size_t UTF8Len;
             char UTF8[4];
-            if ((UTF8Len = _OFUTF8StringEncode(c, UTF8)) == 0)
+            size_t UTF8Len = _OFUTF8StringEncode(c, UTF8);
+            if (UTF8Len == 0)
                 @throw [OFInvalidEncodingException exception];
 
             if (UTF8Len <= length) {

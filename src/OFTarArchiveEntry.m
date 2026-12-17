@@ -207,7 +207,8 @@ octalValueFromBuffer(const unsigned char *buffer, size_t length,
             [_extendedHeader removeObjectForKey: @"size"];
         }
 
-        if ((value = [_extendedHeader objectForKey: @"path"]) != nil) {
+        value = [_extendedHeader objectForKey: @"path"];
+        if (value != nil) {
             objc_release(_fileName);
             _fileName = nil;
 
@@ -217,7 +218,8 @@ octalValueFromBuffer(const unsigned char *buffer, size_t length,
             [_extendedHeader removeObjectForKey: @"path"];
         }
 
-        if ((value = [_extendedHeader objectForKey: @"linkpath"]) != nil) {
+        value = [_extendedHeader objectForKey: @"linkpath"];
+        if (value != nil) {
             objc_release(_targetFileName);
             _targetFileName = nil;
 

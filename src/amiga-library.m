@@ -142,6 +142,7 @@ struct Library *__saveds
 libOpen(void)
 {
     struct ObjFWBase *base = (struct ObjFWBase *)REG_A6;
+
     if (base->parent != NULL)
         return NULL;
 
@@ -167,7 +168,8 @@ libOpen(void)
 
     size_t dataSize = getDataSize();
 
-    if ((child->dataSeg = AllocMem(dataSize, MEMF_ANY)) == NULL) {
+    child->dataSeg = AllocMem(dataSize, MEMF_ANY);
+    if (child->dataSeg == NULL) {
         FreeMem((char *)child - child->library.lib_NegSize,
           child->library.lib_NegSize + child->library.lib_PosSize);
         base->library.lib_OpenCnt--;
@@ -568,7 +570,7 @@ longjmp(jmp_buf env, int val)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wpedantic"
 static const CONST_APTR functionTable[]
-__attribute__((__section__(".rodata"))) = {
+  __attribute__((__section__(".rodata"))) = {
     (CONST_APTR)FUNCARRAY_BEGIN,
     (CONST_APTR)FUNCARRAY_32BIT_NATIVE,
     (CONST_APTR)libOpen,

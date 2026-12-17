@@ -746,7 +746,8 @@ OF_SINGLETON_METHODS
 
 #if defined(HAVE_NEWLOCALE) && (defined(HAVE_STRTOF_L) || \
   defined(HAVE_STRTOD_L) || defined(HAVE_USELOCALE))
-    if ((cLocale = newlocale(LC_ALL_MASK, "C", NULL)) == NULL)
+    cLocale = newlocale(LC_ALL_MASK, "C", NULL);
+    if (cLocale == NULL)
         @throw [OFInitializationFailedException exceptionWithClass: self];
 #endif
 }

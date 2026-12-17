@@ -214,9 +214,11 @@ initRandom(void)
 # ifdef OF_WINDOWS
     HANDLE handle = GetModuleHandleA("advapi32.dll");
     if (handle != NULL)
-        if ((RtlGenRandomFuncPtr = (BOOLEAN NTAPI (*)(PVOID, ULONG))
-          GetProcAddress(handle, "SystemFunction036")) != NULL)
-            return;
+        RtlGenRandomFuncPtr = (BOOLEAN NTAPI (*)(PVOID, ULONG))
+          GetProcAddress(handle, "SystemFunction036");
+
+    if (RtlGenRandomFuncPtr != NULL)
+        return;
 # endif
 
     struct timeval tv;

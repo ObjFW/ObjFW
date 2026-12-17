@@ -37,177 +37,168 @@ static struct objc_dtable_level3 *emptyLevel3 = NULL;
 static void
 init(void)
 {
-	if ((emptyLevel2 = malloc(sizeof(*emptyLevel2))) == NULL)
-		_OBJC_ERROR("Not enough memory to allocate dispatch table!");
+    emptyLevel2 = malloc(sizeof(*emptyLevel2));
+    if (emptyLevel2 == NULL)
+        _OBJC_ERROR("Not enough memory to allocate dispatch table!");
 
 #ifdef OF_SELUID24
-	if ((emptyLevel3 = malloc(sizeof(*emptyLevel3))) == NULL)
-		_OBJC_ERROR("Not enough memory to allocate dispatch table!");
+    emptyLevel3 = malloc(sizeof(*emptyLevel3));
+    if (emptyLevel3 == NULL)
+        _OBJC_ERROR("Not enough memory to allocate dispatch table!");
 #endif
 
 #ifdef OF_SELUID24
-	for (uint_fast16_t i = 0; i < 256; i++) {
-		emptyLevel2->buckets[i] = emptyLevel3;
-		emptyLevel3->buckets[i] = (IMP)0;
-	}
+    for (uint_fast16_t i = 0; i < 256; i++) {
+        emptyLevel2->buckets[i] = emptyLevel3;
+        emptyLevel3->buckets[i] = (IMP)0;
+    }
 #else
-	for (uint_fast16_t i = 0; i < 256; i++)
-		emptyLevel2->buckets[i] = (IMP)0;
+    for (uint_fast16_t i = 0; i < 256; i++)
+        emptyLevel2->buckets[i] = (IMP)0;
 #endif
 }
 
 struct objc_dtable *
 _objc_dtable_new(void)
 {
-	struct objc_dtable *dTable;
-
 #ifdef OF_SELUID24
-	if (emptyLevel2 == NULL || emptyLevel3 == NULL)
-		init();
+    if (emptyLevel2 == NULL || emptyLevel3 == NULL)
+        init();
 #else
-	if (emptyLevel2 == NULL)
-		init();
+    if (emptyLevel2 == NULL)
+        init();
 #endif
 
-	if ((dTable = malloc(sizeof(*dTable))) == NULL)
-		_OBJC_ERROR("Not enough memory to allocate dispatch table!");
+    struct objc_dtable *dTable = malloc(sizeof(*dTable));
+    if (dTable == NULL)
+        _OBJC_ERROR("Not enough memory to allocate dispatch table!");
 
-	for (uint_fast16_t i = 0; i < 256; i++)
-		dTable->buckets[i] = emptyLevel2;
+    for (uint_fast16_t i = 0; i < 256; i++)
+        dTable->buckets[i] = emptyLevel2;
 
-	return dTable;
+    return dTable;
 }
 
 void
 _objc_dtable_copy(struct objc_dtable *dest, struct objc_dtable *src)
 {
-	for (uint_fast16_t i = 0; i < 256; i++) {
-		if (src->buckets[i] == emptyLevel2)
-			continue;
+    for (uint_fast16_t i = 0; i < 256; i++) {
+        if (src->buckets[i] == emptyLevel2)
+            continue;
 
 #ifdef OF_SELUID24
-		for (uint_fast16_t j = 0; j < 256; j++) {
-			if (src->buckets[i]->buckets[j] == emptyLevel3)
-				continue;
+        for (uint_fast16_t j = 0; j < 256; j++) {
+            if (src->buckets[i]->buckets[j] == emptyLevel3)
+                continue;
 
-			for (uint_fast16_t k = 0; k < 256; k++) {
-				IMP implementation;
-				uint32_t idx;
+            for (uint_fast16_t k = 0; k < 256; k++) {
+                IMP implementation = src->buckets[i]->buckets[j]->buckets[k];
+                if (implementation == (IMP)0)
+                    continue;
 
-				implementation =
-				    src->buckets[i]->buckets[j]->buckets[k];
-
-				if (implementation == (IMP)0)
-					continue;
-
-				idx = (uint32_t)
-				    (((uint32_t)i << 16) | (j << 8) | k);
-				_objc_dtable_set(dest, idx, implementation);
-			}
-		}
+                uint32_t idx = (uint32_t)(((uint32_t)i << 16) | (j << 8) | k);
+                _objc_dtable_set(dest, idx, implementation);
+            }
+        }
 #else
-		for (uint_fast16_t j = 0; j < 256; j++) {
-			IMP implementation = src->buckets[i]->buckets[j];
-			uint32_t idx;
+        for (uint_fast16_t j = 0; j < 256; j++) {
+            IMP implementation = src->buckets[i]->buckets[j];
+            if (implementation == (IMP)0)
+                continue;
 
-			if (implementation == (IMP)0)
-				continue;
-
-			idx = (uint32_t)((i << 8) | j);
-			_objc_dtable_set(dest, idx, implementation);
-		}
+            uint32_t idx = (uint32_t)((i << 8) | j);
+            _objc_dtable_set(dest, idx, implementation);
+        }
 #endif
-	}
+    }
 }
 
 void
 _objc_dtable_set(struct objc_dtable *dTable, uint32_t idx, IMP implementation)
 {
 #ifdef OF_SELUID24
-	uint8_t i = idx >> 16;
-	uint8_t j = idx >> 8;
-	uint8_t k = idx;
+    uint8_t i = idx >> 16;
+    uint8_t j = idx >> 8;
+    uint8_t k = idx;
 #else
-	uint8_t i = idx >> 8;
-	uint8_t j = idx;
+    uint8_t i = idx >> 8;
+    uint8_t j = idx;
 #endif
 
-	if (dTable->buckets[i] == emptyLevel2) {
-		struct objc_dtable_level2 *level2 = malloc(sizeof(*level2));
+    if (dTable->buckets[i] == emptyLevel2) {
+        struct objc_dtable_level2 *level2 = malloc(sizeof(*level2));
+        if (level2 == NULL)
+            _OBJC_ERROR("Not enough memory to insert into "
+              "dispatch table!");
 
-		if (level2 == NULL)
-			_OBJC_ERROR("Not enough memory to insert into "
-			    "dispatch table!");
-
-		for (uint_fast16_t l = 0; l < 256; l++)
+        for (uint_fast16_t l = 0; l < 256; l++)
 #ifdef OF_SELUID24
-			level2->buckets[l] = emptyLevel3;
+            level2->buckets[l] = emptyLevel3;
 #else
-			level2->buckets[l] = (IMP)0;
+            level2->buckets[l] = (IMP)0;
 #endif
 
 #ifdef OF_HAVE_ATOMIC_OPS
-		OFReleaseMemoryBarrier();
+        OFReleaseMemoryBarrier();
 #endif
 
-		dTable->buckets[i] = level2;
-	}
+        dTable->buckets[i] = level2;
+    }
 
 #ifdef OF_SELUID24
-	if (dTable->buckets[i]->buckets[j] == emptyLevel3) {
-		struct objc_dtable_level3 *level3 = malloc(sizeof(*level3));
+    if (dTable->buckets[i]->buckets[j] == emptyLevel3) {
+        struct objc_dtable_level3 *level3 = malloc(sizeof(*level3));
+        if (level3 == NULL)
+            _OBJC_ERROR("Not enough memory to insert into "
+              "dispatch table!");
 
-		if (level3 == NULL)
-			_OBJC_ERROR("Not enough memory to insert into "
-			    "dispatch table!");
-
-		for (uint_fast16_t l = 0; l < 256; l++)
-			level3->buckets[l] = (IMP)0;
+        for (uint_fast16_t l = 0; l < 256; l++)
+            level3->buckets[l] = (IMP)0;
 
 # ifdef OF_HAVE_ATOMIC_OPS
-		OFReleaseMemoryBarrier();
+        OFReleaseMemoryBarrier();
 # endif
 
-		dTable->buckets[i]->buckets[j] = level3;
-	}
+        dTable->buckets[i]->buckets[j] = level3;
+    }
 
-	dTable->buckets[i]->buckets[j]->buckets[k] = implementation;
+    dTable->buckets[i]->buckets[j]->buckets[k] = implementation;
 #else
-	dTable->buckets[i]->buckets[j] = implementation;
+    dTable->buckets[i]->buckets[j] = implementation;
 #endif
 }
 
 void
 _objc_dtable_free(struct objc_dtable *dTable)
 {
-	for (uint_fast16_t i = 0; i < 256; i++) {
-		if (dTable->buckets[i] == emptyLevel2)
-			continue;
+    for (uint_fast16_t i = 0; i < 256; i++) {
+        if (dTable->buckets[i] == emptyLevel2)
+            continue;
 
 #ifdef OF_SELUID24
-		for (uint_fast16_t j = 0; j < 256; j++)
-			if (dTable->buckets[i]->buckets[j] != emptyLevel3)
-				free(dTable->buckets[i]->buckets[j]);
+        for (uint_fast16_t j = 0; j < 256; j++)
+            if (dTable->buckets[i]->buckets[j] != emptyLevel3)
+                free(dTable->buckets[i]->buckets[j]);
 #endif
 
-		free(dTable->buckets[i]);
-	}
+        free(dTable->buckets[i]);
+    }
 
-	free(dTable);
+    free(dTable);
 }
 
 void
 _objc_dtable_cleanup(void)
 {
-	if (emptyLevel2 != NULL)
-		free(emptyLevel2);
+    if (emptyLevel2 != NULL)
+        free(emptyLevel2);
 #ifdef OF_SELUID24
-	if (emptyLevel3 != NULL)
-		free(emptyLevel3);
+    if (emptyLevel3 != NULL)
+        free(emptyLevel3);
 #endif
 
-	emptyLevel2 = NULL;
+    emptyLevel2 = NULL;
 #ifdef OF_SELUID24
-	emptyLevel3 = NULL;
+    emptyLevel3 = NULL;
 #endif
 }

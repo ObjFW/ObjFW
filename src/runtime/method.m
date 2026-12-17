@@ -25,59 +25,59 @@
 Method *
 class_copyMethodList(Class class, unsigned int *outCount)
 {
-	if (class == Nil) {
-		if (outCount != NULL)
-			*outCount = 0;
+    if (class == Nil) {
+        if (outCount != NULL)
+            *outCount = 0;
 
-		return NULL;
-	}
+        return NULL;
+    }
 
-	_objc_globalMutex_lock();
-	@try {
-		struct objc_method_list *iter;
+    _objc_globalMutex_lock();
+    @try {
+        unsigned int count = 0;
+        for (struct objc_method_list *iter = class->methodList; iter != NULL;
+          iter = iter->next)
+            count += iter->count;
 
-		unsigned int count = 0;
-		for (iter = class->methodList; iter != NULL; iter = iter->next)
-			count += iter->count;
+        if (count == 0) {
+            if (outCount != NULL)
+                *outCount = 0;
 
-		if (count == 0) {
-			if (outCount != NULL)
-				*outCount = 0;
+            return NULL;
+        }
 
-			return NULL;
-		}
+        Method *methods = malloc((count + 1) * sizeof(Method));
+        if (methods == NULL)
+            _OBJC_ERROR("Not enough memory to copy methods");
 
-		Method *methods = malloc((count + 1) * sizeof(Method));
-		if (methods == NULL)
-			_OBJC_ERROR("Not enough memory to copy methods");
+        unsigned int i = 0;
+        for (struct objc_method_list *iter = class->methodList; iter != NULL;
+          iter = iter->next)
+            for (unsigned int j = 0; j < iter->count; j++)
+                methods[i++] = &iter->methods[j];
 
-		unsigned int i = 0;
-		for (iter = class->methodList; iter != NULL; iter = iter->next)
-			for (unsigned int j = 0; j < iter->count; j++)
-				methods[i++] = &iter->methods[j];
+        if (i != count)
+            _OBJC_ERROR("Fatal internal inconsistency!");
 
-		if (i != count)
-			_OBJC_ERROR("Fatal internal inconsistency!");
+        methods[count] = NULL;
 
-		methods[count] = NULL;
+        if (outCount != NULL)
+            *outCount = count;
 
-		if (outCount != NULL)
-			*outCount = count;
-
-		return methods;
-	} @finally {
-		_objc_globalMutex_unlock();
-	}
+        return methods;
+    } @finally {
+        _objc_globalMutex_unlock();
+    }
 }
 
 SEL
 method_getName(Method method)
 {
-	return (SEL)&method->selector;
+    return (SEL)&method->selector;
 }
 
 const char *
 method_getTypeEncoding(Method method)
 {
-	return method->selector.typeEncoding;
+    return method->selector.typeEncoding;
 }

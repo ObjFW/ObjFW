@@ -139,8 +139,8 @@ processQueueLocked(void)
 #endif
         processQueueLocked();
 
-        OFData *data;
-        if ((data = [embeddedFiles objectForKey: path]) != nil)
+        OFData *data = [embeddedFiles objectForKey: path];
+        if (data != nil)
             return [OFMemoryStream streamWithMemoryAddress: (void *)data.items
                                                       size: data.count
                                                   writable: false];
@@ -173,10 +173,10 @@ processQueueLocked(void)
 #endif
         processQueueLocked();
 
-        OFData *data;
-        if ((data = [embeddedFiles objectForKey: path]) != nil) {
-            OFNumber *fileSize = [OFNumber
-              numberWithUnsignedLongLong: data.count];
+        OFData *data = [embeddedFiles objectForKey: path];
+        if (data != nil) {
+            OFNumber *fileSize =
+              [OFNumber numberWithUnsignedLongLong: data.count];
 
             return [OFDictionary dictionaryWithKeysAndObjects:
               OFFileSize, fileSize,

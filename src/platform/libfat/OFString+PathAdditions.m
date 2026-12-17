@@ -103,10 +103,8 @@ int _OFString_PathAdditions_reference;
         return self;
 
     size_t cStringLength = self.UTF8StringLength;
-    if (cStringLength == 0) {
-        objc_autoreleasePoolPop(pool);
+    if (cStringLength == 0)
         return @"";
-    }
 
     void *pool = objc_autoreleasePoolPush();
 

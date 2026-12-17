@@ -45,9 +45,9 @@ static uintptr_t size = 0;
 #if !defined(OF_HAVE_COMPILER_TLS) && defined(OF_HAVE_THREADS)
 OF_CONSTRUCTOR()
 {
-	if (OFTLSKeyNew(&objectsKey) != 0 || OFTLSKeyNew(&countKey) != 0 ||
-	    OFTLSKeyNew(&sizeKey) != 0)
-		_OBJC_ERROR("Failed to create TLS keys!");
+    if (OFTLSKeyNew(&objectsKey) != 0 || OFTLSKeyNew(&countKey) != 0 ||
+      OFTLSKeyNew(&sizeKey) != 0)
+        _OBJC_ERROR("Failed to create TLS keys!");
 }
 #endif
 
@@ -55,54 +55,54 @@ void *
 objc_autoreleasePoolPush(void)
 {
 #if !defined(OF_HAVE_COMPILER_TLS) && defined(OF_HAVE_THREADS)
-	uintptr_t count = (uintptr_t)OFTLSKeyGet(countKey);
+    uintptr_t count = (uintptr_t)OFTLSKeyGet(countKey);
 #endif
-	return (void *)count;
+    return (void *)count;
 }
 
 void
 objc_autoreleasePoolPop(void *pool)
 {
 #if !defined(OF_HAVE_COMPILER_TLS) && defined(OF_HAVE_THREADS)
-	id *objects = OFTLSKeyGet(objectsKey);
-	uintptr_t count = (uintptr_t)OFTLSKeyGet(countKey);
+    id *objects = OFTLSKeyGet(objectsKey);
+    uintptr_t count = (uintptr_t)OFTLSKeyGet(countKey);
 #endif
-	uintptr_t idx = (uintptr_t)pool;
-	bool freeMem = false;
+    uintptr_t idx = (uintptr_t)pool;
+    bool freeMem = false;
 
-	if (idx == (uintptr_t)-1) {
-		idx++;
-		freeMem = true;
-	}
+    if (idx == (uintptr_t)-1) {
+        idx++;
+        freeMem = true;
+    }
 
-	for (uintptr_t i = idx; i < count; i++) {
-		id object = objects[i];
-		objects[i] = nil;
-		objc_release(object);
+    for (uintptr_t i = idx; i < count; i++) {
+        id object = objects[i];
+        objects[i] = nil;
+        objc_release(object);
 
 #if !defined(OF_HAVE_COMPILER_TLS) && defined(OF_HAVE_THREADS)
-		objects = OFTLSKeyGet(objectsKey);
-		count = (uintptr_t)OFTLSKeyGet(countKey);
+        objects = OFTLSKeyGet(objectsKey);
+        count = (uintptr_t)OFTLSKeyGet(countKey);
 #endif
-	}
+    }
 
-	count = idx;
+    count = idx;
 
-	if (freeMem) {
-		free(objects);
-		objects = NULL;
+    if (freeMem) {
+        free(objects);
+        objects = NULL;
 #if defined(OF_HAVE_COMPILER_TLS) || !defined(OF_HAVE_THREADS)
-		size = 0;
+        size = 0;
 #else
-		if (OFTLSKeySet(objectsKey, objects) != 0 ||
-		    OFTLSKeySet(sizeKey, (void *)0) != 0)
-			_OBJC_ERROR("Failed to set TLS key!");
+        if (OFTLSKeySet(objectsKey, objects) != 0 ||
+          OFTLSKeySet(sizeKey, (void *)0) != 0)
+            _OBJC_ERROR("Failed to set TLS key!");
 #endif
-	}
+    }
 
 #if !defined(OF_HAVE_COMPILER_TLS) && defined(OF_HAVE_THREADS)
-	if (OFTLSKeySet(countKey, (void *)count) != 0)
-		_OBJC_ERROR("Failed to set TLS key!");
+    if (OFTLSKeySet(countKey, (void *)count) != 0)
+        _OBJC_ERROR("Failed to set TLS key!");
 #endif
 }
 
@@ -110,33 +110,34 @@ id
 _objc_rootAutorelease(id object)
 {
 #if !defined(OF_HAVE_COMPILER_TLS) && defined(OF_HAVE_THREADS)
-	id *objects = OFTLSKeyGet(objectsKey);
-	uintptr_t count = (uintptr_t)OFTLSKeyGet(countKey);
-	uintptr_t size = (uintptr_t)OFTLSKeyGet(sizeKey);
+    id *objects = OFTLSKeyGet(objectsKey);
+    uintptr_t count = (uintptr_t)OFTLSKeyGet(countKey);
+    uintptr_t size = (uintptr_t)OFTLSKeyGet(sizeKey);
 #endif
 
-	if (count >= size) {
-		if (size == 0)
-			size = 16;
-		else
-			size *= 2;
+    if (count >= size) {
+        if (size == 0)
+            size = 16;
+        else
+            size *= 2;
 
-		if ((objects = realloc(objects, size * sizeof(id))) == NULL)
-			_OBJC_ERROR("Failed to resize autorelease pool!");
+        objects = realloc(objects, size * sizeof(id));
+        if (objects == NULL)
+            _OBJC_ERROR("Failed to resize autorelease pool!");
 
 #if !defined(OF_HAVE_COMPILER_TLS) && defined(OF_HAVE_THREADS)
-		if (OFTLSKeySet(objectsKey, objects) != 0 ||
-		    OFTLSKeySet(sizeKey, (void *)size) != 0)
-			_OBJC_ERROR("Failed to set TLS key!");
+        if (OFTLSKeySet(objectsKey, objects) != 0 ||
+          OFTLSKeySet(sizeKey, (void *)size) != 0)
+            _OBJC_ERROR("Failed to set TLS key!");
 #endif
-	}
+    }
 
-	objects[count++] = object;
+    objects[count++] = object;
 
 #if !defined(OF_HAVE_COMPILER_TLS) && defined(OF_HAVE_THREADS)
-	if (OFTLSKeySet(countKey, (void *)count) != 0)
-		_OBJC_ERROR("Failed to set TLS key!");
+    if (OFTLSKeySet(countKey, (void *)count) != 0)
+        _OBJC_ERROR("Failed to set TLS key!");
 #endif
 
-	return object;
+    return object;
 }

@@ -18,23 +18,22 @@
  */
 
 enum _objc_object_info {
-	_OBJC_OBJECT_INFO_WEAK_REFERENCES = 0x1,
-	_OBJC_OBJECT_INFO_ASSOCIATIONS = 0x02
+    _OBJC_OBJECT_INFO_WEAK_REFERENCES = 0x1,
+    _OBJC_OBJECT_INFO_ASSOCIATIONS = 0x02
 };
 
 struct objc_pre_ivars {
 #ifdef OF_MSDOS
-	ptrdiff_t offset;
+    ptrdiff_t offset;
 #endif
-	volatile int retainCount;
-	volatile unsigned int info;
+    volatile int retainCount;
+    volatile unsigned int info;
 #if !defined(OF_HAVE_ATOMIC_OPS) && !defined(OF_AMIGAOS)
-	OFSpinlock retainCountSpinlock;
+    OFSpinlock retainCountSpinlock;
 #endif
 };
 
-#define _OBJC_PRE_IVARS_ALIGNED \
-	OFRoundUpToPowerOf2(sizeof(struct objc_pre_ivars), OF_BIGGEST_ALIGNMENT)
-#define _OBJC_PRE_IVARS(obj)					\
-	((struct objc_pre_ivars *)(void *)((char *)obj -	\
-	    _OBJC_PRE_IVARS_ALIGNED))
+#define _OBJC_PRE_IVARS_ALIGNED                                            \
+  OFRoundUpToPowerOf2(sizeof(struct objc_pre_ivars), OF_BIGGEST_ALIGNMENT)
+#define _OBJC_PRE_IVARS(obj)                                                 \
+  ((struct objc_pre_ivars *)(void *)((char *)obj - _OBJC_PRE_IVARS_ALIGNED))

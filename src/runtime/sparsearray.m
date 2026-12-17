@@ -32,82 +32,81 @@
 struct objc_sparsearray *
 _objc_sparsearray_new(uint8_t levels)
 {
-	struct objc_sparsearray *sparsearray;
+    struct objc_sparsearray *sparsearray = calloc(1, sizeof(*sparsearray));
+    if (sparsearray == NULL)
+        _OBJC_ERROR("Failed to allocate memory for sparse array!");
 
-	if ((sparsearray = calloc(1, sizeof(*sparsearray))) == NULL ||
-	    (sparsearray->data = calloc(1, sizeof(*sparsearray->data))) == NULL)
-		_OBJC_ERROR("Failed to allocate memory for sparse array!");
+    sparsearray->data = calloc(1, sizeof(*sparsearray->data));
+    if (sparsearray->data == NULL)
+        _OBJC_ERROR("Failed to allocate memory for sparse array!");
 
-	sparsearray->levels = levels;
+    sparsearray->levels = levels;
 
-	return sparsearray;
+    return sparsearray;
 }
 
 void *
 _objc_sparsearray_get(struct objc_sparsearray *sparsearray, uintptr_t idx)
 {
-	struct objc_sparsearray_data *iter = sparsearray->data;
+    struct objc_sparsearray_data *iter = sparsearray->data;
 
-	for (uint8_t i = 0; i < sparsearray->levels - 1; i++) {
-		uintptr_t j =
-		    (idx >> ((sparsearray->levels - i - 1) * 8)) & 0xFF;
+    for (uint8_t i = 0; i < sparsearray->levels - 1; i++) {
+        uintptr_t j = (idx >> ((sparsearray->levels - i - 1) * 8)) & 0xFF;
 
-		if ((iter = iter->next[j]) == NULL)
-			return NULL;
-	}
+        iter = iter->next[j];
+        if (iter == NULL)
+            return NULL;
+    }
 
-	return iter->next[idx & 0xFF];
+    return iter->next[idx & 0xFF];
 }
 
 void
 _objc_sparsearray_set(struct objc_sparsearray *sparsearray, uintptr_t idx,
-    void *value)
+  void *value)
 {
-	struct objc_sparsearray_data *iter = sparsearray->data;
+    struct objc_sparsearray_data *iter = sparsearray->data;
 
-	for (uint8_t i = 0; i < sparsearray->levels - 1; i++) {
-		uintptr_t j =
-		    (idx >> ((sparsearray->levels - i - 1) * 8)) & 0xFF;
+    for (uint8_t i = 0; i < sparsearray->levels - 1; i++) {
+        uintptr_t j = (idx >> ((sparsearray->levels - i - 1) * 8)) & 0xFF;
 
-		if (iter->next[j] == NULL) {
-			struct objc_sparsearray_data *new;
-
-			if ((new = calloc(1,
-			    sizeof(struct objc_sparsearray_data))) == NULL)
-				_OBJC_ERROR("Failed to allocate memory for "
-				    "sparse array!");
+        if (iter->next[j] == NULL) {
+            struct objc_sparsearray_data *new =
+              calloc(1, sizeof(struct objc_sparsearray_data));
+            if (new == NULL)
+                _OBJC_ERROR("Failed to allocate memory for sparse array!");
 
 #ifdef OF_HAVE_ATOMIC_OPS
-			OFReleaseMemoryBarrier();
+            OFReleaseMemoryBarrier();
 #endif
 
-			iter->next[j] = new;
-		}
+            iter->next[j] = new;
+        }
 
-		iter = iter->next[j];
-	}
+        iter = iter->next[j];
+    }
 
-	iter->next[idx & 0xFF] = value;
+    iter->next[idx & 0xFF] = value;
 }
 
 static void
 freeSparsearrayData(struct objc_sparsearray_data *data, uint8_t depth)
 {
-	if (data == NULL || depth == 0)
-		return;
+    if (data == NULL || depth == 0)
+        return;
 
-	for (uint_fast16_t i = 0; i < 256; i++)
-		freeSparsearrayData(data->next[i], depth - 1);
+    for (uint_fast16_t i = 0; i < 256; i++)
+        freeSparsearrayData(data->next[i], depth - 1);
 
-	free(data);
+    free(data);
 }
 
 void
 _objc_sparsearray_free(struct objc_sparsearray *sparsearray)
 {
-	if (sparsearray == NULL)
-		return;
+    if (sparsearray == NULL)
+        return;
 
-	freeSparsearrayData(sparsearray->data, sparsearray->levels);
-	free(sparsearray);
+    freeSparsearrayData(sparsearray->data, sparsearray->levels);
+    free(sparsearray);
 }

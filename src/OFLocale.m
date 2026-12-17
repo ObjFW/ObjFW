@@ -76,7 +76,8 @@ parseLocale(char *locale, OFStringEncoding *encoding,
             *tmp = '\0';
 
         /* Encoding */
-        if ((tmp = strrchr(locale, '.')) != NULL) {
+        tmp = strrchr(locale, '.');
+        if (tmp != NULL) {
             *tmp++ = '\0';
 
             @try {
@@ -88,7 +89,8 @@ parseLocale(char *locale, OFStringEncoding *encoding,
         }
 
         /* Country code */
-        if ((tmp = strrchr(locale, '_')) != NULL) {
+        tmp = strrchr(locale, '_');
+        if (tmp != NULL) {
             *tmp++ = '\0';
 
             if (countryCode != NULL)
@@ -172,9 +174,11 @@ evaluateCondition(OFString *condition_, OFDictionary *variables)
         }
 
         OFUnichar c = [token characterAtIndex: 0];
-        if ((c < '0' || c > '9') && c != '-')
-            if ((token = [variables objectForKey: token]) == nil)
+        if ((c < '0' || c > '9') && c != '-') {
+            token = [variables objectForKey: token];
+            if (token == nil)
                 @throw [OFInvalidFormatException exception];
+        }
 
         [tokens addObject: [OFNumber numberWithDouble: token.doubleValue]];
     }

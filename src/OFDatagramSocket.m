@@ -175,8 +175,6 @@
                      length: (size_t)length
                      sender: (OFSocketAddress *)sender
 {
-    ssize_t ret;
-
     if (_socket == OFInvalidSocketHandle)
         @throw [OFNotOpenException exceptionWithObject: self];
 
@@ -184,6 +182,7 @@
         sender->length = (socklen_t)sizeof(sender->sockaddr);
 
 #ifndef OF_WINDOWS
+    ssize_t ret;
     while ((ret = recvfrom(_socket, buffer, length, 0,
       (sender != NULL ? (struct sockaddr *)&sender->sockaddr : NULL),
       (sender != NULL ? &sender->length : NULL))) < 0) {
@@ -198,13 +197,14 @@
     if (length > INT_MAX)
         @throw [OFOutOfRangeException exception];
 
-    if ((ret = recvfrom(_socket, buffer, (int)length, 0,
+    int ret = recvfrom(_socket, buffer, (int)length, 0,
       (sender != NULL ? (struct sockaddr *)&sender->sockaddr : NULL),
-      (sender != NULL ? &sender->length : NULL))) < 0) {
+      (sender != NULL ? &sender->length : NULL));
+    if (ret < 0) {
         int errNo = _OFSocketErrNo();
 
         if (errNo == EMSGSIZE)
-            ret = length;
+            ret = (int)length;
         else
             @throw [OFReadFailedException
               exceptionWithObject: self
@@ -339,11 +339,10 @@
         @throw [OFNotOpenException exceptionWithObject: self];
 
 #ifndef OF_WINDOWS
-    ssize_t bytesWritten;
-
     if (length > SSIZE_MAX)
         @throw [OFOutOfRangeException exception];
 
+    ssize_t bytesWritten;
     while ((bytesWritten = sendto(_socket, (void *)buffer, length, 0,
       (struct sockaddr *)&receiver->sockaddr, receiver->length)) < 0) {
         int errNo = _OFSocketErrNo();
@@ -355,13 +354,12 @@
                                                          errNo: errNo];
     }
 #else
-    int bytesWritten;
-
     if (length > INT_MAX)
         @throw [OFOutOfRangeException exception];
 
-    if ((bytesWritten = sendto(_socket, buffer, (int)length, 0,
-      (struct sockaddr *)&receiver->sockaddr, receiver->length)) < 0)
+    int bytesWritten = sendto(_socket, buffer, (int)length, 0,
+      (struct sockaddr *)&receiver->sockaddr, receiver->length);
+    if (bytesWritten < 0)
         @throw [OFWriteFailedException exceptionWithObject: self
                                            requestedLength: length
                                               bytesWritten: 0
@@ -498,7 +496,8 @@
     if (_socket == OFInvalidSocketHandle)
         @throw [OFNotOpenException exceptionWithObject: self];
 
-    if ((_socketID = ReleaseSocket(_socket, UNIQUE_ID)) == -1) {
+    _socketID = ReleaseSocket(_socket, UNIQUE_ID);
+    if (_socketID == -1) {
         switch (Errno()) {
         case ENOMEM:
             @throw [OFOutOfMemoryException exceptionWithRequestedSize: 0];

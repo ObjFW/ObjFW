@@ -140,13 +140,15 @@ OFPlainThreadNew(OFPlainThread *thread, const char *name, void (*function)(id),
 
 #ifndef OF_HPUX
 # ifdef HAVE_PTHREAD_ATTR_SETINHERITSCHED
-            if ((error = pthread_attr_setinheritsched(&POSIXAttr,
-              PTHREAD_EXPLICIT_SCHED)) != 0)
+            error =
+              pthread_attr_setinheritsched(&POSIXAttr, PTHREAD_EXPLICIT_SCHED);
+            if (error != 0)
                 return error;
 # endif
 
             struct sched_param param;
-            if ((error = pthread_attr_getschedparam(&POSIXAttr, &param)) != 0)
+            error = pthread_attr_getschedparam(&POSIXAttr, &param);
+            if (error != 0)
                 return error;
 
             if (attr->priority < 0.0f) {
@@ -156,7 +158,8 @@ OFPlainThreadNew(OFPlainThread *thread, const char *name, void (*function)(id),
                 param.sched_priority = normalPrio +
                   attr->priority * (maxPrio - normalPrio);
 
-            if ((error = pthread_attr_setschedparam(&POSIXAttr, &param)) != 0)
+            error = pthread_attr_setschedparam(&POSIXAttr, &param);
+            if (error != 0)
                 return error;
 #endif
 
@@ -176,14 +179,15 @@ OFPlainThreadNew(OFPlainThread *thread, const char *name, void (*function)(id),
 
         if (name != NULL) {
             size_t length = strlen(name) + 1;
-            if ((ctx->name = malloc(length)) != NULL)
+            ctx->name = malloc(length);
+            if (ctx->name != NULL)
                 OFCopyMemory(ctx->name, name, length);
         } else
             ctx->name = NULL;
 
-        if ((error = pthread_create(thread,
-          (POSIXAttrAvailable ? &POSIXAttr : NULL), functionWrapper, ctx)) !=
-          0) {
+        error = pthread_create(thread, (POSIXAttrAvailable ? &POSIXAttr : NULL),
+          functionWrapper, ctx);
+        if (error != 0) {
             free(ctx->name);
             free(ctx);
         }

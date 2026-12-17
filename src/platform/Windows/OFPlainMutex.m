@@ -50,7 +50,8 @@ OFPlainMutexNew(OFPlainMutex *mutex)
         InitializeCriticalSection(mutex);
         return 0;
     } else {
-        if ((*(HANDLE *)mutex = CreateMutex(NULL, FALSE, NULL)) == NULL)
+        *(HANDLE *)mutex = CreateMutex(NULL, FALSE, NULL);
+        if (*(HANDLE *)mutex == NULL)
             return ENOMEM;
 
         return 0;

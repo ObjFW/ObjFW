@@ -767,8 +767,8 @@ inAttributeNameState(OFXMLParser *self)
     const char *bufferCString = bufferString.UTF8String;
     size_t bufferLength = bufferString.UTF8StringLength;
 
-    const char *tmp;
-    if ((tmp = memchr(bufferCString, ':', bufferLength)) != NULL) {
+    const char *tmp = memchr(bufferCString, ':', bufferLength);
+    if (tmp != NULL) {
         self->_attributeName = [[OFString alloc]
           initWithUTF8String: tmp + 1
                       length: bufferLength - (tmp - bufferCString) - 1];

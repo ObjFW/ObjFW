@@ -478,8 +478,8 @@ attributeForKeyOrException(OFFileAttributes attributes, OFFileAttributeKey key)
     if (IRI == nil)
         @throw [OFInvalidArgumentException exception];
 
-    OFIRIHandler *IRIHandler;
-    if ((IRIHandler = [OFIRIHandler handlerForIRI: IRI]) == nil)
+    OFIRIHandler *IRIHandler = [OFIRIHandler handlerForIRI: IRI];
+    if (IRIHandler == nil)
         @throw [OFUnsupportedProtocolException exceptionWithIRI: IRI];
 
     return [IRIHandler attributesOfItemAtIRI: IRI];
@@ -505,8 +505,8 @@ attributeForKeyOrException(OFFileAttributes attributes, OFFileAttributeKey key)
     if (IRI == nil)
         @throw [OFInvalidArgumentException exception];
 
-    OFIRIHandler *IRIHandler;
-    if ((IRIHandler = [OFIRIHandler handlerForIRI: IRI]) == nil)
+    OFIRIHandler *IRIHandler = [OFIRIHandler handlerForIRI: IRI];
+    if (IRIHandler == nil)
         @throw [OFUnsupportedProtocolException exceptionWithIRI: IRI];
 
     [IRIHandler setAttributes: attributes ofItemAtIRI: IRI];
@@ -530,8 +530,8 @@ attributeForKeyOrException(OFFileAttributes attributes, OFFileAttributeKey key)
     if (IRI == nil)
         @throw [OFInvalidArgumentException exception];
 
-    OFIRIHandler *IRIHandler;
-    if ((IRIHandler = [OFIRIHandler handlerForIRI: IRI]) == nil)
+    OFIRIHandler *IRIHandler = [OFIRIHandler handlerForIRI: IRI];
+    if (IRIHandler == nil)
         @throw [OFUnsupportedProtocolException exceptionWithIRI: IRI];
 
     return [IRIHandler fileExistsAtIRI: IRI];
@@ -556,8 +556,8 @@ attributeForKeyOrException(OFFileAttributes attributes, OFFileAttributeKey key)
     if (IRI == nil)
         @throw [OFInvalidArgumentException exception];
 
-    OFIRIHandler *IRIHandler;
-    if ((IRIHandler = [OFIRIHandler handlerForIRI: IRI]) == nil)
+    OFIRIHandler *IRIHandler = [OFIRIHandler handlerForIRI: IRI];
+    if (IRIHandler == nil)
         @throw [OFUnsupportedProtocolException exceptionWithIRI: IRI];
 
     return [IRIHandler directoryExistsAtIRI: IRI];
@@ -584,8 +584,8 @@ attributeForKeyOrException(OFFileAttributes attributes, OFFileAttributeKey key)
     if (IRI == nil)
         @throw [OFInvalidArgumentException exception];
 
-    OFIRIHandler *IRIHandler;
-    if ((IRIHandler = [OFIRIHandler handlerForIRI: IRI]) == nil)
+    OFIRIHandler *IRIHandler = [OFIRIHandler handlerForIRI: IRI];
+    if (IRIHandler == nil)
         @throw [OFUnsupportedProtocolException exceptionWithIRI: IRI];
 
     [IRIHandler createDirectoryAtIRI: IRI];
@@ -704,8 +704,8 @@ attributeForKeyOrException(OFFileAttributes attributes, OFFileAttributeKey key)
     if (IRI == nil)
         @throw [OFInvalidArgumentException exception];
 
-    OFIRIHandler *IRIHandler;
-    if ((IRIHandler = [OFIRIHandler handlerForIRI: IRI]) == nil)
+    OFIRIHandler *IRIHandler = [OFIRIHandler handlerForIRI: IRI];
+    if (IRIHandler == nil)
         @throw [OFUnsupportedProtocolException exceptionWithIRI: IRI];
 
     return [IRIHandler contentsOfDirectoryAtIRI: IRI];
@@ -795,15 +795,14 @@ attributeForKeyOrException(OFFileAttributes attributes, OFFileAttributeKey key)
         }
     }
 # elif defined(OF_AMIGAOS)
-    BPTR lock, oldLock;
-
-    if ((lock = Lock([path cStringWithEncoding: [OFLocale encoding]],
-      SHARED_LOCK)) == 0)
+    BPTR lock =
+      Lock([path cStringWithEncoding: [OFLocale encoding]], SHARED_LOCK);
+    if (lock == 0)
         @throw [OFChangeCurrentDirectoryFailedException
           exceptionWithPath: path
                       errNo: _OFFileIoErrToErrNo()];
 
-    oldLock = CurrentDir(lock);
+    BPTR oldLock = CurrentDir(lock);
 
     if (!dirChanged)
         originalDirLock = oldLock;
@@ -847,8 +846,8 @@ attributeForKeyOrException(OFFileAttributes attributes, OFFileAttributeKey key)
 
     void *pool = objc_autoreleasePoolPush();
 
-    OFIRIHandler *IRIHandler;
-    if ((IRIHandler = [OFIRIHandler handlerForIRI: source]) == nil)
+    OFIRIHandler *IRIHandler = [OFIRIHandler handlerForIRI: source];
+    if (IRIHandler == nil)
         @throw [OFUnsupportedProtocolException exceptionWithIRI: source];
 
     if ([IRIHandler copyItemAtIRI: source toIRI: destination]) {
@@ -1020,8 +1019,8 @@ attributeForKeyOrException(OFFileAttributes attributes, OFFileAttributeKey key)
 
     void *pool = objc_autoreleasePoolPush();
 
-    OFIRIHandler *IRIHandler;
-    if ((IRIHandler = [OFIRIHandler handlerForIRI: source]) == nil)
+    OFIRIHandler *IRIHandler = [OFIRIHandler handlerForIRI: source];
+    if (IRIHandler == nil)
         @throw [OFUnsupportedProtocolException exceptionWithIRI: source];
 
     @try {
@@ -1089,8 +1088,8 @@ attributeForKeyOrException(OFFileAttributes attributes, OFFileAttributeKey key)
 
     void *pool = objc_autoreleasePoolPush();
 
-    OFIRIHandler *IRIHandler;
-    if ((IRIHandler = [OFIRIHandler handlerForIRI: source]) == nil)
+    OFIRIHandler *IRIHandler = [OFIRIHandler handlerForIRI: source];
+    if (IRIHandler == nil)
         @throw [OFUnsupportedProtocolException exceptionWithIRI: source];
 
     @try {

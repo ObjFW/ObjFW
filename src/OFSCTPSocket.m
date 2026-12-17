@@ -140,15 +140,16 @@ static const OFRunLoopMode connectRunLoopMode =
     } else
         @throw [OFInvalidArgumentException exception];
 
-    if ((_socket = socket(((struct sockaddr *)&address->sockaddr)->sa_family,
-      SOCK_STREAM | SOCK_CLOEXEC, IPPROTO_SCTP)) == OFInvalidSocketHandle) {
+    _socket = socket(((struct sockaddr *)&address->sockaddr)->sa_family,
+      SOCK_STREAM | SOCK_CLOEXEC, IPPROTO_SCTP);
+    if (_socket == OFInvalidSocketHandle) {
         *errNo = _OFSocketErrNo();
         return false;
     }
 
 #if SOCK_CLOEXEC == 0 && defined(HAVE_FCNTL) && defined(FD_CLOEXEC)
-    int flags;
-    if ((flags = fcntl(_socket, F_GETFD, 0)) != -1)
+    int flags = fcntl(_socket, F_GETFD, 0);
+    if (flags != -1)
         fcntl(_socket, F_SETFD, flags | FD_CLOEXEC);
 #endif
 
@@ -377,8 +378,9 @@ static const OFRunLoopMode connectRunLoopMode =
                                                          socket: self
                                                           errNo: EINVAL];
 
-    if ((_socket = socket(((struct sockaddr *)&address.sockaddr)->sa_family,
-      SOCK_STREAM | SOCK_CLOEXEC, IPPROTO_SCTP)) == OFInvalidSocketHandle)
+    _socket = socket(((struct sockaddr *)&address.sockaddr)->sa_family,
+      SOCK_STREAM | SOCK_CLOEXEC, IPPROTO_SCTP);
+    if (_socket == OFInvalidSocketHandle)
         @throw [OFBindIPSocketFailedException
           exceptionWithHost: host
                        port: port
@@ -388,8 +390,8 @@ static const OFRunLoopMode connectRunLoopMode =
     _canBlock = true;
 
 #if SOCK_CLOEXEC == 0 && defined(HAVE_FCNTL) && defined(FD_CLOEXEC)
-    int flags;
-    if ((flags = fcntl(_socket, F_GETFD, 0)) != -1)
+    int flags = fcntl(_socket, F_GETFD, 0);
+    if (flags != -1)
         fcntl(_socket, F_SETFD, flags | FD_CLOEXEC);
 #endif
 

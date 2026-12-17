@@ -24,58 +24,55 @@
 #define CLNGCXX0_EXCEPTION_CLASS UINT64_C(0x434C4E47432B2B00) /* CLNGC++\0 */
 
 typedef enum {
-	_URC_OK			= 0,
-	_URC_FATAL_PHASE1_ERROR	= 3,
-	_URC_END_OF_STACK	= 5,
-	_URC_HANDLER_FOUND	= 6,
-	_URC_INSTALL_CONTEXT	= 7,
-	_URC_CONTINUE_UNWIND	= 8,
-	_URC_FAILURE		= 9
+    _URC_OK                 = 0,
+    _URC_FATAL_PHASE1_ERROR = 3,
+    _URC_END_OF_STACK       = 5,
+    _URC_HANDLER_FOUND      = 6,
+    _URC_INSTALL_CONTEXT    = 7,
+    _URC_CONTINUE_UNWIND    = 8,
+    _URC_FAILURE            = 9
 } _Unwind_Reason_Code;
 
 struct objc_exception {
-	struct _Unwind_Exception {
-		uint64_t class;
-		void (*cleanup)(
-		    _Unwind_Reason_Code, struct _Unwind_Exception *);
+    struct _Unwind_Exception {
+        uint64_t class;
+        void (*cleanup)(
+          _Unwind_Reason_Code, struct _Unwind_Exception *);
 #ifndef HAVE_ARM_EHABI_EXCEPTIONS
 # ifndef __SEH__
-		/*
-		 * The Itanium Exception ABI says to have those and never touch
-		 * them.
-		 */
-		uint64_t private1, private2;
+        /* The Itanium Exception ABI says to have those and never touch them. */
+        uint64_t private1, private2;
 # else
-		uint64_t private[6];
+        uint64_t private[6];
 # endif
 #else
-		/* From "Exception Handling ABI for the ARM(R) Architecture" */
-		struct {
-			uint32_t reserved1, reserved2, reserved3, reserved4;
-			uint32_t reserved;
-		} unwinderCache;
-		struct {
-			uint32_t sp;
-			uint32_t bitPattern[5];
-		} barrierCache;
-		struct {
-			uint32_t bitPattern[4];
-		} cleanupCache;
-		struct {
-			uint32_t fnstart;
-			uint32_t *ehtp;
-			uint32_t additional;
-			uint32_t reserved1;
-		} PRCache;
-		long long int : 0;
+        /* From "Exception Handling ABI for the ARM(R) Architecture" */
+        struct {
+            uint32_t reserved1, reserved2, reserved3, reserved4;
+            uint32_t reserved;
+        } unwinderCache;
+        struct {
+            uint32_t sp;
+            uint32_t bitPattern[5];
+        } barrierCache;
+        struct {
+            uint32_t bitPattern[4];
+        } cleanupCache;
+        struct {
+            uint32_t fnstart;
+            uint32_t *ehtp;
+            uint32_t additional;
+            uint32_t reserved1;
+        } PRCache;
+        long long int : 0;
 #endif
-	} exception;
-	id object;
+    } exception;
+    id object;
 #ifndef HAVE_ARM_EHABI_EXCEPTIONS
-	uintptr_t landingpad;
-	intptr_t filter;
+    uintptr_t landingpad;
+    intptr_t filter;
 #endif
 #ifdef OBJC_COMPILING_AMIGA_LIBRARY
-	struct Library *ObjFWRTBase;
+    struct Library *ObjFWRTBase;
 #endif
 };

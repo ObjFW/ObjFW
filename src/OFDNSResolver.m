@@ -927,8 +927,9 @@ containsExpiredRecord(OFDNSResponseRecords responseRecords, uint32_t age)
     [_settings reload];
     [self of_cleanUpCache];
 
-    OFPair OF_GENERIC(OFDate *, OFDNSResponse *) *cacheEntry;
-    if ((cacheEntry = [_cache objectForKey: query]) != nil) {
+    OFPair OF_GENERIC(OFDate *, OFDNSResponse *) *cacheEntry =
+      [_cache objectForKey: query];
+    if (cacheEntry != nil) {
         uint32_t age = (uint32_t)-[cacheEntry.firstObject timeIntervalSinceNow];
         OFDNSResponse *response = cacheEntry.secondObject;
 

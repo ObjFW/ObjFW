@@ -321,109 +321,106 @@ void *__objc_class_name_OFUTF8String;
 static void
 error(const char *string, ULONG arg)
 {
-	struct Library *IntuitionBase = OpenLibrary("intuition.library", 0);
+    struct Library *IntuitionBase = OpenLibrary("intuition.library", 0);
+    if (IntuitionBase != NULL) {
+        struct EasyStruct easy = {
+            .es_StructSize = sizeof(easy),
+            .es_Flags = 0,
+            .es_Title = (UBYTE *)NULL,
+            .es_TextFormat = (UBYTE *)string,
+            (UBYTE *)"OK"
+        };
+        EasyRequest(NULL, &easy, NULL, arg);
 
-	if (IntuitionBase != NULL) {
-		struct EasyStruct easy = {
-			.es_StructSize = sizeof(easy),
-			.es_Flags = 0,
-			.es_Title = (UBYTE *)NULL,
-			.es_TextFormat = (UBYTE *)string,
-			(UBYTE *)"OK"
-		};
+        CloseLibrary(IntuitionBase);
+    }
 
-		EasyRequest(NULL, &easy, NULL, arg);
-
-		CloseLibrary(IntuitionBase);
-	}
-
-	exit(EXIT_FAILURE);
+    exit(EXIT_FAILURE);
 }
 
 static void __attribute__((__used__))
 ctor(void)
 {
-	static bool initialized = false;
-	struct OFLinklibContext ctx = {
-		.ObjFWRTBase = ObjFWRTBase,
-		.__errno_location = __errno_location,
-		.malloc = malloc,
-		.calloc = calloc,
-		.realloc = realloc,
-		.posix_memalign = posix_memalign,
-		.free = free,
-		._Unwind_RaiseException = _Unwind_RaiseException,
-		._Unwind_DeleteException = _Unwind_DeleteException,
-		._Unwind_GetLanguageSpecificData =
-		    _Unwind_GetLanguageSpecificData,
-		._Unwind_GetRegionStart = _Unwind_GetRegionStart,
-		._Unwind_GetDataRelBase = _Unwind_GetDataRelBase,
-		._Unwind_GetTextRelBase = _Unwind_GetTextRelBase,
-		._Unwind_GetIP = _Unwind_GetIP,
-		._Unwind_GetGR = _Unwind_GetGR,
-		._Unwind_SetIP = _Unwind_SetIP,
-		._Unwind_SetGR = _Unwind_SetGR,
-		._Unwind_Resume = _Unwind_Resume,
-		._Unwind_Backtrace = _Unwind_Backtrace,
-		.__register_frame = __register_frame,
-		.__deregister_frame = __deregister_frame,
-		.atexit = atexit,
-		.exit = exit,
-		.abort = abort,
-		.vsnprintf = vsnprintf,
-		.vasprintf = vasprintf,
-		.strtof = strtof,
-		.strtod = strtod,
-		.gmtime_r = gmtime_r,
-		.localtime_r = localtime_r,
-		.mktime = mktime,
-		.strftime = strftime,
-		.signal = signal,
-		.setlocale = setlocale,
-		.localeconv = localeconv,
-		.setjmp = setjmp,
-		.longjmp = longjmp,
-	};
+    static bool initialized = false;
 
-	if (initialized)
-		return;
+    if (initialized)
+        return;
 
-	if ((ObjFWBase = OpenLibrary(OBJFW_AMIGA_LIB, OBJFW_LIB_MINOR)) == NULL)
-		error("Failed to open " OBJFW_AMIGA_LIB " version %lu!",
-		    OBJFW_LIB_MINOR);
+    ObjFWBase = OpenLibrary(OBJFW_AMIGA_LIB, OBJFW_LIB_MINOR);
+    if (ObjFWBase == NULL)
+        error("Failed to open " OBJFW_AMIGA_LIB " version %lu!",
+          OBJFW_LIB_MINOR);
 
-	if (!OFInit(1, &ctx))
-		error("Failed to initialize " OBJFW_AMIGA_LIB "!", 0);
+    struct OFLinklibContext ctx = {
+        .ObjFWRTBase = ObjFWRTBase,
+        .__errno_location = __errno_location,
+        .malloc = malloc,
+        .calloc = calloc,
+        .realloc = realloc,
+        .posix_memalign = posix_memalign,
+        .free = free,
+        ._Unwind_RaiseException = _Unwind_RaiseException,
+        ._Unwind_DeleteException = _Unwind_DeleteException,
+        ._Unwind_GetLanguageSpecificData = _Unwind_GetLanguageSpecificData,
+        ._Unwind_GetRegionStart = _Unwind_GetRegionStart,
+        ._Unwind_GetDataRelBase = _Unwind_GetDataRelBase,
+        ._Unwind_GetTextRelBase = _Unwind_GetTextRelBase,
+        ._Unwind_GetIP = _Unwind_GetIP,
+        ._Unwind_GetGR = _Unwind_GetGR,
+        ._Unwind_SetIP = _Unwind_SetIP,
+        ._Unwind_SetGR = _Unwind_SetGR,
+        ._Unwind_Resume = _Unwind_Resume,
+        ._Unwind_Backtrace = _Unwind_Backtrace,
+        .__register_frame = __register_frame,
+        .__deregister_frame = __deregister_frame,
+        .atexit = atexit,
+        .exit = exit,
+        .abort = abort,
+        .vsnprintf = vsnprintf,
+        .vasprintf = vasprintf,
+        .strtof = strtof,
+        .strtod = strtod,
+        .gmtime_r = gmtime_r,
+        .localtime_r = localtime_r,
+        .mktime = mktime,
+        .strftime = strftime,
+        .signal = signal,
+        .setlocale = setlocale,
+        .localeconv = localeconv,
+        .setjmp = setjmp,
+        .longjmp = longjmp,
+    };
+    if (!OFInit(1, &ctx))
+        error("Failed to initialize " OBJFW_AMIGA_LIB "!", 0);
 
-	initialized = true;
+    initialized = true;
 }
 
 static void __attribute__((__used__))
 dtor(void)
 {
-	if (ObjFWBase != NULL)
-		CloseLibrary(ObjFWBase);
+    if (ObjFWBase != NULL)
+        CloseLibrary(ObjFWBase);
 }
 
 CONSTRUCTOR_P(ObjFW, 126)
 {
-	ctor();
-
-	return 0;
+    ctor();
+    return 0;
 }
 
 DESTRUCTOR_P(ObjFW, 126)
 {
-	dtor();
+    dtor();
 }
 #endif
 
 void
 OFLog(OFConstantString *format, ...)
 {
-	va_list arguments;
+    va_list arguments;
 
-	va_start(arguments, format);
-	OFLogV(format, arguments);
-	va_end(arguments);
+    va_start(arguments, format);
+    OFLogV(format, arguments);
+    va_end(arguments);
 }

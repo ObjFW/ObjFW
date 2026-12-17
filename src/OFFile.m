@@ -498,9 +498,9 @@ parseMode(const char *mode)
               [path cStringWithEncoding: [OFLocale encoding]];
             const char *realPathCStr = pathCStr;
 
-            int flags;
-            if ((flags = parseMode(mode.UTF8String, &truncate, &failIfExists,
-              &handle->append)) == -1)
+            int flags = parseMode(mode.UTF8String, &truncate, &failIfExists,
+              &handle->append);
+            if (flags == -1)
                 @throw [OFInvalidArgumentException exception];
 
             if (failIfExists) {
@@ -520,7 +520,8 @@ find_tmp:;
                 }
             }
 
-            if ((handle->handle = Open(pathCStr, flags)) == 0)
+            handle->handle = Open(pathCStr, flags);
+            if (handle->handle == 0)
                 @throw [OFOpenItemFailedException
                   exceptionWithPath: realPath
                                mode: mode
@@ -574,8 +575,8 @@ find_tmp:;
             @throw e;
         }
 #else
-        int flags;
-        if ((flags = parseMode(mode.UTF8String)) == -1)
+        int flags = parseMode(mode.UTF8String);
+        if (flags == -1)
             @throw [OFInvalidArgumentException exception];
 
         flags |= O_BINARY | O_CLOEXEC;
@@ -656,15 +657,15 @@ find_tmp:;
     if (length > LONG_MAX)
         @throw [OFOutOfRangeException exception];
 
-    ssize_t ret;
-    if ((ret = Read(_handle->handle, buffer, length)) < 0)
+    LONG ret = Read(_handle->handle, buffer, length);
+    if (ret < 0)
         @throw [OFReadFailedException
           exceptionWithObject: self
               requestedLength: length
                         errNo: _OFFileIoErrToErrNo()];
 #else
-    ssize_t ret;
-    if ((ret = read(_handle, buffer, length)) < 0)
+    ssize_t ret = read(_handle, buffer, length);
+    if (ret < 0)
         @throw [OFReadFailedException exceptionWithObject: self
                                           requestedLength: length
                                                     errNo: errno];
@@ -739,20 +740,19 @@ find_tmp:;
     }
 # endif
 
-    LONG bytesWritten;
-    if ((bytesWritten = Write(_handle->handle, (void *)buffer, length)) < 0)
+    LONG bytesWritten = Write(_handle->handle, (void *)buffer, length);
+    if (bytesWritten < 0)
         @throw [OFWriteFailedException
           exceptionWithObject: self
               requestedLength: length
                  bytesWritten: 0
                         errNo: _OFFileIoErrToErrNo()];
 #else
-    ssize_t bytesWritten;
-
     if (length > SSIZE_MAX)
         @throw [OFOutOfRangeException exception];
 
-    if ((bytesWritten = write(_handle, buffer, length)) < 0)
+    ssize_t bytesWritten = write(_handle, buffer, length);
+    if (bytesWritten < 0)
         @throw [OFWriteFailedException exceptionWithObject: self
                                            requestedLength: length
                                               bytesWritten: 0
@@ -847,11 +847,11 @@ find_tmp:;
 # else
     SetIoErr(0);
 #  ifdef OF_MORPHOS
-    if ((ret = Seek64(_handle->handle, offset, translatedWhence)) == -1 ||
+    ret = Seek64(_handle->handle, offset, translatedWhence);
 #  else
-    if ((ret = Seek(_handle->handle, offset, translatedWhence)) == -1 ||
+    ret = Seek(_handle->handle, offset, translatedWhence);
 #  endif
-      IoErr() != 0)
+    if (ret == -1 || IoErr() != 0)
 # endif
         @throw [OFSeekFailedException exceptionWithStream: self
                                                    offset: offset
@@ -860,7 +860,8 @@ find_tmp:;
 
 # ifdef OF_AMIGAOS4
     /* ChangeFilePosition() does not return the new offset. */
-    if ((ret = GetFilePosition(_handle->handle)) == -1)
+    ret = GetFilePosition(_handle->handle);
+    if (ret == -1)
 # else
     SetIoErr(0);
 #  ifdef OF_MORPHOS
@@ -869,11 +870,11 @@ find_tmp:;
      * with an offset of 0 to get the current one than to handle each type
      * separately.
      */
-    if ((ret = Seek64(_handle->handle, 0, OFFSET_CURRENT)) == -1 ||
+    ret = Seek64(_handle->handle, 0, OFFSET_CURRENT);
 #  else
-    if ((ret = Seek(_handle->handle, 0, OFFSET_CURRENT)) == -1 ||
+    ret = Seek(_handle->handle, 0, OFFSET_CURRENT);
 #  endif
-      IoErr() != 0)
+    if (ret == -1 || IoErr() != 0)
 # endif
         @throw [OFSeekFailedException exceptionWithStream: self
                                                    offset: offset

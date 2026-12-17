@@ -76,7 +76,7 @@
             }
 
             OFString *name = [OFString stringWithCString: node->ln_Name
-                                      encoding: encoding];
+                                                encoding: encoding];
             OFMutableDictionary *interface = [OFMutableDictionary
               dictionaryWithObject: [OFNumber numberWithLong: unit]
                             forKey: OFNetworkInterfaceIndex];

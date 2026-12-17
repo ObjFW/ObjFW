@@ -25,55 +25,54 @@
 Ivar *
 class_copyIvarList(Class class, unsigned int *outCount)
 {
-	if (class == Nil) {
-		if (outCount != NULL)
-			*outCount = 0;
+    if (class == Nil) {
+        if (outCount != NULL)
+            *outCount = 0;
 
-		return NULL;
-	}
+        return NULL;
+    }
 
-	_objc_globalMutex_lock();
-	@try {
-		unsigned int count =
-		    (class->ivars != NULL ? class->ivars->count : 0);
-		if (count == 0) {
-			if (outCount != NULL)
-				*outCount = 0;
+    _objc_globalMutex_lock();
+    @try {
+        unsigned int count = (class->ivars != NULL ? class->ivars->count : 0);
+        if (count == 0) {
+            if (outCount != NULL)
+                *outCount = 0;
 
-			return NULL;
-		}
+            return NULL;
+        }
 
-		Ivar *ivars = malloc((count + 1) * sizeof(Ivar));
-		if (ivars == NULL)
-			_OBJC_ERROR("Not enough memory to copy ivars!");
+        Ivar *ivars = malloc((count + 1) * sizeof(Ivar));
+        if (ivars == NULL)
+            _OBJC_ERROR("Not enough memory to copy ivars!");
 
-		for (unsigned int i = 0; i < count; i++)
-			ivars[i] = &class->ivars->ivars[i];
-		ivars[count] = NULL;
+        for (unsigned int i = 0; i < count; i++)
+            ivars[i] = &class->ivars->ivars[i];
+        ivars[count] = NULL;
 
-		if (outCount != NULL)
-			*outCount = count;
+        if (outCount != NULL)
+            *outCount = count;
 
-		return ivars;
-	} @finally {
-		_objc_globalMutex_unlock();
-	}
+        return ivars;
+    } @finally {
+        _objc_globalMutex_unlock();
+    }
 }
 
 const char *
 ivar_getName(Ivar ivar)
 {
-	return ivar->name;
+    return ivar->name;
 }
 
 const char *
 ivar_getTypeEncoding(Ivar ivar)
 {
-	return ivar->typeEncoding;
+    return ivar->typeEncoding;
 }
 
 ptrdiff_t
 ivar_getOffset(Ivar ivar)
 {
-	return ivar->offset;
+    return ivar->offset;
 }

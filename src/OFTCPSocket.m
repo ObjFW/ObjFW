@@ -231,17 +231,17 @@ mapIPv4(const OFSocketAddress *IPv4Address)
 #endif
 
     if (_socket == OFInvalidSocketHandle) {
-        if ((_socket = socket(
-          ((struct sockaddr *)&address->sockaddr)->sa_family,
-          SOCK_STREAM | SOCK_CLOEXEC, 0)) == OFInvalidSocketHandle) {
+        _socket = socket(((struct sockaddr *)&address->sockaddr)->sa_family,
+          SOCK_STREAM | SOCK_CLOEXEC, 0);
+        if (_socket == OFInvalidSocketHandle) {
             *errNo = _OFSocketErrNo();
             return false;
         }
     }
 
 #if SOCK_CLOEXEC == 0 && defined(HAVE_FCNTL) && defined(FD_CLOEXEC)
-    int flags;
-    if ((flags = fcntl(_socket, F_GETFD, 0)) != -1)
+    int flags = fcntl(_socket, F_GETFD, 0);
+    if (flags != -1)
         fcntl(_socket, F_SETFD, flags | FD_CLOEXEC);
 #endif
 
@@ -298,8 +298,8 @@ mapIPv4(const OFSocketAddress *IPv4Address)
             }
 
 # if SOCK_CLOEXEC == 0 && defined(HAVE_FCNTL) && defined(FD_CLOEXEC)
-            int flags;
-            if ((flags = fcntl(newSock, F_GETFD, 0)) != -1)
+            int flags = fcntl(newSock, F_GETFD, 0);
+            if (flags != -1)
                 fcntl(newSock, F_SETFD, flags | FD_CLOEXEC);
 # endif
 
@@ -559,20 +559,22 @@ mapIPv4(const OFSocketAddress *IPv4Address)
         _socket = socket(AF_INET, SOCK_STREAM | SOCK_CLOEXEC, IPPROTO_MPTCP);
 #endif
 
-    if (_socket == OFInvalidSocketHandle)
-        if ((_socket = socket(((struct sockaddr *)&address.sockaddr)->sa_family,
-          SOCK_STREAM | SOCK_CLOEXEC, 0)) == OFInvalidSocketHandle)
+    if (_socket == OFInvalidSocketHandle) {
+        _socket = socket(((struct sockaddr *)&address.sockaddr)->sa_family,
+          SOCK_STREAM | SOCK_CLOEXEC, 0);
+        if (_socket == OFInvalidSocketHandle)
             @throw [OFBindIPSocketFailedException
               exceptionWithHost: host
                            port: port
                          socket: self
                           errNo: _OFSocketErrNo()];
+    }
 
     _canBlock = true;
 
 #if SOCK_CLOEXEC == 0 && defined(HAVE_FCNTL) && defined(FD_CLOEXEC)
-    int flags;
-    if ((flags = fcntl(_socket, F_GETFD, 0)) != -1)
+    int flags = fcntl(_socket, F_GETFD, 0);
+    if (flags != -1)
         fcntl(_socket, F_SETFD, flags | FD_CLOEXEC);
 #endif
 

@@ -48,7 +48,7 @@ typedef struct {
     id object;
     struct SignalSemaphore semaphore;
     struct Task *joinTask;
-    unsigned char joinSigBit;
+    BYTE joinSigBit;
     bool detached, done;
 } *OFPlainThread;
 #endif

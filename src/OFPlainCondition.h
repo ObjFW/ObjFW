@@ -46,7 +46,7 @@ typedef struct {
 typedef struct {
     struct _OFPlainConditionWaitingTask {
         struct Task *task;
-        unsigned char sigBit;
+        BYTE sigBit;
         struct _OFPlainConditionWaitingTask *next;
     } *waitingTasks;
 } OFPlainCondition;

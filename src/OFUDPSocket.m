@@ -72,8 +72,9 @@ enum {
                      socket: self
                       errNo: EINVAL];
 
-    if ((_socket = socket(((struct sockaddr *)&address->sockaddr)->sa_family,
-      SOCK_DGRAM | SOCK_CLOEXEC | extraType, 0)) == OFInvalidSocketHandle) {
+    _socket = socket(((struct sockaddr *)&address->sockaddr)->sa_family,
+      SOCK_DGRAM | SOCK_CLOEXEC | extraType, 0);
+    if (_socket == OFInvalidSocketHandle) {
         int errNo = _OFSocketErrNo();
 
         @throw [OFBindIPSocketFailedException
@@ -86,9 +87,9 @@ enum {
     _canBlock = true;
 
 #if SOCK_CLOEXEC == 0 && defined(HAVE_FCNTL) && defined(FD_CLOEXEC)
-    int flags;
+    int flags = fcntl(_socket, F_GETFD, 0);
     /* {} needed to avoid warning with Clang 10 if next 2 #if is false. */
-    if ((flags = fcntl(_socket, F_GETFD, 0)) != -1) {
+    if (flags != -1) {
         fcntl(_socket, F_SETFD, flags | FD_CLOEXEC);
     }
 #endif

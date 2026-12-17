@@ -321,11 +321,11 @@ OFMemoryBarrier(void)
 {
 #ifdef OF_AMD64
     __asm__ __volatile__ (
-      "lock or{q}	{ $0, (%%rsp) | [rsp], 0 }" ::: "memory", "cc"
+      "lock or{q}  { $0, (%%rsp) | [rsp], 0 }" ::: "memory", "cc"
     );
 #else
     __asm__ __volatile__ (
-      "lock or{l}	{ $0, (%%esp) | [esp], 0 }" ::: "memory", "cc"
+      "lock or{l}  { $0, (%%esp) | [esp], 0 }" ::: "memory", "cc"
     );
 #endif
 }

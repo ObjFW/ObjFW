@@ -42,8 +42,9 @@
 
     OFSocketAddress address = OFSocketAddressMakeUNIX(path);
 
-    if ((_socket = socket(address.sockaddr.un.sun_family,
-      SOCK_SEQPACKET | SOCK_CLOEXEC, 0)) == OFInvalidSocketHandle)
+    _socket = socket(address.sockaddr.un.sun_family,
+      SOCK_SEQPACKET | SOCK_CLOEXEC, 0);
+    if (_socket == OFInvalidSocketHandle)
         @throw [OFConnectUNIXSocketFailedException
           exceptionWithPath: path
                      socket: self
@@ -52,8 +53,8 @@
     _canBlock = true;
 
 #if SOCK_CLOEXEC == 0 && defined(HAVE_FCNTL) && defined(FD_CLOEXEC)
-    int flags;
-    if ((flags = fcntl(_socket, F_GETFD, 0)) != -1)
+    int flags = fcntl(_socket, F_GETFD, 0);
+    if (flags != -1)
         fcntl(_socket, F_SETFD, flags | FD_CLOEXEC);
 #endif
 
@@ -77,8 +78,9 @@
 
     OFSocketAddress address = OFSocketAddressMakeUNIX(path);
 
-    if ((_socket = socket(address.sockaddr.un.sun_family,
-      SOCK_SEQPACKET | SOCK_CLOEXEC, 0)) == OFInvalidSocketHandle)
+    _socket = socket(address.sockaddr.un.sun_family,
+      SOCK_SEQPACKET | SOCK_CLOEXEC, 0);
+    if (_socket == OFInvalidSocketHandle)
         @throw [OFBindUNIXSocketFailedException
           exceptionWithPath: path
                      socket: self
@@ -87,8 +89,8 @@
     _canBlock = true;
 
 #if SOCK_CLOEXEC == 0 && defined(HAVE_FCNTL) && defined(FD_CLOEXEC)
-    int flags;
-    if ((flags = fcntl(_socket, F_GETFD, 0)) != -1)
+    int flags = fcntl(_socket, F_GETFD, 0);
+    if (flags != -1)
         fcntl(_socket, F_SETFD, flags | FD_CLOEXEC);
 #endif
 

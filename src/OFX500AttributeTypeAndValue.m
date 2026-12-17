@@ -45,7 +45,8 @@
             @throw [OFInvalidFormatException exception];
         _attributeType = objc_retain(value);
 
-        if ((value = [enumerator nextObject]) == nil)
+        value = [enumerator nextObject];
+        if (value == nil)
             @throw [OFInvalidFormatException exception];
         _attributeValue = objc_retain(value);
 

@@ -292,18 +292,9 @@ statWrapper(OFString *path, Stat *buffer)
 
     return 0;
 #elif defined(OF_AMIGAOS)
-    BPTR lock;
-# ifdef OF_AMIGAOS4
-    struct ExamineData *ed;
-# else
-    struct FileInfoBlock fib;
-# endif
-    OFTimeInterval timeInterval;
-    struct Locale *locale;
-    struct DateStamp *date;
-
-    if ((lock = Lock([path cStringWithEncoding: [OFLocale encoding]],
-      SHARED_LOCK)) == 0)
+    BPTR lock =
+      Lock([path cStringWithEncoding: [OFLocale encoding]], SHARED_LOCK);
+    if (lock == 0)
         return _OFFileIoErrToErrNo();
 
 # if defined(OF_MORPHOS)
@@ -313,15 +304,16 @@ statWrapper(OFString *path, Stat *buffer)
 #  endif
         { TAG_END, 0 }
     };
-
+    struct FileInfoBlock fib;
 #  ifdef FIBEXTF_POSIXDATE
     fib.fib_ActExtFlags = 0;
 #  endif
-
     if (!Examine64(lock, &fib, tags)) {
 # elif defined(OF_AMIGAOS4)
-    if ((ed = ExamineObjectTags(EX_FileLockInput, lock, TAG_END)) == NULL) {
+    struct ExamineData *ed = ExamineObjectTags(EX_FileLockInput, lock, TAG_END);
+    if (ed == NULL) {
 # else
+    struct FileInfoBlock fib;
     if (!Examine(lock, &fib)) {
 # endif
         int errNo = _OFFileIoErrToErrNo();
@@ -380,6 +372,7 @@ statWrapper(OFString *path, Stat *buffer)
     if (buffer->protection & FIBF_OTR_EXECUTE)
         buffer->st_mode |= 0001;
 
+    OFTimeInterval timeInterval;
 # if defined(OF_MORPHOS) && defined(FIBEXTF_POSIXDATE)
     if (fib.fib_ActExtFlags & FIBEXTF_POSIXDATE)
         timeInterval = fib.fib_PosixDate.pds_Sec;
@@ -387,7 +380,7 @@ statWrapper(OFString *path, Stat *buffer)
 # endif
         timeInterval = 252460800; /* 1978-01-01 */
 
-        locale = OpenLocale(NULL);
+        struct Locale *locale = OpenLocale(NULL);
         /*
          * FIXME: This does not take DST into account. But unfortunately, there
          *        is no way to figure out if DST was in effect when the file
@@ -397,9 +390,9 @@ statWrapper(OFString *path, Stat *buffer)
         CloseLocale(locale);
 
 # ifdef OF_AMIGAOS4
-        date = &ed->Date;
+        struct DateStamp *date = &ed->Date;
 # else
-        date = &fib.fib_Date;
+        struct DateStamp *date = &fib.fib_Date;
 # endif
         timeInterval += date->ds_Days * 86400.0;
         timeInterval += date->ds_Minute * 60.0;
@@ -594,10 +587,10 @@ setSymbolicLinkDestinationAttribute(OFMutableFileAttributes attributes,
     if (CreateSymbolicLinkWFuncPtr == NULL)
         return;
 
-    HANDLE handle;
-    if ((handle = CreateFileW(path.UTF16String, 0, (FILE_SHARE_READ |
-      FILE_SHARE_WRITE), NULL, OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT,
-      NULL)) == INVALID_HANDLE_VALUE)
+    HANDLE handle = CreateFileW(path.UTF16String, 0,
+      (FILE_SHARE_READ | FILE_SHARE_WRITE), NULL, OPEN_EXISTING,
+      FILE_FLAG_OPEN_REPARSE_POINT, NULL);
+    if (handle == INVALID_HANDLE_VALUE)
         @throw [OFGetItemAttributesFailedException
           exceptionWithIRI: IRI
                      errNo: _OFFileErrorToErrNo()];
@@ -698,10 +691,11 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
     char *list = OFAllocMemory(1, size);
     @try {
 #  if defined(OF_LINUX)
-        if ((size = llistxattr(cPath, list, size)) < 0)
+        size = llistxattr(cPath, list, size);
 #  elif defined(OF_MACOS)
-        if ((size = listxattr(cPath, list, size, XATTR_NOFOLLOW)) < 0)
+        size = listxattr(cPath, list, size, XATTR_NOFOLLOW);
 #  endif
+        if (size < 0)
             return;
 
         names = [OFMutableArray array];
@@ -733,13 +727,14 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
         char *cNamespace;
 #  endif
 
-        ssize_t size;
-        if ((size = extattr_list_link(cPath, namespace, NULL, 0)) < 0)
+        ssize_t size = extattr_list_link(cPath, namespace, NULL, 0);
+        if (size < 0)
             continue;
 
         char *list = OFAllocMemory(1, size);
         @try {
-            if ((size = extattr_list_link(cPath, namespace, list, size)) < 0)
+            size = extattr_list_link(cPath, namespace, list, size);
+            if (size < 0)
                 continue;
 
 #  ifdef OF_NETBSD
@@ -792,12 +787,12 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
         fs_close_attr_dir(dir);
     }
 # elif defined(OF_SOLARIS)
-    int fd;
-    if ((fd = attropen(cPath, ".", O_RDONLY)) == -1)
+    int fd = attropen(cPath, ".", O_RDONLY);
+    if (fd == -1)
         return;
 
-    DIR *dir;
-    if ((dir = fdopendir(fd)) == NULL) {
+    DIR *dir = fdopendir(fd);
+    if (dir == NULL) {
         close(fd);
         return;
     }
@@ -817,8 +812,8 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
 
         for (;;) {
             errno = 0;
-            struct dirent *dirent;
-            if ((dirent = readdir(dir)) == NULL) {
+            struct dirent *dirent = readdir(dir);
+            if (dirent == NULL) {
                 if (errno == 0)
                     break;
                 else
@@ -865,8 +860,8 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
 #endif
 
 #ifdef OF_WINDOWS
-    HMODULE kernel32;
-    if ((kernel32 = GetModuleHandleA("kernel32.dll")) != NULL) {
+    HMODULE kernel32 = GetModuleHandleA("kernel32.dll");
+    if (kernel32 != NULL) {
         CreateSymbolicLinkWFuncPtr =
           (WINAPI BOOLEAN (*)(LPCWSTR, LPCWSTR, DWORD))
           GetProcAddress(kernel32, "CreateSymbolicLinkW");
@@ -945,9 +940,9 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
 
     OFString *path = IRI.fileSystemRepresentation;
 
-    int errNo;
     Stat s;
-    if ((errNo = lstatWrapper(path, &s)) != 0)
+    int errNo = lstatWrapper(path, &s);
+    if (errNo != 0)
         @throw [OFGetItemAttributesFailedException exceptionWithIRI: IRI
                                                               errNo: errNo];
 
@@ -1233,8 +1228,8 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
     const char *path =
       [IRI.fileSystemRepresentation cStringWithEncoding: [OFLocale encoding]];
 
-    BPTR lock;
-    if ((lock = Lock(path, SHARED_LOCK)) == 0)
+    BPTR lock = Lock(path, SHARED_LOCK);
+    if (lock == 0)
         @throw [OFSetItemAttributesFailedException
           exceptionWithIRI: IRI
                 attributes: attributes
@@ -1245,8 +1240,8 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
     struct FileInfoBlock fib;
     if (!Examine64(lock, &fib, TAG_END)) {
 # elif defined(OF_AMIGAOS4)
-    struct ExamineData *ed;
-    if ((ed = ExamineObjectTags(EX_FileLockInput, lock, TAG_END)) == NULL) {
+    struct ExamineData *ed = ExamineObjectTags(EX_FileLockInput, lock, TAG_END);
+    if (ed == NULL) {
 # else
     struct FileInfoBlock fib;
     if (!Examine(lock, &fib)) {
@@ -1349,8 +1344,8 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
                          errNo: _OFFileIoErrToErrNo()];
         }
 # else
-        BPTR lock;
-        if ((lock = Lock(path, SHARED_LOCK)) == 0) {
+        BPTR lock = Lock(path, SHARED_LOCK);
+        if (lock == 0) {
             OFFileAttributeKey key = (ownerAccountID != nil
               ? OFFileOwnerAccountID : OFFileGroupOwnerAccountID);
 
@@ -1703,9 +1698,8 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
           exceptionWithIRI: IRI
                      errNo: _OFFileErrorToErrNo()];
 #elif defined(OF_AMIGAOS)
-    BPTR lock;
-    if ((lock = CreateDir([path cStringWithEncoding: [OFLocale encoding]])) ==
-      0)
+    BPTR lock = CreateDir([path cStringWithEncoding: [OFLocale encoding]]);
+    if (lock == 0)
         @throw [OFCreateDirectoryFailedException
           exceptionWithIRI: IRI
                      errNo: _OFFileIoErrToErrNo()];
@@ -1738,9 +1732,8 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
 
     if ([OFSystemInfo isWindowsNT]) {
         WIN32_FIND_DATAW fd;
-        HANDLE handle;
-        if ((handle = FindFirstFileW(path.UTF16String, &fd)) ==
-          INVALID_HANDLE_VALUE)
+        HANDLE handle = FindFirstFileW(path.UTF16String, &fd);
+        if (handle == INVALID_HANDLE_VALUE)
             @throw [OFOpenItemFailedException
               exceptionWithIRI: IRI
                           mode: nil
@@ -1772,10 +1765,10 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
     } else {
         OFStringEncoding encoding = [OFLocale encoding];
 
-        HANDLE handle;
         WIN32_FIND_DATA fd;
-        if ((handle = FindFirstFileA([path cStringWithEncoding: encoding],
-          &fd)) == INVALID_HANDLE_VALUE)
+        HANDLE handle =
+          FindFirstFileA([path cStringWithEncoding: encoding], &fd);
+        if (handle == INVALID_HANDLE_VALUE)
             @throw [OFOpenItemFailedException
               exceptionWithIRI: IRI
                           mode: nil
@@ -1808,8 +1801,8 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
 #elif defined(OF_AMIGAOS)
     OFStringEncoding encoding = [OFLocale encoding];
 
-    BPTR lock;
-    if ((lock = Lock([path cStringWithEncoding: encoding], SHARED_LOCK)) == 0)
+    BPTR lock = Lock([path cStringWithEncoding: encoding], SHARED_LOCK);
+    if (lock == 0)
         @throw [OFOpenItemFailedException
           exceptionWithIRI: IRI
                       mode: nil
@@ -1817,9 +1810,9 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
 
     @try {
 # ifdef OF_AMIGAOS4
-        APTR context;
-        if ((context = ObtainDirContextTags(EX_FileLockInput, lock,
-          EX_DoCurrentDir, TRUE, EX_DataFields, EXF_NAME, TAG_END)) == NULL)
+        APTR context = ObtainDirContextTags(EX_FileLockInput, lock,
+          EX_DoCurrentDir, TRUE, EX_DataFields, EXF_NAME, TAG_END);
+        if (context == NULL)
             @throw [OFOpenItemFailedException
               exceptionWithIRI: IRI
                           mode: nil
@@ -1868,8 +1861,8 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
     }
 #else
     OFStringEncoding encoding = [OFLocale encoding];
-    DIR *dir;
-    if ((dir = opendir([path cStringWithEncoding: encoding])) == NULL)
+    DIR *dir = opendir([path cStringWithEncoding: encoding]);
+    if (dir == NULL)
         @throw [OFOpenItemFailedException exceptionWithIRI: IRI
                                                       mode: nil
                                                      errNo: errno];
@@ -1886,8 +1879,8 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
     @try {
         for (;;) {
             errno = 0;
-            struct dirent *dirent;
-            if ((dirent = readdir(dir)) == NULL) {
+            struct dirent *dirent = readdir(dir);
+            if (dirent == NULL) {
                 if (errno == 0)
                     break;
                 else
@@ -1936,14 +1929,13 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
 
     OFString *path = IRI.fileSystemRepresentation;
 
-    int errNo;
     Stat s;
-    if ((errNo = lstatWrapper(path, &s)) != 0)
+    int errNo = lstatWrapper(path, &s);
+    if (errNo != 0)
         @throw [OFRemoveItemFailedException exceptionWithIRI: IRI errNo: errNo];
 
     if (S_ISDIR(s.st_mode)) {
         OFArray OF_GENERIC(OFIRI *) *contents;
-
         @try {
             contents = [self contentsOfDirectoryAtIRI: IRI];
         } @catch (id e) {
@@ -2283,10 +2275,11 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
     value = OFAllocMemory(1, size);
     @try {
 #  if defined(OF_LINUX)
-        if ((size = lgetxattr(cPath, cName, value, size)) < 0)
+        size = lgetxattr(cPath, cName, value, size);
 #  elif defined(OF_MACOS)
-        if ((size = getxattr(cPath, cName, value, size, 0, XATTR_NOFOLLOW)) < 0)
+        size = getxattr(cPath, cName, value, size, 0, XATTR_NOFOLLOW);
 #  endif
+        if (size < 0)
             @throw [OFGetItemAttributesFailedException exceptionWithIRI: IRI
                                                                   errNo: errno];
 
@@ -2305,14 +2298,15 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
     parseAttributeName(&name, &namespace);
     const char *cName = [name cStringWithEncoding: encoding];
 
-    ssize_t size;
-    if ((size = extattr_get_link(cPath, namespace, cName, NULL, 0)) < 0)
+    ssize_t size = extattr_get_link(cPath, namespace, cName, NULL, 0);
+    if (size < 0)
         @throw [OFGetItemAttributesFailedException exceptionWithIRI: IRI
                                                               errNo: errno];
 
     void *value = OFAllocMemory(1, size);
     @try {
-        if ((size = extattr_get_link(cPath, namespace, cName, value, size)) < 0)
+        size = extattr_get_link(cPath, namespace, cName, value, size);
+        if (size < 0)
             @throw [OFGetItemAttributesFailedException exceptionWithIRI: IRI
                                                                   errNo: errno];
 
@@ -2365,8 +2359,8 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
 # elif defined(OF_SOLARIS)
     const char *cName = [name cStringWithEncoding: encoding];
 
-    int fd;
-    if ((fd = attropen(cPath, cName, O_RDONLY)) == -1)
+    int fd = attropen(cPath, cName, O_RDONLY);
+    if (fd == -1)
         @throw [OFGetItemAttributesFailedException exceptionWithIRI: IRI
                                                               errNo: errno];
 
@@ -2468,8 +2462,8 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
     if (size > SSIZE_MAX)
         @throw [OFOutOfRangeException exception];
 
-    int fd;
-    if ((fd = open(cPath, O_WRONLY)) == -1) {
+    int fd = open(cPath, O_WRONLY);
+    if (fd == -1) {
         int errNo = errno;
 
         /* TODO: Add an attribute (prefix?) for extended attributes? */
@@ -2575,8 +2569,8 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
 # elif defined(OF_HAIKU)
     const char *cName = [name cStringWithEncoding: encoding];
 
-    int fd;
-    if ((fd = open(cPath, O_WRONLY)) == -1) {
+    int fd = open(cPath, O_WRONLY);
+    if (fd == -1) {
         int errNo = errno;
 
         /* TODO: Add an attribute (prefix?) for extended attributes? */
@@ -2604,8 +2598,8 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
 # elif defined(OF_SOLARIS)
     const char *cName = [name cStringWithEncoding: encoding];
 
-    int fd;
-    if ((fd = attropen(cPath, ".", O_RDONLY)) < 0) {
+    int fd = attropen(cPath, ".", O_RDONLY);
+    if (fd < 0) {
         int errNo = errno;
 
         /* TODO: Add an attribute (prefix?) for extended attributes? */

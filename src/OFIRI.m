@@ -590,8 +590,8 @@ _OFIRIStandardizePath(OFIRI *IRI)
 static void
 parseUserInfo(OFIRI *self, const char *UTF8String, size_t length)
 {
-    const char *colon;
-    if ((colon = memchr(UTF8String, ':', length)) != NULL) {
+    const char *colon = memchr(UTF8String, ':', length);
+    if (colon != NULL) {
         self->_percentEncodedUser = [[OFString alloc]
           initWithUTF8String: UTF8String
                       length: colon - UTF8String];

@@ -56,8 +56,9 @@
     _packetType = address.sockaddr.ipx.sipx_type = packetType;
 #endif
 
-    if ((_socket = socket(address.sockaddr.ipx.sipx_family,
-      SOCK_DGRAM | SOCK_CLOEXEC, protocol)) == OFInvalidSocketHandle)
+    _socket = socket(address.sockaddr.ipx.sipx_family,
+      SOCK_DGRAM | SOCK_CLOEXEC, protocol);
+    if (_socket == OFInvalidSocketHandle)
         @throw [OFBindIPXSocketFailedException
           exceptionWithNetwork: network
                           node: node
@@ -69,8 +70,8 @@
     _canBlock = true;
 
 #if SOCK_CLOEXEC == 0 && defined(HAVE_FCNTL_H) && defined(FD_CLOEXEC)
-    int flags;
-    if ((flags = fcntl(_socket, F_GETFD, 0)) != -1)
+    int flags = fcntl(_socket, F_GETFD, 0);
+    if (flags != -1)
         fcntl(_socket, F_SETFD, flags | FD_CLOEXEC);
 #endif
 

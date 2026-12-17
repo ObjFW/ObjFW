@@ -55,22 +55,24 @@ struct Library *RandomBase;
 OF_CONSTRUCTOR()
 {
 #if defined(OF_COMPILING_AMIGA_LIBRARY) || defined(OF_AMIGAOS4)
-    if ((DOSBase = OpenLibrary("dos.library", 36)) == NULL)
+    DOSBase = OpenLibrary("dos.library", 36);
+    if (DOSBase == NULL)
         @throw [OFInitializationFailedException exception];
 #endif
 
 #ifdef OF_AMIGAOS4
-    if ((IDOS = (struct DOSIFace *)
-      GetInterface(DOSBase, "main", 1, NULL)) == NULL)
+    IDOS = (struct DOSIFace *)GetInterface(DOSBase, "main", 1, NULL)
+    if (IDOS == NULL)
         @throw [OFInitializationFailedException exception];
 #endif
 
-    if ((LocaleBase = OpenLibrary("locale.library", 38)) == NULL)
+    LocaleBase = OpenLibrary("locale.library", 38);
+    if (LocaleBase == NULL)
         @throw [OFInitializationFailedException exception];
 
 #ifdef OF_AMIGAOS4
-    if ((ILocale = (struct LocaleIFace *)
-      GetInterface(LocaleBase, "main", 1, NULL)) == NULL)
+    ILocale = (struct LocaleIFace *)GetInterface(LocaleBase, "main", 1, NULL);
+    if (ILocale == NULL)
         @throw [OFInitializationFailedException exception];
 #endif
 
@@ -85,7 +87,8 @@ OF_CONSTRUCTOR()
 #endif
 
 #ifdef OF_MORPHOS
-    if ((RandomBase = OpenLibrary("random.library", 2)) == NULL)
+    RandomBase = OpenLibrary("random.library", 2);
+    if (RandomBase == NULL)
         @throw [OFInitializationFailedException exception];
 #endif
 }

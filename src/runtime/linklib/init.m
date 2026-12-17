@@ -57,114 +57,110 @@ void *__objc_class_name_Protocol;
 static void
 error(const char *string, ULONG arg)
 {
-	struct Library *IntuitionBase = OpenLibrary("intuition.library", 0);
+    struct Library *IntuitionBase = OpenLibrary("intuition.library", 0);
+    if (IntuitionBase != NULL) {
+        struct EasyStruct easy = {
+            .es_StructSize = sizeof(easy),
+            .es_Flags = 0,
+            .es_Title = (void *)NULL,
+            .es_TextFormat = (void *)string,
+            (void *)"OK"
+        };
+        EasyRequest(NULL, &easy, NULL, arg);
 
-	if (IntuitionBase != NULL) {
-		struct EasyStruct easy = {
-			.es_StructSize = sizeof(easy),
-			.es_Flags = 0,
-			.es_Title = (void *)NULL,
-			.es_TextFormat = (void *)string,
-			(void *)"OK"
-		};
+        CloseLibrary(IntuitionBase);
+    }
 
-		EasyRequest(NULL, &easy, NULL, arg);
-
-		CloseLibrary(IntuitionBase);
-	}
-
-	abort();
+    abort();
 }
 
 static void __attribute__((__used__))
 ctor(void)
 {
-	static bool initialized = false;
-	struct objc_linklib_context ctx = {
-		.malloc = malloc,
-		.calloc = calloc,
-		.realloc = realloc,
-		.free = free,
-		.vfprintf = vfprintf,
-		.fflush = fflush,
-		.abort = abort,
-		._Unwind_RaiseException = _Unwind_RaiseException,
-		._Unwind_DeleteException = _Unwind_DeleteException,
-		._Unwind_GetLanguageSpecificData =
-		    _Unwind_GetLanguageSpecificData,
-		._Unwind_GetRegionStart = _Unwind_GetRegionStart,
-		._Unwind_GetDataRelBase = _Unwind_GetDataRelBase,
-		._Unwind_GetTextRelBase = _Unwind_GetTextRelBase,
-		._Unwind_GetIP = _Unwind_GetIP,
-		._Unwind_GetGR = _Unwind_GetGR,
-		._Unwind_SetIP = _Unwind_SetIP,
-		._Unwind_SetGR = _Unwind_SetGR,
-		._Unwind_Resume = _Unwind_Resume,
-		.__register_frame = __register_frame,
-		.__deregister_frame = __deregister_frame,
-		.posix_memalign = posix_memalign,
-		.vsnprintf = vsnprintf,
-	};
+    static bool initialized = false;
 
-	if (initialized)
-		return;
+    if (initialized)
+        return;
 
-	if ((ObjFWRTBase = OpenLibrary(OBJFWRT_AMIGA_LIB,
-	    OBJFWRT_LIB_MINOR)) == NULL)
-		error("Failed to open " OBJFWRT_AMIGA_LIB " version %lu!",
-		    OBJFWRT_LIB_MINOR);
+    ObjFWRTBase = OpenLibrary(OBJFWRT_AMIGA_LIB, OBJFWRT_LIB_MINOR);
+    if (ObjFWRTBase == NULL)
+        error("Failed to open " OBJFWRT_AMIGA_LIB " version %lu!",
+          OBJFWRT_LIB_MINOR);
 
-	if (!objc_init(2, &ctx))
-		error("Failed to initialize " OBJFWRT_AMIGA_LIB "!", 0);
+    struct objc_linklib_context ctx = {
+        .malloc = malloc,
+        .calloc = calloc,
+        .realloc = realloc,
+        .free = free,
+        .vfprintf = vfprintf,
+        .fflush = fflush,
+        .abort = abort,
+        ._Unwind_RaiseException = _Unwind_RaiseException,
+        ._Unwind_DeleteException = _Unwind_DeleteException,
+        ._Unwind_GetLanguageSpecificData = _Unwind_GetLanguageSpecificData,
+        ._Unwind_GetRegionStart = _Unwind_GetRegionStart,
+        ._Unwind_GetDataRelBase = _Unwind_GetDataRelBase,
+        ._Unwind_GetTextRelBase = _Unwind_GetTextRelBase,
+        ._Unwind_GetIP = _Unwind_GetIP,
+        ._Unwind_GetGR = _Unwind_GetGR,
+        ._Unwind_SetIP = _Unwind_SetIP,
+        ._Unwind_SetGR = _Unwind_SetGR,
+        ._Unwind_Resume = _Unwind_Resume,
+        .__register_frame = __register_frame,
+        .__deregister_frame = __deregister_frame,
+        .posix_memalign = posix_memalign,
+        .vsnprintf = vsnprintf,
+    };
+    if (!objc_init(2, &ctx))
+        error("Failed to initialize " OBJFWRT_AMIGA_LIB "!", 0);
 
-	initialized = true;
+    initialized = true;
 }
 
 static void __attribute__((__used__))
 dtor(void)
 {
-	if (ObjFWRTBase != NULL)
-		CloseLibrary(ObjFWRTBase);
+    if (ObjFWRTBase != NULL)
+        CloseLibrary(ObjFWRTBase);
 }
 
 CONSTRUCTOR_P(ObjFWRT, 125)
 {
-	ctor();
-
-	return 0;
+    ctor();
+    return 0;
 }
 
 DESTRUCTOR_P(ObjFWRT, 125)
 {
-	dtor();
+    dtor();
 }
 #endif
 
 _Unwind_Reason_Code __attribute__((__weak__))
 __gnu_objc_personality_v0(int version, int actions, uint64_t exClass,
-    struct objc_exception *ex, void *ctx)
+  struct objc_exception *ex, void *ctx)
 {
-	/*
-	 * We can't read ObjFWRTBase here, as this function can get called from
-	 * libgcc directly without r13 set properly, which is a problem when
-	 * the linklib is baserel itself. Hence, we store ObjFWRTBase in the
-	 * exception itself.
-	 */
+    /*
+     * We can't read ObjFWRTBase here, as this function can get called from
+     * libgcc directly without r13 set properly, which is a problem when the
+     * linklib is baserel itself. Hence, we store ObjFWRTBase in the exception
+     * itself.
+     */
 #ifdef OBJC_COMPILING_AMIGA_LIBRARY
 # define ObjFWRTBase ex->ObjFWRTBase
 #endif
 
-	if (exClass != GNUCOBJC_EXCEPTION_CLASS)
-		return _URC_CONTINUE_UNWIND;
+    if (exClass != GNUCOBJC_EXCEPTION_CLASS)
+        return _URC_CONTINUE_UNWIND;
 
-	__asm__ __volatile__ (
-	    "mr         %%r12, %0"
-	    :: "r" (ObjFWRTBase) : "r12"
-	);
+    __asm__ __volatile__ (
+      "mr      %%r12, %0"
+      :: "r" (ObjFWRTBase) : "r12"
+    );
 
-	return __extension__ ((int (*)(int, int, uint64_t, void *, void *))
-	    *(void **)(((uintptr_t)ObjFWRTBase) - 142))(version, actions,
-	    exClass, ex, ctx);
+    return __extension__ ((int (*)(int, int, uint64_t, void *, void *))
+      *(void **)(((uintptr_t)ObjFWRTBase) - 142))(version, actions, exClass,
+      ex, ctx);
 
 #ifdef OBJC_COMPILING_AMIGA_LIBRARY
 # undef ObjFWRTBase

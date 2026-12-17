@@ -157,17 +157,19 @@ assignExists(const char *assign)
 static OFString *
 arexxCommand(const char *port, const char *command)
 {
-    struct Library *RexxSysBase;
-    if ((RexxSysBase = OpenLibrary("rexxsyslib.library", 36)) == NULL)
+    struct Library *RexxSysBase = OpenLibrary("rexxsyslib.library", 36);
+    if (RexxSysBase == NULL)
         return @"";
 
     struct MsgPort *replyPort = NULL;
     struct RexxMsg *msg = NULL;
     @try {
-        if ((replyPort = CreateMsgPort()) == NULL)
+        replyPort = CreateMsgPort();
+        if (replyPort == NULL)
             return @"";
 
-        if ((msg = CreateRexxMsg(replyPort, NULL, port)) == NULL)
+        msg = CreateRexxMsg(replyPort, NULL, port);
+        if (msg == NULL)
             return @"";
 
         msg->rm_Action = RXCOMM | RXFF_RESULT;
@@ -178,8 +180,8 @@ arexxCommand(const char *port, const char *command)
 
         Forbid();
 
-        struct MsgPort *rexxPort;
-        if ((rexxPort = FindPort(port)) == NULL) {
+        struct MsgPort *rexxPort = FindPort(port);
+        if (rexxPort == NULL) {
             Permit();
             return @"";
         }
@@ -233,7 +235,8 @@ parseNetStackArray(OFString *string)
     if (self != [OFDNSResolverSettings class])
         return;
 
-    if ((iphlpapi = LoadLibraryA("iphlpapi.dll")) != NULL)
+    iphlpapi = LoadLibraryA("iphlpapi.dll");
+    if (iphlpapi != NULL)
         GetNetworkParamsFuncPtr = (WINAPI DWORD (*)(PFIXED_INFO, PULONG))
           GetProcAddress(iphlpapi, "GetNetworkParams");
 }

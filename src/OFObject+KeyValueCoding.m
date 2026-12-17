@@ -129,7 +129,8 @@ valueForKeyWithSelector(id self, OFString *key, SEL selector)
         OFFreeMemory(name);
     }
 
-    if ((ret = valueForKeyWithSelector(self, key, selector)) != nil)
+    ret = valueForKeyWithSelector(self, key, selector);
+    if (ret != nil)
         return ret;
 
     return [self valueForUndefinedKey: key];

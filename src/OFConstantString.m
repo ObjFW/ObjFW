@@ -72,14 +72,15 @@ OF_SINGLETON_METHODS
      * not register the new class with the subclass in the ObjC1 runtime like
      * the ObjC2 runtime does, so this workaround should be fine.
      */
-    Class class;
-
-    if ((class = objc_allocateClassPair(self, "OFConstantString_hack", 0)) ==
-      NULL)
+    Class class = objc_allocateClassPair(self, "OFConstantString_hack", 0);
+    if (class == NULL)
         @throw [OFInitializationFailedException exceptionWithClass: self];
+
     OFCopyMemory(&_OFConstantStringClassReference, class,
       sizeof(_OFConstantStringClassReference));
+
     free(class);
+
     objc_registerClassPair((Class)&_OFConstantStringClassReference);
 #endif
 }

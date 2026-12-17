@@ -66,12 +66,14 @@ OFPlainRecursiveMutexNew(OFPlainRecursiveMutex *rmutex)
         return error;
     }
 
-    if ((error = pthread_mutex_init(rmutex, &attr)) != 0) {
+    error = pthread_mutex_init(rmutex, &attr);
+    if (error != 0) {
         pthread_mutexattr_destroy(&attr);
         return error;
     }
 
-    if ((error = pthread_mutexattr_destroy(&attr)) != 0) {
+    error = pthread_mutexattr_destroy(&attr);
+    if (error != 0) {
         pthread_mutex_destroy(rmutex);
         return error;
     }
@@ -110,7 +112,8 @@ OFPlainRecursiveMutexNew(OFPlainRecursiveMutex *rmutex)
     if (error != 0)
         return error;
 
-    if ((error = OFTLSKeyNew(&rmutex->count)) != 0) {
+    error = OFTLSKeyNew(&rmutex->count);
+    if (error != 0) {
         OFPlainMutexFree(&rmutex->mutex);
         return error;
     }
@@ -134,7 +137,8 @@ OFPlainRecursiveMutexLock(OFPlainRecursiveMutex *rmutex)
     if (error != 0)
         return error;
 
-    if ((error = OFTLSKeySet(rmutex->count, (void *)1)) != 0) {
+    error = OFTLSKeySet(rmutex->count, (void *)1);
+    if (error != 0) {
         OFPlainMutexUnlock(&rmutex->mutex);
         return error;
     }
@@ -158,7 +162,8 @@ OFPlainRecursiveMutexTryLock(OFPlainRecursiveMutex *rmutex)
     if (error != 0)
         return error;
 
-    if ((error = OFTLSKeySet(rmutex->count, (void *)1)) != 0) {
+    error = OFTLSKeySet(rmutex->count, (void *)1);
+    if (error != 0) {
         OFPlainMutexUnlock(&rmutex->mutex);
         return error;
     }
@@ -182,7 +187,8 @@ OFPlainRecursiveMutexUnlock(OFPlainRecursiveMutex *rmutex)
     if (error != 0)
         return error;
 
-    if ((error = OFPlainMutexUnlock(&rmutex->mutex)) != 0)
+    error = OFPlainMutexUnlock(&rmutex->mutex);
+    if (error != 0)
         return error;
 
     return 0;
@@ -195,7 +201,8 @@ OFPlainRecursiveMutexFree(OFPlainRecursiveMutex *rmutex)
     if (error != 0)
         return error;
 
-    if ((error = OFTLSKeyFree(rmutex->count)) != 0)
+    error = OFTLSKeyFree(rmutex->count);
+    if (error != 0)
         return error;
 
     return 0;

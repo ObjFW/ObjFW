@@ -552,7 +552,8 @@ cpucfg(uint32_t word)
     if (var.length > 0)
         return [OFIRI fileIRIWithPath: var isDirectory: true];
 
-    if ((var = [env objectForKey: @"HOME"]) == nil)
+    var = [env objectForKey: @"HOME"];
+    if (var == nil)
         return nil;
 
     void *pool = objc_autoreleasePoolPush();
@@ -631,7 +632,8 @@ cpucfg(uint32_t word)
     if (var.length > 0)
         return [OFIRI fileIRIWithPath: var isDirectory: true];
 
-    if ((var = [env objectForKey: @"HOME"]) == nil)
+    var = [env objectForKey: @"HOME"];
+    if (var == nil)
         return nil;
 
     var = [var stringByAppendingPathComponent: @".config"];

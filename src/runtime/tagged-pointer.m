@@ -27,78 +27,74 @@
 #define maxNumTaggedPointerClasses (1 << (numTaggedPointerBits - 1))
 
 Class _objc_taggedPointerClasses[maxNumTaggedPointerClasses]
-    OF_VISIBILITY_HIDDEN;
+  OF_VISIBILITY_HIDDEN;
 static int taggedPointerClassCount;
 uintptr_t _objc_taggedPointerSecret OF_VISIBILITY_HIDDEN;
 
 void
 objc_setTaggedPointerSecret(uintptr_t secret)
 {
-	_objc_taggedPointerSecret = secret & ~(uintptr_t)1;
+    _objc_taggedPointerSecret = secret & ~(uintptr_t)1;
 }
 
 int
 objc_registerTaggedPointerClass(Class class)
 {
-	_objc_globalMutex_lock();
-	@try {
-		if (taggedPointerClassCount == maxNumTaggedPointerClasses)
-			return -1;
+    _objc_globalMutex_lock();
+    @try {
+        if (taggedPointerClassCount == maxNumTaggedPointerClasses)
+            return -1;
 
-		int i = taggedPointerClassCount++;
-		_objc_taggedPointerClasses[i] = class;
+        int i = taggedPointerClassCount++;
+        _objc_taggedPointerClasses[i] = class;
 
-		return i;
-	} @finally {
-		_objc_globalMutex_unlock();
-	}
+        return i;
+    } @finally {
+        _objc_globalMutex_unlock();
+    }
 }
 
 bool
 object_isTaggedPointer(id object)
 {
-	uintptr_t pointer = (uintptr_t)object;
-
-	return pointer & 1;
+    uintptr_t pointer = (uintptr_t)object;
+    return (pointer & 1);
 }
 
 Class
 _object_getTaggedPointerClass(id object)
 {
-	uintptr_t pointer = (uintptr_t)object ^ _objc_taggedPointerSecret;
+    uintptr_t pointer = (uintptr_t)object ^ _objc_taggedPointerSecret;
 
-	pointer &= (1 << numTaggedPointerBits) - 1;
-	pointer >>= 1;
+    pointer &= (1 << numTaggedPointerBits) - 1;
+    pointer >>= 1;
 
-	if (pointer >= maxNumTaggedPointerClasses)
-		return Nil;
+    if (pointer >= maxNumTaggedPointerClasses)
+        return Nil;
 
-	return _objc_taggedPointerClasses[pointer];
+    return _objc_taggedPointerClasses[pointer];
 }
 
 uintptr_t
 object_getTaggedPointerValue(id object)
 {
-	uintptr_t pointer = (uintptr_t)object ^ _objc_taggedPointerSecret;
+    uintptr_t pointer = (uintptr_t)object ^ _objc_taggedPointerSecret;
 
-	pointer >>= numTaggedPointerBits;
+    pointer >>= numTaggedPointerBits;
 
-	return pointer;
+    return pointer;
 }
 
 id
 objc_createTaggedPointer(int class, uintptr_t value)
 {
-	uintptr_t pointer;
+    if (class < 0 || class >= maxNumTaggedPointerClasses)
+        return nil;
 
-	if (class < 0 || class >= maxNumTaggedPointerClasses)
-		return nil;
+    if (value > (UINTPTR_MAX >> numTaggedPointerBits))
+        return nil;
 
-	if (value > (UINTPTR_MAX >> numTaggedPointerBits))
-		return nil;
-
-	pointer = (class << 1) | 1;
-	pointer |= (value << numTaggedPointerBits);
-
-	return (id)(pointer ^ _objc_taggedPointerSecret);
+    uintptr_t pointer = (class << 1) | 1;
+    pointer |= (value << numTaggedPointerBits);
+    return (id)(pointer ^ _objc_taggedPointerSecret);
 }

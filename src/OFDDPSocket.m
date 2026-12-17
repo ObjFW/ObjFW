@@ -76,9 +76,6 @@ struct ATInterfaceConfig {
     struct ATInterfaceConfig config = { { 0 } };
 #endif
     OFSocketAddress address;
-#if SOCK_CLOEXEC == 0 && defined(HAVE_FCNTL_H) && defined(FD_CLOEXEC)
-    int flags;
-#endif
 
     if (protocolType == 0)
         @throw [OFInvalidArgumentException exception];
@@ -89,15 +86,16 @@ struct ATInterfaceConfig {
     address = OFSocketAddressMakeAppleTalk(network, node, port);
 
 #if defined(OF_MACOS)
-    if ((_socket = socket(address.sockaddr.at.sat_family,
-      SOCK_RAW | SOCK_CLOEXEC, protocolType)) == OFInvalidSocketHandle)
+    _socket = socket(address.sockaddr.at.sat_family,
+      SOCK_RAW | SOCK_CLOEXEC, protocolType);
 #elif defined(OF_WINDOWS)
-    if ((_socket = socket(address.sockaddr.at.sat_family, SOCK_DGRAM |
-      SOCK_CLOEXEC, ATPROTO_BASE + protocolType)) == OFInvalidSocketHandle)
+    _socket = socket(address.sockaddr.at.sat_family,
+      SOCK_DGRAM | SOCK_CLOEXEC, ATPROTO_BASE + protocolType);
 #else
-    if ((_socket = socket(address.sockaddr.at.sat_family,
-      SOCK_DGRAM | SOCK_CLOEXEC, 0)) == OFInvalidSocketHandle)
+    _socket = socket(address.sockaddr.at.sat_family,
+      SOCK_DGRAM | SOCK_CLOEXEC, 0);
 #endif
+    if (_socket == OFInvalidSocketHandle)
         @throw [OFBindDDPSocketFailedException
           exceptionWithNetwork: network
                           node: node
@@ -109,7 +107,8 @@ struct ATInterfaceConfig {
     _canBlock = true;
 
 #if SOCK_CLOEXEC == 0 && defined(HAVE_FCNTL_H) && defined(FD_CLOEXEC)
-    if ((flags = fcntl(_socket, F_GETFD, 0)) != -1)
+    int flags = fcntl(_socket, F_GETFD, 0);
+    if (flags != -1)
         fcntl(_socket, F_SETFD, flags | FD_CLOEXEC);
 #endif
 
@@ -210,7 +209,9 @@ struct ATInterfaceConfig {
                      length: (size_t)length
                      sender: (OFSocketAddress *)sender
 {
-    ssize_t ret;
+    if (_socket == OFInvalidSocketHandle)
+        @throw [OFNotOpenException exceptionWithObject: self];
+
     uint8_t protocolType;
     struct iovec iov[2] = {
         { &protocolType, 1 },
@@ -224,11 +225,8 @@ struct ATInterfaceConfig {
         .msg_iov = iov,
         .msg_iovlen = 2
     };
-
-    if (_socket == OFInvalidSocketHandle)
-        @throw [OFNotOpenException exceptionWithObject: self];
-
-    if ((ret = recvmsg(_socket, &msg, 0)) < 0)
+    ssize_t ret = recvmsg(_socket, &msg, 0);
+    if (ret < 0)
         @throw [OFReadFailedException exceptionWithObject: self
                                           requestedLength: length
                                                     errNo: _OFSocketErrNo()];
@@ -250,6 +248,9 @@ struct ATInterfaceConfig {
             length: (size_t)length
           receiver: (const OFSocketAddress *)receiver
 {
+    if (_socket == OFInvalidSocketHandle)
+        @throw [OFNotOpenException exceptionWithObject: self];
+
     struct iovec iov[2] = {
         { &_protocolType, 1 },
         { (void *)buffer, length }
@@ -260,12 +261,8 @@ struct ATInterfaceConfig {
         .msg_iov = iov,
         .msg_iovlen = 2
     };
-    ssize_t bytesWritten;
-
-    if (_socket == OFInvalidSocketHandle)
-        @throw [OFNotOpenException exceptionWithObject: self];
-
-    if ((bytesWritten = sendmsg(_socket, &msg, 0)) < 0)
+    ssize_t bytesWritten = sendmsg(_socket, &msg, 0);
+    if (bytesWritten < 0)
         @throw [OFWriteFailedException exceptionWithObject: self
                                            requestedLength: length
                                               bytesWritten: 0

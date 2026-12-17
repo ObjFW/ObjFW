@@ -70,7 +70,8 @@
         if ([stream readLittleEndianInt32] != 0xFDC4A7DC)
             @throw [OFInvalidFormatException exception];
 
-        if ((_headerType = [stream readInt8]) > 2)
+        _headerType = [stream readInt8];
+        if (_headerType > 2)
             @throw [OFUnsupportedVersionException exceptionWithVersion:
               [OFString stringWithFormat: @"%" PRIu8, _headerType]];
 
@@ -89,7 +90,8 @@
         _uncompressedSize = [stream readLittleEndianInt32];
         _compressedSize = [stream readLittleEndianInt32];
 
-        if ((_minVersionNeeded = [stream readBigEndianInt16]) > 0x201)
+        _minVersionNeeded = [stream readBigEndianInt16];
+        if (_minVersionNeeded > 0x201)
             @throw [OFUnsupportedVersionException exceptionWithVersion:
               [OFString stringWithFormat: @"%" PRIu8 @".%" PRIu8,
                                           _minVersionNeeded >> 8,

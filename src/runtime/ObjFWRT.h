@@ -71,7 +71,7 @@
  * @brief An Objective-C boolean representing true.
  *
  * @note This is a legacy from before C had a boolean type. Prefer the standard
- *	 C99 true instead!
+ *       C99 `true` instead!
  */
 #define YES true
 
@@ -79,7 +79,7 @@
  * @brief An Objective-C boolean representing false.
  *
  * @note This is a legacy from before C had a boolean type. Prefer the standard
- *	 C99 false instead!
+ *       C99 `false` instead!
  */
 #define NO false
 
@@ -132,7 +132,7 @@ typedef const struct objc_property *objc_property_t;
  * @brief An Objective-C boolean. Either @ref YES or @ref NO.
  *
  * @note This is a legacy from before C had a boolean type. Prefer the standard
- *	 C99 bool instead!
+ *       C99 `bool` instead!
  */
 typedef bool BOOL;
 #endif
@@ -163,17 +163,13 @@ typedef void (*objc_enumeration_mutation_handler)(id _Nonnull object);
  * @brief A struct representing a call to super.
  */
 struct objc_super {
-	/**
-	 * @brief The object on which to perform the super call.
-	 */
-	id __unsafe_unretained _Nullable self;
-	/**
-	 * @brief The class from which to take the method.
-	 */
+    /** @brief The object on which to perform the super call. */
+    id __unsafe_unretained _Nullable self;
+    /** @brief The class from which to take the method. */
 #ifdef __cplusplus
-	Class _Nonnull class_;
+    Class _Nonnull class_;
 #else
-	Class _Nonnull class;
+    Class _Nonnull class;
 #endif
 };
 
@@ -181,16 +177,16 @@ struct objc_super {
  * @brief A policy for object association, see @ref objc_setAssociatedObject.
  */
 typedef enum objc_associationPolicy {
-	/** @brief Associate the object like an assigned property. */
-	OBJC_ASSOCIATION_ASSIGN	= 0,
-	/** @brief Associate the object like a retained, nonatomic property. */
-	OBJC_ASSOCIATION_RETAIN_NONATOMIC = 1,
-	/** @brief Associate the object like a retained property. */
-	OBJC_ASSOCIATION_RETAIN = OBJC_ASSOCIATION_RETAIN_NONATOMIC | 0x300,
-	/** @brief Associate the object like a copied, nonatomic property. */
-	OBJC_ASSOCIATION_COPY_NONATOMIC = 3,
-	/** @brief Associate the object like a copied property. */
-	OBJC_ASSOCIATION_COPY = OBJC_ASSOCIATION_COPY_NONATOMIC | 0x300
+    /** @brief Associate the object like an assigned property. */
+    OBJC_ASSOCIATION_ASSIGN = 0,
+    /** @brief Associate the object like a retained, nonatomic property. */
+    OBJC_ASSOCIATION_RETAIN_NONATOMIC = 1,
+    /** @brief Associate the object like a retained property. */
+    OBJC_ASSOCIATION_RETAIN = OBJC_ASSOCIATION_RETAIN_NONATOMIC | 0x300,
+    /** @brief Associate the object like a copied, nonatomic property. */
+    OBJC_ASSOCIATION_COPY_NONATOMIC = 3,
+    /** @brief Associate the object like a copied property. */
+    OBJC_ASSOCIATION_COPY = OBJC_ASSOCIATION_COPY_NONATOMIC | 0x300
 } objc_associationPolicy;
 
 #ifdef __cplusplus
@@ -231,10 +227,10 @@ extern bool sel_isEqual(SEL _Nonnull selector1, SEL _Nonnull selector2);
  * @param name The name for the new class
  * @param extraBytes Extra bytes to add to the instance size
  * @return A new, unregistered class pair or `Nil` if a class with that name
- *	   already exists
+ *         already exists
  */
 extern Class _Nullable objc_allocateClassPair(Class _Nullable superclass,
-    const char *_Nonnull name, size_t extraBytes);
+  const char *_Nonnull name, size_t extraBytes);
 
 /**
  * @brief Registers an already allocated class pair.
@@ -247,12 +243,12 @@ extern void objc_registerClassPair(Class _Nonnull class_);
  * @brief Gets the list of all classes known to the runtime.
  *
  * @param buffer An array of Class to write to. If the buffer does not have
- *		 enough space, the result is truncated.
+ *               enough space, the result is truncated.
  * @param count The number of classes for which there is space in `buffer`
  * @return The number of classes written
  */
 extern unsigned int objc_getClassList(Class _Nonnull *_Nullable buffer,
-    unsigned int count);
+  unsigned int count);
 
 /**
  * @brief Copies the list of all classes known to the runtime.
@@ -261,12 +257,12 @@ extern unsigned int objc_getClassList(Class _Nonnull *_Nullable buffer,
  * all classes.
  *
  * @param length An optional pointer to an `unsigned int` that will be set to
- *		 the number of classes returned
+ *               the number of classes returned
  * @return An array of classes, terminated by `Nil`. You need to call `free()`
- *	   on it when done.
+ *         on it when done.
  */
 extern Class _Nonnull *_Nonnull objc_copyClassList(
-    unsigned int *_Nullable length);
+  unsigned int *_Nullable length);
 
 /**
  * @brief Returns whether the specified class is a metaclass.
@@ -302,55 +298,55 @@ extern unsigned long class_getInstanceSize(Class _Nullable class_);
 
 /**
  * @brief Returns whether the specified class responds to the specified
- *	  selector.
+ *        selector.
  *
  * @param class_ The class which should be examined
  * @param selector The selector which should be checked
  * @return Whether the specified class responds to the specified selector
  */
 extern bool class_respondsToSelector(Class _Nullable class_,
-    SEL _Nonnull selector);
+  SEL _Nonnull selector);
 
 /**
  * @brief Returns whether the specified class conforms to the specified
- *	  protocol.
+ *        protocol.
  *
  * @param class_ The class which should be examined
  * @param protocol The protocol for which conformance should be checked
  * @return Whether the specified class conforms to the specified protocol
  */
 extern bool class_conformsToProtocol(Class _Nullable class_,
-    Protocol *_Nullable protocol);
+  Protocol *_Nullable protocol);
 
 /**
  * @brief Returns the class's method implementation for the specified selector.
  *
  * @warning If the method uses the struct return ABI, you need to use
- *	    @ref class_getMethodImplementation_stret instead! Depending on the
- *	    ABI, small structs might not use the struct return ABI.
+ *          @ref class_getMethodImplementation_stret instead! Depending on the
+ *          ABI, small structs might not use the struct return ABI.
  *
  * @param class_ The class whose method implementation should be returned
  * @param selector The selector for the method whose implementation should be
- *		   returned
+ *                 returned
  * @return The class's method implementation for the specified selector
  */
 extern IMP _Nullable class_getMethodImplementation(Class _Nullable class_,
-    SEL _Nonnull selector);
+  SEL _Nonnull selector);
 
 /**
  * @brief Returns the class's method implementation for the specified selector.
  *
  * @warning If the method does not use the struct return ABI, you need to use
- *	    @ref class_getMethodImplementation instead! Depending on the ABI,
- *	    small structs might not use the struct return ABI.
+ *          @ref class_getMethodImplementation instead! Depending on the ABI,
+ *          small structs might not use the struct return ABI.
  *
  * @param class_ The class whose method implementation should be returned
  * @param selector The selector for the method whose implementation should be
- *		   returned
+ *                 returned
  * @return The class's method implementation for the specified selector
  */
 extern IMP _Nullable class_getMethodImplementation_stret(Class _Nullable class_,
-    SEL _Nonnull selector);
+  SEL _Nonnull selector);
 
 /**
  * @brief Returns the class's instance method for the specified selector
@@ -360,7 +356,7 @@ extern IMP _Nullable class_getMethodImplementation_stret(Class _Nullable class_,
  * @return The class's instance method for the specified selector
  */
 extern Method _Nullable class_getInstanceMethod(Class _Nullable class_,
-    SEL _Nonnull selector);
+  SEL _Nonnull selector);
 
 /**
  * @brief Adds the specified method to the class.
@@ -372,7 +368,7 @@ extern Method _Nullable class_getInstanceMethod(Class _Nullable class_,
  * @return Whether the specified method was added
  */
 extern bool class_addMethod(Class _Nullable class_, SEL _Nonnull selector,
-    IMP _Nonnull implementation, const char *_Nullable typeEncoding);
+  IMP _Nonnull implementation, const char *_Nullable typeEncoding);
 
 /**
  * @brief Replaces or adds the specified method of the class.
@@ -381,12 +377,12 @@ extern bool class_addMethod(Class _Nullable class_, SEL _Nonnull selector,
  * @param selector The selector for the method to replace
  * @param implementation The implementation of the method to replace
  * @param typeEncoding The type encoding of the method to replace. Only used if
- *		       the method does not exist yet.
+ *                     the method does not exist yet.
  * @return The old implementation of the method
  */
 extern IMP _Nullable class_replaceMethod(Class _Nullable class_,
-    SEL _Nonnull selector, IMP _Nonnull implementation,
-    const char *_Nullable typeEncoding);
+  SEL _Nonnull selector, IMP _Nonnull implementation,
+  const char *_Nullable typeEncoding);
 
 /**
  * @brief Returns the object's class.
@@ -406,7 +402,7 @@ extern Class _Nullable object_getClass(id _Nullable object);
  * @return The old class of the object
  */
 extern Class _Nullable object_setClass(id _Nullable object,
-    Class _Nonnull class_);
+  Class _Nonnull class_);
 
 /**
  * @brief Returns the object's class name.
@@ -432,7 +428,7 @@ extern const char *_Nonnull protocol_getName(Protocol *_Nonnull protocol);
  * @return Whether the two protocols are equal
  */
 extern bool protocol_isEqual(Protocol *_Nullable protocol1,
-    Protocol *_Nullable protocol2);
+  Protocol *_Nullable protocol2);
 
 /**
  * @brief Returns whether the first protocol conforms to the second protocol.
@@ -442,19 +438,19 @@ extern bool protocol_isEqual(Protocol *_Nullable protocol1,
  * @return Whether the first protocol conforms to the second protocol
  */
 extern bool protocol_conformsToProtocol(Protocol *_Nullable protocol1,
-    Protocol *_Nullable protocol2);
+  Protocol *_Nullable protocol2);
 
 /**
  * @brief Copies the method list of the specified class.
  *
  * @param class_ The class whose method list should be copied
  * @param outCount An optional pointer to an `unsigned int` that should be set
- *		   to the number of methods returned
+ *                 to the number of methods returned
  * @return An array of methods, terminated by `NULL`. You need to call `free()`
- *	   on it when done.
+ *         on it when done.
  */
 extern Method _Nullable *_Nullable class_copyMethodList(Class _Nullable class_,
-    unsigned int *_Nullable outCount);
+  unsigned int *_Nullable outCount);
 
 /**
  * @brief Returns the name of the specified method.
@@ -477,12 +473,12 @@ extern const char *_Nullable method_getTypeEncoding(Method _Nonnull method);
  *
  * @param class_ The class whose instance variable list should be copied
  * @param outCount An optional pointer to an `unsigned int` that should be set
- *		   to the number of instance variables returned
+ *                 to the number of instance variables returned
  * @return An array of instance variables, terminated by `NULL`. You need to
- *	   call `free()` on it when done.
+ *         call `free()` on it when done.
  */
 extern Ivar _Nullable *_Nullable class_copyIvarList(Class _Nullable class_,
-    unsigned int *_Nullable outCount);
+  unsigned int *_Nullable outCount);
 
 /**
  * @brief Returns the name of the specified instance variable.
@@ -513,12 +509,12 @@ extern ptrdiff_t ivar_getOffset(Ivar _Nonnull ivar);
  *
  * @param class_ The class whose property list should be copied
  * @param outCount An optional pointer to an `unsigned int` that should be set
- *		   to the number of properties returned
+ *                 to the number of properties returned
  * @return An array of properties, terminated by `NULL`. You need to call
- *	   `free()` on it when done.
+ *         `free()` on it when done.
  */
 extern objc_property_t _Nullable *_Nullable class_copyPropertyList(
-    Class _Nullable class_, unsigned int *_Nullable outCount);
+  Class _Nullable class_, unsigned int *_Nullable outCount);
 
 /**
  * @brief Returns the name of the specified property.
@@ -534,10 +530,10 @@ extern const char *_Nonnull property_getName(objc_property_t _Nonnull property);
  * @param property The property whose attribute value should be copied
  * @param name The name of the attribute value to copy
  * @return A copy of the attribute value. You need to call `free()` on it when
- *	   done.
+ *         done.
  */
 extern char *_Nullable property_copyAttributeValue(
-    objc_property_t _Nonnull property, const char *_Nonnull name);
+  objc_property_t _Nonnull property, const char *_Nonnull name);
 
 /**
  * @brief Deinitializes the Objective-C runtime.
@@ -555,18 +551,18 @@ extern void objc_deinit(void);
  * @return The old handler for uncaught exceptions
  */
 extern _Nullable objc_uncaught_exception_handler
-    objc_setUncaughtExceptionHandler(
-    objc_uncaught_exception_handler _Nullable handler);
+  objc_setUncaughtExceptionHandler(
+  objc_uncaught_exception_handler _Nullable handler);
 
 /**
  * @brief Sets the forwarding handler for unimplemented methods.
  *
  * @param forward The forwarding handler for regular methods
  * @param stretForward The forwarding handler for methods using the struct
- *		       return ABI
+ *                     return ABI
  */
 extern void objc_setForwardHandler(IMP _Nullable forward,
-    IMP _Nullable stretForward);
+  IMP _Nullable stretForward);
 
 /**
  * @brief Sets the handler for mutations during enumeration.
@@ -574,23 +570,23 @@ extern void objc_setForwardHandler(IMP _Nullable forward,
  * @param handler The handler for mutations during enumeration
  */
 extern void objc_setEnumerationMutationHandler(
-    objc_enumeration_mutation_handler _Nullable handler);
+  objc_enumeration_mutation_handler _Nullable handler);
 
 /**
  * @brief Constructs an instance of the specified class in the specified array
- *	  of bytes.
+ *        of bytes.
  *
  * @warning Instances created using this *cannot* use the runtime's reference
- *	    counting and will result in a crash. Use @ref class_createInstance
- *	    instead!
+ *          counting and will result in a crash. Use @ref class_createInstance
+ *          instead!
  *
  * @param class_ The class of which to construct an instance
  * @param bytes An array of bytes of at least the length of the instance size.
- *		Must be properly aligned for the class.
+ *              Must be properly aligned for the class.
  * @return The constructed instance
  */
 extern id _Nullable objc_constructInstance(Class _Nullable class_,
-    void *_Nullable bytes);
+  void *_Nullable bytes);
 
 /**
  * @brief Destructs the specified object.
@@ -602,14 +598,14 @@ extern void *_Nullable objc_destructInstance(id _Nullable object);
 
 /**
  * @brief Creates a new instance of the specified class with the specified
- *	  amount of extra space after the instance variables.
+ *        amount of extra space after the instance variables.
  *
  * @param class_ The class of which to create an instance
  * @param extraBytes The amount of extra space after the instance variables
  * @return The created instance
  */
 extern id _Nullable class_createInstance(Class _Nullable class_,
-    size_t extraBytes);
+  size_t extraBytes);
 
 /**
  * @brief Disposes of the specified object.
@@ -664,19 +660,19 @@ extern void _objc_rootRelease(id _Nonnull object);
 
 /**
  * @brief Creates a new autorelease pool and puts it on top of the stack of
- *	  autorelease pools.
+ *        autorelease pools.
  *
  * @return A new autorelease pool, which is now on the top of the stack of
- *	   autorelease pools
+ *         autorelease pools
  */
 extern void *_Null_unspecified objc_autoreleasePoolPush(void);
 
 /**
  * @brief Drains the specified autorelease pool and all pools on top of it and
- *	  removes it from the stack of autorelease pools.
+ *        removes it from the stack of autorelease pools.
  *
  * @param pool The pool which should be drained together with all pools on top
- *	       of it
+ *             of it
  */
 extern void objc_autoreleasePoolPop(void *_Null_unspecified pool);
 
@@ -695,7 +691,7 @@ extern id _Nullable _objc_rootAutorelease(id _Nullable object);
  * @brief Sets the tagged pointer secret.
  *
  * @param secret A secret, random value that will be used to XOR all tagged
- *		 pointers with
+ *               pointers with
  */
 extern void objc_setTaggedPointerSecret(uintptr_t secret);
 
@@ -729,13 +725,13 @@ extern uintptr_t object_getTaggedPointerValue(id _Nonnull object);
  * @param class_ The tag ID for the tagged pointer class to use
  * @param value The value the tagged pointer should have
  * @return A tagged pointer, or `nil` if it could not be created (either
- *	   because the tag ID is invalid or the value is out of range)
+ *         because the tag ID is invalid or the value is out of range)
  */
 extern id _Nullable objc_createTaggedPointer(int class_, uintptr_t value);
 
 /**
  * @brief Sets an associated object on the specified object for the specified
- *	  key.
+ *        key.
  *
  * @param object The object on which to set an associated object
  * @param key A unique pointer to use as the key for the association
@@ -743,19 +739,18 @@ extern id _Nullable objc_createTaggedPointer(int class_, uintptr_t value);
  * @param policy The association policy, see @ref objc_associationPolicy
  */
 extern void objc_setAssociatedObject(id _Nonnull object,
-    const void *_Nonnull key, id _Nullable value,
-    objc_associationPolicy policy);
+  const void *_Nonnull key, id _Nullable value, objc_associationPolicy policy);
 
 /**
  * @brief Returns the associated object on the specified object for the
- *	  specified key.
+ *        specified key.
  *
  * @param object The object on which to get the associated object
  * @param key The key of the association
  * @return The associated object on the specified object for the specified key
  */
 extern id _Nullable objc_getAssociatedObject(id _Nonnull object,
-    const void *_Nonnull key);
+  const void *_Nonnull key);
 
 /**
  * @brief Removes all associated objects for the specified object.
@@ -776,11 +771,11 @@ extern void __objc_exec_class(struct objc_module *_Nonnull module);
 #endif
 extern IMP _Nonnull objc_msg_lookup(id _Nullable object, SEL _Nonnull selector);
 extern IMP _Nonnull objc_msg_lookup_stret(id _Nullable object,
-    SEL _Nonnull selector);
+  SEL _Nonnull selector);
 extern IMP _Nonnull objc_msg_lookup_super(struct objc_super *_Nonnull super,
-    SEL _Nonnull selector);
+  SEL _Nonnull selector);
 extern IMP _Nonnull objc_msg_lookup_super_stret(
-    struct objc_super *_Nonnull super, SEL _Nonnull selector);
+  struct objc_super *_Nonnull super, SEL _Nonnull selector);
 extern Class _Nullable objc_lookUpClass(const char *_Nonnull name);
 extern Class _Nullable objc_getClass(const char *_Nonnull name);
 extern Class _Nonnull objc_getRequiredClass(const char *_Nonnull name);
@@ -790,13 +785,13 @@ extern void objc_exception_throw(id _Nullable object);
 extern int objc_sync_enter(id _Nullable object);
 extern int objc_sync_exit(id _Nullable object);
 extern id _Nullable objc_getProperty(id _Nonnull self, SEL _Nonnull _cmd,
-    ptrdiff_t offset, bool atomic);
+  ptrdiff_t offset, bool atomic);
 extern void objc_setProperty(id _Nonnull self, SEL _Nonnull _cmd,
-    ptrdiff_t offset, id _Nullable value, bool atomic, signed char copy);
+  ptrdiff_t offset, id _Nullable value, bool atomic, signed char copy);
 extern void objc_getPropertyStruct(void *_Nonnull dest,
-    const void *_Nonnull src, ptrdiff_t size, bool atomic, bool strong);
+  const void *_Nonnull src, ptrdiff_t size, bool atomic, bool strong);
 extern void objc_setPropertyStruct(void *_Nonnull dest,
-    const void *_Nonnull src, ptrdiff_t size, bool atomic, bool strong);
+  const void *_Nonnull src, ptrdiff_t size, bool atomic, bool strong);
 extern void objc_enumerationMutation(id _Nonnull object);
 #ifndef OBJC_NO_PERSONALITY_DECLARATION
 /*
@@ -804,9 +799,9 @@ extern void objc_enumerationMutation(id _Nonnull object);
  * so we don't know which exceptions we have.
  */
 extern int __gnu_objc_personality_v0(int version, int actions,
-    uint64_t exClass, void *_Nonnull ex, void *_Nonnull ctx);
+  uint64_t exClass, void *_Nonnull ex, void *_Nonnull ctx);
 extern int __gnu_objc_personality_sj0(int version, int actions,
-    uint64_t exClass, void *_Nonnull ex, void *_Nonnull ctx);
+  uint64_t exClass, void *_Nonnull ex, void *_Nonnull ctx);
 #endif
 extern id _Nullable objc_retain(id _Nullable object);
 extern id _Nullable objc_retainBlock(id _Nullable block);
@@ -817,18 +812,18 @@ extern id _Nullable objc_autoreleaseReturnValue(id _Nullable object);
 extern id _Nullable objc_retainAutoreleaseReturnValue(id _Nullable object);
 extern id _Nullable objc_retainAutoreleasedReturnValue(id _Nullable object);
 extern id _Nullable objc_storeStrong(id _Nullable *_Nonnull object,
-    id _Nullable value);
+  id _Nullable value);
 extern id _Nullable objc_storeWeak(id _Nullable *_Nonnull object,
-    id _Nullable value);
+  id _Nullable value);
 extern id _Nullable objc_loadWeakRetained(id _Nullable *_Nonnull object);
 extern _Nullable id objc_initWeak(id _Nullable *_Nonnull object,
-    id _Nullable value);
+  id _Nullable value);
 extern void objc_destroyWeak(id _Nullable *_Nonnull object);
 extern id _Nullable objc_loadWeak(id _Nullable *_Nonnull object);
 extern void objc_copyWeak(id _Nullable *_Nonnull dest,
-    id _Nullable *_Nonnull src);
+  id _Nullable *_Nonnull src);
 extern void objc_moveWeak(id _Nullable *_Nonnull dest,
-    id _Nullable *_Nonnull src);
+  id _Nullable *_Nonnull src);
 
 #ifdef __MORPHOS__
 /*
@@ -839,9 +834,9 @@ struct objc_module;
 
 extern size_t objc_libraryTrampolineSize(void);
 extern void objc_createLibraryTrampoline(uint32_t *_Nonnull buffer,
-    IMP _Nonnull function, struct Library *_Nonnull base);
+  IMP _Nonnull function, struct Library *_Nonnull base);
 extern void objc_createLibraryTrampolinesForModule(
-    struct objc_module *_Nonnull module, struct Library *_Nonnull base);
+  struct objc_module *_Nonnull module, struct Library *_Nonnull base);
 #endif
 #ifdef __cplusplus
 }

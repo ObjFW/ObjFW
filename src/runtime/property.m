@@ -26,255 +26,250 @@
 
 #ifdef OF_HAVE_THREADS
 # import "OFPlainMutex.h"
-# define numSpinlocks 16	/* needs to be a power of 2 */
+# define numSpinlocks 16 /* needs to be a power of 2 */
 static OFSpinlock spinlocks[numSpinlocks];
 
 static OF_INLINE size_t
 spinlockSlot(const void *ptr)
 {
-	return ((size_t)((uintptr_t)ptr >> 4) & (numSpinlocks - 1));
+    return ((size_t)((uintptr_t)ptr >> 4) & (numSpinlocks - 1));
 }
 
 OF_CONSTRUCTOR()
 {
-	for (size_t i = 0; i < numSpinlocks; i++)
-		if (OFSpinlockNew(&spinlocks[i]) != 0)
-			_OBJC_ERROR("Failed to create spinlocks!");
+    for (size_t i = 0; i < numSpinlocks; i++)
+        if (OFSpinlockNew(&spinlocks[i]) != 0)
+            _OBJC_ERROR("Failed to create spinlocks!");
 }
 #endif
 
 id
 objc_getProperty(id self, SEL _cmd, ptrdiff_t offset, bool atomic)
 {
-	if (atomic) {
-		id *ptr = (id *)(void *)((char *)self + offset);
+    if (atomic) {
+        id *ptr = (id *)(void *)((char *)self + offset);
 #ifdef OF_HAVE_THREADS
-		size_t slot = spinlockSlot(ptr);
+        size_t slot = spinlockSlot(ptr);
 
-		if (OFSpinlockLock(&spinlocks[slot]) != 0)
-			_OBJC_ERROR("Failed to lock spinlock!");
-		@try {
-			return objc_autoreleaseReturnValue(objc_retain(*ptr));
-		} @finally {
-			if (OFSpinlockUnlock(&spinlocks[slot]) != 0)
-				_OBJC_ERROR("Failed to unlock spinlock!");
-		}
+        if (OFSpinlockLock(&spinlocks[slot]) != 0)
+            _OBJC_ERROR("Failed to lock spinlock!");
+        @try {
+            return objc_autoreleaseReturnValue(objc_retain(*ptr));
+        } @finally {
+            if (OFSpinlockUnlock(&spinlocks[slot]) != 0)
+                _OBJC_ERROR("Failed to unlock spinlock!");
+        }
 #else
-		return objc_autoreleaseReturnValue(objc_retain(*ptr));
+        return objc_autoreleaseReturnValue(objc_retain(*ptr));
 #endif
-	}
+    }
 
-	return *(id *)(void *)((char *)self + offset);
+    return *(id *)(void *)((char *)self + offset);
 }
 
 void
 objc_setProperty(id self, SEL _cmd, ptrdiff_t offset, id value, bool atomic,
-    signed char copy)
+  signed char copy)
 {
-	if (atomic) {
-		id *ptr = (id *)(void *)((char *)self + offset);
-		id old;
+    if (atomic) {
+        id *ptr = (id *)(void *)((char *)self + offset);
 
-		switch (copy) {
-		case 0:
-			value = objc_retain(value);
-			break;
-		case 2:
-			value = [value mutableCopy];
-			break;
-		default:
-			value = [value copy];
-		}
+        switch (copy) {
+        case 0:
+            value = objc_retain(value);
+            break;
+        case 2:
+            value = [value mutableCopy];
+            break;
+        default:
+            value = [value copy];
+        }
 
+        id old;
 #ifdef OF_HAVE_THREADS
-		size_t slot = spinlockSlot(ptr);
+        size_t slot = spinlockSlot(ptr);
 
-		if (OFSpinlockLock(&spinlocks[slot]) != 0)
-			_OBJC_ERROR("Failed to lock spinlock!");
-		@try {
+        if (OFSpinlockLock(&spinlocks[slot]) != 0)
+            _OBJC_ERROR("Failed to lock spinlock!");
+        @try {
 #endif
-			old = *ptr;
-			*ptr = value;
+            old = *ptr;
+            *ptr = value;
 #ifdef OF_HAVE_THREADS
-		} @finally {
-			if (OFSpinlockUnlock(&spinlocks[slot]) != 0)
-				_OBJC_ERROR("Failed to unlock spinlock!");
-		}
+        } @finally {
+            if (OFSpinlockUnlock(&spinlocks[slot]) != 0)
+                _OBJC_ERROR("Failed to unlock spinlock!");
+        }
 #endif
 
-		objc_release(old);
+        objc_release(old);
 
-		return;
-	}
+        return;
+    }
 
-	id *ptr = (id *)(void *)((char *)self + offset);
-	id old = *ptr;
+    id *ptr = (id *)(void *)((char *)self + offset);
+    id old = *ptr;
 
-	switch (copy) {
-	case 0:
-		*ptr = objc_retain(value);
-		break;
-	case 2:
-		*ptr = [value mutableCopy];
-		break;
-	default:
-		*ptr = [value copy];
-	}
+    switch (copy) {
+    case 0:
+        *ptr = objc_retain(value);
+        break;
+    case 2:
+        *ptr = [value mutableCopy];
+        break;
+    default:
+        *ptr = [value copy];
+    }
 
-	objc_release(old);
+    objc_release(old);
 }
 
 /* The following methods are only required for GCC >= 4.6 */
 void
 objc_getPropertyStruct(void *dest, const void *src, ptrdiff_t size, bool atomic,
-    bool strong)
+  bool strong)
 {
-	if (atomic) {
+    if (atomic) {
 #ifdef OF_HAVE_THREADS
-		size_t slot = spinlockSlot(src);
+        size_t slot = spinlockSlot(src);
 
-		if (OFSpinlockLock(&spinlocks[slot]) != 0)
-			_OBJC_ERROR("Failed to lock spinlock!");
+        if (OFSpinlockLock(&spinlocks[slot]) != 0)
+            _OBJC_ERROR("Failed to lock spinlock!");
 #endif
-		OFCopyMemory(dest, src, size);
+        OFCopyMemory(dest, src, size);
 #ifdef OF_HAVE_THREADS
-		if (OFSpinlockUnlock(&spinlocks[slot]) != 0)
-			_OBJC_ERROR("Failed to unlock spinlock!");
+        if (OFSpinlockUnlock(&spinlocks[slot]) != 0)
+            _OBJC_ERROR("Failed to unlock spinlock!");
 #endif
 
-		return;
-	}
+        return;
+    }
 
-	OFCopyMemory(dest, src, size);
+    OFCopyMemory(dest, src, size);
 }
 
 void
 objc_setPropertyStruct(void *dest, const void *src, ptrdiff_t size, bool atomic,
-    bool strong)
+  bool strong)
 {
-	if (atomic) {
+    if (atomic) {
 #ifdef OF_HAVE_THREADS
-		size_t slot = spinlockSlot(dest);
+        size_t slot = spinlockSlot(dest);
 
-		if (OFSpinlockLock(&spinlocks[slot]) != 0)
-			_OBJC_ERROR("Failed to lock spinlock!");
+        if (OFSpinlockLock(&spinlocks[slot]) != 0)
+            _OBJC_ERROR("Failed to lock spinlock!");
 #endif
-		OFCopyMemory(dest, src, size);
+        OFCopyMemory(dest, src, size);
 #ifdef OF_HAVE_THREADS
-		if (OFSpinlockUnlock(&spinlocks[slot]) != 0)
-			_OBJC_ERROR("Failed to unlock spinlock!");
+        if (OFSpinlockUnlock(&spinlocks[slot]) != 0)
+            _OBJC_ERROR("Failed to unlock spinlock!");
 #endif
 
-		return;
-	}
+        return;
+    }
 
-	OFCopyMemory(dest, src, size);
+    OFCopyMemory(dest, src, size);
 }
 
 objc_property_t *
 class_copyPropertyList(Class class, unsigned int *outCount)
 {
-	if (class == Nil) {
-		if (outCount != NULL)
-			*outCount = 0;
+    if (class == Nil) {
+        if (outCount != NULL)
+            *outCount = 0;
 
-		return NULL;
-	}
+        return NULL;
+    }
 
-	_objc_globalMutex_lock();
-	@try {
-		struct objc_property_list *iter;
+    _objc_globalMutex_lock();
+    @try {
+        unsigned int count = 0;
+        if (class->info & _OBJC_CLASS_INFO_NEW_ABI)
+            for (struct objc_property_list *iter = class->propertyList;
+              iter != NULL; iter = iter->next)
+                count += iter->count;
 
-		unsigned int count = 0;
-		if (class->info & _OBJC_CLASS_INFO_NEW_ABI)
-			for (iter = class->propertyList; iter != NULL;
-			    iter = iter->next)
-				count += iter->count;
+        if (count == 0) {
+            if (outCount != NULL)
+                *outCount = 0;
 
-		if (count == 0) {
-			if (outCount != NULL)
-				*outCount = 0;
+            return NULL;
+        }
 
-			return NULL;
-		}
+        objc_property_t *properties =
+          malloc((count + 1) * sizeof(objc_property_t));
+        if (properties == NULL)
+            _OBJC_ERROR("Not enough memory to copy properties");
 
-		objc_property_t *properties =
-		    malloc((count + 1) * sizeof(objc_property_t));
-		if (properties == NULL)
-			_OBJC_ERROR("Not enough memory to copy properties");
+        unsigned int i = 0;
+        for (struct objc_property_list *iter = class->propertyList;
+          iter != NULL; iter = iter->next)
+            for (unsigned int j = 0; j < iter->count; j++)
+                properties[i++] = &iter->properties[j];
 
-		unsigned int i = 0;
-		for (iter = class->propertyList; iter != NULL;
-		    iter = iter->next)
-			for (unsigned int j = 0; j < iter->count; j++)
-				properties[i++] = &iter->properties[j];
+        if (i != count)
+            _OBJC_ERROR("Fatal internal inconsistency!");
 
-		if (i != count)
-			_OBJC_ERROR("Fatal internal inconsistency!");
+        properties[count] = NULL;
 
-		properties[count] = NULL;
+        if (outCount != NULL)
+            *outCount = count;
 
-		if (outCount != NULL)
-			*outCount = count;
-
-		return properties;
-	} @finally {
-		_objc_globalMutex_unlock();
-	}
+        return properties;
+    } @finally {
+        _objc_globalMutex_unlock();
+    }
 }
 
 const char *
 property_getName(objc_property_t property)
 {
-	return property->name;
+    return property->name;
 }
 
 char *
 property_copyAttributeValue(objc_property_t property, const char *name)
 {
-	char *ret = NULL;
-	bool nullIsError = false;
+    if (strlen(name) != 1)
+        return NULL;
 
-	if (strlen(name) != 1)
-		return NULL;
-
-	switch (*name) {
-	case 'T':
-		ret = _objc_strdup(property->getter.typeEncoding);
-		nullIsError = true;
-		break;
-	case 'G':
-		if (property->attributes & _OBJC_PROPERTY_GETTER) {
-			ret = _objc_strdup(property->getter.name);
-			nullIsError = true;
-		}
-		break;
-	case 'S':
-		if (property->attributes & _OBJC_PROPERTY_SETTER) {
-			ret = _objc_strdup(property->setter.name);
-			nullIsError = true;
-		}
-		break;
-#define BOOL_CASE(name, field, flag)		\
-	case name:				\
-		if (property->field & flag) {	\
-			ret = calloc(1, 1);	\
-			nullIsError = true;	\
-		}				\
-		break;
-
-	BOOL_CASE('R', attributes, _OBJC_PROPERTY_READONLY)
-	BOOL_CASE('C', attributes, _OBJC_PROPERTY_COPY)
-	BOOL_CASE('&', attributes, _OBJC_PROPERTY_RETAIN)
-	BOOL_CASE('N', attributes, _OBJC_PROPERTY_NONATOMIC)
-	BOOL_CASE('D', extendedAttributes, _OBJC_PROPERTY_DYNAMIC)
-	BOOL_CASE('W', extendedAttributes, _OBJC_PROPERTY_WEAK)
+    char *ret = NULL;
+    bool nullIsError = false;
+    switch (*name) {
+    case 'T':
+        ret = _objc_strdup(property->getter.typeEncoding);
+        nullIsError = true;
+        break;
+    case 'G':
+        if (property->attributes & _OBJC_PROPERTY_GETTER) {
+            ret = _objc_strdup(property->getter.name);
+            nullIsError = true;
+        }
+        break;
+    case 'S':
+        if (property->attributes & _OBJC_PROPERTY_SETTER) {
+            ret = _objc_strdup(property->setter.name);
+            nullIsError = true;
+        }
+        break;
+#define BOOL_CASE(name, field, flag)  \
+    case name:                        \
+        if (property->field & flag) { \
+            ret = calloc(1, 1);       \
+            nullIsError = true;       \
+        }                             \
+        break;
+    BOOL_CASE('R', attributes, _OBJC_PROPERTY_READONLY)
+    BOOL_CASE('C', attributes, _OBJC_PROPERTY_COPY)
+    BOOL_CASE('&', attributes, _OBJC_PROPERTY_RETAIN)
+    BOOL_CASE('N', attributes, _OBJC_PROPERTY_NONATOMIC)
+    BOOL_CASE('D', extendedAttributes, _OBJC_PROPERTY_DYNAMIC)
+    BOOL_CASE('W', extendedAttributes, _OBJC_PROPERTY_WEAK)
 #undef BOOL_CASE
-	}
+    }
 
-	if (nullIsError && ret == NULL)
-		_OBJC_ERROR("Not enough memory to copy property attribute "
-		    "value!");
+    if (nullIsError && ret == NULL)
+        _OBJC_ERROR("Not enough memory to copy property attribute value!");
 
-	return ret;
+    return ret;
 }

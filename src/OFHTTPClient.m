@@ -552,8 +552,9 @@ defaultShouldFollow(OFHTTPRequestMethod method, unsigned short statusCode)
         return false;
     }
 
-    const char *tmp, *lineC = line.UTF8String;
-    if ((tmp = strchr(lineC, ':')) == NULL)
+    const char *lineC = line.UTF8String;
+    const char *tmp = strchr(lineC, ':');
+    if (tmp == NULL)
         @throw [OFInvalidServerResponseException exception];
 
     char *keyC = OFAllocMemory(tmp - lineC + 1, 1);

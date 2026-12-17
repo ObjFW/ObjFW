@@ -31,7 +31,8 @@ OFPlainConditionNew(OFPlainCondition *condition)
 {
     condition->count = 0;
 
-    if ((condition->event = CreateEvent(NULL, FALSE, 0, NULL)) == NULL)
+    condition->event = CreateEvent(NULL, FALSE, 0, NULL);
+    if (condition->event == NULL)
         return EAGAIN;
 
     return 0;
@@ -80,7 +81,8 @@ OFPlainConditionWait(OFPlainCondition *condition, OFPlainMutex *mutex)
     DWORD status = WaitForSingleObject(condition->event, INFINITE);
     OFAtomicIntDecrease(&condition->count);
 
-    if ((error = OFPlainMutexLock(mutex)) != 0)
+    error = OFPlainMutexLock(mutex);
+    if (error != 0)
         return error;
 
     switch (status) {
@@ -110,7 +112,8 @@ OFPlainConditionTimedWait(OFPlainCondition *condition, OFPlainMutex *mutex,
     DWORD status = WaitForSingleObject(condition->event, timeout * 1000);
     OFAtomicIntDecrease(&condition->count);
 
-    if ((error = OFPlainMutexLock(mutex)) != 0)
+    error = OFPlainMutexLock(mutex);
+    if (error != 0)
         return error;
 
     switch (status) {

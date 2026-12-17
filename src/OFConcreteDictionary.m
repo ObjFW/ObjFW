@@ -175,8 +175,8 @@ static const OFMapTableFunctions objectFunctions = {
         va_copy(argumentsCopy, arguments);
         id key = firstKey;
 
-        id object;
-        if ((object = va_arg(arguments, id)) == nil) {
+        id object = va_arg(arguments, id);
+        if (object == nil) {
             va_end(argumentsCopy);
             @throw [OFInvalidArgumentException exception];
         }

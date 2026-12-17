@@ -390,31 +390,33 @@
       (socklen_t)sizeof(client->_remoteAddress.sockaddr);
 
 #if defined(HAVE_PACCEPT) && defined(SOCK_CLOEXEC)
-    if ((client->_socket = paccept(_socket,
+    client->_socket = paccept(_socket,
       (struct sockaddr *)&client->_remoteAddress.sockaddr,
-      &client->_remoteAddress.length, NULL, SOCK_CLOEXEC)) ==
-      OFInvalidSocketHandle)
+      &client->_remoteAddress.length, NULL, SOCK_CLOEXEC);
+    if (client->_socket == OFInvalidSocketHandle)
         @throw [OFAcceptSocketFailedException
           exceptionWithSocket: self
                         errNo: _OFSocketErrNo()];
 #elif defined(HAVE_ACCEPT4) && defined(SOCK_CLOEXEC)
-    if ((client->_socket = accept4(_socket,
+    client->_socket = accept4(_socket,
       (struct sockaddr *)&client->_remoteAddress.sockaddr,
-      &client->_remoteAddress.length, SOCK_CLOEXEC)) == OFInvalidSocketHandle)
+      &client->_remoteAddress.length, SOCK_CLOEXEC);
+    if (client->_socket == OFInvalidSocketHandle)
         @throw [OFAcceptSocketFailedException
           exceptionWithSocket: self
                         errNo: _OFSocketErrNo()];
 #else
-    if ((client->_socket = accept(_socket,
+    client->_socket = accept(_socket,
       (struct sockaddr *)&client->_remoteAddress.sockaddr,
-      &client->_remoteAddress.length)) == OFInvalidSocketHandle)
+      &client->_remoteAddress.length);
+    if (client->_socket == OFInvalidSocketHandle)
         @throw [OFAcceptSocketFailedException
           exceptionWithSocket: self
                         errNo: _OFSocketErrNo()];
 
 # if defined(HAVE_FCNTL) && defined(FD_CLOEXEC)
-    int flags;
-    if ((flags = fcntl(client->_socket, F_GETFD, 0)) != -1)
+    int flags = fcntl(client->_socket, F_GETFD, 0);
+    if (flags != -1)
         fcntl(client->_socket, F_SETFD, flags | FD_CLOEXEC);
 # endif
 #endif
