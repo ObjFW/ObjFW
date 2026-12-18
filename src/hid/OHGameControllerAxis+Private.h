@@ -27,7 +27,7 @@ OF_DIRECT_MEMBERS
 @property (nonatomic, setter=oh_setMinRawValue:) int32_t oh_minRawValue;
 @property (nonatomic, setter=oh_setMaxRawValue:) int32_t oh_maxRawValue;
 @property (nonatomic, getter=oh_isInverted, setter=oh_setInverted:)
-    bool oh_inverted;
+  bool oh_inverted;
 #endif
 @end
 

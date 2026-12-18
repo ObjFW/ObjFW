@@ -54,98 +54,94 @@ int _ObjFWTLS_reference;
 static void
 error(const char *string, ULONG arg)
 {
-	struct Library *IntuitionBase = OpenLibrary("intuition.library", 0);
+    struct Library *IntuitionBase = OpenLibrary("intuition.library", 0);
+    if (IntuitionBase != NULL) {
+        struct EasyStruct easy = {
+            .es_StructSize = sizeof(easy),
+            .es_Flags = 0,
+            .es_Title = (UBYTE *)NULL,
+            .es_TextFormat = (UBYTE *)string,
+            (UBYTE *)"OK"
+        };
+        EasyRequest(NULL, &easy, NULL, arg);
 
-	if (IntuitionBase != NULL) {
-		struct EasyStruct easy = {
-			.es_StructSize = sizeof(easy),
-			.es_Flags = 0,
-			.es_Title = (UBYTE *)NULL,
-			.es_TextFormat = (UBYTE *)string,
-			(UBYTE *)"OK"
-		};
+        CloseLibrary(IntuitionBase);
+    }
 
-		EasyRequest(NULL, &easy, NULL, arg);
-
-		CloseLibrary(IntuitionBase);
-	}
-
-	exit(EXIT_FAILURE);
+    exit(EXIT_FAILURE);
 }
 
 static void __attribute__((__used__))
 ctor(void)
 {
-	static bool initialized = false;
-	struct OFTLSLinklibContext ctx = {
-		.ObjFWRTBase = ObjFWRTBase,
-		.ObjFWBase = ObjFWBase,
-		.__errno_location = __errno_location,
-		.malloc = malloc,
-		.calloc = calloc,
-		.realloc = realloc,
-		.free = free,
-		._Unwind_RaiseException = _Unwind_RaiseException,
-		._Unwind_DeleteException = _Unwind_DeleteException,
-		._Unwind_GetLanguageSpecificData =
-		    _Unwind_GetLanguageSpecificData,
-		._Unwind_GetRegionStart = _Unwind_GetRegionStart,
-		._Unwind_GetDataRelBase = _Unwind_GetDataRelBase,
-		._Unwind_GetTextRelBase = _Unwind_GetTextRelBase,
-		._Unwind_GetIP = _Unwind_GetIP,
-		._Unwind_GetGR = _Unwind_GetGR,
-		._Unwind_SetIP = _Unwind_SetIP,
-		._Unwind_SetGR = _Unwind_SetGR,
-		._Unwind_Resume = _Unwind_Resume,
-		._Unwind_Backtrace = _Unwind_Backtrace,
-		.__register_frame = __register_frame,
-		.__deregister_frame = __deregister_frame,
-		.atexit = atexit,
-		.abort = abort,
-		.fopen = fopen,
-		.fread = fread,
-		.fwrite = fwrite,
-		.fgets = fgets,
-		.fflush = fflush,
-		.fseek = fseek,
-		.ftell = ftell,
-		.fclose = fclose,
-		.read = read,
-		.write = write,
-		.lseek = lseek,
-		.close = close,
-	};
+    static bool initialized = false;
 
-	if (initialized)
-		return;
+    if (initialized)
+        return;
 
-	if ((ObjFWTLSBase = OpenLibrary(OBJFWTLS_AMIGA_LIB,
-	    OBJFWTLS_LIB_MINOR)) == NULL)
-		error("Failed to open " OBJFWTLS_AMIGA_LIB " version %lu!",
-		    OBJFWTLS_LIB_MINOR);
+    ObjFWTLSBase = OpenLibrary(OBJFWTLS_AMIGA_LIB, OBJFWTLS_LIB_MINOR);
+    if (ObjFWTLSBase == NULL)
+        error("Failed to open " OBJFWTLS_AMIGA_LIB " version %lu!",
+          OBJFWTLS_LIB_MINOR);
 
-	if (!OFTLSInit(1, &ctx))
-		error("Failed to initialize " OBJFWTLS_AMIGA_LIB "!", 0);
+    struct OFTLSLinklibContext ctx = {
+        .ObjFWRTBase = ObjFWRTBase,
+        .ObjFWBase = ObjFWBase,
+        .__errno_location = __errno_location,
+        .malloc = malloc,
+        .calloc = calloc,
+        .realloc = realloc,
+        .free = free,
+        ._Unwind_RaiseException = _Unwind_RaiseException,
+        ._Unwind_DeleteException = _Unwind_DeleteException,
+        ._Unwind_GetLanguageSpecificData = _Unwind_GetLanguageSpecificData,
+        ._Unwind_GetRegionStart = _Unwind_GetRegionStart,
+        ._Unwind_GetDataRelBase = _Unwind_GetDataRelBase,
+        ._Unwind_GetTextRelBase = _Unwind_GetTextRelBase,
+        ._Unwind_GetIP = _Unwind_GetIP,
+        ._Unwind_GetGR = _Unwind_GetGR,
+        ._Unwind_SetIP = _Unwind_SetIP,
+        ._Unwind_SetGR = _Unwind_SetGR,
+        ._Unwind_Resume = _Unwind_Resume,
+        ._Unwind_Backtrace = _Unwind_Backtrace,
+        .__register_frame = __register_frame,
+        .__deregister_frame = __deregister_frame,
+        .atexit = atexit,
+        .abort = abort,
+        .fopen = fopen,
+        .fread = fread,
+        .fwrite = fwrite,
+        .fgets = fgets,
+        .fflush = fflush,
+        .fseek = fseek,
+        .ftell = ftell,
+        .fclose = fclose,
+        .read = read,
+        .write = write,
+        .lseek = lseek,
+        .close = close,
+    };
+    if (!OFTLSInit(1, &ctx))
+        error("Failed to initialize " OBJFWTLS_AMIGA_LIB "!", 0);
 
-	initialized = true;
+    initialized = true;
 }
 
 static void __attribute__((__used__))
 dtor(void)
 {
-	if (ObjFWTLSBase != NULL)
-		CloseLibrary(ObjFWTLSBase);
+    if (ObjFWTLSBase != NULL)
+        CloseLibrary(ObjFWTLSBase);
 }
 
 CONSTRUCTOR_P(ObjFWTLS, 127)
 {
-	ctor();
-
-	return 0;
+    ctor();
+    return 0;
 }
 
 DESTRUCTOR_P(ObjFWTLS, 127)
 {
-	dtor();
+    dtor();
 }
 #endif

@@ -27,7 +27,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 @interface NSOFSet: NSSet
 {
-	OFSet *_set;
+    OFSet *_set;
 }
 
 - (instancetype)initWithOFSet: (OFSet *)set;

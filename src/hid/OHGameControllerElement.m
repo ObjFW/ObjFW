@@ -27,35 +27,34 @@
 
 + (instancetype)oh_elementWithName: (OFString *)name analog: (bool)analog
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] oh_initWithName: name
-				   analog: analog]);
+    return objc_autoreleaseReturnValue([[self alloc] oh_initWithName: name
+                                                              analog: analog]);
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)oh_initWithName: (OFString *)name analog: (bool)analog
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_name = [name copy];
-		_analog = analog;
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _name = [name copy];
+        _analog = analog;
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_name);
+    objc_release(_name);
 
-	[super dealloc];
+    [super dealloc];
 }
 @end

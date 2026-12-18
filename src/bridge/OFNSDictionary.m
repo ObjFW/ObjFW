@@ -30,52 +30,48 @@
 @implementation OFNSDictionary
 - (instancetype)initWithNSDictionary: (NSDictionary *)dictionary
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		if (dictionary == nil)
-			@throw [OFInvalidArgumentException exception];
+    @try {
+        if (dictionary == nil)
+            @throw [OFInvalidArgumentException exception];
 
-		_dictionary = objc_retain(dictionary);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        _dictionary = objc_retain(dictionary);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_dictionary);
+    objc_release(_dictionary);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (id)objectForKey: (id)key
 {
-	id object;
+    if ([(id <OFObject>)key conformsToProtocol: @protocol(OFOFToNSBridging)])
+        key = [key NSObject];
 
-	if ([(id <OFObject>)key conformsToProtocol:
-	    @protocol(OFOFToNSBridging)])
-		key = [key NSObject];
+    id object = [_dictionary objectForKey: key];
 
-	object = [_dictionary objectForKey: key];
+    if ([(id <NSObject>)object conformsToProtocol: @protocol(OFNSToOFBridging)])
+        return [object OFObject];
 
-	if ([(id <NSObject>)object conformsToProtocol:
-	    @protocol(OFNSToOFBridging)])
-		return [object OFObject];
-
-	return object;
+    return object;
 }
 
 - (size_t)count
 {
-	return _dictionary.count;
+    return _dictionary.count;
 }
 
 - (OFEnumerator *)keyEnumerator
 {
-	return [_dictionary keyEnumerator].OFObject;
+    return [_dictionary keyEnumerator].OFObject;
 }
 @end

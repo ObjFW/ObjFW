@@ -519,7 +519,7 @@ objc_allocateClassPair(Class superclass, const char *name, size_t extraBytes)
         class->name = name;
         class->info = _OBJC_CLASS_INFO_CLASS;
         class->instanceSize =
-          (superclass != Nil ?  superclass->instanceSize : 0);
+          (superclass != Nil ? superclass->instanceSize : 0);
 
         if (extraBytes > LONG_MAX ||
           LONG_MAX - class->instanceSize < (long)extraBytes)

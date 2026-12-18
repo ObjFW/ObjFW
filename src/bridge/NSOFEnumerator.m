@@ -26,27 +26,28 @@
 @implementation NSOFEnumerator
 - (instancetype)initWithOFEnumerator: (OFEnumerator *)enumerator
 {
-	if ((self = [super init]) != nil)
-		_enumerator = objc_retain(enumerator);
+    self = [super init];
 
-	return self;
+    if (self != nil)
+        _enumerator = objc_retain(enumerator);
+
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_enumerator);
+    objc_release(_enumerator);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (id)nextObject
 {
-	id object = [_enumerator nextObject];
+    id object = [_enumerator nextObject];
 
-	if ([(id <OFObject>)object conformsToProtocol:
-	    @protocol(OFOFToNSBridging)])
-		return [object NSObject];
+    if ([(id <OFObject>)object conformsToProtocol: @protocol(OFOFToNSBridging)])
+        return [object NSObject];
 
-	return object;
+    return object;
 }
 @end

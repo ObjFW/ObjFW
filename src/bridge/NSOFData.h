@@ -27,7 +27,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 @interface NSOFData: NSData
 {
-	OFData *_data;
+    OFData *_data;
 }
 
 - (instancetype)initWithOFData: (OFData *)data;

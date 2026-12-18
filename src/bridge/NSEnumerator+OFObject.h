@@ -35,7 +35,7 @@ extern int _NSEnumerator_OFObject_reference OF_VISIBILITY_HIDDEN;
 
 /**
  * @category NSEnumerator (OFObject)
- *	     NSEnumerator+OFObject.h ObjFWBridge/ObjFWBridge.h
+ *           NSEnumerator+OFObject.h ObjFWBridge/ObjFWBridge.h
  *
  * @brief Support for bridging an NSEnumerator to an @ref OFEnumerator.
  */

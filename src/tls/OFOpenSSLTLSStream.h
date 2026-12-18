@@ -33,11 +33,11 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OFOpenSSLTLSStream: OFTLSStream <OFStreamDelegate>
 {
-	BIO *_readBIO, *_writeBIO;
-	SSL *_SSL;
-	bool _server, _handshakeDone;
-	OFString *_host;
-	char _buffer[OFOpenSSLTLSStreamBufferSize];
+    BIO *_readBIO, *_writeBIO;
+    SSL *_SSL;
+    bool _server, _handshakeDone;
+    OFString *_host;
+    char _buffer[OFOpenSSLTLSStreamBufferSize];
 }
 @end
 

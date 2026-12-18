@@ -25,7 +25,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 @interface OFNSSet: OFSet
 {
-	NSSet *_set;
+    NSSet *_set;
 }
 
 - (instancetype)initWithNSSet: (NSSet *)set;

@@ -24,18 +24,18 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OH8BitDoUltimate2CWirelessGamepad OH8BitDoUltimate2CWirelessGamepad.h
- *	  ObjFWHID/ObjFWHID.h
+ *        ObjFWHID/ObjFWHID.h
  *
  * @brief An 8BitDo Ultimate 2C Wireless gamepad.
  */
 OF_SUBCLASSING_RESTRICTED
 @interface OH8BitDoUltimate2CWirelessGamepad: OFObject <OHExtendedGamepad>
 {
-	OFDictionary OF_GENERIC(OFString *, OF_KINDOF(OHGameControllerButton *))
-	    *_buttons;
-	OFDictionary OF_GENERIC(OFString *, OHGameControllerDirectionalPad *)
-	    *_directionalPads;
-	OHVIDPID _VIDPID;
+    OFDictionary OF_GENERIC(OFString *, OF_KINDOF(OHGameControllerButton *))
+      *_buttons;
+    OFDictionary OF_GENERIC(OFString *, OHGameControllerDirectionalPad *)
+      *_directionalPads;
+    OHVIDPID _VIDPID;
 }
 
 - (instancetype)init OF_UNAVAILABLE;

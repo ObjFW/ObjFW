@@ -22,7 +22,7 @@
 OF_ASSUME_NONNULL_BEGIN
 
 @interface OHSensorsLibraryExtendedGamepad:
-    OHSensorsLibraryGameControllerProfile <OHExtendedGamepad>
+  OHSensorsLibraryGameControllerProfile <OHExtendedGamepad>
 @end
 
 OF_ASSUME_NONNULL_END

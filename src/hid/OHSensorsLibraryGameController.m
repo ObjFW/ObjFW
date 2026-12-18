@@ -44,42 +44,42 @@
 struct Library *SensorsBase, *UtilityBase;
 
 struct OHSensorsList {
-	APTR sensors;
-	int retainCount;
+    APTR sensors;
+    int retainCount;
 };
 
 OF_DESTRUCTOR()
 {
-	if (SensorsBase != NULL)
-		CloseLibrary(SensorsBase);
+    if (SensorsBase != NULL)
+        CloseLibrary(SensorsBase);
 
-	if (UtilityBase != NULL)
-		CloseLibrary(UtilityBase);
+    if (UtilityBase != NULL)
+        CloseLibrary(UtilityBase);
 }
 
 static struct OHSensorsList *
 OHRetainSensorsList(struct OHSensorsList *list)
 {
-	Forbid();
-	list->retainCount++;
-	Permit();
+    Forbid();
+    list->retainCount++;
+    Permit();
 
-	return list;
+    return list;
 }
 
 static void
 OHReleaseSensorsList(struct OHSensorsList *list)
 {
-	Forbid();
-	bool release = (--list->retainCount == 0);
-	Permit();
+    Forbid();
+    bool release = (--list->retainCount == 0);
+    Permit();
 
-	if (release) {
-		if (list->sensors != NULL)
-			ReleaseSensorsList(list->sensors, NULL);
+    if (release) {
+        if (list->sensors != NULL)
+            ReleaseSensorsList(list->sensors, NULL);
 
-		OFFreeMemory(list);
-	}
+        OFFreeMemory(list);
+    }
 }
 
 @implementation OHSensorsLibraryGameController
@@ -87,166 +87,159 @@ OHReleaseSensorsList(struct OHSensorsList *list)
 
 + (void)initialize
 {
-	if (self != [OHSensorsLibraryGameController class])
-		return;
+    if (self != [OHSensorsLibraryGameController class])
+        return;
 
-	if ((SensorsBase = OpenLibrary("sensors.library", 53)) == NULL)
-		@throw [OFInitializationFailedException
-		    exceptionWithClass: self];
+    SensorsBase = OpenLibrary("sensors.library", 53);
+    UtilityBase = OpenLibrary("utility.library", 0);
+    struct Library *PsdBase = OpenLibrary("poseidon.library", 1);
 
-	if ((UtilityBase = OpenLibrary("utility.library", 0)) == NULL)
-		@throw [OFInitializationFailedException
-		    exceptionWithClass: self];
+    if (SensorsBase == NULL || UtilityBase == NULL ||PsdBase == NULL)
+        @throw [OFInitializationFailedException exceptionWithClass: self];
 
-	struct Library *PsdBase = OpenLibrary("poseidon.library", 1);
-	if (PsdBase == NULL)
-		@throw [OFInitializationFailedException
-		    exceptionWithClass: self];
+    Forbid();
 
-	Forbid();
+    struct List *classList;
+    struct TagItem tags[] = {
+        { PA_ClassList, (IPTR)&classList },
+        { TAG_END }
+    };
+    psdGetAttrsA(PGA_STACK, NULL, tags);
 
-	struct List *classList;
-	struct TagItem tags[] = {
-		{ PA_ClassList, (IPTR)&classList },
-		{ TAG_END }
-	};
-	psdGetAttrsA(PGA_STACK, NULL, tags);
+    bool loadXBox360Class = true;
+    for (struct Node *node = classList->lh_Head; node->ln_Succ != NULL;
+      node = node->ln_Succ) {
+        if (strcmp(node->ln_Name, "xbox360.class") == 0) {
+            loadXBox360Class = false;
+            break;
+        }
+    }
 
-	bool loadXBox360Class = true;
-	for (struct Node *node = classList->lh_Head; node->ln_Succ != NULL;
-	    node = node->ln_Succ) {
-		if (strcmp(node->ln_Name, "xbox360.class") == 0) {
-			loadXBox360Class = false;
-			break;
-		}
-	}
+    Permit();
 
-	Permit();
+    if (loadXBox360Class) {
+        psdAddClass((STRPTR)"MOSSYS:Classes/USB/xbox360.class", 0);
+        psdClassScan();
+    }
 
-	if (loadXBox360Class) {
-		psdAddClass((STRPTR)"MOSSYS:Classes/USB/xbox360.class", 0);
-		psdClassScan();
-	}
-
-	CloseLibrary(PsdBase);
+    CloseLibrary(PsdBase);
 }
 
 + (OFArray OF_GENERIC(OHGameController *) *)controllers
 {
-	OFMutableArray *controllers = [OFMutableArray array];
+    OFMutableArray *controllers = [OFMutableArray array];
 
-	struct OHSensorsList *list = OFAllocMemory(1, sizeof(*list));
-	list->sensors = ObtainSensorsListTags(SENSORS_Class, SensorClass_HID,
-	    SENSORS_Type, SensorType_HID_Gamepad, TAG_END);
-	list->retainCount = 1;
+    struct OHSensorsList *list = OFAllocMemory(1, sizeof(*list));
+    list->sensors = ObtainSensorsListTags(SENSORS_Class, SensorClass_HID,
+      SENSORS_Type, SensorType_HID_Gamepad, TAG_END);
+    list->retainCount = 1;
 
-	@try {
-		if (list->sensors == NULL) {
-			[controllers makeImmutable];
-			return controllers;
-		}
+    @try {
+        if (list->sensors == NULL) {
+            [controllers makeImmutable];
+            return controllers;
+        }
 
-		APTR sensor = NULL;
-		while ((sensor = NextSensor(sensor, list->sensors, NULL)) !=
-		    NULL) {
-			@try {
-				[controllers addObject: objc_autorelease(
-				    [[OHSensorsLibraryGameController alloc]
-				    oh_initWithSensor: (APTR)sensor
-					  sensorsList: list])];
-			} @catch (OFInitializationFailedException *e) {
-			}
-		}
-	} @finally {
-		OHReleaseSensorsList(list);
-	}
+        APTR sensor = NULL;
+        while ((sensor = NextSensor(sensor, list->sensors, NULL)) != NULL) {
+            @try {
+                [controllers addObject: objc_autorelease(
+                  [[OHSensorsLibraryGameController alloc]
+                  oh_initWithSensor: (APTR)sensor
+                        sensorsList: list])];
+            } @catch (OFInitializationFailedException *e) {
+            }
+        }
+    } @finally {
+        OHReleaseSensorsList(list);
+    }
 
-	[controllers makeImmutable];
+    [controllers makeImmutable];
 
-	return controllers;
+    return controllers;
 }
 
 - (instancetype)oh_init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)oh_initWithSensor: (APTR)sensor
-		      sensorsList: (struct OHSensorsList *)sensorsList
+                      sensorsList: (struct OHSensorsList *)sensorsList
 {
-	self = [super oh_init];
+    self = [super oh_init];
 
-	@try {
-		_sensor = sensor;
-		_sensorsList = OHRetainSensorsList(sensorsList);
+    @try {
+        _sensor = sensor;
+        _sensorsList = OHRetainSensorsList(sensorsList);
 
-		STRPTR name;
-		if (GetSensorAttrTags(_sensor, SENSORS_HID_Name, (IPTR)&name,
-		    TAG_END) < 1)
-			@throw [OFInitializationFailedException
-			    exceptionWithClass: self.class];
+        STRPTR name;
+        if (GetSensorAttrTags(_sensor, SENSORS_HID_Name, (IPTR)&name, TAG_END) <
+          1)
+            @throw [OFInitializationFailedException
+              exceptionWithClass: self.class];
 
-		_name = [[OFString alloc] initWithCString: name
-						 encoding: [OFLocale encoding]];
+        _name = [[OFString alloc] initWithCString: name
+                                         encoding: [OFLocale encoding]];
 
-		_childSensorsList = ObtainSensorsListTags(
-		    SENSORS_Parent, (IPTR)_sensor,
-		    SENSORS_Class, SensorClass_HID, TAG_END);
-		if (_childSensorsList == NULL)
-			@throw [OFInitializationFailedException
-			    exceptionWithClass: self.class];
+        _childSensorsList = ObtainSensorsListTags(
+          SENSORS_Parent, (IPTR)_sensor,
+          SENSORS_Class, SensorClass_HID, TAG_END);
+        if (_childSensorsList == NULL)
+            @throw [OFInitializationFailedException
+              exceptionWithClass: self.class];
 
-		_profile = [[OHSensorsLibraryExtendedGamepad alloc]
-		    oh_initWithSensorsList: _childSensorsList];
-		[[OFRunLoop mainRunLoop]
-		    addExecSignal: _profile.oh_port->mp_SigBit
-			   target: _profile
-			 selector: @selector(oh_didReceiveSignal:)];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        _profile = [[OHSensorsLibraryExtendedGamepad alloc]
+          oh_initWithSensorsList: _childSensorsList];
+        [[OFRunLoop mainRunLoop]
+          addExecSignal: _profile.oh_port->mp_SigBit
+                 target: _profile
+               selector: @selector(oh_didReceiveSignal:)];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	if (_profile != nil)
-		[[OFRunLoop mainRunLoop]
-		    removeExecSignal: _profile.oh_port->mp_SigBit
-			      target: _profile
-			    selector: @selector(oh_didReceiveSignal:)];
+    if (_profile != nil)
+        [[OFRunLoop mainRunLoop]
+          removeExecSignal: _profile.oh_port->mp_SigBit
+                    target: _profile
+                  selector: @selector(oh_didReceiveSignal:)];
 
-	objc_release(_profile);
+    objc_release(_profile);
 
-	if (_childSensorsList != NULL)
-		ReleaseSensorsList(_childSensorsList, NULL);
+    if (_childSensorsList != NULL)
+        ReleaseSensorsList(_childSensorsList, NULL);
 
-	objc_release(_name);
-	OHReleaseSensorsList(_sensorsList);
+    objc_release(_name);
+    OHReleaseSensorsList(_sensorsList);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (void)updateState
 {
-	/* Updated via Exec Signal handlers */
+    /* Updated via Exec Signal handlers */
 }
 
 - (OFObject <OHGamepad> *)gamepad
 {
-	if ([_profile conformsToProtocol: @protocol(OHGamepad)])
-		return (OFObject <OHGamepad> *)_profile;
+    if ([_profile conformsToProtocol: @protocol(OHGamepad)])
+        return (OFObject <OHGamepad> *)_profile;
 
-	return nil;
+    return nil;
 }
 
 - (OFObject <OHExtendedGamepad> *)extendedGamepad
 {
-	if ([_profile conformsToProtocol: @protocol(OHExtendedGamepad)])
-		return (OFObject <OHExtendedGamepad> *)_profile;
+    if ([_profile conformsToProtocol: @protocol(OHExtendedGamepad)])
+        return (OFObject <OHExtendedGamepad> *)_profile;
 
-	return nil;
+    return nil;
 }
 @end

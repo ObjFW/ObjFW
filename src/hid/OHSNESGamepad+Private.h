@@ -30,10 +30,10 @@ OF_ASSUME_NONNULL_BEGIN
 
 @interface OHSNESGamepad ()
 #if defined(OF_LINUX) && defined(OF_HAVE_FILES)
-    <OHEvdevMapping>
+  <OHEvdevMapping>
 #endif
 #ifdef OF_HAVE_GCF
-    <OHGCFMapping>
+  <OHGCFMapping>
 #endif
 
 - (instancetype)oh_init OF_METHOD_FAMILY(init);

@@ -31,13 +31,13 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OHEvdevGameController: OHGameController
 {
-	OFString *_path;
-	int _fd;
-	bool _discardUntilReport;
-	unsigned long *_evBits, *_keyBits, *_absBits;
-	OHVIDPID _VIDPID;
-	OFString *_name;
-	OFObject <OHGameControllerProfile, OHEvdevMapping> *_profile;
+    OFString *_path;
+    int _fd;
+    bool _discardUntilReport;
+    unsigned long *_evBits, *_keyBits, *_absBits;
+    OHVIDPID _VIDPID;
+    OFString *_name;
+    OFObject <OHGameControllerProfile, OHEvdevMapping> *_profile;
 }
 
 - (instancetype)oh_init OF_UNAVAILABLE;

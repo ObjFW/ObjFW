@@ -28,7 +28,7 @@ OF_ASSUME_NONNULL_BEGIN
 OF_DIRECT_MEMBERS
 @interface OHJoyConPair ()
 #ifdef OF_HAVE_GCF
-    <OHGCFMapping>
+  <OHGCFMapping>
 #endif
 
 - (instancetype)oh_init OF_METHOD_FAMILY(init);

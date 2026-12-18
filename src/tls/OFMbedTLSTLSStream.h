@@ -33,13 +33,13 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OFMbedTLSTLSStream: OFTLSStream <OFStreamDelegate>
 {
-	bool _initialized, _server, _handshakeDone;
-	mbedtls_ssl_config _config;
-	mbedtls_ssl_context _SSL;
-	mbedtls_x509_crt _CAChain, _ownChain;
-	mbedtls_pk_context _PKContext;
-	bool _freeOwnChain, _freePKContext;
-	OFString *_host;
+    bool _initialized, _server, _handshakeDone;
+    mbedtls_ssl_config _config;
+    mbedtls_ssl_context _SSL;
+    mbedtls_x509_crt _CAChain, _ownChain;
+    mbedtls_pk_context _PKContext;
+    bool _freeOwnChain, _freePKContext;
+    OFString *_host;
 }
 @end
 

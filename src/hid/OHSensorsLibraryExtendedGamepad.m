@@ -26,108 +26,107 @@
 @implementation OHSensorsLibraryExtendedGamepad
 - (instancetype)oh_initWithSensorsList: (APTR)list
 {
-	self = [super oh_initWithSensorsList: list];
+    self = [super oh_initWithSensorsList: list];
 
-	@try {
-		void *pool = objc_autoreleasePoolPush();
+    @try {
+        void *pool = objc_autoreleasePoolPush();
 
-		if (self.northButton == nil || self.southButton == nil ||
-		    self.westButton == nil || self.eastButton == nil ||
-		    self.leftShoulderButton == nil ||
-		    self.rightShoulderButton == nil ||
-		    self.leftTriggerButton == nil ||
-		    self.rightTriggerButton == nil || self.menuButton == nil ||
-		    self.optionsButton == nil || self.leftThumbstick == nil ||
-		    self.rightThumbstick == nil || self.dPad == nil)
-			object_setClass(self,
-			    [OHSensorsLibraryGameControllerProfile class]);
+        if (self.northButton == nil || self.southButton == nil ||
+          self.westButton == nil || self.eastButton == nil ||
+          self.leftShoulderButton == nil || self.rightShoulderButton == nil ||
+          self.leftTriggerButton == nil || self.rightTriggerButton == nil ||
+          self.menuButton == nil || self.optionsButton == nil ||
+          self.leftThumbstick == nil || self.rightThumbstick == nil ||
+          self.dPad == nil)
+            object_setClass(self,
+              [OHSensorsLibraryGameControllerProfile class]);
 
-		objc_autoreleasePoolPop(pool);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        objc_autoreleasePoolPop(pool);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (OHGameControllerButton *)northButton
 {
-	return [_buttons objectForKey: @"Y"];
+    return [_buttons objectForKey: @"Y"];
 }
 
 - (OHGameControllerButton *)southButton
 {
-	return [_buttons objectForKey: @"A"];
+    return [_buttons objectForKey: @"A"];
 }
 
 - (OHGameControllerButton *)westButton
 {
-	return [_buttons objectForKey: @"X"];
+    return [_buttons objectForKey: @"X"];
 }
 
 - (OHGameControllerButton *)eastButton
 {
-	return [_buttons objectForKey: @"B"];
+    return [_buttons objectForKey: @"B"];
 }
 
 - (OHGameControllerButton *)leftShoulderButton
 {
-	return [_buttons objectForKey: @"LB"];
+    return [_buttons objectForKey: @"LB"];
 }
 
 - (OHGameControllerButton *)rightShoulderButton
 {
-	return [_buttons objectForKey: @"RB"];
+    return [_buttons objectForKey: @"RB"];
 }
 
 - (OHGameControllerButton *)leftTriggerButton
 {
-	return [_buttons objectForKey: @"LT"];
+    return [_buttons objectForKey: @"LT"];
 }
 
 - (OHGameControllerButton *)rightTriggerButton
 {
-	return [_buttons objectForKey: @"RT"];
+    return [_buttons objectForKey: @"RT"];
 }
 
 - (OHGameControllerButton *)leftThumbstickButton
 {
-	return [_buttons objectForKey: @"LSB"];
+    return [_buttons objectForKey: @"LSB"];
 }
 
 - (OHGameControllerButton *)rightThumbstickButton
 {
-	return [_buttons objectForKey: @"RSB"];
+    return [_buttons objectForKey: @"RSB"];
 }
 
 - (OHGameControllerButton *)menuButton
 {
-	return [_buttons objectForKey: @"Start"];
+    return [_buttons objectForKey: @"Start"];
 }
 
 - (OHGameControllerButton *)optionsButton
 {
-	return [_buttons objectForKey: @"Back"];
+    return [_buttons objectForKey: @"Back"];
 }
 
 - (OHGameControllerButton *)homeButton
 {
-	return [_buttons objectForKey: @"Guide"];
+    return [_buttons objectForKey: @"Guide"];
 }
 
 - (OHGameControllerDirectionalPad *)leftThumbstick
 {
-	return [_directionalPads objectForKey: @"Left Thumbstick"];
+    return [_directionalPads objectForKey: @"Left Thumbstick"];
 }
 
 - (OHGameControllerDirectionalPad *)rightThumbstick
 {
-	return [_directionalPads objectForKey: @"Right Thumbstick"];
+    return [_directionalPads objectForKey: @"Right Thumbstick"];
 }
 
 - (OHGameControllerDirectionalPad *)dPad
 {
-	return [_directionalPads objectForKey: @"D-Pad"];
+    return [_directionalPads objectForKey: @"D-Pad"];
 }
 @end

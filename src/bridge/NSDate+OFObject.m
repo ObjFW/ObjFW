@@ -25,7 +25,6 @@ int _NSDate_OFObject_reference;
 @implementation NSDate (OFObject)
 - (OFDate *)OFObject
 {
-	return [OFDate dateWithTimeIntervalSince1970:
-	    self.timeIntervalSince1970];
+    return [OFDate dateWithTimeIntervalSince1970: self.timeIntervalSince1970];
 }
 @end

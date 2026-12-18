@@ -75,7 +75,6 @@ sel_registerName(const char *name)
 {
     _objc_globalMutex_lock();
     @try {
-
         if (selectors != NULL) {
             struct objc_selector *selector =
               _objc_hashtable_get(selectors, name);

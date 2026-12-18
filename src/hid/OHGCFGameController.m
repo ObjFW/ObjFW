@@ -65,177 +65,169 @@
 
 + (void)initialize
 {
-	if (self != OHGCFGameController.class)
-		return;
+    if (self != OHGCFGameController.class)
+        return;
 
-	GCController.shouldMonitorBackgroundEvents = YES;
+    GCController.shouldMonitorBackgroundEvents = YES;
 }
 
 + (OFArray<OHGameController *> *)controllers
 {
-	OFMutableArray *controllers = [OFMutableArray array];
-	void *pool = objc_autoreleasePoolPush();
+    OFMutableArray *controllers = [OFMutableArray array];
 
-	for (GCController *controller in GCController.controllers)
-		[controllers addObject: objc_autorelease(
-		    [[self alloc] oh_initWithGCController: controller])];
+    void *pool = objc_autoreleasePoolPush();
 
-	objc_autoreleasePoolPop(pool);
+    for (GCController *controller in GCController.controllers)
+        [controllers addObject:
+          objc_autorelease([[self alloc] oh_initWithGCController: controller])];
 
-	return controllers;
+    objc_autoreleasePoolPop(pool);
+
+    return controllers;
 }
 
 - (instancetype)oh_init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)oh_initWithGCController: (GCController *)controller
 {
-	self = [super oh_init];
+    self = [super oh_init];
 
-	@try {
-		void *pool = objc_autoreleasePoolPush();
+    @try {
+        void *pool = objc_autoreleasePoolPush();
 
-		_controller = objc_retain(controller);
-		_name = [_controller.vendorName.OFObject copy];
+        _controller = objc_retain(controller);
+        _name = [_controller.vendorName.OFObject copy];
 
-		if ([_name isEqual: @"DualSense Wireless Controller"])
-			_profile = [[OHDualSenseGamepad alloc] oh_init];
-		else if ([_name isEqual: @"DUALSHOCK 4 Wireless Controller"])
-			_profile = [[OHDualShock4Gamepad alloc] oh_init];
-		else if ([_name isEqual: @"Joy-Con (L/R)"])
-			_profile = [[OHJoyConPair alloc] oh_init];
-		else if ([_name isEqual: @"Joy-Con (L)"])
-			_profile = [[OHLeftJoyCon alloc] oh_init];
-		else if ([_name isEqual: @"Joy-Con (R)"])
-			_profile = [[OHRightJoyCon alloc] oh_init];
-		else if ([_name isEqual: @"Pro Controller"])
-			_profile = [[OHSwitchProController alloc] oh_init];
-		else if ([_name isEqual: @"N64 Controller"])
-			_profile = [[OHExtendedN64Controller alloc] oh_init];
-		else if ([_name isEqual: @"SNES Controller"])
-			_profile = [[OHSNESGamepad alloc] oh_init];
-		else if ([_name isEqual: @"Stadia Controller rev. A"])
-			_profile = [[OHStadiaGamepad alloc]
-			    oh_initWithVIDPID: OHVIDPIDStadiaController];
-		else if ([_name isEqual: @"8Bitdo NES30 GamePad"])
-			_profile = [[OHNESGamepad alloc] oh_init];
-		else if ([_name isEqual: @"8BitDo Pro 2"]) {
-			OHVIDPID VIDPID = OHVIDPID8BitDoPro2;
+        if ([_name isEqual: @"DualSense Wireless Controller"])
+            _profile = [[OHDualSenseGamepad alloc] oh_init];
+        else if ([_name isEqual: @"DUALSHOCK 4 Wireless Controller"])
+            _profile = [[OHDualShock4Gamepad alloc] oh_init];
+        else if ([_name isEqual: @"Joy-Con (L/R)"])
+            _profile = [[OHJoyConPair alloc] oh_init];
+        else if ([_name isEqual: @"Joy-Con (L)"])
+            _profile = [[OHLeftJoyCon alloc] oh_init];
+        else if ([_name isEqual: @"Joy-Con (R)"])
+            _profile = [[OHRightJoyCon alloc] oh_init];
+        else if ([_name isEqual: @"Pro Controller"])
+            _profile = [[OHSwitchProController alloc] oh_init];
+        else if ([_name isEqual: @"N64 Controller"])
+            _profile = [[OHExtendedN64Controller alloc] oh_init];
+        else if ([_name isEqual: @"SNES Controller"])
+            _profile = [[OHSNESGamepad alloc] oh_init];
+        else if ([_name isEqual: @"Stadia Controller rev. A"])
+            _profile = [[OHStadiaGamepad alloc]
+              oh_initWithVIDPID: OHVIDPIDStadiaController];
+        else if ([_name isEqual: @"8Bitdo NES30 GamePad"])
+            _profile = [[OHNESGamepad alloc] oh_init];
+        else if ([_name isEqual: @"8BitDo Pro 2"]) {
+            OHVIDPID VIDPID = OHVIDPID8BitDoPro2;
 
-			/*
-			 * Buttons are swapped in XInput mode. We can detect
-			 * this by P1 and P2 not being reported.
-			 */
-			if (_controller.input.unmappedInput[
-			    @"Back Left Button 0".NSObject] == nil ||
-			    _controller.input.unmappedInput[
-			    @"Back Right Button 0".NSObject] == nil)
-				VIDPID = OHVIDPIDXboxOneWirelessController;
+            /*
+             * Buttons are swapped in XInput mode. We can detect
+             * this by P1 and P2 not being reported.
+             */
+            if (_controller.input.unmappedInput[
+              @"Back Left Button 0".NSObject] == nil ||
+              _controller.input.unmappedInput[
+              @"Back Right Button 0".NSObject] == nil)
+                VIDPID = OHVIDPIDXboxOneWirelessController;
 
-			_profile = [[OH8BitDoPro2Gamepad alloc]
-			    oh_initWithVIDPID: VIDPID];
-		} else if ([_name isEqual: @"GameCube Controller Adapter"])
-			_profile = [[OHGameCubeController alloc] oh_init];
-		else
-			_profile = [[OHGCFExtendedGamepad alloc]
-			    oh_initWithLiveInput:
-			    _controller.input.unmappedInput];
+            _profile = [[OH8BitDoPro2Gamepad alloc] oh_initWithVIDPID: VIDPID];
+        } else if ([_name isEqual: @"GameCube Controller Adapter"])
+            _profile = [[OHGameCubeController alloc] oh_init];
+        else
+            _profile = [[OHGCFExtendedGamepad alloc] oh_initWithLiveInput:
+              _controller.input.unmappedInput];
 
-		if (_name == nil)
-			_name = @"GameController.framework device";
+        if (_name == nil)
+            _name = @"GameController.framework device";
 
-		objc_autoreleasePoolPop(pool);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        objc_autoreleasePoolPop(pool);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_controller);
-	objc_release(_name);
-	objc_release(_profile);
+    objc_release(_controller);
+    objc_release(_name);
+    objc_release(_profile);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (void)updateState
 {
-	void *pool = objc_autoreleasePoolPush();
-	id <GCDevicePhysicalInputState> snapshot =
-	    [_controller.input.unmappedInput capture];
+    void *pool = objc_autoreleasePoolPush();
+    id <GCDevicePhysicalInputState> snapshot =
+      [_controller.input.unmappedInput capture];
 
-	[_profile.buttons enumerateKeysAndObjectsUsingBlock:
-	    ^ (OFString *name, OHGameControllerButton *button, bool *stop) {
-		NSString *nameGC;
-		id <GCButtonElement> buttonGC;
+    [_profile.buttons enumerateKeysAndObjectsUsingBlock:
+      ^ (OFString *name, OHGameControllerButton *button, bool *stop) {
+          NSString *nameGC = _profile.oh_buttonsMap[name];
+          OFAssert(nameGC != nil);
 
-		nameGC = _profile.oh_buttonsMap[name];
-		OFAssert(nameGC != nil);
+          id <GCButtonElement> buttonGC =
+            (id <GCButtonElement>)snapshot[nameGC];
+          OFAssert(buttonGC != nil);
 
-		buttonGC = (id <GCButtonElement>)snapshot[nameGC];
-		OFAssert(buttonGC != nil);
+          button.value = buttonGC.pressedInput.value;
+    }];
 
-		button.value = buttonGC.pressedInput.value;
-	}];
+    [_profile.axes enumerateKeysAndObjectsUsingBlock:
+      ^ (OFString *name, OHGameControllerAxis *axis, bool *stop) {
+          NSString *nameGC = _profile.oh_axesMap[name];
+          OFAssert(nameGC != nil);
 
-	[_profile.axes enumerateKeysAndObjectsUsingBlock:
-	    ^ (OFString *name, OHGameControllerAxis *axis, bool *stop) {
-		NSString *nameGC;
-		id <GCAxisElement> axisGC;
+          id <GCAxisElement> axisGC = (id <GCAxisElement>)snapshot[nameGC];
+          OFAssert(axisGC != nil);
 
-		nameGC = _profile.oh_axesMap[name];
-		OFAssert(nameGC != nil);
+          axis.value = axisGC.absoluteInput.value;
+    }];
 
-		axisGC = (id <GCAxisElement>)snapshot[nameGC];
-		OFAssert(axisGC != nil);
+    [_profile.directionalPads enumerateKeysAndObjectsUsingBlock:
+      ^ (OFString *name, OHGameControllerDirectionalPad *directionalPad,
+      bool *stop) {
+          NSString *nameGC = _profile.oh_directionalPadsMap[name];
+          OFAssert(nameGC != nil);
 
-		axis.value = axisGC.absoluteInput.value;
-	}];
+          id <GCDirectionPadElement> directionalPadGC =
+            (id <GCDirectionPadElement>)snapshot[nameGC];
+          OFAssert(directionalPadGC != nil);
 
-	[_profile.directionalPads enumerateKeysAndObjectsUsingBlock:
-	    ^ (OFString *name, OHGameControllerDirectionalPad *directionalPad,
-	    bool *stop) {
-		NSString *nameGC;
-		id <GCDirectionPadElement> directionalPadGC;
+          directionalPad.xAxis.value = directionalPadGC.xAxis.value;
+          directionalPad.yAxis.value = (directionalPadGC.yAxis.value != 0
+            ? -directionalPadGC.yAxis.value : 0);
+    }];
 
-		nameGC = _profile.oh_directionalPadsMap[name];
-		OFAssert(nameGC != nil);
-
-		directionalPadGC = (id <GCDirectionPadElement>)snapshot[nameGC];
-		OFAssert(directionalPadGC != nil);
-
-		directionalPad.xAxis.value = directionalPadGC.xAxis.value;
-		directionalPad.yAxis.value = (directionalPadGC.yAxis.value != 0
-		    ? -directionalPadGC.yAxis.value : 0);
-	}];
-
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (OFObject <OHGameControllerProfile> *)profile
 {
-	return _profile;
+    return _profile;
 }
 
 - (OFObject <OHGamepad> *)gamepad
 {
-	if ([_profile conformsToProtocol: @protocol(OHGamepad)])
-		return (OFObject <OHGamepad> *)_profile;
+    if ([_profile conformsToProtocol: @protocol(OHGamepad)])
+        return (OFObject <OHGamepad> *)_profile;
 
-	return nil;
+    return nil;
 }
 
 - (OFObject <OHExtendedGamepad> *)extendedGamepad
 {
-	if ([_profile conformsToProtocol: @protocol(OHExtendedGamepad)])
-		return (OFObject <OHExtendedGamepad> *)_profile;
+    if ([_profile conformsToProtocol: @protocol(OHExtendedGamepad)])
+        return (OFObject <OHExtendedGamepad> *)_profile;
 
-	return nil;
+    return nil;
 }
 @end

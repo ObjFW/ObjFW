@@ -25,7 +25,7 @@ int _NSArray_OFObject_reference;
 @implementation NSArray (OFObject)
 - (OFArray *)OFObject
 {
-	return objc_autoreleaseReturnValue(
-	    [[OFNSArray alloc] initWithNSArray: self]);
+    return objc_autoreleaseReturnValue(
+      [[OFNSArray alloc] initWithNSArray: self]);
 }
 @end

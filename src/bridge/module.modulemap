@@ -1,5 +1,5 @@
 framework module ObjFWBridge {
-	umbrella header "ObjFWBridge.h"
+    umbrella header "ObjFWBridge.h"
 
-	export *
+    export *
 }

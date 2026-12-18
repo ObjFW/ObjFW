@@ -30,8 +30,8 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OHNintendoSwitchGameController: OHGameController
 {
-	PadState _pad;
-	OHNintendoSwitchExtendedGamepad *_extendedGamepad;
+    PadState _pad;
+    OHNintendoSwitchExtendedGamepad *_extendedGamepad;
 }
 
 - (instancetype)oh_init OF_UNAVAILABLE;

@@ -61,7 +61,7 @@ OF_CONSTRUCTOR()
 #endif
 
 #ifdef OF_AMIGAOS4
-    IDOS = (struct DOSIFace *)GetInterface(DOSBase, "main", 1, NULL)
+    IDOS = (struct DOSIFace *)GetInterface(DOSBase, "main", 1, NULL);
     if (IDOS == NULL)
         @throw [OFInitializationFailedException exception];
 #endif

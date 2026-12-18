@@ -22,7 +22,7 @@
 OF_ASSUME_NONNULL_BEGIN
 
 @interface OHEvdevExtendedGamepad: OHEvdevGameControllerProfile
-    <OHExtendedGamepad>
+  <OHExtendedGamepad>
 @end
 
 OF_ASSUME_NONNULL_END

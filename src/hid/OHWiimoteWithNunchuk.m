@@ -30,62 +30,60 @@
 #import "OHWiimote+Private.h"
 
 static OFString *const buttonNames[] = {
-	@"C", @"Z"
+    @"C", @"Z"
 };
 static const size_t numButtons = sizeof(buttonNames) / sizeof(*buttonNames);
 
 @implementation OHWiimoteWithNunchuk
 - (instancetype)oh_init
 {
-	self = [super oh_init];
+    self = [super oh_init];
 
-	@try {
-		void *pool = objc_autoreleasePoolPush();
-		OFMutableDictionary *buttons =
-		    objc_autorelease([_buttons mutableCopy]);
-		OFMutableDictionary *directionalPads =
-		    objc_autorelease([_directionalPads mutableCopy]);
-		OHGameControllerAxis *xAxis, *yAxis;
-		OHGameControllerDirectionalPad *directionalPad;
+    @try {
+        OHGameControllerAxis *xAxis, *yAxis;
+        OHGameControllerDirectionalPad *directionalPad;
 
-		for (size_t i = 0; i < numButtons; i++) {
-			OHGameControllerButton *button = [OHGameControllerButton
-			    oh_elementWithName: buttonNames[i]
-					analog: false];
+        void *pool = objc_autoreleasePoolPush();
 
-			[buttons setObject: button forKey: buttonNames[i]];
-		}
+        OFMutableDictionary *buttons = objc_autorelease([_buttons mutableCopy]);
+        OFMutableDictionary *directionalPads =
+          objc_autorelease([_directionalPads mutableCopy]);
 
-		xAxis = [OHGameControllerAxis
-		    oh_elementWithName: @"Analog Stick X"
-				analog: true];
-		yAxis = [OHGameControllerAxis
-		    oh_elementWithName: @"Analog Stick Y"
-				analog: true];
-		directionalPad = [OHGameControllerDirectionalPad
-		    oh_padWithName: @"Analog Stick"
-			     xAxis: xAxis
-			     yAxis: yAxis
-			    analog: true];
-		[directionalPads setObject: directionalPad
-				    forKey: @"Analog Stick"];
+        for (size_t i = 0; i < numButtons; i++) {
+            OHGameControllerButton *button =
+              [OHGameControllerButton oh_elementWithName: buttonNames[i]
+                                                  analog: false];
 
-		[buttons makeImmutable];
-		objc_release(_buttons);
-		_buttons = nil;
-		_buttons = [buttons copy];
+            [buttons setObject: button forKey: buttonNames[i]];
+        }
 
-		[directionalPads makeImmutable];
-		objc_release(_directionalPads);
-		_directionalPads = nil;
-		_directionalPads = [directionalPads copy];
+        xAxis = [OHGameControllerAxis oh_elementWithName: @"Analog Stick X"
+                                                  analog: true];
+        yAxis = [OHGameControllerAxis oh_elementWithName: @"Analog Stick Y"
+                                                  analog: true];
+        directionalPad = [OHGameControllerDirectionalPad
+          oh_padWithName: @"Analog Stick"
+                   xAxis: xAxis
+                   yAxis: yAxis
+                  analog: true];
+        [directionalPads setObject: directionalPad forKey: @"Analog Stick"];
 
-		objc_autoreleasePoolPop(pool);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        [buttons makeImmutable];
+        objc_release(_buttons);
+        _buttons = nil;
+        _buttons = [buttons copy];
 
-	return self;
+        [directionalPads makeImmutable];
+        objc_release(_directionalPads);
+        _directionalPads = nil;
+        _directionalPads = [directionalPads copy];
+
+        objc_autoreleasePoolPop(pool);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
+
+    return self;
 }
 @end

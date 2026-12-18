@@ -43,7 +43,7 @@ OF_ASSUME_NONNULL_BEGIN
  * This button is optional and may be `nil`.
  */
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic)
-    OHGameControllerButton *leftThumbstickButton;
+  OHGameControllerButton *leftThumbstickButton;
 
 /**
  * @brief The right thumb stick button.
@@ -51,7 +51,7 @@ OF_ASSUME_NONNULL_BEGIN
  * This button is optional and may be `nil`.
  */
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic)
-    OHGameControllerButton *rightThumbstickButton;
+  OHGameControllerButton *rightThumbstickButton;
 
 /**
  * @brief The home button.
@@ -59,7 +59,7 @@ OF_ASSUME_NONNULL_BEGIN
  * This button is optional and may be `nil`.
  */
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic)
-    OHGameControllerButton *homeButton;
+  OHGameControllerButton *homeButton;
 
 /**
  * @brief The left thumb stick.

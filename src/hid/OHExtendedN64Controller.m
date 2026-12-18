@@ -35,7 +35,7 @@
 #endif
 
 static OFString *const buttonNames[] = {
-	@"ZR", @"Home", @"Capture"
+    @"ZR", @"Home", @"Capture"
 };
 static const size_t numButtons = sizeof(buttonNames) / sizeof(*buttonNames);
 
@@ -48,93 +48,91 @@ static OFDictionary<OFString *, NSString *> *directionalPadsMap;
 #ifdef OF_HAVE_GCF
 + (void)initialize
 {
-	void *pool;
+    if (self != [OHExtendedN64Controller class])
+        return;
 
-	if (self != [OHExtendedN64Controller class])
-		return;
+    void *pool = objc_autoreleasePoolPush();
 
-	pool = objc_autoreleasePoolPush();
+    buttonsMap = [[OFDictionary alloc] initWithKeysAndObjects:
+      @"A", @"Button A".NSObject,
+      @"B", @"Button B".NSObject,
+      @"L", @"Left Shoulder".NSObject,
+      @"R", @"Right Shoulder".NSObject,
+      @"Z", @"Left Trigger".NSObject,
+      @"Start", @"Button Menu".NSObject,
+      @"ZR", @"Right Trigger".NSObject,
+      @"Home", @"Button Home".NSObject,
+      @"Capture", @"Button Share".NSObject,
+      nil];
+    directionalPadsMap = [[OFDictionary alloc] initWithKeysAndObjects:
+      @"Thumbstick", @"Left Thumbstick".NSObject,
+      @"C-Buttons", @"Right Thumbstick".NSObject,
+      @"D-Pad", @"Direction Pad".NSObject,
+      nil];
 
-	buttonsMap = [[OFDictionary alloc] initWithKeysAndObjects:
-	    @"A", @"Button A".NSObject,
-	    @"B", @"Button B".NSObject,
-	    @"L", @"Left Shoulder".NSObject,
-	    @"R", @"Right Shoulder".NSObject,
-	    @"Z", @"Left Trigger".NSObject,
-	    @"Start", @"Button Menu".NSObject,
-	    @"ZR", @"Right Trigger".NSObject,
-	    @"Home", @"Button Home".NSObject,
-	    @"Capture", @"Button Share".NSObject,
-	    nil];
-	directionalPadsMap = [[OFDictionary alloc] initWithKeysAndObjects:
-	    @"Thumbstick", @"Left Thumbstick".NSObject,
-	    @"C-Buttons", @"Right Thumbstick".NSObject,
-	    @"D-Pad", @"Direction Pad".NSObject,
-	    nil];
-
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 #endif
 
 - (instancetype)oh_init
 {
-	self = [super oh_init];
+    self = [super oh_init];
 
-	@try {
-		void *pool = objc_autoreleasePoolPush();
-		OFMutableDictionary *buttons =
-		    objc_autorelease([_buttons mutableCopy]);
+    @try {
+        void *pool = objc_autoreleasePoolPush();
 
-		for (size_t i = 0; i < numButtons; i++) {
-			OHGameControllerButton *button = [OHGameControllerButton
-			    oh_elementWithName: buttonNames[i]
-					analog: false];
-			[buttons setObject: button forKey: buttonNames[i]];
-		}
-		[buttons makeImmutable];
-		objc_release(_buttons);
-		_buttons = nil;
-		_buttons = [buttons copy];
+        OFMutableDictionary *buttons = objc_autorelease([_buttons mutableCopy]);
 
-		objc_autoreleasePoolPop(pool);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        for (size_t i = 0; i < numButtons; i++) {
+            OHGameControllerButton *button =
+              [OHGameControllerButton oh_elementWithName: buttonNames[i]
+                                                  analog: false];
+            [buttons setObject: button forKey: buttonNames[i]];
+        }
+        [buttons makeImmutable];
+        objc_release(_buttons);
+        _buttons = nil;
+        _buttons = [buttons copy];
 
-	return self;
+        objc_autoreleasePoolPop(pool);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
+
+    return self;
 }
 
 #if defined(OF_LINUX) && defined(OF_HAVE_FILES)
 - (OHGameControllerButton *)oh_buttonForEvdevButton: (uint16_t)button
 {
-	switch (button) {
-	case BTN_TR2:
-		return [_buttons objectForKey: @"ZR"];
-	case BTN_MODE:
-		return [_buttons objectForKey: @"Home"];
-	case BTN_Z:
-		return [_buttons objectForKey: @"Capture"];
-	}
+    switch (button) {
+    case BTN_TR2:
+        return [_buttons objectForKey: @"ZR"];
+    case BTN_MODE:
+        return [_buttons objectForKey: @"Home"];
+    case BTN_Z:
+        return [_buttons objectForKey: @"Capture"];
+    }
 
-	return [super oh_buttonForEvdevButton: button];
+    return [super oh_buttonForEvdevButton: button];
 }
 #endif
 
 #ifdef OF_HAVE_GCF
 - (OFDictionary<OFString *, NSString *> *)oh_buttonsMap
 {
-	return buttonsMap;
+    return buttonsMap;
 }
 
 - (OFDictionary<OFString *, NSString *> *)oh_axesMap
 {
-	return [OFDictionary dictionary];
+    return [OFDictionary dictionary];
 }
 
 - (OFDictionary<OFString *, NSString *> *)oh_directionalPadsMap
 {
-	return directionalPadsMap;
+    return directionalPadsMap;
 }
 #endif
 @end

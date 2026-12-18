@@ -28,46 +28,43 @@
 @implementation OFNSArray
 - (instancetype)initWithNSArray: (NSArray *)array
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		if (array == nil)
-			@throw [OFInvalidArgumentException exception];
+    @try {
+        if (array == nil)
+            @throw [OFInvalidArgumentException exception];
 
-		_array = objc_retain(array);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        _array = objc_retain(array);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_array);
+    objc_release(_array);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (id)objectAtIndex: (size_t)idx
 {
-	id object;
+    if (idx > NSUIntegerMax)
+        @throw [OFOutOfRangeException exception];
 
-	if (idx > NSUIntegerMax)
-		@throw [OFOutOfRangeException exception];
+    id object = [_array objectAtIndex: idx];
 
-	object = [_array objectAtIndex: idx];
+    if ([(id <NSObject>)object conformsToProtocol: @protocol(OFNSToOFBridging)])
+        return [object OFObject];
 
-	if ([(id <NSObject>)object conformsToProtocol:
-	    @protocol(OFNSToOFBridging)])
-		return [object OFObject];
-
-	return object;
+    return object;
 }
 
 - (size_t)count
 {
-	return _array.count;
+    return _array.count;
 }
 @end

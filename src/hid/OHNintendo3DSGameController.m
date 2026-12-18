@@ -44,121 +44,119 @@ static OFArray OF_GENERIC(OHGameController *) *controllers;
 
 + (void)initialize
 {
-	void *pool;
+    if (self != [OHNintendo3DSGameController class])
+        return;
 
-	if (self != [OHNintendo3DSGameController class])
-		return;
-
-	pool = objc_autoreleasePoolPush();
-	controllers = [[OFArray alloc] initWithObject:
-	    objc_autorelease([[OHNintendo3DSGameController alloc] oh_init])];
-	objc_autoreleasePoolPop(pool);
+    void *pool = objc_autoreleasePoolPush();
+    controllers = [[OFArray alloc] initWithObject:
+      objc_autorelease([[OHNintendo3DSGameController alloc] oh_init])];
+    objc_autoreleasePoolPop(pool);
 }
 
 + (OFArray OF_GENERIC(OHGameController *) *)controllers
 {
-	return controllers;
+    return controllers;
 }
 
 - (instancetype)oh_init
 {
-	self = [super oh_init];
+    self = [super oh_init];
 
-	@try {
-		_extendedGamepad =
-		    [[OHNintendo3DSExtendedGamepad alloc] oh_init];
+    @try {
+        _extendedGamepad = [[OHNintendo3DSExtendedGamepad alloc] oh_init];
 
-		[self updateState];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        [self updateState];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_extendedGamepad);
+    objc_release(_extendedGamepad);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (void)updateState
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFDictionary OF_GENERIC(OFString *, OHGameControllerButton *)
-	    *buttons = _extendedGamepad.buttons;
-	OFDictionary OF_GENERIC(OFString *, OHGameControllerDirectionalPad *)
-	    *directionalPads = _extendedGamepad.directionalPads;
-	u32 keys;
-	circlePosition leftPos, rightPos;
-	OHGameControllerDirectionalPad *directionalPad;
+    void *pool = objc_autoreleasePoolPush();
 
-	hidScanInput();
+    hidScanInput();
 
-	keys = hidKeysHeld();
-	hidCircleRead(&leftPos);
-	hidCstickRead(&rightPos);
+    u32 keys = hidKeysHeld();
+    circlePosition leftPos;
+    hidCircleRead(&leftPos);
+    circlePosition rightPos;
+    hidCstickRead(&rightPos);
 
-	[[buttons objectForKey: @"A"] setValue: !!(keys & KEY_A)];
-	[[buttons objectForKey: @"B"] setValue: !!(keys & KEY_B)];
-	[[buttons objectForKey: @"X"] setValue: !!(keys & KEY_X)];
-	[[buttons objectForKey: @"Y"] setValue: !!(keys & KEY_Y)];
-	[[buttons objectForKey: @"L"] setValue: !!(keys & KEY_L)];
-	[[buttons objectForKey: @"R"] setValue: !!(keys & KEY_R)];
-	[[buttons objectForKey: @"ZL"] setValue: !!(keys & KEY_ZL)];
-	[[buttons objectForKey: @"ZR"] setValue: !!(keys & KEY_ZR)];
-	[[buttons objectForKey: @"Start"] setValue: !!(keys & KEY_START)];
-	[[buttons objectForKey: @"Select"] setValue: !!(keys & KEY_SELECT)];
+    OFDictionary OF_GENERIC(OFString *, OHGameControllerButton *) *buttons =
+      _extendedGamepad.buttons;
+    [[buttons objectForKey: @"A"] setValue: !!(keys & KEY_A)];
+    [[buttons objectForKey: @"B"] setValue: !!(keys & KEY_B)];
+    [[buttons objectForKey: @"X"] setValue: !!(keys & KEY_X)];
+    [[buttons objectForKey: @"Y"] setValue: !!(keys & KEY_Y)];
+    [[buttons objectForKey: @"L"] setValue: !!(keys & KEY_L)];
+    [[buttons objectForKey: @"R"] setValue: !!(keys & KEY_R)];
+    [[buttons objectForKey: @"ZL"] setValue: !!(keys & KEY_ZL)];
+    [[buttons objectForKey: @"ZR"] setValue: !!(keys & KEY_ZR)];
+    [[buttons objectForKey: @"Start"] setValue: !!(keys & KEY_START)];
+    [[buttons objectForKey: @"Select"] setValue: !!(keys & KEY_SELECT)];
 
-	if (leftPos.dx > 150)
-		leftPos.dx = 150;
-	if (leftPos.dx < -150)
-		leftPos.dx = -150;
-	if (leftPos.dy > 150)
-		leftPos.dy = 150;
-	if (leftPos.dy < -150)
-		leftPos.dy = -150;
+    if (leftPos.dx > 150)
+        leftPos.dx = 150;
+    if (leftPos.dx < -150)
+        leftPos.dx = -150;
+    if (leftPos.dy > 150)
+        leftPos.dy = 150;
+    if (leftPos.dy < -150)
+        leftPos.dy = -150;
 
-	if (rightPos.dx > 150)
-		rightPos.dx = 150;
-	if (rightPos.dx < -150)
-		rightPos.dx = -150;
-	if (rightPos.dy > 150)
-		rightPos.dy = 150;
-	if (rightPos.dy < -150)
-		rightPos.dy = -150;
+    if (rightPos.dx > 150)
+        rightPos.dx = 150;
+    if (rightPos.dx < -150)
+        rightPos.dx = -150;
+    if (rightPos.dy > 150)
+        rightPos.dy = 150;
+    if (rightPos.dy < -150)
+        rightPos.dy = -150;
 
-	directionalPad = [directionalPads objectForKey: @"Circle Pad"];
-	directionalPad.xAxis.value = (float)leftPos.dx / 150;
-	directionalPad.yAxis.value = -(float)leftPos.dy / 150;
+    OFDictionary OF_GENERIC(OFString *, OHGameControllerDirectionalPad *)
+      *directionalPads = _extendedGamepad.directionalPads;
 
-	directionalPad = [directionalPads objectForKey: @"C-Stick"];
-	directionalPad.xAxis.value = (float)rightPos.dx / 150;
-	directionalPad.yAxis.value = -(float)rightPos.dy / 150;
+    OHGameControllerDirectionalPad *directionalPad =
+      [directionalPads objectForKey: @"Circle Pad"];
+    directionalPad.xAxis.value = (float)leftPos.dx / 150;
+    directionalPad.yAxis.value = -(float)leftPos.dy / 150;
 
-	directionalPad = [directionalPads objectForKey: @"D-Pad"];
-	[directionalPad.up setValue: !!(keys & KEY_DUP)];
-	[directionalPad.down setValue: !!(keys & KEY_DDOWN)];
-	[directionalPad.left setValue: !!(keys & KEY_DLEFT)];
-	[directionalPad.right setValue: !!(keys & KEY_DRIGHT)];
+    directionalPad = [directionalPads objectForKey: @"C-Stick"];
+    directionalPad.xAxis.value = (float)rightPos.dx / 150;
+    directionalPad.yAxis.value = -(float)rightPos.dy / 150;
 
-	objc_autoreleasePoolPop(pool);
+    directionalPad = [directionalPads objectForKey: @"D-Pad"];
+    [directionalPad.up setValue: !!(keys & KEY_DUP)];
+    [directionalPad.down setValue: !!(keys & KEY_DDOWN)];
+    [directionalPad.left setValue: !!(keys & KEY_DLEFT)];
+    [directionalPad.right setValue: !!(keys & KEY_DRIGHT)];
+
+    objc_autoreleasePoolPop(pool);
 }
 
 - (OFString *)name
 {
-	return @"Nintendo 3DS";
+    return @"Nintendo 3DS";
 }
 
 - (OFObject <OHGameControllerProfile> *)profile
 {
-	return _extendedGamepad;
+    return _extendedGamepad;
 }
 
 - (OFObject <OHGamepad> *)gamepad
 {
-	return _extendedGamepad;
+    return _extendedGamepad;
 }
 @end

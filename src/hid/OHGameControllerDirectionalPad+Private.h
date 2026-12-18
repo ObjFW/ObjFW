@@ -28,27 +28,27 @@ OF_DIRECT_MEMBERS
 #endif
 
 + (instancetype)oh_padWithName: (OFString *)name
-			 xAxis: (OHGameControllerAxis *)xAxis
-			 yAxis: (OHGameControllerAxis *)yAxis
-			analog: (bool)analog;
+                         xAxis: (OHGameControllerAxis *)xAxis
+                         yAxis: (OHGameControllerAxis *)yAxis
+                        analog: (bool)analog;
 + (instancetype)oh_padWithName: (OFString *)name
-			    up: (OHGameControllerButton *)up
-			  down: (OHGameControllerButton *)down
-			  left: (OHGameControllerButton *)left
-			 right: (OHGameControllerButton *)right
-			analog: (bool)analog;
+                            up: (OHGameControllerButton *)up
+                          down: (OHGameControllerButton *)down
+                          left: (OHGameControllerButton *)left
+                         right: (OHGameControllerButton *)right
+                        analog: (bool)analog;
 - (instancetype)oh_initWithName: (OFString *)name
-			 analog: (bool)analog OF_UNAVAILABLE;
+                         analog: (bool)analog OF_UNAVAILABLE;
 - (instancetype)oh_initWithName: (OFString *)name
-			  xAxis: (OHGameControllerAxis *)xAxis
-			  yAxis: (OHGameControllerAxis *)yAxis
-			 analog: (bool)analog OF_METHOD_FAMILY(init);
+                          xAxis: (OHGameControllerAxis *)xAxis
+                          yAxis: (OHGameControllerAxis *)yAxis
+                         analog: (bool)analog OF_METHOD_FAMILY(init);
 - (instancetype)oh_initWithName: (OFString *)name
-			     up: (OHGameControllerButton *)up
-			   down: (OHGameControllerButton *)down
-			   left: (OHGameControllerButton *)left
-			  right: (OHGameControllerButton *)right
-			 analog: (bool)analog OF_METHOD_FAMILY(init);
+                             up: (OHGameControllerButton *)up
+                           down: (OHGameControllerButton *)down
+                           left: (OHGameControllerButton *)left
+                          right: (OHGameControllerButton *)right
+                         analog: (bool)analog OF_METHOD_FAMILY(init);
 @end
 
 OF_ASSUME_NONNULL_END

@@ -28,11 +28,11 @@ OF_ASSUME_NONNULL_BEGIN
 
 @interface OFCFRunLoopKernelEventObserver: OFKernelEventObserver
 {
-	CFRunLoopRef _runLoop;
-	CFStringRef _runLoopMode;
-	OFMapTable *_mapTable;
-	CFSocketRef _cancelSocket;
-	CFRunLoopSourceRef _cancelSource;
+    CFRunLoopRef _runLoop;
+    CFStringRef _runLoopMode;
+    OFMapTable *_mapTable;
+    CFSocketRef _cancelSocket;
+    CFRunLoopSourceRef _cancelSource;
 }
 @end
 

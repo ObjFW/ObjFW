@@ -35,8 +35,8 @@ extern struct Library *SensorsBase;
 #endif
 
 const OFNotificationName
-    OHGameControllerDirectionalPadValueDidChangeNotification =
-    @"OHGameControllerDirectionalPadValueDidChangeNotification";
+  OHGameControllerDirectionalPadValueDidChangeNotification =
+  @"OHGameControllerDirectionalPadValueDidChangeNotification";
 
 @interface OHGameControllerDirectionalPad ()
 - (void)oh_valueDidChange: (OFNotification *)notification;
@@ -50,209 +50,198 @@ const OFNotificationName
 #endif
 
 + (instancetype)oh_padWithName: (OFString *)name
-			 xAxis: (OHGameControllerAxis *)xAxis
-			 yAxis: (OHGameControllerAxis *)yAxis
-			analog: (bool)analog
+                         xAxis: (OHGameControllerAxis *)xAxis
+                         yAxis: (OHGameControllerAxis *)yAxis
+                        analog: (bool)analog
 {
-	return objc_autoreleaseReturnValue(
-	    [(OHGameControllerDirectionalPad *)[self alloc]
-	    oh_initWithName: name
-		      xAxis: xAxis
-		      yAxis: yAxis
-		     analog: analog]);
+    return objc_autoreleaseReturnValue(
+      [(OHGameControllerDirectionalPad *)[self alloc] oh_initWithName: name
+                                                                xAxis: xAxis
+                                                                yAxis: yAxis
+                                                               analog: analog]);
 }
 
 + (instancetype)oh_padWithName: (OFString *)name
-			    up: (OHGameControllerButton *)up
-			  down: (OHGameControllerButton *)down
-			  left: (OHGameControllerButton *)left
-			 right: (OHGameControllerButton *)right
-			analog: (bool)analog
+                            up: (OHGameControllerButton *)up
+                          down: (OHGameControllerButton *)down
+                          left: (OHGameControllerButton *)left
+                         right: (OHGameControllerButton *)right
+                        analog: (bool)analog
 {
-	return objc_autoreleaseReturnValue(
-	    [(OHGameControllerDirectionalPad *)[self alloc]
-	    oh_initWithName: name
-			 up: up
-		       down: down
-		       left: left
-		      right: right
-		     analog: analog]);
+    return objc_autoreleaseReturnValue(
+      [(OHGameControllerDirectionalPad *)[self alloc] oh_initWithName: name
+                                                                   up: up
+                                                                 down: down
+                                                                 left: left
+                                                                right: right
+                                                               analog: analog]);
 }
 
 - (instancetype)oh_initWithName: (OFString *)name analog: (bool)analog
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)oh_initWithName: (OFString *)name
-			  xAxis: (OHGameControllerAxis *)xAxis
-			  yAxis: (OHGameControllerAxis *)yAxis
-			 analog: (bool)analog
+                          xAxis: (OHGameControllerAxis *)xAxis
+                          yAxis: (OHGameControllerAxis *)yAxis
+                         analog: (bool)analog
 {
-	self = [super oh_initWithName: name analog: analog];
+    self = [super oh_initWithName: name analog: analog];
 
-	@try {
-		void *pool = objc_autoreleasePoolPush();
-		OFNotificationCenter *notificationCenter;
-		OFNotificationName notificationName;
+    @try {
+        void *pool = objc_autoreleasePoolPush();
 
-		_xAxis = objc_retain(xAxis);
-		_yAxis = objc_retain(yAxis);
-		_type = OHGameControllerDirectionalPadTypeAxes;
+        _xAxis = objc_retain(xAxis);
+        _yAxis = objc_retain(yAxis);
+        _type = OHGameControllerDirectionalPadTypeAxes;
 
-		_up = [[OHEmulatedGameControllerButton alloc]
-		    oh_initWithAxis: _yAxis
-			   positive: false];
-		_down = [[OHEmulatedGameControllerButton alloc]
-		    oh_initWithAxis: _yAxis
-			   positive: true];
-		_left = [[OHEmulatedGameControllerButton alloc]
-		    oh_initWithAxis: _xAxis
-			   positive: false];
-		_right = [[OHEmulatedGameControllerButton alloc]
-		    oh_initWithAxis: _xAxis
-			   positive: true];
+        _up = [[OHEmulatedGameControllerButton alloc] oh_initWithAxis: _yAxis
+                                                             positive: false];
+        _down = [[OHEmulatedGameControllerButton alloc] oh_initWithAxis: _yAxis
+                                                               positive: true];
+        _left = [[OHEmulatedGameControllerButton alloc] oh_initWithAxis: _xAxis
+                                                               positive: false];
+        _right = [[OHEmulatedGameControllerButton alloc] oh_initWithAxis: _xAxis
+                                                                positive: true];
 
-		notificationCenter = [OFNotificationCenter defaultCenter];
-		notificationName =
-		    OHGameControllerAxisValueDidChangeNotification;
-		[notificationCenter addObserver: self
-				       selector: @selector(oh_valueDidChange:)
-					   name: notificationName
-					 object: _xAxis];
-		[notificationCenter addObserver: self
-				       selector: @selector(oh_valueDidChange:)
-					   name: notificationName
-					 object: _yAxis];
+        OFNotificationCenter *notificationCenter =
+          [OFNotificationCenter defaultCenter];
+        [notificationCenter
+          addObserver: self
+             selector: @selector(oh_valueDidChange:)
+                 name: OHGameControllerAxisValueDidChangeNotification
+               object: _xAxis];
+        [notificationCenter
+          addObserver: self
+             selector: @selector(oh_valueDidChange:)
+                 name: OHGameControllerAxisValueDidChangeNotification
+               object: _yAxis];
 
-		objc_autoreleasePoolPop(pool);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        objc_autoreleasePoolPop(pool);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (instancetype)oh_initWithName: (OFString *)name
-			     up: (OHGameControllerButton *)up
-			   down: (OHGameControllerButton *)down
-			   left: (OHGameControllerButton *)left
-			  right: (OHGameControllerButton *)right
-			 analog: (bool)analog
+                             up: (OHGameControllerButton *)up
+                           down: (OHGameControllerButton *)down
+                           left: (OHGameControllerButton *)left
+                          right: (OHGameControllerButton *)right
+                         analog: (bool)analog
 {
-	self = [super oh_initWithName: name analog: analog];
+    self = [super oh_initWithName: name analog: analog];
 
-	@try {
-		void *pool = objc_autoreleasePoolPush();
-		OFNotificationCenter *notificationCenter;
-		OFNotificationName notificationName;
+    @try {
+        void *pool = objc_autoreleasePoolPush();
 
-		_up = objc_retain(up);
-		_down = objc_retain(down);
-		_left = objc_retain(left);
-		_right = objc_retain(right);
-		_type = OHGameControllerDirectionalPadTypeButtons;
+        _up = objc_retain(up);
+        _down = objc_retain(down);
+        _left = objc_retain(left);
+        _right = objc_retain(right);
+        _type = OHGameControllerDirectionalPadTypeButtons;
 
-		_xAxis = [[OHEmulatedGameControllerAxis alloc]
-		    oh_initWithNegativeButton: _left
-			       positiveButton: _right];
-		_yAxis = [[OHEmulatedGameControllerAxis alloc]
-		    oh_initWithNegativeButton: _up
-			       positiveButton: _down];
+        _xAxis = [[OHEmulatedGameControllerAxis alloc]
+          oh_initWithNegativeButton: _left
+                     positiveButton: _right];
+        _yAxis = [[OHEmulatedGameControllerAxis alloc]
+          oh_initWithNegativeButton: _up
+                     positiveButton: _down];
 
-		notificationCenter = [OFNotificationCenter defaultCenter];
-		notificationName =
-		    OHGameControllerButtonValueDidChangeNotification;
-		[notificationCenter addObserver: self
-				       selector: @selector(oh_valueDidChange:)
-					   name: notificationName
-					 object: _up];
-		[notificationCenter addObserver: self
-				       selector: @selector(oh_valueDidChange:)
-					   name: notificationName
-					 object: _down];
-		[notificationCenter addObserver: self
-				       selector: @selector(oh_valueDidChange:)
-					   name: notificationName
-					 object: _left];
-		[notificationCenter addObserver: self
-				       selector: @selector(oh_valueDidChange:)
-					   name: notificationName
-					 object: _right];
+        OFNotificationCenter *notificationCenter =
+          [OFNotificationCenter defaultCenter];
+        [notificationCenter
+          addObserver: self
+             selector: @selector(oh_valueDidChange:)
+                 name: OHGameControllerButtonValueDidChangeNotification
+               object: _up];
+        [notificationCenter
+          addObserver: self
+             selector: @selector(oh_valueDidChange:)
+                 name: OHGameControllerButtonValueDidChangeNotification
+               object: _down];
+        [notificationCenter
+          addObserver: self
+             selector: @selector(oh_valueDidChange:)
+                 name: OHGameControllerButtonValueDidChangeNotification
+               object: _left];
+        [notificationCenter
+          addObserver: self
+             selector: @selector(oh_valueDidChange:)
+                 name: OHGameControllerButtonValueDidChangeNotification
+               object: _right];
 
-		objc_autoreleasePoolPop(pool);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        objc_autoreleasePoolPop(pool);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	void *pool = objc_autoreleasePoolPush();
+    void *pool = objc_autoreleasePoolPush();
 
-	OFNotificationCenter *center = [OFNotificationCenter defaultCenter];
-	OFNotificationName name;
-	switch (_type) {
-	case OHGameControllerDirectionalPadTypeAxes:
-		name = OHGameControllerAxisValueDidChangeNotification;
-		[center removeObserver: self
-			      selector: @selector(oh_valueDidChange:)
-				  name: name
-				object: _xAxis];
-		[center removeObserver: self
-			      selector: @selector(oh_valueDidChange:)
-				  name: name
-				object: _yAxis];
-		break;
-	case OHGameControllerDirectionalPadTypeButtons:
-		name = OHGameControllerButtonValueDidChangeNotification;
-		[center removeObserver: self
-			      selector: @selector(oh_valueDidChange:)
-				  name: name
-				object: _up];
-		[center removeObserver: self
-			      selector: @selector(oh_valueDidChange:)
-				  name: name
-				object: _down];
-		[center removeObserver: self
-			      selector: @selector(oh_valueDidChange:)
-				  name: name
-				object: _left];
-		[center removeObserver: self
-			      selector: @selector(oh_valueDidChange:)
-				  name: name
-				object: _right];
-		break;
-	}
+    OFNotificationCenter *center = [OFNotificationCenter defaultCenter];
+    switch (_type) {
+    case OHGameControllerDirectionalPadTypeAxes:
+        [center removeObserver: self
+                      selector: @selector(oh_valueDidChange:)
+                          name: OHGameControllerAxisValueDidChangeNotification
+                        object: _xAxis];
+        [center removeObserver: self
+                      selector: @selector(oh_valueDidChange:)
+                          name: OHGameControllerAxisValueDidChangeNotification
+                        object: _yAxis];
+        break;
+    case OHGameControllerDirectionalPadTypeButtons:
+        [center removeObserver: self
+                      selector: @selector(oh_valueDidChange:)
+                          name: OHGameControllerButtonValueDidChangeNotification
+                        object: _up];
+        [center removeObserver: self
+                      selector: @selector(oh_valueDidChange:)
+                          name: OHGameControllerButtonValueDidChangeNotification
+                        object: _down];
+        [center removeObserver: self
+                      selector: @selector(oh_valueDidChange:)
+                          name: OHGameControllerButtonValueDidChangeNotification
+                        object: _left];
+        [center removeObserver: self
+                      selector: @selector(oh_valueDidChange:)
+                          name: OHGameControllerButtonValueDidChangeNotification
+                        object: _right];
+        break;
+    }
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	objc_release(_xAxis);
-	objc_release(_yAxis);
-	objc_release(_up);
-	objc_release(_down);
-	objc_release(_left);
-	objc_release(_right);
+    objc_release(_xAxis);
+    objc_release(_yAxis);
+    objc_release(_up);
+    objc_release(_down);
+    objc_release(_left);
+    objc_release(_right);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (void)oh_valueDidChange: (OFNotification *)notification
 {
-	OFNotificationName name =
-	    OHGameControllerDirectionalPadValueDidChangeNotification;
-
-	notification = [OFNotification notificationWithName: name
-						     object: self];
-	[[OFNotificationCenter defaultCenter] postNotification: notification];
+    OFNotificationName name =
+      OHGameControllerDirectionalPadValueDidChangeNotification;
+    notification = [OFNotification notificationWithName: name object: self];
+    [[OFNotificationCenter defaultCenter] postNotification: notification];
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat: @"<%@: %@>", self.class, self.name];
+    return [OFString stringWithFormat: @"<%@: %@>", self.class, self.name];
 }
 @end

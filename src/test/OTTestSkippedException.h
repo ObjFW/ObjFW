@@ -24,7 +24,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 @interface OTTestSkippedException: OFException
 {
-	OFString *_Nullable _message;
+    OFString *_Nullable _message;
 }
 
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic) OFString *message;

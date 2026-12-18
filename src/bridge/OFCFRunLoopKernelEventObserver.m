@@ -36,9 +36,9 @@
 @end
 
 struct MapTableEntry {
-	CFSocketRef socket;
-	CFRunLoopSourceRef source;
-	CFOptionFlags types;
+    CFSocketRef socket;
+    CFRunLoopSourceRef source;
+    CFOptionFlags types;
 };
 
 static void *cancelSocketInfo = &cancelSocketInfo;
@@ -46,27 +46,27 @@ static void *cancelSocketInfo = &cancelSocketInfo;
 static void
 freeMapTableEntry(void *object)
 {
-	struct MapTableEntry *entry = object;
+    struct MapTableEntry *entry = object;
 
-	if (entry->source != NULL) {
-		CFRunLoopSourceInvalidate(entry->source);
-		CFRelease(entry->source);
-	}
+    if (entry->source != NULL) {
+        CFRunLoopSourceInvalidate(entry->source);
+        CFRelease(entry->source);
+    }
 
-	if (entry->socket != NULL) {
-		CFSocketInvalidate(entry->socket);
-		CFRelease(entry->socket);
-	}
+    if (entry->socket != NULL) {
+        CFSocketInvalidate(entry->socket);
+        CFRelease(entry->socket);
+    }
 
-	free(entry);
+    free(entry);
 }
 
 static OFMapTableFunctions objectFunctions = {
-	.retain = (void *(*)(void *))objc_retain,
-	.release = (void (*)(void *))objc_release
+    .retain = (void *(*)(void *))objc_retain,
+    .release = (void (*)(void *))objc_release
 };
 static OFMapTableFunctions mapTableEntryFunctions = {
-	.release = freeMapTableEntry
+    .release = freeMapTableEntry
 };
 
 #ifdef __clang__
@@ -77,15 +77,15 @@ static OFMapTableFunctions mapTableEntryFunctions = {
 @implementation OFKernelEventObserver (CFRunLoop)
 + (instancetype)alloc
 {
-	if (self == [OFKernelEventObserver class])
-		return [OFCFRunLoopKernelEventObserver alloc];
+    if (self == [OFKernelEventObserver class])
+        return [OFCFRunLoopKernelEventObserver alloc];
 
-	return [super alloc];
+    return [super alloc];
 }
 
 + (bool)handlesForeignEvents
 {
-	return true;
+    return true;
 }
 @end
 #ifdef __clang__
@@ -95,286 +95,279 @@ static OFMapTableFunctions mapTableEntryFunctions = {
 @implementation OFCFRunLoopKernelEventObserver
 static void
 callback(CFSocketRef sock, CFSocketCallBackType type, CFDataRef address,
-    const void *data, void *info_)
+  const void *data, void *info_)
 {
-	OFPair *info = info_;
-	OFAssert(info != nil);
+    OFPair *info = info_;
+    OFAssert(info != nil);
 
-	if (info == cancelSocketInfo) {
-		char buffer;
-		OFEnsure(read(CFSocketGetNative(sock), &buffer, 1) == 1);
+    if (info == cancelSocketInfo) {
+        char buffer;
+        OFEnsure(read(CFSocketGetNative(sock), &buffer, 1) == 1);
+        return;
+    }
 
-		return;
-	}
+    void *pool = objc_autoreleasePoolPush();
 
-	void *pool = objc_autoreleasePoolPush();
+    id object = info.firstObject;
+    OFCFRunLoopKernelEventObserver *observer = info.secondObject;
 
-	id object = info.firstObject;
-	OFCFRunLoopKernelEventObserver *observer = info.secondObject;
+    if ((type & kCFSocketReadCallBack) && [observer->_delegate
+      respondsToSelector: @selector(objectIsReadyForReading:)])
+        [observer->_delegate objectIsReadyForReading: object];
 
-	if ((type & kCFSocketReadCallBack) &&
-	    [observer->_delegate respondsToSelector:
-	    @selector(objectIsReadyForReading:)])
-		[observer->_delegate objectIsReadyForReading: object];
+    if (type & kCFSocketWriteCallBack) {
+        if ([observer->_connectObjects containsObject: object]) {
+            if ([observer->_delegate respondsToSelector:
+              @selector(objectIsReadyForConnecting:)])
+                [observer->_delegate objectIsReadyForConnecting: object];
+        } else {
+            if ([observer->_delegate respondsToSelector:
+              @selector(objectIsReadyForWriting:)])
+                [observer->_delegate objectIsReadyForWriting: object];
+        }
+    }
 
-	if (type & kCFSocketWriteCallBack) {
-		if ([observer->_connectObjects containsObject: object]) {
-			if ([observer->_delegate respondsToSelector:
-			    @selector(objectIsReadyForConnecting:)])
-				[observer->_delegate
-				    objectIsReadyForConnecting: object];
-		} else {
-			if ([observer->_delegate respondsToSelector:
-			    @selector(objectIsReadyForWriting:)])
-				[observer->_delegate
-				    objectIsReadyForWriting: object];
-		}
-	}
-
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 + (unsigned int)of_createID OF_DIRECT
 {
-	unsigned int ID;
+    unsigned int ID;
+    @synchronized (self) {
+        static unsigned int currentID = 0;
+        ID = currentID++;
+    }
 
-	@synchronized (self) {
-		static unsigned int currentID = 0;
-		ID = currentID++;
-	}
-
-	return ID;
+    return ID;
 }
 
 - (instancetype)initWithRunLoopMode: (OFRunLoopMode)mode
 {
-	self = [super initWithRunLoopMode: mode];
+    self = [super initWithRunLoopMode: mode];
 
-	@try {
-		void *pool = objc_autoreleasePoolPush();
+    @try {
+        void *pool = objc_autoreleasePoolPush();
 
-		_runLoop = (CFRunLoopRef)CFRetain(CFRunLoopGetCurrent());
+        _runLoop = (CFRunLoopRef)CFRetain(CFRunLoopGetCurrent());
 
-		if ([mode isEqual: OFDefaultRunLoopMode])
-			_runLoopMode = CFRetain(kCFRunLoopDefaultMode);
-		else
-			_runLoopMode = CFStringCreateWithFormat(
-			    kCFAllocatorDefault, NULL,
-			    CFSTR("OFCFRunLoopKernelEventObserver_%u"),
-			    [OFCFRunLoopKernelEventObserver of_createID]);
+        if ([mode isEqual: OFDefaultRunLoopMode])
+            _runLoopMode = CFRetain(kCFRunLoopDefaultMode);
+        else
+            _runLoopMode = CFStringCreateWithFormat(kCFAllocatorDefault, NULL,
+              CFSTR("OFCFRunLoopKernelEventObserver_%u"),
+              [OFCFRunLoopKernelEventObserver of_createID]);
 
-		if (_runLoopMode == NULL)
-			@throw [OFInitializationFailedException
-			    exceptionWithClass: self.class];
+        if (_runLoopMode == NULL)
+            @throw [OFInitializationFailedException
+              exceptionWithClass: self.class];
 
-		_mapTable = [[OFMapTable alloc]
-		    initWithKeyFunctions: objectFunctions
-			 objectFunctions: mapTableEntryFunctions];
+        _mapTable = [[OFMapTable alloc]
+          initWithKeyFunctions: objectFunctions
+               objectFunctions: mapTableEntryFunctions];
 
-		CFSocketContext context = {
-			.version = 0,
-			.info = cancelSocketInfo
-		};
-		_cancelSocket = CFSocketCreateWithNative(kCFAllocatorDefault,
-		    _cancelFD[0], kCFSocketReadCallBack, callback, &context);
-		if (_cancelSocket == NULL)
-			@throw [OFInitializationFailedException
-			    exceptionWithClass: self.class];
+        CFSocketContext context = {
+            .version = 0,
+            .info = cancelSocketInfo
+        };
+        _cancelSocket = CFSocketCreateWithNative(kCFAllocatorDefault,
+          _cancelFD[0], kCFSocketReadCallBack, callback, &context);
+        if (_cancelSocket == NULL)
+            @throw [OFInitializationFailedException
+              exceptionWithClass: self.class];
 
-		CFOptionFlags flags = CFSocketGetSocketFlags(_cancelSocket);
-		flags &= ~kCFSocketCloseOnInvalidate;
-		CFSocketSetSocketFlags(_cancelSocket, flags);
+        CFOptionFlags flags = CFSocketGetSocketFlags(_cancelSocket);
+        flags &= ~kCFSocketCloseOnInvalidate;
+        CFSocketSetSocketFlags(_cancelSocket, flags);
 
-		_cancelSource = CFSocketCreateRunLoopSource(
-		    kCFAllocatorDefault, _cancelSocket, 0);
-		if (_cancelSource == NULL)
-			@throw [OFInitializationFailedException
-			    exceptionWithClass: self.class];
+        _cancelSource =
+          CFSocketCreateRunLoopSource(kCFAllocatorDefault, _cancelSocket, 0);
+        if (_cancelSource == NULL)
+            @throw [OFInitializationFailedException
+              exceptionWithClass: self.class];
 
-		CFRunLoopAddSource(_runLoop, _cancelSource, _runLoopMode);
+        CFRunLoopAddSource(_runLoop, _cancelSource, _runLoopMode);
 
-		objc_autoreleasePoolPop(pool);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        objc_autoreleasePoolPop(pool);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	if (_cancelSource != NULL) {
-		CFRunLoopSourceInvalidate(_cancelSource);
-		CFRelease(_cancelSource);
-	}
+    if (_cancelSource != NULL) {
+        CFRunLoopSourceInvalidate(_cancelSource);
+        CFRelease(_cancelSource);
+    }
 
-	if (_cancelSocket != NULL) {
-		CFSocketInvalidate(_cancelSocket);
-		CFRelease(_cancelSocket);
-	}
+    if (_cancelSocket != NULL) {
+        CFSocketInvalidate(_cancelSocket);
+        CFRelease(_cancelSocket);
+    }
 
-	if (_runLoop != NULL)
-		CFRelease(_runLoop);
-	if (_runLoopMode != NULL)
-		CFRelease(_runLoopMode);
+    if (_runLoop != NULL)
+        CFRelease(_runLoop);
+    if (_runLoopMode != NULL)
+        CFRelease(_runLoopMode);
 
-	objc_release(_mapTable);
+    objc_release(_mapTable);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (void)of_updateObject: (id)object
-	 fileDescriptor: (int)fd
-	       addTypes: (CFOptionFlags)addTypes
-	    removeTypes: (CFOptionFlags)removeTypes OF_DIRECT
+         fileDescriptor: (int)fd
+               addTypes: (CFOptionFlags)addTypes
+            removeTypes: (CFOptionFlags)removeTypes OF_DIRECT
 {
-	/*
-	 * This method destroys the old CFSocket and CFRunLoopSource and creates
-	 * new ones. While this might sound inefficient, there is unfortunately
-	 * no other way, as using CFSocket{Enable,Disable}CallBacks from a
-	 * callback does not work as expected.
-	 */
+    /*
+     * This method destroys the old CFSocket and CFRunLoopSource and creates
+     * new ones. While this might sound inefficient, there is unfortunately no
+     * other way, as using CFSocket{Enable,Disable}CallBacks from a callback
+     * does not work as expected.
+     */
 
-	void *pool = objc_autoreleasePoolPush();
+    void *pool = objc_autoreleasePoolPush();
 
-	struct MapTableEntry *oldEntry;
-	CFOptionFlags types = 0;
-	if ((oldEntry = [_mapTable objectForKey: object]) != NULL)
-		types = oldEntry->types;
+    CFOptionFlags types = 0;
+    struct MapTableEntry *oldEntry = [_mapTable objectForKey: object];
+    if (oldEntry != NULL)
+        types = oldEntry->types;
 
-	types = (types | addTypes) & ~removeTypes;
-	if (types == 0) {
-		[_mapTable removeObjectForKey: object];
-		objc_autoreleasePoolPop(pool);
-		return;
-	}
+    types = (types | addTypes) & ~removeTypes;
+    if (types == 0) {
+        [_mapTable removeObjectForKey: object];
+        objc_autoreleasePoolPop(pool);
+        return;
+    }
 
-	struct MapTableEntry *newEntry =
-	    OFAllocZeroedMemory(1, sizeof(*newEntry));
-	@try {
-		CFSocketContext context = {
-			.version = 0,
-			.info = [OFPair pairWithFirstObject: object
-					       secondObject: self],
-			.retain = (const void *(*)(const void *))objc_retain,
-			.release = (void (*)(const void *))objc_release
-		};
+    struct MapTableEntry *newEntry = OFAllocZeroedMemory(1, sizeof(*newEntry));
+    @try {
+        CFSocketContext context = {
+            .version = 0,
+            .info = [OFPair pairWithFirstObject: object secondObject: self],
+            .retain = (const void *(*)(const void *))objc_retain,
+            .release = (void (*)(const void *))objc_release
+        };
 
-		if ((newEntry->socket = CFSocketCreateWithNative(
-		    kCFAllocatorDefault, fd, types, callback,
-		    &context)) == NULL)
-			@throw [OFObserveKernelEventsFailedException
-			    exceptionWithObserver: self
-					    errNo: 0];
+        newEntry->socket = CFSocketCreateWithNative(kCFAllocatorDefault, fd,
+          types, callback, &context);
+        if (newEntry->socket == NULL)
+            @throw [OFObserveKernelEventsFailedException
+              exceptionWithObserver: self
+                              errNo: 0];
 
-		CFOptionFlags flags = CFSocketGetSocketFlags(newEntry->socket);
-		flags &= ~kCFSocketCloseOnInvalidate;
-		CFSocketSetSocketFlags(newEntry->socket, flags);
+        CFOptionFlags flags = CFSocketGetSocketFlags(newEntry->socket);
+        flags &= ~kCFSocketCloseOnInvalidate;
+        CFSocketSetSocketFlags(newEntry->socket, flags);
 
-		if ((newEntry->source = CFSocketCreateRunLoopSource(
-		    kCFAllocatorDefault, newEntry->socket, 0)) == NULL)
-			@throw [OFObserveKernelEventsFailedException
-			    exceptionWithObserver: self
-					    errNo: 0];
+        newEntry->source =
+          CFSocketCreateRunLoopSource(kCFAllocatorDefault, newEntry->socket, 0);
+        if (newEntry->source == NULL)
+            @throw [OFObserveKernelEventsFailedException
+              exceptionWithObserver: self
+                              errNo: 0];
 
-		CFRunLoopAddSource(_runLoop, newEntry->source, _runLoopMode);
+        CFRunLoopAddSource(_runLoop, newEntry->source, _runLoopMode);
 
-		newEntry->types = types;
+        newEntry->types = types;
 
-		[_mapTable setObject: newEntry forKey: object];
-	} @catch (id e) {
-		freeMapTableEntry(newEntry);
-		@throw e;
-	}
+        [_mapTable setObject: newEntry forKey: object];
+    } @catch (id e) {
+        freeMapTableEntry(newEntry);
+        @throw e;
+    }
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 
 - (void)addObjectForReading: (id <OFReadyForReadingObserving>)object
 {
-	[self of_updateObject: object
-	       fileDescriptor: [object fileDescriptorForReading]
-		     addTypes: kCFSocketReadCallBack
-		  removeTypes: 0];
+    [self of_updateObject: object
+           fileDescriptor: [object fileDescriptorForReading]
+                 addTypes: kCFSocketReadCallBack
+              removeTypes: 0];
 
-	[super addObjectForReading: object];
+    [super addObjectForReading: object];
 }
 
 - (void)addObjectForWriting: (id <OFReadyForWritingObserving>)object
 {
-	if (![object isKindOfClass: [OFDatagramSocket class]] &&
-	    ![_connectObjects containsObject: (id)object])
-		[self of_updateObject: object
-		       fileDescriptor: [object fileDescriptorForWriting]
-			     addTypes: kCFSocketWriteCallBack
-			  removeTypes: 0];
+    if (![object isKindOfClass: [OFDatagramSocket class]] &&
+      ![_connectObjects containsObject: (id)object])
+        [self of_updateObject: object
+               fileDescriptor: [object fileDescriptorForWriting]
+                     addTypes: kCFSocketWriteCallBack
+                  removeTypes: 0];
 
-	[super addObjectForWriting: object];
+    [super addObjectForWriting: object];
 }
 
 - (void)addObjectForConnecting: (id <OFReadyForConnectingObserving>)object
 {
-	if (![_writeObjects containsObject: (id)object])
-		[self of_updateObject: object
-		       fileDescriptor: [object fileDescriptorForConnecting]
-			     addTypes: kCFSocketWriteCallBack
-			  removeTypes: 0];
+    if (![_writeObjects containsObject: (id)object])
+        [self of_updateObject: object
+               fileDescriptor: [object fileDescriptorForConnecting]
+                     addTypes: kCFSocketWriteCallBack
+                  removeTypes: 0];
 
-	[super addObjectForConnecting: object];
+    [super addObjectForConnecting: object];
 }
 
 - (void)removeObjectForReading: (id <OFReadyForReadingObserving>)object
 {
-	[self of_updateObject: object
-	       fileDescriptor: [object fileDescriptorForReading]
-		     addTypes: 0
-		  removeTypes: kCFSocketReadCallBack];
+    [self of_updateObject: object
+           fileDescriptor: [object fileDescriptorForReading]
+                 addTypes: 0
+              removeTypes: kCFSocketReadCallBack];
 
-	[super removeObjectForReading: object];
+    [super removeObjectForReading: object];
 }
 
 - (void)removeObjectForWriting: (id< OFReadyForWritingObserving>)object
 {
-	if (![object isKindOfClass: [OFDatagramSocket class]] &&
-	    ![_connectObjects containsObject: (id)object])
-		[self of_updateObject: object
-		       fileDescriptor: [object fileDescriptorForWriting]
-			     addTypes: 0
-			  removeTypes: kCFSocketWriteCallBack];
+    if (![object isKindOfClass: [OFDatagramSocket class]] &&
+      ![_connectObjects containsObject: (id)object])
+        [self of_updateObject: object
+               fileDescriptor: [object fileDescriptorForWriting]
+                     addTypes: 0
+                  removeTypes: kCFSocketWriteCallBack];
 
-	[super removeObjectForWriting: object];
+    [super removeObjectForWriting: object];
 }
 
 - (void)removeObjectForConnecting: (id< OFReadyForConnectingObserving>)object
 {
-	if (![_writeObjects containsObject: (id)object])
-		[self of_updateObject: object
-		       fileDescriptor: [object fileDescriptorForConnecting]
-			     addTypes: 0
-			  removeTypes: kCFSocketWriteCallBack];
+    if (![_writeObjects containsObject: (id)object])
+        [self of_updateObject: object
+               fileDescriptor: [object fileDescriptorForConnecting]
+                     addTypes: 0
+                  removeTypes: kCFSocketWriteCallBack];
 
-	[super removeObjectForConnecting: object];
+    [super removeObjectForConnecting: object];
 }
 
 - (void)observeForTimeInterval: (OFTimeInterval)timeInterval
 {
-	if ([self processReadBuffers])
-		return;
+    if ([self processReadBuffers])
+        return;
 
-	if (timeInterval < 0.0)
-		timeInterval = 0.0;
+    if (timeInterval < 0.0)
+        timeInterval = 0.0;
 
-	/*
-	 * It seems CFRunLoop never fires for an UDP socket ready for writing,
-	 * so instead always manually fire all UDP sockets that are being
-	 * observed as ready for writing.
-	 */
-	if ([_delegate respondsToSelector: @selector(objectIsReadyForWriting:)])
-		for (id object in objc_autorelease([_writeObjects copy]))
-			if ([object isKindOfClass: [OFDatagramSocket class]])
-				[_delegate objectIsReadyForWriting: object];
+    /*
+     * It seems CFRunLoop never fires for an UDP socket ready for writing, so
+     * instead always manually fire all UDP sockets that are being observed as
+     * ready for writing.
+     */
+    if ([_delegate respondsToSelector: @selector(objectIsReadyForWriting:)])
+        for (id object in objc_autorelease([_writeObjects copy]))
+            if ([object isKindOfClass: [OFDatagramSocket class]])
+                [_delegate objectIsReadyForWriting: object];
 
-	CFRunLoopRunInMode(_runLoopMode, timeInterval, true);
+    CFRunLoopRunInMode(_runLoopMode, timeInterval, true);
 }
 @end

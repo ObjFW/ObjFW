@@ -30,20 +30,20 @@
 OF_ASSUME_NONNULL_BEGIN
 
 typedef struct OF_BOXABLE OHVIDPID {
-	uint16_t vendorID;
-	uint16_t productID;
+    uint16_t vendorID;
+    uint16_t productID;
 } OHVIDPID;
 
 static OF_INLINE bool
 OHEqualVIDPIDs(OHVIDPID VIDPID1, OHVIDPID VIDPID2)
 {
-	if (VIDPID1.vendorID != VIDPID2.vendorID)
-		return false;
+    if (VIDPID1.vendorID != VIDPID2.vendorID)
+        return false;
 
-	if (VIDPID1.productID != VIDPID2.productID)
-		return false;
+    if (VIDPID1.productID != VIDPID2.productID)
+        return false;
 
-	return true;
+    return true;
 }
 
 #ifdef __cplusplus

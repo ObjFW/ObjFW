@@ -27,7 +27,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 @interface NSOFEnumerator: NSEnumerator
 {
-	OFEnumerator *_enumerator;
+    OFEnumerator *_enumerator;
 }
 
 - (instancetype)initWithOFEnumerator: (OFEnumerator *)enumerator;

@@ -28,7 +28,7 @@ OF_ASSUME_NONNULL_BEGIN
 OF_DIRECT_MEMBERS
 @interface OH8BitDoUltimate2CWirelessGamepad ()
 #if defined(OF_LINUX) && defined(OF_HAVE_FILES)
-    <OHEvdevMapping>
+  <OHEvdevMapping>
 #endif
 
 - (instancetype)oh_initWithVIDPID: (OHVIDPID)VIDPID OF_METHOD_FAMILY(init);

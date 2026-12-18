@@ -24,32 +24,32 @@
 @implementation OFNSData
 - (instancetype)initWithNSData: (NSData *)data
 {
-	self = [super init];
+    self = [super init];
 
-	_data = objc_retain(data);
+    _data = objc_retain(data);
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_data);
+    objc_release(_data);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (size_t)count
 {
-	return _data.length;
+    return _data.length;
 }
 
 - (size_t)itemSize
 {
-	return 1;
+    return 1;
 }
 
 - (const void *)items
 {
-	return _data.bytes;
+    return _data.bytes;
 }
 @end

@@ -26,17 +26,17 @@ OF_ASSUME_NONNULL_BEGIN
 @interface OHEvdevGameControllerProfile: OFObject <OHGameControllerProfile,
     OHEvdevMapping>
 {
-	OFDictionary OF_GENERIC(OFString *, OF_KINDOF(OHGameControllerButton *))
-	    *_buttons;
-	OFDictionary OF_GENERIC(OFString *, OHGameControllerAxis *) *_axes;
-	OHVIDPID _VIDPID;
+    OFDictionary OF_GENERIC(OFString *, OF_KINDOF(OHGameControllerButton *))
+      *_buttons;
+    OFDictionary OF_GENERIC(OFString *, OHGameControllerAxis *) *_axes;
+    OHVIDPID _VIDPID;
 }
 
 - (instancetype)init OF_UNAVAILABLE;
 - (instancetype)oh_initWithKeyBits: (unsigned long *)keyBits
-			    evBits: (unsigned long *)evBits
-			   absBits: (unsigned long *)absBits
-			    VIDPID: (OHVIDPID)VIDPID OF_METHOD_FAMILY(init);
+                            evBits: (unsigned long *)evBits
+                           absBits: (unsigned long *)absBits
+                            VIDPID: (OHVIDPID)VIDPID OF_METHOD_FAMILY(init);
 @end
 
 OF_ASSUME_NONNULL_END

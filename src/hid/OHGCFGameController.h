@@ -28,11 +28,11 @@ __attribute__((__availability__(macOS, introduced=14.0)))
 __attribute__((__availability__(iOS, introduced=17.0)))
 @protocol OHGCFMapping <OFObject>
 @property (readonly, nonatomic)
-    OFDictionary<OFString *, NSString *> *oh_buttonsMap;
+  OFDictionary<OFString *, NSString *> *oh_buttonsMap;
 @property (readonly, nonatomic)
-    OFDictionary<OFString *, NSString *> *oh_axesMap;
+  OFDictionary<OFString *, NSString *> *oh_axesMap;
 @property (readonly, nonatomic)
-    OFDictionary<OFString *, NSString *> *oh_directionalPadsMap;
+  OFDictionary<OFString *, NSString *> *oh_directionalPadsMap;
 @end
 
 OF_SUBCLASSING_RESTRICTED
@@ -40,14 +40,14 @@ __attribute__((__availability__(macOS, introduced=14.0)))
 __attribute__((__availability__(iOS, introduced=17.0)))
 @interface OHGCFGameController: OHGameController
 {
-	GCController *_controller;
-	OFString *_name;
-	OFObject <OHGameControllerProfile, OHGCFMapping> *_profile;
+    GCController *_controller;
+    OFString *_name;
+    OFObject <OHGameControllerProfile, OHGCFMapping> *_profile;
 }
 
 - (instancetype)oh_init OF_UNAVAILABLE;
 - (instancetype)oh_initWithGCController: (GCController *)controller
-    OF_METHOD_FAMILY(init);
+  OF_METHOD_FAMILY(init);
 @end
 
 OF_ASSUME_NONNULL_END

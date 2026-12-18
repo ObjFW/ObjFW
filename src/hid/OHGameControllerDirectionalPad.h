@@ -38,21 +38,21 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @class OHGameControllerDirectionalPad OHGameControllerDirectionalPad.h
- *	  ObjFWHID/ObjFWHID.h
+ *        ObjFWHID/ObjFWHID.h
  *
  * @brief A directional pad or thumb stick of a game controller.
  */
 OF_SUBCLASSING_RESTRICTED
 @interface OHGameControllerDirectionalPad: OHGameControllerElement
 {
-	OHGameControllerAxis *_xAxis, *_yAxis;
-	OHGameControllerButton *_up, *_down, *_left, *_right;
-	enum {
-		OHGameControllerDirectionalPadTypeAxes = 1,
-		OHGameControllerDirectionalPadTypeButtons = 2
-	} _type;
+    OHGameControllerAxis *_xAxis, *_yAxis;
+    OHGameControllerButton *_up, *_down, *_left, *_right;
+    enum {
+        OHGameControllerDirectionalPadTypeAxes = 1,
+        OHGameControllerDirectionalPadTypeButtons = 2
+    } _type;
 #ifdef OF_MORPHOS
-	APTR _notifier;
+    APTR _notifier;
 #endif
 }
 
@@ -94,7 +94,7 @@ extern "C" {
 * @brief A notification that will be sent when a directional pad value changed.
 */
 extern const OFNotificationName
-    OHGameControllerDirectionalPadValueDidChangeNotification;
+  OHGameControllerDirectionalPadValueDidChangeNotification;
 #ifdef __cplusplus
 }
 #endif

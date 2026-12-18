@@ -29,45 +29,46 @@
 @implementation NSOFSet
 - (instancetype)initWithOFSet: (OFSet *)set
 {
-	if ((self = [super init]) != nil)
-		_set = objc_retain(set);
+    self = [super init];
 
-	return self;
+    if (self != nil)
+        _set = objc_retain(set);
+
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_set);
+    objc_release(_set);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (id)member: (id)object
 {
-	id originalObject = object;
+    id originalObject = object;
 
-	if ([(id <NSObject>)object conformsToProtocol:
-	    @protocol(OFNSToOFBridging)])
-		object = [object OFObject];
+    if ([(id <NSObject>)object conformsToProtocol: @protocol(OFNSToOFBridging)])
+        object = [object OFObject];
 
-	if ([_set containsObject: object])
-		return originalObject;
+    if ([_set containsObject: object])
+        return originalObject;
 
-	return nil;
+    return nil;
 }
 
 - (NSUInteger)count
 {
-	size_t count = _set.count;
+    size_t count = _set.count;
 
-	if (count > NSUIntegerMax)
-		@throw [OFOutOfRangeException exception];
+    if (count > NSUIntegerMax)
+        @throw [OFOutOfRangeException exception];
 
-	return (NSUInteger)count;
+    return (NSUInteger)count;
 }
 
 - (NSEnumerator *)objectEnumerator
 {
-	return [_set objectEnumerator].NSObject;
+    return [_set objectEnumerator].NSObject;
 }
 @end

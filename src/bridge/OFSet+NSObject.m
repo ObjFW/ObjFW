@@ -26,7 +26,6 @@ int _OFSet_NSObject_reference;
 @implementation OFSet (NSObject)
 - (NSSet *)NSObject
 {
-	return objc_autoreleaseReturnValue(
-	    [[NSOFSet alloc] initWithOFSet: self]);
+    return objc_autoreleaseReturnValue([[NSOFSet alloc] initWithOFSet: self]);
 }
 @end

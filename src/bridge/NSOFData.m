@@ -25,31 +25,33 @@
 @implementation NSOFData
 - (instancetype)initWithOFData: (OFData *)data
 {
-	if ((self = [super init]) != nil)
-		_data = objc_retain(data);
+    self = [super init];
 
-	return self;
+    if (self != nil)
+        _data = objc_retain(data);
+
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_data);
+    objc_release(_data);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (const void *)bytes
 {
-	return _data.items;
+    return _data.items;
 }
 
 - (NSUInteger)length
 {
-	size_t length = _data.count * _data.itemSize;
+    size_t length = _data.count * _data.itemSize;
 
-	if (length > NSUIntegerMax)
-		@throw [OFOutOfRangeException exception];
+    if (length > NSUIntegerMax)
+        @throw [OFOutOfRangeException exception];
 
-	return length;
+    return length;
 }
 @end

@@ -27,57 +27,56 @@
 @implementation OHEmulatedGameControllerAxis
 - (instancetype)oh_initWithName: (OFString *)name analog: (bool)analog
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)
-    oh_initWithNegativeButton: (OHGameControllerButton *)negativeButton
-	       positiveButton: (OHGameControllerButton *)positiveButton
+  oh_initWithNegativeButton: (OHGameControllerButton *)negativeButton
+             positiveButton: (OHGameControllerButton *)positiveButton
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFString *name;
+    void *pool = objc_autoreleasePoolPush();
 
-	@try {
-		name = [OFString stringWithFormat:
-		    @"%@ and %@ as emulated axis",
-		    negativeButton.name, positiveButton.name];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    OFString *name;
+    @try {
+        name = [OFString stringWithFormat: @"%@ and %@ as emulated axis",
+          negativeButton.name, positiveButton.name];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	self = [super oh_initWithName: name analog: false];
+    self = [super oh_initWithName: name analog: false];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	_negativeButton = objc_retain(negativeButton);
-	_positiveButton = objc_retain(positiveButton);
+    _negativeButton = objc_retain(negativeButton);
+    _positiveButton = objc_retain(positiveButton);
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_negativeButton);
-	objc_release(_positiveButton);
+    objc_release(_negativeButton);
+    objc_release(_positiveButton);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (void)setValue: (float)value
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (float)value
 {
-	if (_negativeButton.pressed && _positiveButton.pressed)
-		return -0;
-	if (_negativeButton.pressed)
-		return -1;
-	if (_positiveButton.pressed)
-		return 1;
+    if (_negativeButton.pressed && _positiveButton.pressed)
+        return -0;
+    if (_negativeButton.pressed)
+        return -1;
+    if (_positiveButton.pressed)
+        return 1;
 
-	return 0;
+    return 0;
 }
 @end

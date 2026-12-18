@@ -26,7 +26,7 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OHNintendo3DSGameController: OHGameController
 {
-	OHNintendo3DSExtendedGamepad *_extendedGamepad;
+    OHNintendo3DSExtendedGamepad *_extendedGamepad;
 }
 @end
 

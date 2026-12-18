@@ -35,152 +35,135 @@
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)oh_initWithLiveInput: (GCControllerLiveInput *)liveInput
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		void *pool = objc_autoreleasePoolPush();
-		OFMutableDictionary *buttons = [OFMutableDictionary dictionary];
-		OFMutableDictionary *axes = [OFMutableDictionary dictionary];
-		OFMutableDictionary *directionalPads =
-		    [OFMutableDictionary dictionary];
-		OFMutableDictionary *buttonsMap =
-		    [OFMutableDictionary dictionary];
-		OFMutableDictionary *axesMap = [OFMutableDictionary dictionary];
-		OFMutableDictionary *directionalPadsMap =
-		    [OFMutableDictionary dictionary];
+    @try {
+        void *pool = objc_autoreleasePoolPush();
 
-		for (id <GCPhysicalInputElement> element in
-		    liveInput.elements) {
-			NSArray<NSString *> *aliases =
-			    [element.aliases.allObjects
-			    sortedArrayUsingSelector: @selector(compare:)];
-			NSString *nameGC = nil;
-			OFString *name;
+        OFMutableDictionary *buttons = [OFMutableDictionary dictionary];
+        OFMutableDictionary *axes = [OFMutableDictionary dictionary];
+        OFMutableDictionary *directionalPads = [OFMutableDictionary dictionary];
+        OFMutableDictionary *buttonsMap = [OFMutableDictionary dictionary];
+        OFMutableDictionary *axesMap = [OFMutableDictionary dictionary];
+        OFMutableDictionary *directionalPadsMap =
+          [OFMutableDictionary dictionary];
 
-			if (aliases.count > 1) {
-				/*
-				 * Pick the first that doesn't end in "Button".
-				 */
-				for (NSString *alias in aliases) {
-					if (![alias hasSuffix:
-					    @" Button".NSObject]) {
-						nameGC = alias;
-						break;
-					}
-				}
-			}
+        for (id <GCPhysicalInputElement> element in liveInput.elements) {
+            NSArray<NSString *> *aliases = [element.aliases.allObjects
+              sortedArrayUsingSelector: @selector(compare:)];
 
-			/*
-			 * If we only have one or if all of them end in
-			 * "Button", pick the first.
-			 */
-			if (nameGC == nil)
-				nameGC = aliases[0];
+            NSString *nameGC = nil;
+            if (aliases.count > 1) {
+                /* Pick the first that doesn't end in "Button". */
+                for (NSString *alias in aliases) {
+                    if (![alias hasSuffix: @" Button".NSObject]) {
+                        nameGC = alias;
+                        break;
+                    }
+                }
+            }
 
-			name = nameGC.OFObject;
+            /*
+             * If we only have one or if all of them end in "Button", pick the
+             * first.
+             */
+            if (nameGC == nil)
+                nameGC = aliases[0];
 
-			/*
-			 * GameController.framework likes to use "Button" as a
-			 * prefix or suffix, which we don't.
-			 */
-			if ([name hasPrefix: @"Button "])
-				name = [name substringFromIndex: 7];
-			if ([name hasSuffix: @" Button"])
-				name = [name substringToIndex: name.length - 7];
+            OFString *name = nameGC.OFObject;
 
-			if ([element conformsToProtocol:
-			    @protocol(GCButtonElement)]) {
-				bool analog = ((id <GCButtonElement>)element)
-				    .pressedInput.analog;
-				OHGameControllerButton *button;
+            /*
+             * GameController.framework likes to use "Button" as a prefix or
+             * suffix, which we don't.
+             */
+            if ([name hasPrefix: @"Button "])
+                name = [name substringFromIndex: 7];
+            if ([name hasSuffix: @" Button"])
+                name = [name substringToIndex: name.length - 7];
 
-				button = [OHGameControllerButton
-				    oh_elementWithName: name
-						analog: analog];
+            if ([element conformsToProtocol: @protocol(GCButtonElement)]) {
+                bool analog =
+                  ((id <GCButtonElement>)element).pressedInput.analog;
+                OHGameControllerButton *button =
+                  [OHGameControllerButton oh_elementWithName: name
+                                                      analog: analog];
 
-				buttons[name] = button;
-				buttonsMap[name] = nameGC;
-			}
+                buttons[name] = button;
+                buttonsMap[name] = nameGC;
+            }
 
-			if ([element conformsToProtocol:
-			    @protocol(GCAxisElement)]) {
-				bool analog = ((id <GCAxisElement>)element)
-				    .absoluteInput.analog;
-				OHGameControllerAxis *axis =
-				    [OHGameControllerAxis
-				    oh_elementWithName: name
-						analog: analog];
+            if ([element conformsToProtocol: @protocol(GCAxisElement)]) {
+                bool analog =
+                  ((id <GCAxisElement>)element).absoluteInput.analog;
+                OHGameControllerAxis *axis =
+                  [OHGameControllerAxis oh_elementWithName: name
+                                                    analog: analog];
 
-				axes[name] = axis;
-				axesMap[name] = nameGC;
-			}
+                axes[name] = axis;
+                axesMap[name] = nameGC;
+            }
 
-			if ([element conformsToProtocol:
-			    @protocol(GCDirectionPadElement)]) {
-				id <GCDirectionPadElement> padGC =
-				    (id <GCDirectionPadElement>)element;
-				OFString *xAxisName =
-				    [name stringByAppendingString: @" X"];
-				OFString *yAxisName =
-				    [name stringByAppendingString: @" Y"];
-				OHGameControllerAxis *xAxis =
-				    [OHGameControllerAxis
-				    oh_elementWithName: xAxisName
-						analog: padGC.xAxis.analog];
-				OHGameControllerAxis *yAxis =
-				    [OHGameControllerAxis
-				    oh_elementWithName: yAxisName
-						analog: padGC.yAxis.analog];
-				OHGameControllerDirectionalPad *pad =
-				    [OHGameControllerDirectionalPad
-				    oh_padWithName: name
-					     xAxis: xAxis
-					     yAxis: yAxis
-					    analog: padGC.xAxis.analog ||
-						    padGC.yAxis.analog];
+            if ([element conformsToProtocol:
+              @protocol(GCDirectionPadElement)]) {
+                id <GCDirectionPadElement> padGC =
+                  (id <GCDirectionPadElement>)element;
+                OFString *xAxisName = [name stringByAppendingString: @" X"];
+                OFString *yAxisName = [name stringByAppendingString: @" Y"];
+                OHGameControllerAxis *xAxis =
+                  [OHGameControllerAxis oh_elementWithName: xAxisName
+                                                    analog: padGC.xAxis.analog];
+                OHGameControllerAxis *yAxis =
+                  [OHGameControllerAxis oh_elementWithName: yAxisName
+                                                    analog: padGC.yAxis.analog];
+                OHGameControllerDirectionalPad *pad =
+                  [OHGameControllerDirectionalPad
+                  oh_padWithName: name
+                           xAxis: xAxis
+                           yAxis: yAxis
+                          analog: padGC.xAxis.analog || padGC.yAxis.analog];
 
-				directionalPads[name] = pad;
-				directionalPadsMap[name] = nameGC;
-			}
-		}
+                directionalPads[name] = pad;
+                directionalPadsMap[name] = nameGC;
+            }
+        }
 
-		[buttonsMap makeImmutable];
-		[axesMap makeImmutable];
-		[directionalPadsMap makeImmutable];
-		[buttons makeImmutable];
-		[axes makeImmutable];
-		[directionalPads makeImmutable];
+        [buttonsMap makeImmutable];
+        [axesMap makeImmutable];
+        [directionalPadsMap makeImmutable];
+        [buttons makeImmutable];
+        [axes makeImmutable];
+        [directionalPads makeImmutable];
 
-		_buttons = [buttons copy];
-		_axes = [axes copy];
-		_directionalPads = [directionalPads copy];
-		_buttonsMap = [buttonsMap copy];
-		_axesMap = [axesMap copy];
-		_directionalPadsMap = [directionalPadsMap copy];
+        _buttons = [buttons copy];
+        _axes = [axes copy];
+        _directionalPads = [directionalPads copy];
+        _buttonsMap = [buttonsMap copy];
+        _axesMap = [axesMap copy];
+        _directionalPadsMap = [directionalPadsMap copy];
 
-		objc_autoreleasePoolPop(pool);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        objc_autoreleasePoolPop(pool);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_buttons);
-	objc_release(_axes);
-	objc_release(_directionalPads);
-	objc_release(_buttonsMap);
-	objc_release(_axesMap);
-	objc_release(_directionalPadsMap);
+    objc_release(_buttons);
+    objc_release(_axes);
+    objc_release(_directionalPads);
+    objc_release(_buttonsMap);
+    objc_release(_axesMap);
+    objc_release(_directionalPadsMap);
 
-	[super dealloc];
+    [super dealloc];
 }
 @end

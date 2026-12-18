@@ -23,9 +23,9 @@ OF_ASSUME_NONNULL_BEGIN
 
 @interface OHWiiClassicController: OFObject <OHExtendedGamepad>
 {
-	OFDictionary OF_GENERIC(OFString *, OHGameControllerButton *) *_buttons;
-	OFDictionary OF_GENERIC(OFString *, OHGameControllerDirectionalPad *)
-	    *_directionalPads;
+    OFDictionary OF_GENERIC(OFString *, OHGameControllerButton *) *_buttons;
+    OFDictionary OF_GENERIC(OFString *, OHGameControllerDirectionalPad *)
+      *_directionalPads;
 }
 
 - (instancetype)init OF_UNAVAILABLE;

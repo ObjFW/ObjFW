@@ -94,7 +94,7 @@ _objc_processCategoryLoadQueue(void)
 
                 loadQueue = realloc(loadQueue,
                   sizeof(struct objc_category *) * loadQueueCount);
-                if (loadQueue  == NULL)
+                if (loadQueue == NULL)
                     _OBJC_ERROR("Not enough memory for load queue!");
 
                 i--;

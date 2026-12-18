@@ -352,7 +352,6 @@ uncaughtExceptionHandler(id exception)
 # endif
     OFArray OF_GENERIC(OFValue *) *stackTraceAddresses = nil;
     OFArray OF_GENERIC(OFString *) *stackTraceSymbols = nil;
-    OFStringEncoding encoding = [OFLocale encoding];
 
 # ifdef OF_AMIGAOS
     kprintf("%s: Runtime error: Unhandled exception:\n", programName);
@@ -383,16 +382,20 @@ uncaughtExceptionHandler(id exception)
 # endif
 
         if (stackTraceSymbols != nil) {
+# ifdef OF_AMIGAOS
+            OFStringEncoding encoding = [OFLocale encoding];
+# endif
+
             for (size_t i = 0; i < count; i++) {
                 void *address =
                   [[stackTraceAddresses objectAtIndex: i] pointerValue];
-                const char *symbol = [[stackTraceSymbols objectAtIndex: i]
-                  cStringWithEncoding: encoding];
+                OFString *symbol = [stackTraceSymbols objectAtIndex: i];
 
 # ifdef OF_AMIGAOS
-                kprintf("%s:   %p  %s\n", programName, address, symbol);
+                kprintf("%s:   %p  %s\n", programName, address,
+                  [symbol cStringWithEncoding: encoding]);
 # else
-                OFLog(@"  %p  %s", address, symbol);
+                OFLog(@"  %p  %@", address, symbol);
 # endif
             }
         } else {

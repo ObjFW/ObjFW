@@ -26,45 +26,41 @@
 
 void
 _OTAssertImpl(id testCase, SEL test, bool condition, OFString *check,
-    OFString *file, size_t line, ...)
+  OFString *file, size_t line, ...)
 {
-	va_list arguments;
-	OFConstantString *format;
-	OFString *message = nil;
+    if (condition)
+        return;
 
-	if (condition)
-		return;
+    va_list arguments;
+    va_start(arguments, line);
+    OFConstantString *format = va_arg(arguments, OFConstantString *);
 
-	va_start(arguments, line);
-	format = va_arg(arguments, OFConstantString *);
+    OFString *message = nil;
+    if (format != nil)
+        message =
+          objc_autorelease([[OFString alloc] initWithFormat: format
+                                                  arguments: arguments]);
 
-	if (format != nil)
-		message = objc_autorelease(
-		    [[OFString alloc] initWithFormat: format
-					   arguments: arguments]);
+    va_end(arguments);
 
-	va_end(arguments);
-
-	@throw [OTAssertionFailedException exceptionWithCondition: check
-							  message: message];
+    @throw [OTAssertionFailedException exceptionWithCondition: check
+                                                      message: message];
 }
 
 void
 _OTSkipImpl(id testCase, SEL test, OFString *file, size_t line, ...)
 {
-	va_list arguments;
-	OFConstantString *format;
-	OFString *message = nil;
+    va_list arguments;
+    va_start(arguments, line);
+    OFConstantString *format = va_arg(arguments, OFConstantString *);
 
-	va_start(arguments, line);
-	format = va_arg(arguments, OFConstantString *);
+    OFString *message = nil;
+    if (format != nil)
+        message =
+          objc_autorelease([[OFString alloc] initWithFormat: format
+                                                  arguments: arguments]);
 
-	if (format != nil)
-		message = objc_autorelease(
-		    [[OFString alloc] initWithFormat: format
-					   arguments: arguments]);
+    va_end(arguments);
 
-	va_end(arguments);
-
-	@throw [OTTestSkippedException exceptionWithMessage: message];
+    @throw [OTTestSkippedException exceptionWithMessage: message];
 }

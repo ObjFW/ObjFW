@@ -31,7 +31,7 @@
 #import "OHGameControllerElement+Private.h"
 
 static OFString *const buttonNames[] = {
-	@"A", @"B", @"X", @"Y", @"L", @"R", @"Start", @"Select"
+    @"A", @"B", @"X", @"Y", @"L", @"R", @"Start", @"Select"
 };
 static const size_t numButtons = sizeof(buttonNames) / sizeof(*buttonNames);
 
@@ -40,113 +40,114 @@ static const size_t numButtons = sizeof(buttonNames) / sizeof(*buttonNames);
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)oh_init
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		void *pool = objc_autoreleasePoolPush();
-		OFMutableDictionary *buttons =
-		    [OFMutableDictionary dictionaryWithCapacity: numButtons];
-		OHGameControllerButton *up, *down, *left, *right;
-		OHGameControllerDirectionalPad *dPad;
+    @try {
+        void *pool = objc_autoreleasePoolPush();
 
-		for (size_t i = 0; i < numButtons; i++) {
-			OHGameControllerButton *button = [OHGameControllerButton
-			    oh_elementWithName: buttonNames[i]
-					analog: false];
-			[buttons setObject: button forKey: buttonNames[i]];
-		}
-		[buttons makeImmutable];
-		_buttons = [buttons copy];
+        OFMutableDictionary *buttons =
+          [OFMutableDictionary dictionaryWithCapacity: numButtons];
 
-		up = [OHGameControllerButton oh_elementWithName: @"D-Pad Up"
-							 analog: false];
-		down = [OHGameControllerButton oh_elementWithName: @"D-Pad Down"
-							   analog: false];
-		left = [OHGameControllerButton oh_elementWithName: @"D-Pad Left"
-							   analog: false];
-		right = [OHGameControllerButton
-		    oh_elementWithName: @"D-Pad Right"
-				analog: false];
-		dPad = [OHGameControllerDirectionalPad oh_padWithName: @"D-Pad"
-								   up: up
-								 down: down
-								 left: left
-								right: right
-							       analog: false];
+        for (size_t i = 0; i < numButtons; i++) {
+            OHGameControllerButton *button =
+              [OHGameControllerButton oh_elementWithName: buttonNames[i]
+                                                  analog: false];
+            [buttons setObject: button forKey: buttonNames[i]];
+        }
+        [buttons makeImmutable];
+        _buttons = [buttons copy];
 
-		_directionalPads = [[OFDictionary alloc]
-		    initWithObject: dPad
-			    forKey: @"D-Pad"];
+        OHGameControllerButton *up =
+          [OHGameControllerButton oh_elementWithName: @"D-Pad Up"
+                                              analog: false];
+        OHGameControllerButton *down =
+          [OHGameControllerButton oh_elementWithName: @"D-Pad Down"
+                                              analog: false];
+        OHGameControllerButton *left =
+          [OHGameControllerButton oh_elementWithName: @"D-Pad Left"
+                                              analog: false];
+        OHGameControllerButton *right =
+          [OHGameControllerButton oh_elementWithName: @"D-Pad Right"
+                                              analog: false];
+        OHGameControllerDirectionalPad *dPad =
+          [OHGameControllerDirectionalPad oh_padWithName: @"D-Pad"
+                                                      up: up
+                                                    down: down
+                                                    left: left
+                                                   right: right
+                                                  analog: false];
+        _directionalPads = [[OFDictionary alloc] initWithObject: dPad
+                                                         forKey: @"D-Pad"];
 
-		objc_autoreleasePoolPop(pool);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        objc_autoreleasePoolPop(pool);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_buttons);
-	objc_release(_directionalPads);
+    objc_release(_buttons);
+    objc_release(_directionalPads);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFDictionary OF_GENERIC(OFString *, OHGameControllerAxis *) *)axes
 {
-	return [OFDictionary dictionary];
+    return [OFDictionary dictionary];
 }
 
 - (OHGameControllerButton *)northButton
 {
-	return [_buttons objectForKey: @"X"];
+    return [_buttons objectForKey: @"X"];
 }
 
 - (OHGameControllerButton *)southButton
 {
-	return [_buttons objectForKey: @"B"];
+    return [_buttons objectForKey: @"B"];
 }
 
 - (OHGameControllerButton *)westButton
 {
-	return [_buttons objectForKey: @"Y"];
+    return [_buttons objectForKey: @"Y"];
 }
 
 - (OHGameControllerButton *)eastButton
 {
-	return [_buttons objectForKey: @"A"];
+    return [_buttons objectForKey: @"A"];
 }
 
 - (OHGameControllerButton *)leftShoulderButton
 {
-	return [_buttons objectForKey: @"L"];
+    return [_buttons objectForKey: @"L"];
 }
 
 - (OHGameControllerButton *)rightShoulderButton
 {
-	return [_buttons objectForKey: @"R"];
+    return [_buttons objectForKey: @"R"];
 }
 
 - (OHGameControllerButton *)menuButton
 {
-	return [_buttons objectForKey: @"Start"];
+    return [_buttons objectForKey: @"Start"];
 }
 
 - (OHGameControllerButton *)optionsButton
 {
-	return [_buttons objectForKey: @"Select"];
+    return [_buttons objectForKey: @"Select"];
 }
 
 - (OHGameControllerDirectionalPad *)dPad
 {
-	return [_directionalPads objectForKey: @"D-Pad"];
+    return [_directionalPads objectForKey: @"D-Pad"];
 }
 @end

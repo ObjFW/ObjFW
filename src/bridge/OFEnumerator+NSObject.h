@@ -41,7 +41,7 @@ extern int _OFEnumerator_NSObject_reference OF_VISIBILITY_HIDDEN;
 
 /**
  * @category OFEnumerator (NSObject)
- *	     OFEnumerator+NSObject.h ObjFWBridge/ObjFWBridge.h
+ *           OFEnumerator+NSObject.h ObjFWBridge/ObjFWBridge.h
  *
  * @brief Support for bridging an @ref OFEnumerator to an NSEnumerator.
  */

@@ -46,12 +46,12 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OHGameController: OFObject
 {
-	OF_RESERVE_IVARS(OHGameController, 4)
+    OF_RESERVE_IVARS(OHGameController, 4)
 }
 
 #ifdef OF_HAVE_CLASS_PROPERTIES
 @property (class, readonly, nonatomic)
-    OFArray <OHGameController *> *controllers;
+  OFArray <OHGameController *> *controllers;
 #endif
 
 /**
@@ -61,7 +61,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief The vendor ID / product ID pair of the controller. Both are 0 if
- *	  unavailable.
+ *        unavailable.
  */
 @property (readonly, nonatomic) OHVIDPID VIDPID;
 
@@ -69,13 +69,13 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief The vendor ID of the controller or `nil` if unavailable.
  */
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic) OFNumber *vendorID
-    OF_DEPRECATED(ObjFW, 1, 6, "Use -[VIDPID] instead");
+  OF_DEPRECATED(ObjFW, 1, 6, "Use -[VIDPID] instead");
 
 /**
  * @brief The product ID of the controller or `nil` if unavailable.
  */
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic) OFNumber *productID
-    OF_DEPRECATED(ObjFW, 1, 6, "Use -[VIDPID] instead");
+  OF_DEPRECATED(ObjFW, 1, 6, "Use -[VIDPID] instead");
 
 /**
  * @brief The profile for the game controller.
@@ -84,17 +84,17 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief The gamepad profile for the game controller, or `nil` if not
- *	  supported.
+ *        supported.
  */
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic)
-    OFObject <OHGamepad> *gamepad;
+  OFObject <OHGamepad> *gamepad;
 
 /**
  * @brief The extended gamepad profile for the game controller, or `nil` if not
- *	  supported.
+ *        supported.
  */
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic)
-    OFObject <OHExtendedGamepad> *extendedGamepad;
+  OFObject <OHExtendedGamepad> *extendedGamepad;
 
 /**
  * @brief Returns the available controllers.

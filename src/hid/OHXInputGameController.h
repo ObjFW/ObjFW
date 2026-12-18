@@ -29,9 +29,9 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OHXInputGameController: OHGameController
 {
-	DWORD _index;
-	OHVIDPID _VIDPID;
-	OHXboxGamepad *_extendedGamepad;
+    DWORD _index;
+    OHVIDPID _VIDPID;
+    OHXboxGamepad *_extendedGamepad;
 }
 
 - (instancetype)oh_init OF_UNAVAILABLE;

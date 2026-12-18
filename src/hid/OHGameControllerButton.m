@@ -31,7 +31,7 @@ extern struct Library *SensorsBase;
 #endif
 
 const OFNotificationName OHGameControllerButtonValueDidChangeNotification =
-    @"OHGameControllerButtonValueDidChangeNotification";
+  @"OHGameControllerButtonValueDidChangeNotification";
 
 @implementation OHGameControllerButton
 #ifdef OF_MORPHOS
@@ -40,37 +40,31 @@ const OFNotificationName OHGameControllerButtonValueDidChangeNotification =
 
 - (float)value
 {
-	return _value;
+    return _value;
 }
 
 - (void)setValue: (float)value
 {
-	void *pool;
-	OFNotificationName name;
-	OFNotification *notification;
+    if (value == _value)
+        return;
 
-	if (value == _value)
-		return;
+    _value = value;
 
-	_value = value;
-
-	pool = objc_autoreleasePoolPush();
-
-	name = OHGameControllerButtonValueDidChangeNotification;
-	notification = [OFNotification notificationWithName: name
-						     object: self];
-	[[OFNotificationCenter defaultCenter] postNotification: notification];
-
-	objc_autoreleasePoolPop(pool);
+    void *pool = objc_autoreleasePoolPush();
+    OFNotification *notification = [OFNotification
+      notificationWithName: OHGameControllerButtonValueDidChangeNotification
+                    object: self];
+    [[OFNotificationCenter defaultCenter] postNotification: notification];
+    objc_autoreleasePoolPop(pool);
 }
 
 - (bool)isPressed
 {
-	return (_value > 0);
+    return (_value > 0.0f);
 }
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat: @"<%@: %@>", self.class, self.name];
+    return [OFString stringWithFormat: @"<%@: %@>", self.class, self.name];
 }
 @end

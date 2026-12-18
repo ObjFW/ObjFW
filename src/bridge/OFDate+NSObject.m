@@ -28,13 +28,13 @@ int _OFDate_NSObject_reference;
 @implementation OFDate (NSObject)
 - (NSDate *)NSObject
 {
-	NSDate *date =
-	    [NSDate dateWithTimeIntervalSince1970: self.timeIntervalSince1970];
+    NSDate *date =
+      [NSDate dateWithTimeIntervalSince1970: self.timeIntervalSince1970];
 
-	if (date == nil)
-		@throw [OFInitializationFailedException
-		    exceptionWithClass: [NSDate class]];
+    if (date == nil)
+        @throw [OFInitializationFailedException
+          exceptionWithClass: [NSDate class]];
 
-	return date;
+    return date;
 }
 @end

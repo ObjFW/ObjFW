@@ -24,39 +24,39 @@
 + (void)try: (void (^)(void))try
       catch: (void (^)(OF_KINDOF(OFException *e)))catch
 {
-	@try {
-		try();
-	} @catch (OFException *e) {
-		catch(e);
-	}
+    @try {
+        try();
+    } @catch (OFException *e) {
+        catch(e);
+    }
 }
 
 + (void)try: (void (^)(void))try
     finally: (void (^)(void))finally
 {
-	@try {
-		try();
-	} @finally {
-		finally();
-	}
+    @try {
+        try();
+    } @finally {
+        finally();
+    }
 }
 
 + (void)try: (void (^)(void))try
       catch: (void (^)(OF_KINDOF(OFException *e)))catch
     finally: (void (^)(void))finally
 {
-	@try {
-		try();
-	} @catch (OFException *e) {
-		catch(e);
-	} @finally {
-		finally();
-	}
+    @try {
+        try();
+    } @catch (OFException *e) {
+        catch(e);
+    } @finally {
+        finally();
+    }
 }
 #endif
 
 - (void)throw
 {
-	@throw self;
+    @throw self;
 }
 @end

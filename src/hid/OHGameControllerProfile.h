@@ -38,7 +38,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @protocol OHGameControllerProfile OHGameControllerProfile.h
- *	     ObjFWHID/ObjFWHID.h
+ *           ObjFWHID/ObjFWHID.h
  *
  * @brief A profile for a @ref OHGameController.
  */
@@ -47,20 +47,20 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief A map of all button names to their @ref OHGameControllerButton.
  */
 @property (readonly, nonatomic)
-    OFDictionary OF_GENERIC(OFString *, OHGameControllerButton *) *buttons;
+  OFDictionary OF_GENERIC(OFString *, OHGameControllerButton *) *buttons;
 
 /**
  * @brief A map of all axis names to their @ref OHGameControllerAxis.
  */
 @property (readonly, nonatomic)
-    OFDictionary OF_GENERIC(OFString *, OHGameControllerAxis *) *axes;
+  OFDictionary OF_GENERIC(OFString *, OHGameControllerAxis *) *axes;
 
 /**
  * @brief A map of all directional pads to their
- *	  @ref OHGameControllerDirectionalPad.
+ *        @ref OHGameControllerDirectionalPad.
  */
 @property (readonly, nonatomic) OFDictionary OF_GENERIC(OFString *,
-    OHGameControllerDirectionalPad *) *directionalPads;
+  OHGameControllerDirectionalPad *) *directionalPads;
 @end
 
 OF_ASSUME_NONNULL_END

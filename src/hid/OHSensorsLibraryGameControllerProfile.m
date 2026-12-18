@@ -45,70 +45,70 @@ extern struct Library *SensorsBase, *UtilityBase;
 
 static void
 addButton(OFMutableDictionary *buttons, OFString *name, bool analog,
-    APTR sensor, struct MsgPort *port)
+  APTR sensor, struct MsgPort *port)
 {
-	if ([name hasSuffix: @" Button"])
-		name = [name substringToIndex: name.length - 7];
+    if ([name hasSuffix: @" Button"])
+        name = [name substringToIndex: name.length - 7];
 
-	if ([name isEqual: @"Shoulder Button Left"])
-		name = @"LB";
-	else if ([name isEqual: @"Shoulder Button Right"])
-		name = @"RB";
-	else if ([name isEqual: @"Left Analog Trigger"])
-		name = @"LT";
-	else if ([name isEqual: @"Right Analog Trigger"])
-		name = @"RT";
-	else if ([name isEqual: @"Left Analog Joystick Push"])
-		name = @"LSB";
-	else if ([name isEqual: @"Right Analog Joystick Push"])
-		name = @"RSB";
-	else if ([name isEqual: @"Xbox"])
-		name = @"Guide";
+    if ([name isEqual: @"Shoulder Button Left"])
+        name = @"LB";
+    else if ([name isEqual: @"Shoulder Button Right"])
+        name = @"RB";
+    else if ([name isEqual: @"Left Analog Trigger"])
+        name = @"LT";
+    else if ([name isEqual: @"Right Analog Trigger"])
+        name = @"RT";
+    else if ([name isEqual: @"Left Analog Joystick Push"])
+        name = @"LSB";
+    else if ([name isEqual: @"Right Analog Joystick Push"])
+        name = @"RSB";
+    else if ([name isEqual: @"Xbox"])
+        name = @"Guide";
 
-	OHGameControllerButton *button = [OHGameControllerButton
-	    oh_elementWithName: name
-			analog: analog];
+    OHGameControllerButton *button =
+      [OHGameControllerButton oh_elementWithName: name
+                                          analog: analog];
 
-	[buttons setObject: button forKey: name];
+    [buttons setObject: button forKey: name];
 
-	button.oh_notifier = StartSensorNotifyTags(sensor,
-	    SENSORS_Notification_UserData, (IPTR)button,
-	    SENSORS_Notification_Destination, (IPTR)port,
-	    SENSORS_Notification_SendInitialValue, TRUE,
-	    SENSORS_HIDInput_Value, 1, TAG_END);
+    button.oh_notifier = StartSensorNotifyTags(sensor,
+      SENSORS_Notification_UserData, (IPTR)button,
+      SENSORS_Notification_Destination, (IPTR)port,
+      SENSORS_Notification_SendInitialValue, TRUE,
+      SENSORS_HIDInput_Value, 1, TAG_END);
 }
 
 static void
 addDirectionalPad(OFMutableDictionary *directionalPads, OFString *name,
-    bool analog, APTR sensor, struct MsgPort *port)
+  bool analog, APTR sensor, struct MsgPort *port)
 {
-	if ([name isEqual: @"Left Analog Joystick"])
-		name = @"Left Thumbstick";
-	else if ([name isEqual: @"Right Analog Joystick"])
-		name = @"Right Thumbstick";
-	else if ([name isEqual: @"Left Digital Joystick"])
-		name = @"D-Pad";
+    if ([name isEqual: @"Left Analog Joystick"])
+        name = @"Left Thumbstick";
+    else if ([name isEqual: @"Right Analog Joystick"])
+        name = @"Right Thumbstick";
+    else if ([name isEqual: @"Left Digital Joystick"])
+        name = @"D-Pad";
 
-	OHGameControllerAxis *xAxis = [OHGameControllerAxis
-	    oh_elementWithName: [name stringByAppendingString: @" X"]
-			analog: analog];
-	OHGameControllerAxis *yAxis = [OHGameControllerAxis
-	    oh_elementWithName: [name stringByAppendingString: @" Y"]
-			analog: analog];
-	OHGameControllerDirectionalPad *directionalPad =
-	    [OHGameControllerDirectionalPad oh_padWithName: name
-						     xAxis: xAxis
-						     yAxis: yAxis
-						    analog: analog];
+    OHGameControllerAxis *xAxis = [OHGameControllerAxis
+      oh_elementWithName: [name stringByAppendingString: @" X"]
+                  analog: analog];
+    OHGameControllerAxis *yAxis = [OHGameControllerAxis
+      oh_elementWithName: [name stringByAppendingString: @" Y"]
+                  analog: analog];
+    OHGameControllerDirectionalPad *directionalPad =
+      [OHGameControllerDirectionalPad oh_padWithName: name
+                                               xAxis: xAxis
+                                               yAxis: yAxis
+                                              analog: analog];
 
-	[directionalPads setObject: directionalPad forKey: name];
+    [directionalPads setObject: directionalPad forKey: name];
 
-	directionalPad.oh_notifier = StartSensorNotifyTags(sensor,
-	    SENSORS_Notification_UserData, (IPTR)directionalPad,
-	    SENSORS_Notification_Destination, (IPTR)port,
-	    SENSORS_Notification_SendInitialValue, TRUE,
-	    SENSORS_HIDInput_EW_Value, 1,
-	    SENSORS_HIDInput_NS_Value, 1, TAG_END);
+    directionalPad.oh_notifier = StartSensorNotifyTags(sensor,
+      SENSORS_Notification_UserData, (IPTR)directionalPad,
+      SENSORS_Notification_Destination, (IPTR)port,
+      SENSORS_Notification_SendInitialValue, TRUE,
+      SENSORS_HIDInput_EW_Value, 1,
+      SENSORS_HIDInput_NS_Value, 1, TAG_END);
 }
 
 @implementation OHSensorsLibraryGameControllerProfile
@@ -116,124 +116,119 @@ addDirectionalPad(OFMutableDictionary *directionalPads, OFString *name,
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)oh_initWithSensorsList: (APTR)list
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		void *pool = objc_autoreleasePoolPush();
+    @try {
+        void *pool = objc_autoreleasePoolPush();
 
-		OFMutableDictionary *buttons =
-		    [[OFMutableDictionary alloc] init];
-		OFMutableDictionary *directionalPads =
-		    [[OFMutableDictionary alloc] init];
-		_buttons = buttons;
-		_directionalPads = directionalPads;
+        OFMutableDictionary *buttons = [[OFMutableDictionary alloc] init];
+        OFMutableDictionary *directionalPads =
+          [[OFMutableDictionary alloc] init];
+        _buttons = buttons;
+        _directionalPads = directionalPads;
 
-		OFStringEncoding encoding = [OFLocale encoding];
+        OFStringEncoding encoding = [OFLocale encoding];
 
-		if ((_port = CreateMsgPort()) == NULL)
-			@throw [OFInitializationFailedException
-			    exceptionWithClass: self.class];
+        _port = CreateMsgPort();
+        if (_port == NULL)
+            @throw [OFInitializationFailedException
+              exceptionWithClass: self.class];
 
-		APTR sensor = NULL;
-		while ((sensor = NextSensor(sensor, list, NULL)) != NULL) {
-			ULONG type = 0;
-			STRPTR nameC = NULL;
-			GetSensorAttrTags(sensor, SENSORS_Type, (IPTR)&type,
-			    SENSORS_HIDInput_Name, (IPTR)&nameC, TAG_END);
+        APTR sensor = NULL;
+        while ((sensor = NextSensor(sensor, list, NULL)) != NULL) {
+            ULONG type = 0;
+            STRPTR nameC = NULL;
+            GetSensorAttrTags(sensor, SENSORS_Type, (IPTR)&type,
+              SENSORS_HIDInput_Name, (IPTR)&nameC, TAG_END);
 
-			if (nameC == NULL)
-				continue;
+            if (nameC == NULL)
+                continue;
 
-			OFString *name = [OFString stringWithCString: nameC
-							    encoding: encoding];
+            OFString *name = [OFString stringWithCString: nameC
+                                                encoding: encoding];
 
-			switch (type) {
-			case SensorType_HIDInput_Trigger:
-				addButton(buttons, name, false, sensor, _port);
-				break;
-			case SensorType_HIDInput_Analog:
-				addButton(buttons, name, true, sensor, _port);
-				break;
-			case SensorType_HIDInput_Stick:
-				addDirectionalPad(directionalPads, name, false,
-				    sensor, _port);
-				break;
-			case SensorType_HIDInput_AnalogStick:
-				addDirectionalPad(directionalPads, name, true,
-				    sensor, _port);
-				break;
-			}
-		}
-		[buttons makeImmutable];
-		[directionalPads makeImmutable];
+            switch (type) {
+            case SensorType_HIDInput_Trigger:
+                addButton(buttons, name, false, sensor, _port);
+                break;
+            case SensorType_HIDInput_Analog:
+                addButton(buttons, name, true, sensor, _port);
+                break;
+            case SensorType_HIDInput_Stick:
+                addDirectionalPad(directionalPads, name, false, sensor, _port);
+                break;
+            case SensorType_HIDInput_AnalogStick:
+                addDirectionalPad(directionalPads, name, true, sensor, _port);
+                break;
+            }
+        }
+        [buttons makeImmutable];
+        [directionalPads makeImmutable];
 
-		objc_autoreleasePoolPop(pool);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        objc_autoreleasePoolPop(pool);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	void *pool = objc_autoreleasePoolPush();
+    void *pool = objc_autoreleasePoolPush();
 
-	for (OHGameControllerButton *button in [_buttons objectEnumerator])
-		EndSensorNotify(button.oh_notifier, NULL);
-	for (OHGameControllerDirectionalPad *directionalPad in
-	    [_directionalPads objectEnumerator])
-		EndSensorNotify(directionalPad.oh_notifier, NULL);
+    for (OHGameControllerButton *button in [_buttons objectEnumerator])
+        EndSensorNotify(button.oh_notifier, NULL);
+    for (OHGameControllerDirectionalPad *directionalPad in
+      [_directionalPads objectEnumerator])
+        EndSensorNotify(directionalPad.oh_notifier, NULL);
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	if (_port != NULL)
-		DeleteMsgPort(_port);
+    if (_port != NULL)
+        DeleteMsgPort(_port);
 
-	objc_release(_buttons);
-	objc_release(_directionalPads);
+    objc_release(_buttons);
+    objc_release(_directionalPads);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFDictionary OF_GENERIC(OFString *, OHGameControllerAxis *) *)axes
 {
-	return [OFDictionary dictionary];
+    return [OFDictionary dictionary];
 }
 
 - (struct MsgPort *)oh_port
 {
-	return _port;
+    return _port;
 }
 
 - (void)oh_didReceiveSignal: (ULONG)signal
 {
-	struct SensorsNotificationMessage *msg;
-	while ((msg = (struct SensorsNotificationMessage *)GetMsg(_port)) !=
-	    NULL) {
-		id object = (id)msg->UserData;
-		if (object == nil)
-			continue;
+    struct SensorsNotificationMessage *msg;
+    while ((msg = (struct SensorsNotificationMessage *)GetMsg(_port)) != NULL) {
+        id object = (id)msg->UserData;
+        if (object == nil)
+            continue;
 
-		struct TagItem *tags = msg->Notifications, *iter;
-		while ((iter = NextTagItem(&tags)) != NULL) {
-			if (iter->ti_Tag == SENSORS_HIDInput_Value)
-				[object setValue: *(DOUBLE *)iter->ti_Data];
-			else if (iter->ti_Tag == SENSORS_HIDInput_EW_Value)
-				[[object xAxis]
-				    setValue: *(DOUBLE *)iter->ti_Data];
-			else if (iter->ti_Tag == SENSORS_HIDInput_NS_Value)
-				[[object yAxis]
-				    setValue: *(DOUBLE *)iter->ti_Data];
-		}
+        struct TagItem *tags = msg->Notifications, *iter;
+        while ((iter = NextTagItem(&tags)) != NULL) {
+            if (iter->ti_Tag == SENSORS_HIDInput_Value)
+                [object setValue: *(DOUBLE *)iter->ti_Data];
+            else if (iter->ti_Tag == SENSORS_HIDInput_EW_Value)
+                [[object xAxis] setValue: *(DOUBLE *)iter->ti_Data];
+            else if (iter->ti_Tag == SENSORS_HIDInput_NS_Value)
+                [[object yAxis] setValue: *(DOUBLE *)iter->ti_Data];
+        }
 
-		ReplyMsg(&msg->Msg);
-	}
+        ReplyMsg(&msg->Msg);
+    }
 }
 @end

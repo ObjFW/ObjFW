@@ -30,50 +30,48 @@
 @implementation OFNSSet
 - (instancetype)initWithNSSet: (NSSet *)set
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		if (set == nil)
-			@throw [OFInvalidArgumentException exception];
+    @try {
+        if (set == nil)
+            @throw [OFInvalidArgumentException exception];
 
-		_set = objc_retain(set);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        _set = objc_retain(set);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_set);
+    objc_release(_set);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (bool)containsObject: (id)object
 {
-	void *pool = objc_autoreleasePoolPush();
-	bool ret;
+    void *pool = objc_autoreleasePoolPush();
 
-	if ([(id <OFObject>)object conformsToProtocol:
-	    @protocol(OFOFToNSBridging)])
-		object = [object NSObject];
+    if ([(id <OFObject>)object conformsToProtocol: @protocol(OFOFToNSBridging)])
+        object = [object NSObject];
 
-	ret = [_set containsObject: object];
+    bool ret = [_set containsObject: object];
 
-	objc_autoreleasePoolPop(pool);
-	return ret;
+    objc_autoreleasePoolPop(pool);
+    return ret;
 }
 
 - (size_t)count
 {
-	return _set.count;
+    return _set.count;
 }
 
 - (OFEnumerator *)objectEnumerator
 {
-	return [_set objectEnumerator].OFObject;
+    return [_set objectEnumerator].OFObject;
 }
 @end

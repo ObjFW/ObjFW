@@ -60,88 +60,85 @@ const PIMAGE_TLS_CALLBACK __dyn_tls_init_callback __attribute__((__common__));
 + (OFArray OF_GENERIC(OHGameController *) *)controllers
 {
 #if defined(OF_LINUX) && defined(OF_HAVE_FILES)
-	return [OHEvdevGameController controllers];
+    return [OHEvdevGameController controllers];
 #elif defined(OF_WINDOWS)
-	return [OHXInputGameController controllers];
+    return [OHXInputGameController controllers];
 #elif defined(OF_NINTENDO_DS)
-	return [OHNintendoDSGameController controllers];
+    return [OHNintendoDSGameController controllers];
 #elif defined(OF_NINTENDO_3DS)
-	return [OHNintendo3DSGameController controllers];
+    return [OHNintendo3DSGameController controllers];
 #elif defined(OF_WII)
-	return [OHWiiGameController controllers];
+    return [OHWiiGameController controllers];
 #elif defined(OF_NINTENDO_SWITCH)
-	return [OHNintendoSwitchGameController controllers];
+    return [OHNintendoSwitchGameController controllers];
 #elif defined(OF_HAVE_GCF)
-	if (@available(macOS 14.0, iOS 17.0, *))
-		return [OHGCFGameController controllers];
-	else
-		return [OFArray array];
+    if (@available(macOS 14.0, iOS 17.0, *))
+        return [OHGCFGameController controllers];
+    else
+        return [OFArray array];
 #elif defined(OF_MORPHOS)
-	return [OHSensorsLibraryGameController controllers];
+    return [OHSensorsLibraryGameController controllers];
 #else
-	return [OFArray array];
+    return [OFArray array];
 #endif
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)oh_init
 {
-	return [super init];
+    return [super init];
 }
 
 - (OHVIDPID)VIDPID
 {
-	return (OHVIDPID){ 0, 0 };
+    return (OHVIDPID){ 0, 0 };
 }
 
 - (OFNumber *)vendorID
 {
-	OHVIDPID VIDPID = self.VIDPID;
+    OHVIDPID VIDPID = self.VIDPID;
 
-	if (VIDPID.vendorID != 0)
-		return [OFNumber numberWithUnsignedShort: VIDPID.vendorID];
+    if (VIDPID.vendorID != 0)
+        return [OFNumber numberWithUnsignedShort: VIDPID.vendorID];
 
-	return nil;
+    return nil;
 }
 
 - (OFNumber *)productID
 {
-	OHVIDPID VIDPID = self.VIDPID;
+    OHVIDPID VIDPID = self.VIDPID;
 
-	if (VIDPID.productID != 0)
-		return [OFNumber numberWithUnsignedShort: VIDPID.productID];
+    if (VIDPID.productID != 0)
+        return [OFNumber numberWithUnsignedShort: VIDPID.productID];
 
-	return nil;
+    return nil;
 }
 
 - (void)updateState
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (OFObject <OHGamepad> *)gamepad
 {
-	return nil;
+    return nil;
 }
 
 - (OFObject <OHExtendedGamepad> *)extendedGamepad
 {
-	return nil;
+    return nil;
 }
 
 - (OFString *)description
 {
-	if (self.VIDPID.vendorID != 0 && self.VIDPID.productID != 0)
-		return [OFString stringWithFormat:
-		    @"<%@: %@ [%04X:%04X]>",
-		    self.class, self.name, self.VIDPID.vendorID,
-		    self.VIDPID.productID];
-	else
-		return [OFString stringWithFormat: @"<%@: %@>",
-						   self.class, self.name];
+    if (self.VIDPID.vendorID != 0 && self.VIDPID.productID != 0)
+        return [OFString stringWithFormat: @"<%@: %@ [%04X:%04X]>",
+          self.class, self.name, self.VIDPID.vendorID, self.VIDPID.productID];
+    else
+        return [OFString stringWithFormat: @"<%@: %@>", self.class, self.name];
 }
 @end

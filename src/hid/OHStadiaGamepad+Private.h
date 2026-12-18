@@ -32,10 +32,10 @@ OF_ASSUME_NONNULL_BEGIN
 OF_DIRECT_MEMBERS
 @interface OHStadiaGamepad ()
 #if defined(OF_LINUX) && defined(OF_HAVE_FILES)
-    <OHEvdevMapping>
+  <OHEvdevMapping>
 #endif
 #ifdef OF_HAVE_GCF
-    <OHGCFMapping>
+  <OHGCFMapping>
 #endif
 
 - (instancetype)oh_initWithVIDPID: (OHVIDPID)VIDPID OF_METHOD_FAMILY(init);

@@ -24,14 +24,14 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OHWiiGameController: OHGameController
 {
-	int32_t _index;
-	uint32_t _type;
-	OFObject <OHGameControllerProfile> *_profile;
+    int32_t _index;
+    uint32_t _type;
+    OFObject <OHGameControllerProfile> *_profile;
 }
 
 - (instancetype)oh_init OF_UNAVAILABLE;
 - (instancetype)oh_initWithIndex: (int32_t)index
-			    type: (uint32_t)type OF_METHOD_FAMILY(init);
+                            type: (uint32_t)type OF_METHOD_FAMILY(init);
 @end
 
 OF_ASSUME_NONNULL_END

@@ -35,7 +35,7 @@ extern int _NSNumber_OFObject_reference OF_VISIBILITY_HIDDEN;
 
 /**
  * @category NSNumber (OFObject)
- *	     NSNumber+OFObject.h ObjFWBridge/ObjFWBridge.h
+ *           NSNumber+OFObject.h ObjFWBridge/ObjFWBridge.h
  *
  * @brief Support for bridging an NSNumber to an @ref OFNumber.
  */

@@ -27,7 +27,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 @interface NSOFDictionary: NSDictionary
 {
-	OFDictionary *_dictionary;
+    OFDictionary *_dictionary;
 }
 
 - (instancetype)initWithOFDictionary: (OFDictionary *)dictionary;

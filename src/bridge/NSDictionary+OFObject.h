@@ -35,7 +35,7 @@ extern int _NSDictionary_OFObject_reference OF_VISIBILITY_HIDDEN;
 
 /**
  * @category NSDictionary (OFObject)
- *	     NSDictionary+OFObject.h ObjFWBridge/ObjFWBridge.h
+ *           NSDictionary+OFObject.h ObjFWBridge/ObjFWBridge.h
  *
  * @brief Support for bridging an NSDictionary to an @ref OFDictionary.
  */

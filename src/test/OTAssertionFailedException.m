@@ -25,54 +25,53 @@
 @synthesize condition = _condition, message = _message;
 
 + (instancetype)exceptionWithCondition: (OFString *)condition
-			       message: (OFString *)message
+                               message: (OFString *)message
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] initWithCondition: condition
-				    message: message]);
+    return objc_autoreleaseReturnValue(
+      [[self alloc] initWithCondition: condition
+                              message: message]);
 }
 
 + (instancetype)exception
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 - (instancetype)initWithCondition: (OFString *)condition
-			  message: (OFString *)message
+                          message: (OFString *)message
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_condition = [condition copy];
-		_message = [message copy];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _condition = [condition copy];
+        _message = [message copy];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (void)dealloc
 {
-	objc_release(_condition);
-	objc_release(_message);
+    objc_release(_condition);
+    objc_release(_message);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFString *)description
 {
-	if (_message != nil)
-		return [OFString stringWithFormat: @"Assertion failed: %@: %@",
-						   _condition, _message];
-	else
-		return [OFString stringWithFormat: @"Assertion failed: %@",
-						   _condition];
+    if (_message != nil)
+        return [OFString stringWithFormat: @"Assertion failed: %@: %@",
+                                           _condition, _message];
+    else
+        return [OFString stringWithFormat: @"Assertion failed: %@", _condition];
 }
 @end

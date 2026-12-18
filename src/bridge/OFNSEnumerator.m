@@ -29,36 +29,35 @@
 @implementation OFNSEnumerator
 - (instancetype)initWithNSEnumerator: (NSEnumerator *)enumerator
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		if (enumerator == nil)
-			@throw [OFInvalidArgumentException exception];
+    @try {
+        if (enumerator == nil)
+            @throw [OFInvalidArgumentException exception];
 
-		_enumerator = objc_retain(enumerator);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        _enumerator = objc_retain(enumerator);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_enumerator);
+    objc_release(_enumerator);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (id)nextObject
 {
-	id object = [_enumerator nextObject];
+    id object = [_enumerator nextObject];
 
-	if ([(id <NSObject>)object conformsToProtocol:
-	    @protocol(OFNSToOFBridging)])
-		return [object OFObject];
+    if ([(id <NSObject>)object conformsToProtocol: @protocol(OFNSToOFBridging)])
+        return [object OFObject];
 
-	return object;
+    return object;
 }
 @end

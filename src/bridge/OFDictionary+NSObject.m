@@ -26,7 +26,7 @@ int _OFDictionary_NSObject_reference;
 @implementation OFDictionary (NSObject)
 - (NSDictionary *)NSObject
 {
-	return objc_autoreleaseReturnValue(
-	    [[NSOFDictionary alloc] initWithOFDictionary: self]);
+    return objc_autoreleaseReturnValue(
+      [[NSOFDictionary alloc] initWithOFDictionary: self]);
 }
 @end

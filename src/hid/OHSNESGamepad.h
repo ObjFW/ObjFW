@@ -29,11 +29,11 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OHSNESGamepad: OFObject <OHGamepad>
 {
-	OFDictionary OF_GENERIC(OFString *, OF_KINDOF(OHGameControllerButton *))
-	    *_buttons;
-	OFDictionary OF_GENERIC(OFString *, OHGameControllerDirectionalPad *)
-	    *_directionalPads;
-	OF_RESERVE_IVARS(OHSNESGamepad, 4)
+    OFDictionary OF_GENERIC(OFString *, OF_KINDOF(OHGameControllerButton *))
+      *_buttons;
+    OFDictionary OF_GENERIC(OFString *, OHGameControllerDirectionalPad *)
+      *_directionalPads;
+    OF_RESERVE_IVARS(OHSNESGamepad, 4)
 }
 
 - (instancetype)init OF_UNAVAILABLE;

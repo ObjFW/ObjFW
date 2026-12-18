@@ -29,46 +29,45 @@
 
 + (instancetype)oh_buttonWithName: (OFString *)name analog: (bool)analog
 {
-	OF_UNRECOGNIZED_SELECTOR
+    OF_UNRECOGNIZED_SELECTOR
 }
 
 + (instancetype)oh_buttonWithName: (OFString *)name
-			     axis: (OHGameControllerAxis *)axis
+                             axis: (OHGameControllerAxis *)axis
 {
-	return objc_autoreleaseReturnValue(
-	    [[self alloc] oh_initWithName: name
-				     axis: axis]);
+    return objc_autoreleaseReturnValue([[self alloc] oh_initWithName: name
+                                                                axis: axis]);
 }
 
 - (instancetype)oh_initWithName: (OFString *)name analog: (bool)analog
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)oh_initWithName: (OFString *)name
-			   axis: (OHGameControllerAxis *)axis
+                           axis: (OHGameControllerAxis *)axis
 {
-	self = [super oh_initWithName: name analog: true];
+    self = [super oh_initWithName: name analog: true];
 
-	_axis = objc_retain(axis);
+    _axis = objc_retain(axis);
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_axis);
+    objc_release(_axis);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (bool)isPressed
 {
-	return (_axis.value > -1);
+    return (_axis.value > -1.0f);
 }
 
 - (float)value
 {
-	return (_axis.value + 1) / 2;
+    return (_axis.value + 1.0f) / 2.0f;
 }
 @end

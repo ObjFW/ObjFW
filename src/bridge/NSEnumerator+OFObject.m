@@ -25,7 +25,7 @@ int _NSEnumerator_OFObject_reference;
 @implementation NSEnumerator (OFObject)
 - (OFEnumerator *)OFObject
 {
-	return objc_autoreleaseReturnValue(
-	    [[OFNSEnumerator alloc] initWithNSEnumerator: self]);
+    return objc_autoreleaseReturnValue(
+      [[OFNSEnumerator alloc] initWithNSEnumerator: self]);
 }
 @end

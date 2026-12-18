@@ -34,11 +34,11 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OHJoyConPair: OFObject <OHExtendedGamepad>
 {
-	OHLeftJoyCon *_leftJoyCon;
-	OHRightJoyCon *_rightJoyCon;
-	OFDictionary OF_GENERIC(OFString *, OHGameControllerButton *) *_buttons;
-	OFDictionary OF_GENERIC(OFString *, OHGameControllerDirectionalPad *)
-	    *_directionalPads;
+    OHLeftJoyCon *_leftJoyCon;
+    OHRightJoyCon *_rightJoyCon;
+    OFDictionary OF_GENERIC(OFString *, OHGameControllerButton *) *_buttons;
+    OFDictionary OF_GENERIC(OFString *, OHGameControllerDirectionalPad *)
+      *_directionalPads;
 }
 
 /**
@@ -49,20 +49,20 @@ OF_SUBCLASSING_RESTRICTED
  * @return A new Joy-Con pair
  */
 + (instancetype)gamepadWithLeftJoyCon: (OHLeftJoyCon *)leftJoyCon
-			  rightJoyCon: (OHRightJoyCon *)rightJoyCon;
+                          rightJoyCon: (OHRightJoyCon *)rightJoyCon;
 
 - (instancetype)init OF_UNAVAILABLE;
 
 /**
  * @brief Initializes an already allocated Joy-Con pair with the specified left
- *	  and right Joy-Con.
+ *        and right Joy-Con.
  *
  * @param leftJoyCon The left Joy-Con for the pair
  * @param rightJoyCon The right Joy-Con for the pair
  * @return An initialized Joy-Con pair
  */
 - (instancetype)initWithLeftJoyCon: (OHLeftJoyCon *)leftJoyCon
-		       rightJoyCon: (OHRightJoyCon *)rightJoyCon;
+                       rightJoyCon: (OHRightJoyCon *)rightJoyCon;
 @end
 
 OF_ASSUME_NONNULL_END

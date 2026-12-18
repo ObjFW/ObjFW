@@ -32,51 +32,51 @@
 #endif
 
 static OFString *const buttonNames[] = {
-	@"ZL", @"ZR"
+    @"ZL", @"ZR"
 };
 static const size_t numButtons = sizeof(buttonNames) / sizeof(*buttonNames);
 
 @implementation OHExtendedSNESGamepad
 - (instancetype)oh_init
 {
-	self = [super oh_init];
+    self = [super oh_init];
 
-	@try {
-		void *pool = objc_autoreleasePoolPush();
-		OFMutableDictionary *buttons =
-		    objc_autorelease([_buttons mutableCopy]);
+    @try {
+        void *pool = objc_autoreleasePoolPush();
 
-		for (size_t i = 0; i < numButtons; i++) {
-			OHGameControllerButton *button = [OHGameControllerButton
-			    oh_elementWithName: buttonNames[i]
-					analog: false];
-			[buttons setObject: button forKey: buttonNames[i]];
-		}
-		[buttons makeImmutable];
-		objc_release(_buttons);
-		_buttons = nil;
-		_buttons = [buttons copy];
+        OFMutableDictionary *buttons = objc_autorelease([_buttons mutableCopy]);
 
-		objc_autoreleasePoolPop(pool);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        for (size_t i = 0; i < numButtons; i++) {
+            OHGameControllerButton *button =
+              [OHGameControllerButton oh_elementWithName: buttonNames[i]
+                                                  analog: false];
+            [buttons setObject: button forKey: buttonNames[i]];
+        }
+        [buttons makeImmutable];
+        objc_release(_buttons);
+        _buttons = nil;
+        _buttons = [buttons copy];
 
-	return self;
+        objc_autoreleasePoolPop(pool);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
+
+    return self;
 }
 
 #if defined(OF_LINUX) && defined(OF_HAVE_FILES)
 - (OHGameControllerButton *)oh_buttonForEvdevButton: (uint16_t)button
 {
-	switch (button) {
-	case BTN_TL2:
-		return [_buttons objectForKey: @"ZL"];
-	case BTN_TR2:
-		return [_buttons objectForKey: @"ZR"];
-	}
+    switch (button) {
+    case BTN_TL2:
+        return [_buttons objectForKey: @"ZL"];
+    case BTN_TR2:
+        return [_buttons objectForKey: @"ZR"];
+    }
 
-	return [super oh_buttonForEvdevButton: button];
+    return [super oh_buttonForEvdevButton: button];
 }
 #endif
 @end

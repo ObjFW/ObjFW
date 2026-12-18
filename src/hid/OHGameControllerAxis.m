@@ -25,7 +25,7 @@
 #import "OFNotificationCenter.h"
 
 const OFNotificationName OHGameControllerAxisValueDidChangeNotification =
-    @"OHGameControllerAxisValueDidChangeNotification";
+  @"OHGameControllerAxisValueDidChangeNotification";
 
 @implementation OHGameControllerAxis
 #if defined(OF_LINUX) && defined(OF_HAVE_FILES)
@@ -34,44 +34,39 @@ const OFNotificationName OHGameControllerAxisValueDidChangeNotification =
 
 - (float)value
 {
-	return _value;
+    return _value;
 }
 
 - (void)setValue: (float)value
 {
-	void *pool;
-	OFNotification *notification;
+    if (value == _value)
+        return;
 
-	if (value == _value)
-		return;
+    _value = value;
 
-	_value = value;
-
-	pool = objc_autoreleasePoolPush();
-
-	notification = [OFNotification
-	    notificationWithName: OHGameControllerAxisValueDidChangeNotification
-			  object: self];
-	[[OFNotificationCenter defaultCenter] postNotification: notification];
-
-	objc_autoreleasePoolPop(pool);
+    void *pool = objc_autoreleasePoolPush();
+    OFNotification *notification = [OFNotification
+      notificationWithName: OHGameControllerAxisValueDidChangeNotification
+                    object: self];
+    [[OFNotificationCenter defaultCenter] postNotification: notification];
+    objc_autoreleasePoolPop(pool);
 }
 
 #if defined(OF_LINUX) && defined(OF_HAVE_FILES)
 /* Change to a smaller type on ABI bump and switch to @synthesize */
 - (bool)oh_isInverted
 {
-	return _inverted;
+    return _inverted;
 }
 
 - (void)oh_setInverted: (bool)inverted
 {
-	_inverted = inverted;
+    _inverted = inverted;
 }
 #endif
 
 - (OFString *)description
 {
-	return [OFString stringWithFormat: @"<%@: %@>", self.class, self.name];
+    return [OFString stringWithFormat: @"<%@: %@>", self.class, self.name];
 }
 @end

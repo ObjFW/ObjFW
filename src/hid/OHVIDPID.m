@@ -43,6 +43,6 @@ const OHVIDPID OHVIDPID8BitDoPro2 = { 0x2DC8, 0x6006 };
 
 const OHVIDPID OHVIDPIDDragonRiseGameCubeControllerAdapter = { 0x0079, 0x1846 };
 const OHVIDPID OHVIDPIDWiseGroupPlayStationControllerAdapter = {
-	0x0925, 0x8888
+    0x0925, 0x8888
 };
 const OHVIDPID OHVIDPIDMocute053X = { 0, 0x046E };

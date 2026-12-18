@@ -76,79 +76,75 @@ void *__objc_class_name_OHXboxGamepad;
 static void
 error(const char *string, ULONG arg)
 {
-	struct Library *IntuitionBase = OpenLibrary("intuition.library", 0);
+    struct Library *IntuitionBase = OpenLibrary("intuition.library", 0);
+    if (IntuitionBase != NULL) {
+        struct EasyStruct easy = {
+            .es_StructSize = sizeof(easy),
+            .es_Flags = 0,
+            .es_Title = (UBYTE *)NULL,
+            .es_TextFormat = (UBYTE *)string,
+            (UBYTE *)"OK"
+        };
+        EasyRequest(NULL, &easy, NULL, arg);
 
-	if (IntuitionBase != NULL) {
-		struct EasyStruct easy = {
-			.es_StructSize = sizeof(easy),
-			.es_Flags = 0,
-			.es_Title = (UBYTE *)NULL,
-			.es_TextFormat = (UBYTE *)string,
-			(UBYTE *)"OK"
-		};
+        CloseLibrary(IntuitionBase);
+    }
 
-		EasyRequest(NULL, &easy, NULL, arg);
-
-		CloseLibrary(IntuitionBase);
-	}
-
-	exit(EXIT_FAILURE);
+    exit(EXIT_FAILURE);
 }
 
 static void __attribute__((__used__))
 ctor(void)
 {
-	static bool initialized = false;
-	struct OHLinklibContext ctx = {
-		.ObjFWRTBase = ObjFWRTBase,
-		.ObjFWBase = ObjFWBase,
-		._Unwind_RaiseException = _Unwind_RaiseException,
-		._Unwind_DeleteException = _Unwind_DeleteException,
-		._Unwind_GetLanguageSpecificData =
-		    _Unwind_GetLanguageSpecificData,
-		._Unwind_GetRegionStart = _Unwind_GetRegionStart,
-		._Unwind_GetDataRelBase = _Unwind_GetDataRelBase,
-		._Unwind_GetTextRelBase = _Unwind_GetTextRelBase,
-		._Unwind_GetIP = _Unwind_GetIP,
-		._Unwind_GetGR = _Unwind_GetGR,
-		._Unwind_SetIP = _Unwind_SetIP,
-		._Unwind_SetGR = _Unwind_SetGR,
-		._Unwind_Resume = _Unwind_Resume,
-		._Unwind_Backtrace = _Unwind_Backtrace,
-		.__register_frame = __register_frame,
-		.__deregister_frame = __deregister_frame,
-	};
+    static bool initialized = false;
 
-	if (initialized)
-		return;
+    if (initialized)
+        return;
 
-	if ((ObjFWHIDBase = OpenLibrary(OBJFWHID_AMIGA_LIB,
-	    OBJFWHID_LIB_MINOR)) == NULL)
-		error("Failed to open " OBJFWHID_AMIGA_LIB " version %lu!",
-		    OBJFWHID_LIB_MINOR);
+    ObjFWHIDBase = OpenLibrary(OBJFWHID_AMIGA_LIB, OBJFWHID_LIB_MINOR);
+    if (ObjFWHIDBase == NULL)
+        error("Failed to open " OBJFWHID_AMIGA_LIB " version %lu!",
+          OBJFWHID_LIB_MINOR);
 
-	if (!OHInit(1, &ctx))
-		error("Failed to initialize " OBJFWHID_AMIGA_LIB "!", 0);
+    struct OHLinklibContext ctx = {
+        .ObjFWRTBase = ObjFWRTBase,
+        .ObjFWBase = ObjFWBase,
+        ._Unwind_RaiseException = _Unwind_RaiseException,
+        ._Unwind_DeleteException = _Unwind_DeleteException,
+        ._Unwind_GetLanguageSpecificData = _Unwind_GetLanguageSpecificData,
+        ._Unwind_GetRegionStart = _Unwind_GetRegionStart,
+        ._Unwind_GetDataRelBase = _Unwind_GetDataRelBase,
+        ._Unwind_GetTextRelBase = _Unwind_GetTextRelBase,
+        ._Unwind_GetIP = _Unwind_GetIP,
+        ._Unwind_GetGR = _Unwind_GetGR,
+        ._Unwind_SetIP = _Unwind_SetIP,
+        ._Unwind_SetGR = _Unwind_SetGR,
+        ._Unwind_Resume = _Unwind_Resume,
+        ._Unwind_Backtrace = _Unwind_Backtrace,
+        .__register_frame = __register_frame,
+        .__deregister_frame = __deregister_frame,
+    };
+    if (!OHInit(1, &ctx))
+        error("Failed to initialize " OBJFWHID_AMIGA_LIB "!", 0);
 
-	initialized = true;
+    initialized = true;
 }
 
 static void __attribute__((__used__))
 dtor(void)
 {
-	if (ObjFWHIDBase != NULL)
-		CloseLibrary(ObjFWHIDBase);
+    if (ObjFWHIDBase != NULL)
+        CloseLibrary(ObjFWHIDBase);
 }
 
 CONSTRUCTOR_P(ObjFWHID, 127)
 {
-	ctor();
-
-	return 0;
+    ctor();
+    return 0;
 }
 
 DESTRUCTOR_P(ObjFWHID, 127)
 {
-	dtor();
+    dtor();
 }
 #endif

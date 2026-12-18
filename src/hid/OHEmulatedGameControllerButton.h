@@ -26,14 +26,14 @@ OF_ASSUME_NONNULL_BEGIN
 OF_SUBCLASSING_RESTRICTED
 @interface OHEmulatedGameControllerButton: OHGameControllerButton
 {
-	OHGameControllerAxis *_axis;
-	bool _positive;
+    OHGameControllerAxis *_axis;
+    bool _positive;
 }
 
 - (instancetype)oh_initWithName: (OFString *)name
-			 analog: (bool)analog OF_UNAVAILABLE;
+                         analog: (bool)analog OF_UNAVAILABLE;
 - (instancetype)oh_initWithAxis: (OHGameControllerAxis *)axis
-		       positive: (bool)positive OF_METHOD_FAMILY(init);
+                       positive: (bool)positive OF_METHOD_FAMILY(init);
 @end
 
 OF_ASSUME_NONNULL_END

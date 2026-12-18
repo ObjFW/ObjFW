@@ -44,138 +44,134 @@ static const size_t maxControllers = 8;
 
 + (void)initialize
 {
-	if (self == [OHNintendoSwitchGameController class])
-		padConfigureInput(maxControllers, HidNpadStyleSet_NpadFullCtrl);
+    if (self == [OHNintendoSwitchGameController class])
+        padConfigureInput(maxControllers, HidNpadStyleSet_NpadFullCtrl);
 }
 
 + (OFArray OF_GENERIC(OHGameController *) *)controllers
 {
-	OFMutableArray *controllers = [OFMutableArray array];
-	void *pool = objc_autoreleasePoolPush();
+    OFMutableArray *controllers = [OFMutableArray array];
+    void *pool = objc_autoreleasePoolPush();
 
-	for (size_t i = 0; i < maxControllers; i++) {
-		OHGameController *controller;
+    for (size_t i = 0; i < maxControllers; i++) {
+        OHGameController *controller;
+        @try {
+            controller = objc_autorelease(
+              [[OHNintendoSwitchGameController alloc] oh_initWithIndex: i]);
+        } @catch (OFInitializationFailedException *e) {
+            /* Controller does not exist. */
+            continue;
+        }
 
-		@try {
-			controller = objc_autorelease(
-			    [[OHNintendoSwitchGameController alloc]
-			    oh_initWithIndex: i]);
-		} @catch (OFInitializationFailedException *e) {
-			/* Controller does not exist. */
-			continue;
-		}
+        [controllers addObject: controller];
+    }
 
-		[controllers addObject: controller];
-	}
+    [controllers makeImmutable];
 
-	[controllers makeImmutable];
+    objc_autoreleasePoolPop(pool);
 
-	objc_autoreleasePoolPop(pool);
-
-	return controllers;
+    return controllers;
 }
 
 - (instancetype)oh_init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)oh_initWithIndex: (size_t)index
 {
-	self = [super oh_init];
+    self = [super oh_init];
 
-	@try {
-		padInitialize(&_pad, HidNpadIdType_No1 + index,
-		    (index == 0 ? HidNpadIdType_Handheld : 0));
-		padUpdate(&_pad);
+    @try {
+        padInitialize(&_pad, HidNpadIdType_No1 + index,
+          (index == 0 ? HidNpadIdType_Handheld : 0));
+        padUpdate(&_pad);
 
-		if (!padIsConnected(&_pad))
-			@throw [OFInitializationFailedException
-			    exceptionWithClass: self.class];
+        if (!padIsConnected(&_pad))
+            @throw [OFInitializationFailedException
+              exceptionWithClass: self.class];
 
-		_extendedGamepad =
-		    [[OHNintendoSwitchExtendedGamepad alloc] oh_init];
+        _extendedGamepad = [[OHNintendoSwitchExtendedGamepad alloc] oh_init];
 
-		[self updateState];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        [self updateState];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_extendedGamepad);
+    objc_release(_extendedGamepad);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (void)updateState
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFDictionary OF_GENERIC(OFString *, OHGameControllerButton *)
-	    *buttons = _extendedGamepad.buttons;
-	OFDictionary OF_GENERIC(OFString *, OHGameControllerDirectionalPad *)
-	    *directionalPads = _extendedGamepad.directionalPads;
-	u64 keys;
-	HidAnalogStickState stick;
-	OHGameControllerDirectionalPad *directionalPad;
+    void *pool = objc_autoreleasePoolPush();
 
-	padUpdate(&_pad);
-	keys = padGetButtons(&_pad);
+    padUpdate(&_pad);
+    u64 keys = padGetButtons(&_pad);
 
-	[[buttons objectForKey: @"A"] setValue: !!(keys & HidNpadButton_A)];
-	[[buttons objectForKey: @"B"] setValue: !!(keys & HidNpadButton_B)];
-	[[buttons objectForKey: @"X"] setValue: !!(keys & HidNpadButton_X)];
-	[[buttons objectForKey: @"Y"] setValue: !!(keys & HidNpadButton_Y)];
-	[[buttons objectForKey: @"L"] setValue: !!(keys & HidNpadButton_L)];
-	[[buttons objectForKey: @"R"] setValue: !!(keys & HidNpadButton_R)];
-	[[buttons objectForKey: @"ZL"] setValue: !!(keys & HidNpadButton_ZL)];
-	[[buttons objectForKey: @"ZR"] setValue: !!(keys & HidNpadButton_ZR)];
-	[[buttons objectForKey: @"Left Thumbstick"]
-	    setValue: !!(keys & HidNpadButton_StickL)];
-	[[buttons objectForKey: @"Right Thumbstick"]
-	    setValue: !!(keys & HidNpadButton_StickR)];
-	[[buttons objectForKey: @"+"] setValue: !!(keys & HidNpadButton_Plus)];
-	[[buttons objectForKey: @"-"] setValue: !!(keys & HidNpadButton_Minus)];
+    OFDictionary OF_GENERIC(OFString *, OHGameControllerButton *)
+      *buttons = _extendedGamepad.buttons;
+    [[buttons objectForKey: @"A"] setValue: !!(keys & HidNpadButton_A)];
+    [[buttons objectForKey: @"B"] setValue: !!(keys & HidNpadButton_B)];
+    [[buttons objectForKey: @"X"] setValue: !!(keys & HidNpadButton_X)];
+    [[buttons objectForKey: @"Y"] setValue: !!(keys & HidNpadButton_Y)];
+    [[buttons objectForKey: @"L"] setValue: !!(keys & HidNpadButton_L)];
+    [[buttons objectForKey: @"R"] setValue: !!(keys & HidNpadButton_R)];
+    [[buttons objectForKey: @"ZL"] setValue: !!(keys & HidNpadButton_ZL)];
+    [[buttons objectForKey: @"ZR"] setValue: !!(keys & HidNpadButton_ZR)];
+    [[buttons objectForKey: @"Left Thumbstick"]
+                  setValue: !!(keys & HidNpadButton_StickL)];
+    [[buttons objectForKey: @"Right Thumbstick"]
+                  setValue: !!(keys & HidNpadButton_StickR)];
+    [[buttons objectForKey: @"+"] setValue: !!(keys & HidNpadButton_Plus)];
+    [[buttons objectForKey: @"-"] setValue: !!(keys & HidNpadButton_Minus)];
 
-	stick = padGetStickPos(&_pad, 0);
-	directionalPad = [directionalPads objectForKey: @"Left Thumbstick"];
-	[directionalPad.xAxis setValue:
-	    (float)stick.x / (stick.x < 0 ? -INT16_MIN : INT16_MAX)];
-	[directionalPad.yAxis setValue:
-	    -(float)stick.y / (stick.y < 0 ? -INT16_MIN : INT16_MAX)];
+    HidAnalogStickState stick = padGetStickPos(&_pad, 0);
+    OFDictionary OF_GENERIC(OFString *, OHGameControllerDirectionalPad *)
+      *directionalPads = _extendedGamepad.directionalPads;
 
-	stick = padGetStickPos(&_pad, 1);
-	directionalPad = [directionalPads objectForKey: @"Right Thumbstick"];
-	[directionalPad.xAxis setValue:
-	    (float)stick.x / (stick.x < 0 ? -INT16_MIN : INT16_MAX)];
-	[directionalPad.yAxis setValue:
-	    -(float)stick.y / (stick.y < 0 ? -INT16_MIN : INT16_MAX)];
+    OHGameControllerDirectionalPad *directionalPad =
+      [directionalPads objectForKey: @"Left Thumbstick"];
+    [directionalPad.xAxis setValue:
+      (float)stick.x / (stick.x < 0 ? -INT16_MIN : INT16_MAX)];
+    [directionalPad.yAxis setValue:
+      -(float)stick.y / (stick.y < 0 ? -INT16_MIN : INT16_MAX)];
 
-	directionalPad = [directionalPads objectForKey: @"D-Pad"];
-	[directionalPad.up setValue: !!(keys & HidNpadButton_Up)];
-	[directionalPad.down setValue: !!(keys & HidNpadButton_Down)];
-	[directionalPad.left setValue: !!(keys & HidNpadButton_Left)];
-	[directionalPad.right setValue: !!(keys & HidNpadButton_Right)];
+    stick = padGetStickPos(&_pad, 1);
+    directionalPad = [directionalPads objectForKey: @"Right Thumbstick"];
+    [directionalPad.xAxis setValue:
+      (float)stick.x / (stick.x < 0 ? -INT16_MIN : INT16_MAX)];
+    [directionalPad.yAxis setValue:
+      -(float)stick.y / (stick.y < 0 ? -INT16_MIN : INT16_MAX)];
 
-	objc_autoreleasePoolPop(pool);
+    directionalPad = [directionalPads objectForKey: @"D-Pad"];
+    [directionalPad.up setValue: !!(keys & HidNpadButton_Up)];
+    [directionalPad.down setValue: !!(keys & HidNpadButton_Down)];
+    [directionalPad.left setValue: !!(keys & HidNpadButton_Left)];
+    [directionalPad.right setValue: !!(keys & HidNpadButton_Right)];
+
+    objc_autoreleasePoolPop(pool);
 }
 
 - (OFString *)name
 {
-	return @"Nintendo Switch";
+    return @"Nintendo Switch";
 }
 
 - (OFObject <OHGameControllerProfile> *)profile
 {
-	return _extendedGamepad;
+    return _extendedGamepad;
 }
 
 - (OFObject <OHGamepad> *)gamepad
 {
-	return _extendedGamepad;
+    return _extendedGamepad;
 }
 @end

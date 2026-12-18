@@ -35,13 +35,13 @@ OF_ASSUME_NONNULL_BEGIN
  * @class OHGameControllerElement OHGameControllerElement.h ObjFWHID/ObjFWHID.h
  *
  * @brief An element of a game controller, e.g. a button, an axis or a
- *	  directional pad.
+ *        directional pad.
  */
 @interface OHGameControllerElement: OFObject
 {
-	OFString *_name;
-	bool _analog;
-	OF_RESERVE_IVARS(OHGameControllerElement, 4)
+    OFString *_name;
+    bool _analog;
+    OF_RESERVE_IVARS(OHGameControllerElement, 4)
 }
 
 /**

@@ -23,13 +23,13 @@
 OF_ASSUME_NONNULL_BEGIN
 
 @interface OHSensorsLibraryGameControllerProfile: OFObject
-    <OHGameControllerProfile, OHSensorsLibraryGameControllerProfile>
+  <OHGameControllerProfile, OHSensorsLibraryGameControllerProfile>
 {
-	struct MsgPort *_port;
-	OFDictionary OF_GENERIC(OFString *, OF_KINDOF(OHGameControllerButton *))
-	    *_buttons;
-	OFDictionary OF_GENERIC(OFString *, OHGameControllerDirectionalPad *)
-	    *_directionalPads;
+    struct MsgPort *_port;
+    OFDictionary OF_GENERIC(OFString *, OF_KINDOF(OHGameControllerButton *))
+      *_buttons;
+    OFDictionary OF_GENERIC(OFString *, OHGameControllerDirectionalPad *)
+      *_directionalPads;
 }
 
 - (instancetype)init OF_UNAVAILABLE;

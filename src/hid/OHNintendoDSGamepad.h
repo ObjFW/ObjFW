@@ -23,10 +23,10 @@ OF_ASSUME_NONNULL_BEGIN
 
 @interface OHNintendoDSGamepad: OFObject <OHGamepad>
 {
-	OFDictionary OF_GENERIC(OFString *, OF_KINDOF(OHGameControllerButton *))
-	    *_buttons;
-	OFDictionary OF_GENERIC(OFString *, OHGameControllerDirectionalPad *)
-	    *_directionalPads;
+    OFDictionary OF_GENERIC(OFString *, OF_KINDOF(OHGameControllerButton *))
+      *_buttons;
+    OFDictionary OF_GENERIC(OFString *, OHGameControllerDirectionalPad *)
+      *_directionalPads;
 }
 
 - (instancetype)init OF_UNAVAILABLE;

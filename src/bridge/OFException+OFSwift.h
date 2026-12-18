@@ -31,7 +31,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @category OFException (OFSwift) OFException+OFSwift.h
- *	     ObjFWBridge/ObjFWBridge.h
+ *           ObjFWBridge/ObjFWBridge.h
  *
  * @brief Support for throwing and catching an @ref OFException in Swift.
  */
@@ -39,7 +39,7 @@ OF_ASSUME_NONNULL_BEGIN
 #ifdef OF_HAVE_BLOCKS
 /**
  * @brief Execute the specified try block and call the catch block if an
- *	  OFException occurred.
+ *        @ref OFException occurred.
  *
  * @note This is only useful to catch OFExceptions in Swift.
  *
@@ -61,7 +61,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 /**
  * @brief Execute the specified try block and call the catch block if an
- *	  OFException occurred and finally call the finally block.
+ *        @ref OFException occurred and finally call the finally block.
  *
  * @note This is only useful to catch OFExceptions in Swift.
  *

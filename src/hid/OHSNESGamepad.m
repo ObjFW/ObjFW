@@ -38,7 +38,7 @@
 #endif
 
 static OFString *const buttonNames[] = {
-	@"A", @"B", @"X", @"Y", @"L", @"R", @"Start", @"Select"
+    @"A", @"B", @"X", @"Y", @"L", @"R", @"Start", @"Select"
 };
 static const size_t numButtons = sizeof(buttonNames) / sizeof(*buttonNames);
 
@@ -53,200 +53,199 @@ static OFDictionary<OFString *, NSString *> *directionalPadsMap;
 #ifdef OF_HAVE_GCF
 + (void)initialize
 {
-	void *pool;
+    if (self != [OHSNESGamepad class])
+        return;
 
-	if (self != [OHSNESGamepad class])
-		return;
+    void *pool = objc_autoreleasePoolPush();
 
-	pool = objc_autoreleasePoolPush();
+    buttonsMap = [[OFDictionary alloc] initWithKeysAndObjects:
+      @"A", @"Button A".NSObject,
+      @"B", @"Button B".NSObject,
+      @"X", @"Button X".NSObject,
+      @"Y", @"Button Y".NSObject,
+      @"L", @"Left Shoulder".NSObject,
+      @"R", @"Right Shoulder".NSObject,
+      @"Start", @"Button Menu".NSObject,
+      @"Select", @"Button Options".NSObject,
+      nil];
+    directionalPadsMap = [[OFDictionary alloc] initWithKeysAndObjects:
+      @"D-Pad", @"Direction Pad".NSObject,
+      nil];
 
-	buttonsMap = [[OFDictionary alloc] initWithKeysAndObjects:
-	    @"A", @"Button A".NSObject,
-	    @"B", @"Button B".NSObject,
-	    @"X", @"Button X".NSObject,
-	    @"Y", @"Button Y".NSObject,
-	    @"L", @"Left Shoulder".NSObject,
-	    @"R", @"Right Shoulder".NSObject,
-	    @"Start", @"Button Menu".NSObject,
-	    @"Select", @"Button Options".NSObject,
-	    nil];
-	directionalPadsMap = [[OFDictionary alloc] initWithKeysAndObjects:
-	    @"D-Pad", @"Direction Pad".NSObject,
-	    nil];
-
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 }
 #endif
 
 - (instancetype)init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)oh_init
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		void *pool = objc_autoreleasePoolPush();
-		OFMutableDictionary *buttons =
-		    [OFMutableDictionary dictionaryWithCapacity: numButtons];
-		OHGameControllerAxis *xAxis, *yAxis;
-		OHGameControllerDirectionalPad *directionalPad;
+    @try {
+        OHGameControllerAxis *xAxis, *yAxis;
+        OHGameControllerDirectionalPad *directionalPad;
 
-		for (size_t i = 0; i < numButtons; i++) {
-			OHGameControllerButton *button = [OHGameControllerButton
-			    oh_elementWithName: buttonNames[i]
-					analog: false];
-			[buttons setObject: button forKey: buttonNames[i]];
-		}
-		[buttons makeImmutable];
-		_buttons = [buttons copy];
+        void *pool = objc_autoreleasePoolPush();
 
-		xAxis = [OHGameControllerAxis oh_elementWithName: @"D-Pad X"
-							  analog: false];
-		yAxis = [OHGameControllerAxis oh_elementWithName: @"D-Pad Y"
-							  analog: false];
-		directionalPad = [OHGameControllerDirectionalPad
-		    oh_padWithName: @"D-Pad"
-			     xAxis: xAxis
-			     yAxis: yAxis
-			    analog: false];
-		_directionalPads = [[OFDictionary alloc]
-		    initWithObject: directionalPad
-			    forKey: @"D-Pad"];
+        OFMutableDictionary *buttons =
+          [OFMutableDictionary dictionaryWithCapacity: numButtons];
 
-		objc_autoreleasePoolPop(pool);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        for (size_t i = 0; i < numButtons; i++) {
+            OHGameControllerButton *button =
+              [OHGameControllerButton oh_elementWithName: buttonNames[i]
+                                                  analog: false];
+            [buttons setObject: button forKey: buttonNames[i]];
+        }
+        [buttons makeImmutable];
+        _buttons = [buttons copy];
 
-	return self;
+        xAxis = [OHGameControllerAxis oh_elementWithName: @"D-Pad X"
+                                                  analog: false];
+        yAxis = [OHGameControllerAxis oh_elementWithName: @"D-Pad Y"
+                                                  analog: false];
+        directionalPad = [OHGameControllerDirectionalPad
+          oh_padWithName: @"D-Pad"
+                   xAxis: xAxis
+                   yAxis: yAxis
+                  analog: false];
+        _directionalPads = [[OFDictionary alloc]
+          initWithObject: directionalPad
+                  forKey: @"D-Pad"];
+
+        objc_autoreleasePoolPop(pool);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
+
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_buttons);
-	objc_release(_directionalPads);
+    objc_release(_buttons);
+    objc_release(_directionalPads);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (OFDictionary OF_GENERIC(OFString *, OHGameControllerAxis *) *)axes
 {
-	return [OFDictionary dictionary];
+    return [OFDictionary dictionary];
 }
 
 - (OHGameControllerButton *)northButton
 {
-	return [_buttons objectForKey: @"X"];
+    return [_buttons objectForKey: @"X"];
 }
 
 - (OHGameControllerButton *)southButton
 {
-	return [_buttons objectForKey: @"B"];
+    return [_buttons objectForKey: @"B"];
 }
 
 - (OHGameControllerButton *)westButton
 {
-	return [_buttons objectForKey: @"Y"];
+    return [_buttons objectForKey: @"Y"];
 }
 
 - (OHGameControllerButton *)eastButton
 {
-	return [_buttons objectForKey: @"A"];
+    return [_buttons objectForKey: @"A"];
 }
 
 - (OHGameControllerButton *)leftShoulderButton
 {
-	return [_buttons objectForKey: @"L"];
+    return [_buttons objectForKey: @"L"];
 }
 
 - (OHGameControllerButton *)rightShoulderButton
 {
-	return [_buttons objectForKey: @"R"];
+    return [_buttons objectForKey: @"R"];
 }
 
 - (OHGameControllerButton *)menuButton
 {
-	return [_buttons objectForKey: @"Start"];
+    return [_buttons objectForKey: @"Start"];
 }
 
 - (OHGameControllerButton *)optionsButton
 {
-	return [_buttons objectForKey: @"Select"];
+    return [_buttons objectForKey: @"Select"];
 }
 
 - (OHGameControllerDirectionalPad *)dPad
 {
-	return [_directionalPads objectForKey: @"D-Pad"];
+    return [_directionalPads objectForKey: @"D-Pad"];
 }
 
 #if defined(OF_LINUX) && defined(OF_HAVE_FILES)
 - (OHGameControllerButton *)oh_buttonForEvdevButton: (uint16_t)button
 {
-	OFString *name;
+    OFString *name;
+    switch (button) {
+    case BTN_EAST:
+        name = @"A";
+        break;
+    case BTN_SOUTH:
+        name = @"B";
+        break;
+    case BTN_NORTH:
+        name = @"X";
+        break;
+    case BTN_WEST:
+        name = @"Y";
+        break;
+    case BTN_TL:
+        name = @"L";
+        break;
+    case BTN_TR:
+        name = @"R";
+        break;
+    case BTN_START:
+        name = @"Start";
+        break;
+    case BTN_SELECT:
+        name = @"Select";
+        break;
+    default:
+        return nil;
+    }
 
-	switch (button) {
-	case BTN_EAST:
-		name = @"A";
-		break;
-	case BTN_SOUTH:
-		name = @"B";
-		break;
-	case BTN_NORTH:
-		name = @"X";
-		break;
-	case BTN_WEST:
-		name = @"Y";
-		break;
-	case BTN_TL:
-		name = @"L";
-		break;
-	case BTN_TR:
-		name = @"R";
-		break;
-	case BTN_START:
-		name = @"Start";
-		break;
-	case BTN_SELECT:
-		name = @"Select";
-		break;
-	default:
-		return nil;
-	}
-
-	return [_buttons objectForKey: name];
+    return [_buttons objectForKey: name];
 }
 
 - (OHGameControllerAxis *)oh_axisForEvdevAxis: (uint16_t)axis
 {
-	switch (axis) {
-	case ABS_HAT0X:
-		return [[_directionalPads objectForKey: @"D-Pad"] xAxis];
-	case ABS_HAT0Y:
-		return [[_directionalPads objectForKey: @"D-Pad"] yAxis];
-	}
+    switch (axis) {
+    case ABS_HAT0X:
+        return [[_directionalPads objectForKey: @"D-Pad"] xAxis];
+    case ABS_HAT0Y:
+        return [[_directionalPads objectForKey: @"D-Pad"] yAxis];
+    }
 
-	return nil;
+    return nil;
 }
 #endif
 
 #ifdef OF_HAVE_GCF
 - (OFDictionary<OFString *, NSString *> *)oh_buttonsMap
 {
-	return buttonsMap;
+    return buttonsMap;
 }
 
 - (OFDictionary<OFString *, NSString *> *)oh_axesMap
 {
-	return [OFDictionary dictionary];
+    return [OFDictionary dictionary];
 }
 
 - (OFDictionary<OFString *, NSString *> *)oh_directionalPadsMap
 {
-	return directionalPadsMap;
+    return directionalPadsMap;
 }
 #endif
 @end

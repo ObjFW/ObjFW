@@ -555,8 +555,7 @@ PERSONALITY_FUNC(PERSONALITY)
     case 1: /* _US_UNWIND_FRAME_STARTING */
         actions = _UA_CLEANUP_PHASE;
 
-        ex->barrierCache.sp = _Unwind_GetGR(ctx, 13);
-        if (ex->barrierCache.sp != 0)
+        if (ex->barrierCache.sp == _Unwind_GetGR(ctx, 13))
             actions |= _UA_HANDLER_FRAME;
 
         break;

@@ -82,47 +82,46 @@
 #import "evdev_compat.h"
 
 const uint16_t OHEvdevButtonIDs[] = {
-	BTN_TRIGGER, BTN_THUMB, BTN_THUMB2, BTN_TOP, BTN_TOP2, BTN_PINKIE,
-	BTN_BASE, BTN_BASE2, BTN_BASE3, BTN_BASE4, BTN_BASE5, BTN_BASE6,
-	BTN_A, BTN_B, BTN_C, BTN_X, BTN_Y, BTN_Z, BTN_TL, BTN_TR, BTN_TL2,
-	BTN_TR2, BTN_SELECT, BTN_START, BTN_MODE, BTN_THUMBL, BTN_THUMBR,
-	BTN_DPAD_UP, BTN_DPAD_DOWN, BTN_DPAD_LEFT, BTN_DPAD_RIGHT,
-	BTN_TRIGGER_HAPPY1, BTN_TRIGGER_HAPPY2, BTN_TRIGGER_HAPPY3,
-	BTN_TRIGGER_HAPPY4, BTN_TRIGGER_HAPPY5, BTN_TRIGGER_HAPPY6,
-	BTN_TRIGGER_HAPPY7, BTN_TRIGGER_HAPPY8, BTN_TRIGGER_HAPPY9,
-	BTN_TRIGGER_HAPPY10, BTN_TRIGGER_HAPPY11, BTN_TRIGGER_HAPPY12,
-	BTN_TRIGGER_HAPPY13, BTN_TRIGGER_HAPPY14, BTN_TRIGGER_HAPPY15,
-	BTN_TRIGGER_HAPPY16, BTN_TRIGGER_HAPPY17, BTN_TRIGGER_HAPPY18,
-	BTN_TRIGGER_HAPPY19, BTN_TRIGGER_HAPPY20, BTN_TRIGGER_HAPPY21,
-	BTN_TRIGGER_HAPPY22, BTN_TRIGGER_HAPPY23, BTN_TRIGGER_HAPPY24,
-	BTN_TRIGGER_HAPPY25, BTN_TRIGGER_HAPPY26, BTN_TRIGGER_HAPPY27,
-	BTN_TRIGGER_HAPPY28, BTN_TRIGGER_HAPPY29, BTN_TRIGGER_HAPPY30,
-	BTN_TRIGGER_HAPPY31, BTN_TRIGGER_HAPPY32, BTN_TRIGGER_HAPPY33,
-	BTN_TRIGGER_HAPPY34, BTN_TRIGGER_HAPPY35, BTN_TRIGGER_HAPPY36,
-	BTN_TRIGGER_HAPPY37, BTN_TRIGGER_HAPPY38, BTN_TRIGGER_HAPPY39,
-	BTN_TRIGGER_HAPPY40
+    BTN_TRIGGER, BTN_THUMB, BTN_THUMB2, BTN_TOP, BTN_TOP2, BTN_PINKIE,
+    BTN_BASE, BTN_BASE2, BTN_BASE3, BTN_BASE4, BTN_BASE5, BTN_BASE6, BTN_A,
+    BTN_B, BTN_C, BTN_X, BTN_Y, BTN_Z, BTN_TL, BTN_TR, BTN_TL2, BTN_TR2,
+    BTN_SELECT, BTN_START, BTN_MODE, BTN_THUMBL, BTN_THUMBR, BTN_DPAD_UP,
+    BTN_DPAD_DOWN, BTN_DPAD_LEFT, BTN_DPAD_RIGHT, BTN_TRIGGER_HAPPY1,
+    BTN_TRIGGER_HAPPY2, BTN_TRIGGER_HAPPY3, BTN_TRIGGER_HAPPY4,
+    BTN_TRIGGER_HAPPY5, BTN_TRIGGER_HAPPY6, BTN_TRIGGER_HAPPY7,
+    BTN_TRIGGER_HAPPY8, BTN_TRIGGER_HAPPY9, BTN_TRIGGER_HAPPY10,
+    BTN_TRIGGER_HAPPY11, BTN_TRIGGER_HAPPY12, BTN_TRIGGER_HAPPY13,
+    BTN_TRIGGER_HAPPY14, BTN_TRIGGER_HAPPY15, BTN_TRIGGER_HAPPY16,
+    BTN_TRIGGER_HAPPY17, BTN_TRIGGER_HAPPY18, BTN_TRIGGER_HAPPY19,
+    BTN_TRIGGER_HAPPY20, BTN_TRIGGER_HAPPY21, BTN_TRIGGER_HAPPY22,
+    BTN_TRIGGER_HAPPY23, BTN_TRIGGER_HAPPY24, BTN_TRIGGER_HAPPY25,
+    BTN_TRIGGER_HAPPY26, BTN_TRIGGER_HAPPY27, BTN_TRIGGER_HAPPY28,
+    BTN_TRIGGER_HAPPY29, BTN_TRIGGER_HAPPY30, BTN_TRIGGER_HAPPY31,
+    BTN_TRIGGER_HAPPY32, BTN_TRIGGER_HAPPY33, BTN_TRIGGER_HAPPY34,
+    BTN_TRIGGER_HAPPY35, BTN_TRIGGER_HAPPY36, BTN_TRIGGER_HAPPY37,
+    BTN_TRIGGER_HAPPY38, BTN_TRIGGER_HAPPY39, BTN_TRIGGER_HAPPY40
 };
 const size_t OHNumEvdevButtonIDs =
-    sizeof(OHEvdevButtonIDs) / sizeof(*OHEvdevButtonIDs);
+  sizeof(OHEvdevButtonIDs) / sizeof(*OHEvdevButtonIDs);
 const uint16_t OHEvdevAxisIDs[] = {
-	ABS_X, ABS_Y, ABS_Z, ABS_RX, ABS_RY, ABS_RZ, ABS_THROTTLE, ABS_RUDDER,
-	ABS_WHEEL, ABS_GAS, ABS_BRAKE, ABS_HAT0X, ABS_HAT0Y, ABS_HAT1X,
-	ABS_HAT1Y, ABS_HAT2X, ABS_HAT2Y, ABS_HAT3X, ABS_HAT3Y
+    ABS_X, ABS_Y, ABS_Z, ABS_RX, ABS_RY, ABS_RZ, ABS_THROTTLE, ABS_RUDDER,
+    ABS_WHEEL, ABS_GAS, ABS_BRAKE, ABS_HAT0X, ABS_HAT0Y, ABS_HAT1X, ABS_HAT1Y,
+    ABS_HAT2X, ABS_HAT2Y, ABS_HAT3X, ABS_HAT3Y
 };
 const size_t OHNumEvdevAxisIDs =
-    sizeof(OHEvdevAxisIDs) / sizeof(*OHEvdevAxisIDs);
+  sizeof(OHEvdevAxisIDs) / sizeof(*OHEvdevAxisIDs);
 
 static float
 scale(float value, float min, float max, bool inverted)
 {
-	float invert = (inverted ? -1 : 1);
+    float invert = (inverted ? -1.0f : 1.0f);
 
-	if (value < min)
-		value = min;
-	if (value > max)
-		value = max;
+    if (value < min)
+        value = min;
+    if (value > max)
+        value = max;
 
-	return (((value - min) / (max - min) * 2) - 1) * invert;
+    return (((value - min) / (max - min) * 2) - 1) * invert;
 }
 
 @implementation OHEvdevGameController
@@ -130,356 +129,327 @@ scale(float value, float min, float max, bool inverted)
 
 + (OFArray OF_GENERIC(OHGameController *) *)controllers
 {
-	OFMutableArray *controllers = [OFMutableArray array];
-	void *pool = objc_autoreleasePoolPush();
+    OFMutableArray *controllers = [OFMutableArray array];
 
-	for (OFString *device in [[OFFileManager defaultManager]
-	    contentsOfDirectoryAtPath: @"/dev/input"]) {
-		OFString *path;
-		OHGameController *controller;
+    void *pool = objc_autoreleasePoolPush();
 
-		if (![device hasPrefix: @"event"])
-			continue;
+    for (OFString *device in [[OFFileManager defaultManager]
+      contentsOfDirectoryAtPath: @"/dev/input"]) {
+        if (![device hasPrefix: @"event"])
+            continue;
 
-		path = [@"/dev/input" stringByAppendingPathComponent: device];
+        OFString *path = [@"/dev/input" stringByAppendingPathComponent: device];
 
-		@try {
-			controller = objc_autorelease([[OHEvdevGameController
-			    alloc] oh_initWithPath: path]);
-		} @catch (OFOpenItemFailedException *e) {
-			if (e.errNo == EACCES)
-				continue;
+        OHGameController *controller;
+        @try {
+            controller = objc_autorelease(
+              [[OHEvdevGameController alloc] oh_initWithPath: path]);
+        } @catch (OFOpenItemFailedException *e) {
+            if (e.errNo == EACCES)
+                continue;
 
-			@throw e;
-		} @catch (OFInvalidArgumentException *e) {
-			/* Not a game controller. */
-			continue;
-		}
+            @throw e;
+        } @catch (OFInvalidArgumentException *e) {
+            /* Not a game controller. */
+            continue;
+        }
 
-		[controllers addObject: controller];
-	}
+        [controllers addObject: controller];
+    }
 
-	[controllers sort];
-	[controllers makeImmutable];
+    [controllers sort];
+    [controllers makeImmutable];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	return controllers;
+    return controllers;
 }
 
 - (instancetype)oh_init
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)oh_initWithPath: (OFString *)path
 {
-	self = [super oh_init];
+    self = [super oh_init];
 
-	@try {
-		void *pool = objc_autoreleasePoolPush();
-		OFStringEncoding encoding = [OFLocale encoding];
-		struct input_id inputID;
-		char name[128];
+    @try {
+        void *pool = objc_autoreleasePoolPush();
+        OFStringEncoding encoding = [OFLocale encoding];
 
-		_path = [path copy];
+        _path = [path copy];
 
-		if ((_fd = open([_path cStringWithEncoding: encoding],
-		    O_RDONLY | O_NONBLOCK)) == -1)
-			@throw [OFOpenItemFailedException
-			    exceptionWithPath: _path
-					 mode: @"r"
-					errNo: errno];
+        _fd =
+          open([_path cStringWithEncoding: encoding], O_RDONLY | O_NONBLOCK);
+        if (_fd == -1)
+            @throw [OFOpenItemFailedException exceptionWithPath: _path
+                                                           mode: @"r"
+                                                          errNo: errno];
 
-		if (ioctl(_fd, EVIOCGID, &inputID) == -1)
-			@throw [OFInvalidArgumentException exception];
+        struct input_id inputID;
+        if (ioctl(_fd, EVIOCGID, &inputID) == -1)
+            @throw [OFInvalidArgumentException exception];
 
-		_VIDPID = (OHVIDPID){ inputID.vendor, inputID.product };
+        _VIDPID = (OHVIDPID){ inputID.vendor, inputID.product };
 
-		_evBits = OFAllocZeroedMemory(OFRoundUpToPowerOf2(OF_ULONG_BIT,
-		    EV_MAX) / OF_ULONG_BIT, sizeof(unsigned long));
+        _evBits = OFAllocZeroedMemory(OFRoundUpToPowerOf2(OF_ULONG_BIT,
+          EV_MAX) / OF_ULONG_BIT, sizeof(unsigned long));
 
-		if (ioctl(_fd, EVIOCGBIT(0, OFRoundUpToPowerOf2(
-		    OF_ULONG_BIT, EV_MAX) / OF_ULONG_BIT *
-		    sizeof(unsigned long)), _evBits) == -1)
-			@throw [OFInitializationFailedException exception];
+        if (ioctl(_fd, EVIOCGBIT(0, OFRoundUpToPowerOf2(OF_ULONG_BIT, EV_MAX) /
+          OF_ULONG_BIT * sizeof(unsigned long)), _evBits) == -1)
+            @throw [OFInitializationFailedException exception];
 
-		if (!OFBitSetIsSet(_evBits, EV_KEY))
-			@throw [OFInvalidArgumentException exception];
+        if (!OFBitSetIsSet(_evBits, EV_KEY))
+            @throw [OFInvalidArgumentException exception];
 
-		_keyBits = OFAllocZeroedMemory(OFRoundUpToPowerOf2(OF_ULONG_BIT,
-		    KEY_MAX) / OF_ULONG_BIT, sizeof(unsigned long));
+        _keyBits = OFAllocZeroedMemory(OFRoundUpToPowerOf2(OF_ULONG_BIT,
+          KEY_MAX) / OF_ULONG_BIT, sizeof(unsigned long));
 
-		if (ioctl(_fd, EVIOCGBIT(EV_KEY, OFRoundUpToPowerOf2(
-		    OF_ULONG_BIT, KEY_MAX) / OF_ULONG_BIT *
-		    sizeof(unsigned long)), _keyBits) == -1)
-			@throw [OFInitializationFailedException exception];
+        if (ioctl(_fd, EVIOCGBIT(EV_KEY, OFRoundUpToPowerOf2(OF_ULONG_BIT,
+          KEY_MAX) / OF_ULONG_BIT * sizeof(unsigned long)), _keyBits) == -1)
+            @throw [OFInitializationFailedException exception];
 
-		if (!OFBitSetIsSet(_keyBits, BTN_GAMEPAD) &&
-		    !OFBitSetIsSet(_keyBits, BTN_DPAD_UP)) {
-			/*
-			 * These are not reported as gamepads, but are still
-			 * supported.
-			 */
-			if (OHEqualVIDPIDs(_VIDPID,
-			    OHVIDPIDDragonRiseGameCubeControllerAdapter))
-				;
-			else if (OHEqualVIDPIDs(_VIDPID,
-			    OHVIDPIDWiseGroupPlayStationControllerAdapter))
-				;
-			else
-				@throw [OFInvalidArgumentException exception];
-		}
+        if (!OFBitSetIsSet(_keyBits, BTN_GAMEPAD) &&
+          !OFBitSetIsSet(_keyBits, BTN_DPAD_UP)) {
+            /* These are not reported as gamepads, but are still supported. */
+            if (OHEqualVIDPIDs(_VIDPID,
+              OHVIDPIDDragonRiseGameCubeControllerAdapter))
+                ;
+            else if (OHEqualVIDPIDs(_VIDPID,
+              OHVIDPIDWiseGroupPlayStationControllerAdapter))
+                ;
+            else
+                @throw [OFInvalidArgumentException exception];
+        }
 
-		if (ioctl(_fd, EVIOCGNAME(sizeof(name)), name) == -1)
-			@throw [OFInitializationFailedException exception];
+        char name[128];
+        if (ioctl(_fd, EVIOCGNAME(sizeof(name)), name) == -1)
+            @throw [OFInitializationFailedException exception];
 
-		_name = [[OFString alloc] initWithCString: name
-						 encoding: encoding];
+        _name = [[OFString alloc] initWithCString: name encoding: encoding];
 
-		if (OFBitSetIsSet(_evBits, EV_ABS)) {
-			_absBits = OFAllocZeroedMemory(OFRoundUpToPowerOf2(
-			    OF_ULONG_BIT, ABS_MAX) / OF_ULONG_BIT,
-			    sizeof(unsigned long));
+        if (OFBitSetIsSet(_evBits, EV_ABS)) {
+            _absBits = OFAllocZeroedMemory(OFRoundUpToPowerOf2(OF_ULONG_BIT,
+              ABS_MAX) / OF_ULONG_BIT, sizeof(unsigned long));
 
-			if (ioctl(_fd, EVIOCGBIT(EV_ABS, OFRoundUpToPowerOf2(
-			    OF_ULONG_BIT, ABS_MAX) / OF_ULONG_BIT *
-			    sizeof(unsigned long)), _absBits) == -1)
-				@throw [OFInitializationFailedException
-				    exception];
-		}
+            if (ioctl(_fd, EVIOCGBIT(EV_ABS, OFRoundUpToPowerOf2(OF_ULONG_BIT,
+              ABS_MAX) / OF_ULONG_BIT * sizeof(unsigned long)), _absBits) == -1)
+                @throw [OFInitializationFailedException exception];
+        }
 
-		if (OHEqualVIDPIDs(_VIDPID, OHVIDPIDSonyDualSense))
-			_profile = [[OHDualSenseGamepad alloc] oh_init];
-		else if (OHEqualVIDPIDs(_VIDPID, OHVIDPIDSonyDualShock4))
-			_profile = [[OHDualShock4Gamepad alloc] oh_init];
-		else if (OHEqualVIDPIDs(_VIDPID,
-		    OHVIDPIDSonyPlayStation3Controller))
-			_profile = [[OHDualShock3Gamepad alloc] oh_init];
-		else if (OHEqualVIDPIDs(_VIDPID, OHVIDPIDLeftNintendoJoyCon))
-			_profile = [[OHLeftJoyCon alloc] oh_init];
-		else if (OHEqualVIDPIDs(_VIDPID, OHVIDPIDRightNintendoJoyCon))
-			_profile = [[OHRightJoyCon alloc] oh_init];
-		else if (OHEqualVIDPIDs(_VIDPID,
-		    OHVIDPIDNintendoSwitchProController))
-			_profile = [[OHSwitchProController alloc] oh_init];
-		else if (OHEqualVIDPIDs(_VIDPID, OHVIDPIDNintendo64Controller))
-			_profile = [[OHExtendedN64Controller alloc] oh_init];
-		else if (OHEqualVIDPIDs(_VIDPID,
-		    OHVIDPIDSuperNintendoController))
-			_profile = [[OHExtendedSNESGamepad alloc] oh_init];
-		else if (OHEqualVIDPIDs(_VIDPID, OHVIDPIDStadiaController) ||
-		    OHEqualVIDPIDs(_VIDPID, OHVIDPIDMocute053X))
-			_profile = [[OHStadiaGamepad alloc]
-			    oh_initWithVIDPID: _VIDPID];
-		else if (OHEqualVIDPIDs(_VIDPID, OHVIDPID8BitDoNES30Gamepad))
-			_profile = [[OHNESGamepad alloc] oh_init];
-		else if (OHEqualVIDPIDs(_VIDPID,
-		    OHVIDPID8BitDoUltimate2CWirelessBT) ||
-		    OHEqualVIDPIDs(_VIDPID,
-		    OHVIDPID8BitDoUltimate2CWirelessUSB))
-			_profile = [[OH8BitDoUltimate2CWirelessGamepad alloc]
-			    oh_initWithVIDPID: _VIDPID];
-		else if (OHEqualVIDPIDs(_VIDPID, OHVIDPID8BitDoPro2) ||
-		    (OHEqualVIDPIDs(_VIDPID,
-		    OHVIDPIDXboxOneWirelessController) &&
-		    [_name isEqual: @"8BitDo Pro 2"]))
-			_profile = [[OH8BitDoPro2Gamepad alloc]
-			    oh_initWithVIDPID: _VIDPID];
-		else if (OHEqualVIDPIDs(_VIDPID,
-		    OHVIDPIDDragonRiseGameCubeControllerAdapter))
-			_profile = [[OHGameCubeController alloc] oh_init];
-		else if (OHEqualVIDPIDs(_VIDPID,
-		    OHVIDPIDWiseGroupPlayStationControllerAdapter))
-			_profile = [[OHDualShockGamepad alloc] oh_init];
-		else
-			_profile = [[OHEvdevExtendedGamepad alloc]
-			    oh_initWithKeyBits: _keyBits
-					evBits: _evBits
-				       absBits: _absBits
-					VIDPID: _VIDPID];
+        if (OHEqualVIDPIDs(_VIDPID, OHVIDPIDSonyDualSense))
+            _profile = [[OHDualSenseGamepad alloc] oh_init];
+        else if (OHEqualVIDPIDs(_VIDPID, OHVIDPIDSonyDualShock4))
+            _profile = [[OHDualShock4Gamepad alloc] oh_init];
+        else if (OHEqualVIDPIDs(_VIDPID, OHVIDPIDSonyPlayStation3Controller))
+            _profile = [[OHDualShock3Gamepad alloc] oh_init];
+        else if (OHEqualVIDPIDs(_VIDPID, OHVIDPIDLeftNintendoJoyCon))
+            _profile = [[OHLeftJoyCon alloc] oh_init];
+        else if (OHEqualVIDPIDs(_VIDPID, OHVIDPIDRightNintendoJoyCon))
+            _profile = [[OHRightJoyCon alloc] oh_init];
+        else if (OHEqualVIDPIDs(_VIDPID, OHVIDPIDNintendoSwitchProController))
+            _profile = [[OHSwitchProController alloc] oh_init];
+        else if (OHEqualVIDPIDs(_VIDPID, OHVIDPIDNintendo64Controller))
+            _profile = [[OHExtendedN64Controller alloc] oh_init];
+        else if (OHEqualVIDPIDs(_VIDPID, OHVIDPIDSuperNintendoController))
+            _profile = [[OHExtendedSNESGamepad alloc] oh_init];
+        else if (OHEqualVIDPIDs(_VIDPID, OHVIDPIDStadiaController) ||
+          OHEqualVIDPIDs(_VIDPID, OHVIDPIDMocute053X))
+            _profile = [[OHStadiaGamepad alloc] oh_initWithVIDPID: _VIDPID];
+        else if (OHEqualVIDPIDs(_VIDPID, OHVIDPID8BitDoNES30Gamepad))
+            _profile = [[OHNESGamepad alloc] oh_init];
+        else if (OHEqualVIDPIDs(_VIDPID, OHVIDPID8BitDoUltimate2CWirelessBT) ||
+          OHEqualVIDPIDs(_VIDPID, OHVIDPID8BitDoUltimate2CWirelessUSB))
+            _profile = [[OH8BitDoUltimate2CWirelessGamepad alloc]
+              oh_initWithVIDPID: _VIDPID];
+        else if (OHEqualVIDPIDs(_VIDPID, OHVIDPID8BitDoPro2) ||
+          (OHEqualVIDPIDs(_VIDPID, OHVIDPIDXboxOneWirelessController) &&
+          [_name isEqual: @"8BitDo Pro 2"]))
+            _profile = [[OH8BitDoPro2Gamepad alloc] oh_initWithVIDPID: _VIDPID];
+        else if (OHEqualVIDPIDs(_VIDPID,
+          OHVIDPIDDragonRiseGameCubeControllerAdapter))
+            _profile = [[OHGameCubeController alloc] oh_init];
+        else if (OHEqualVIDPIDs(_VIDPID,
+          OHVIDPIDWiseGroupPlayStationControllerAdapter))
+            _profile = [[OHDualShockGamepad alloc] oh_init];
+        else
+            _profile = [[OHEvdevExtendedGamepad alloc]
+              oh_initWithKeyBits: _keyBits
+                          evBits: _evBits
+                         absBits: _absBits
+                          VIDPID: _VIDPID];
 
-		[self oh_pollState];
+        [self oh_pollState];
 
-		objc_autoreleasePoolPop(pool);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        objc_autoreleasePoolPop(pool);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_path);
+    objc_release(_path);
 
-	if (_fd != -1)
-		close(_fd);
+    if (_fd != -1)
+        close(_fd);
 
-	OFFreeMemory(_evBits);
-	OFFreeMemory(_keyBits);
-	OFFreeMemory(_absBits);
+    OFFreeMemory(_evBits);
+    OFFreeMemory(_keyBits);
+    OFFreeMemory(_absBits);
 
-	objc_release(_name);
-	objc_release(_profile);
+    objc_release(_name);
+    objc_release(_profile);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (void)oh_pollState
 {
-	unsigned long keyState[OFRoundUpToPowerOf2(OF_ULONG_BIT, KEY_MAX) /
-	    OF_ULONG_BIT] = { 0 };
+    unsigned long keyState[OFRoundUpToPowerOf2(OF_ULONG_BIT, KEY_MAX) /
+      OF_ULONG_BIT] = { 0 };
 
-	if (ioctl(_fd, EVIOCGKEY(sizeof(keyState)), &keyState) == -1)
-		@throw [OFReadFailedException
-		    exceptionWithObject: self
-			requestedLength: sizeof(keyState)
-				  errNo: errno];
+    if (ioctl(_fd, EVIOCGKEY(sizeof(keyState)), &keyState) == -1)
+        @throw [OFReadFailedException exceptionWithObject: self
+                                          requestedLength: sizeof(keyState)
+                                                    errNo: errno];
 
-	for (size_t i = 0; i < OHNumEvdevButtonIDs; i++) {
-		OHGameControllerButton *button;
+    for (size_t i = 0; i < OHNumEvdevButtonIDs; i++) {
+        if (!OFBitSetIsSet(_keyBits, OHEvdevButtonIDs[i]))
+            continue;
 
-		if (!OFBitSetIsSet(_keyBits, OHEvdevButtonIDs[i]))
-			continue;
+        OHGameControllerButton *button =
+          [_profile oh_buttonForEvdevButton: OHEvdevButtonIDs[i]];
+        if (button == nil)
+            continue;
 
-		button = [_profile
-		    oh_buttonForEvdevButton: OHEvdevButtonIDs[i]];
-		if (button == nil)
-			continue;
+        if (OFBitSetIsSet(keyState, OHEvdevButtonIDs[i]))
+            button.value = 1.0f;
+        else
+            button.value = 0.0f;
+    }
 
-		if (OFBitSetIsSet(keyState, OHEvdevButtonIDs[i]))
-			button.value = 1.0f;
-		else
-			button.value = 0.0f;
-	}
+    if (OFBitSetIsSet(_evBits, EV_ABS)) {
+        for (size_t i = 0; i < OHNumEvdevAxisIDs; i++) {
+            if (!OFBitSetIsSet(_absBits, OHEvdevAxisIDs[i]))
+                continue;
 
-	if (OFBitSetIsSet(_evBits, EV_ABS)) {
-		for (size_t i = 0; i < OHNumEvdevAxisIDs; i++) {
-			struct input_absinfo info;
-			OHGameControllerAxis *axis;
+            OHGameControllerAxis *axis =
+              [_profile oh_axisForEvdevAxis: OHEvdevAxisIDs[i]];
+            if (axis == nil)
+                continue;
 
-			if (!OFBitSetIsSet(_absBits, OHEvdevAxisIDs[i]))
-				continue;
+            struct input_absinfo info;
+            if (ioctl(_fd, EVIOCGABS(OHEvdevAxisIDs[i]), &info) == -1)
+                @throw [OFReadFailedException exceptionWithObject: self
+                                                  requestedLength: sizeof(info)
+                                                            errNo: errno];
 
-			axis = [_profile
-			    oh_axisForEvdevAxis: OHEvdevAxisIDs[i]];
-			if (axis == nil)
-				continue;
-
-			if (ioctl(_fd, EVIOCGABS(OHEvdevAxisIDs[i]),
-			    &info) == -1)
-				@throw [OFReadFailedException
-				    exceptionWithObject: self
-					requestedLength: sizeof(info)
-						  errNo: errno];
-
-			axis.oh_minRawValue = info.minimum;
-			axis.oh_maxRawValue = info.maximum;
-			axis.value = scale(info.value,
-			    info.minimum, info.maximum, axis.oh_inverted);
-		}
-	}
+            axis.oh_minRawValue = info.minimum;
+            axis.oh_maxRawValue = info.maximum;
+            axis.value =
+              scale(info.value, info.minimum, info.maximum, axis.oh_inverted);
+        }
+    }
 }
 
 - (void)updateState
 {
-	void *pool = objc_autoreleasePoolPush();
-	struct input_event event;
+    void *pool = objc_autoreleasePoolPush();
 
-	for (;;) {
-		OHGameControllerButton *button;
-		OHGameControllerAxis *axis;
+    for (;;) {
+        errno = 0;
 
-		errno = 0;
+        struct input_event event;
+        if (read(_fd, &event, sizeof(event)) < (int)sizeof(event)) {
+            if (errno == EWOULDBLOCK || errno == EINTR) {
+                objc_autoreleasePoolPop(pool);
+                return;
+            }
 
-		if (read(_fd, &event, sizeof(event)) < (int)sizeof(event)) {
-			if (errno == EWOULDBLOCK || errno == EINTR) {
-				objc_autoreleasePoolPop(pool);
-				return;
-			}
+            @throw [OFReadFailedException exceptionWithObject: self
+                                              requestedLength: sizeof(event)
+                                                        errNo: errno];
+        }
 
-			@throw [OFReadFailedException
-			    exceptionWithObject: self
-				requestedLength: sizeof(event)
-					  errNo: errno];
-		}
+        if (_discardUntilReport) {
+            if (event.type == EV_SYN && event.code == SYN_REPORT) {
+                _discardUntilReport = false;
+                [self oh_pollState];
+            }
 
-		if (_discardUntilReport) {
-			if (event.type == EV_SYN && event.code == SYN_REPORT) {
-				_discardUntilReport = false;
-				[self oh_pollState];
-			}
+            continue;
+        }
 
-			continue;
-		}
-
-		switch (event.type) {
-		case EV_SYN:
+        switch (event.type) {
+        case EV_SYN:
 #ifdef SYN_DROPPED
-			if (event.code == SYN_DROPPED) {
-				_discardUntilReport = true;
-				continue;
-			}
+            if (event.code == SYN_DROPPED) {
+                _discardUntilReport = true;
+                continue;
+            }
 #endif
-			break;
-		case EV_KEY:
-			button = [_profile oh_buttonForEvdevButton: event.code];
-			if (button == nil)
-				continue;
+            break;
+        case EV_KEY:;
+            OHGameControllerButton *button =
+              [_profile oh_buttonForEvdevButton: event.code];
+            if (button == nil)
+                continue;
 
-			if (event.value)
-				button.value = 1.0f;
-			else
-				button.value = 0.0f;
+            if (event.value)
+                button.value = 1.0f;
+            else
+                button.value = 0.0f;
 
-			break;
-		case EV_ABS:
-			axis = [_profile oh_axisForEvdevAxis: event.code];
-			if (axis == nil)
-				continue;
+            break;
+        case EV_ABS:;
+            OHGameControllerAxis *axis =
+              [_profile oh_axisForEvdevAxis: event.code];
+            if (axis == nil)
+                continue;
 
-			axis.value = scale(event.value, axis.oh_minRawValue,
-			    axis.oh_maxRawValue, axis.oh_inverted);
+            axis.value = scale(event.value, axis.oh_minRawValue,
+              axis.oh_maxRawValue, axis.oh_inverted);
 
-			break;
-		}
-	}
+            break;
+        }
+    }
 }
 
 - (OFObject <OHGamepad> *)gamepad
 {
-	if ([_profile conformsToProtocol: @protocol(OHGamepad)])
-		return (OFObject <OHGamepad> *)_profile;
+    if ([_profile conformsToProtocol: @protocol(OHGamepad)])
+        return (OFObject <OHGamepad> *)_profile;
 
-	return nil;
+    return nil;
 }
 
 - (OFObject <OHExtendedGamepad> *)extendedGamepad
 {
-	if ([_profile conformsToProtocol: @protocol(OHExtendedGamepad)])
-		return (OFObject <OHExtendedGamepad> *)_profile;
+    if ([_profile conformsToProtocol: @protocol(OHExtendedGamepad)])
+        return (OFObject <OHExtendedGamepad> *)_profile;
 
-	return nil;
+    return nil;
 }
 
 - (OFComparisonResult)compare: (OHEvdevGameController *)otherController
 {
-	unsigned int selfIndex, otherIndex;
+    if (![otherController isKindOfClass: [OHEvdevGameController class]])
+        @throw [OFInvalidArgumentException exception];
 
-	if (![otherController isKindOfClass: [OHEvdevGameController class]])
-		@throw [OFInvalidArgumentException exception];
+    unsigned int selfIndex = [_path substringFromIndex: 16].unsignedIntValue;
+    unsigned int otherIndex =
+      [otherController->_path substringFromIndex: 16].unsignedIntValue;
 
-	selfIndex = [_path substringFromIndex: 16].unsignedIntValue;
-	otherIndex = [otherController->_path substringFromIndex: 16]
-	    .unsignedIntValue;
+    if (selfIndex > otherIndex)
+        return OFOrderedDescending;
+    if (selfIndex < otherIndex)
+        return OFOrderedAscending;
 
-	if (selfIndex > otherIndex)
-		return OFOrderedDescending;
-	if (selfIndex < otherIndex)
-		return OFOrderedAscending;
-
-	return OFOrderedSame;
+    return OFOrderedSame;
 }
 @end

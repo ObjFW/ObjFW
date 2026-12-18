@@ -30,221 +30,212 @@
 
 @implementation OHEvdevExtendedGamepad
 - (instancetype)oh_initWithKeyBits: (unsigned long *)keyBits
-			    evBits: (unsigned long *)evBits
-			   absBits: (unsigned long *)absBits
-			    VIDPID: (OHVIDPID)VIDPID
+                            evBits: (unsigned long *)evBits
+                           absBits: (unsigned long *)absBits
+                            VIDPID: (OHVIDPID)VIDPID
 {
-	self = [super oh_initWithKeyBits: keyBits
-				  evBits: evBits
-				 absBits: absBits
-				  VIDPID: VIDPID];
+    self = [super oh_initWithKeyBits: keyBits
+                              evBits: evBits
+                             absBits: absBits
+                              VIDPID: VIDPID];
 
-	@try {
-		void *pool = objc_autoreleasePoolPush();
+    @try {
+        void *pool = objc_autoreleasePoolPush();
 
-		if (self.northButton == nil || self.southButton == nil ||
-		    self.westButton == nil || self.eastButton == nil ||
-		    self.leftShoulderButton == nil ||
-		    self.rightShoulderButton == nil ||
-		    self.leftTriggerButton == nil ||
-		    self.rightTriggerButton == nil || self.menuButton == nil ||
-		    self.optionsButton == nil || self.leftThumbstick == nil ||
-		    self.rightThumbstick == nil || self.dPad == nil)
-			object_setClass(self,
-			    [OHEvdevGameControllerProfile class]);
+        if (self.northButton == nil || self.southButton == nil ||
+          self.westButton == nil || self.eastButton == nil ||
+          self.leftShoulderButton == nil || self.rightShoulderButton == nil ||
+          self.leftTriggerButton == nil || self.rightTriggerButton == nil ||
+          self.menuButton == nil || self.optionsButton == nil ||
+          self.leftThumbstick == nil || self.rightThumbstick == nil ||
+          self.dPad == nil)
+            object_setClass(self, [OHEvdevGameControllerProfile class]);
 
-		objc_autoreleasePoolPop(pool);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        objc_autoreleasePoolPop(pool);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (OFDictionary OF_GENERIC(OFString *, OHGameControllerButton *) *)buttons
 {
-	OFMutableDictionary *buttons = objc_autorelease([_buttons mutableCopy]);
+    OFMutableDictionary *buttons = objc_autorelease([_buttons mutableCopy]);
 
-	[buttons removeObjectForKey: @"D-Pad Up"];
-	[buttons removeObjectForKey: @"D-Pad Down"];
-	[buttons removeObjectForKey: @"D-Pad Left"];
-	[buttons removeObjectForKey: @"D-Pad Right"];
+    [buttons removeObjectForKey: @"D-Pad Up"];
+    [buttons removeObjectForKey: @"D-Pad Down"];
+    [buttons removeObjectForKey: @"D-Pad Left"];
+    [buttons removeObjectForKey: @"D-Pad Right"];
 
-	if ([_axes objectForKey: @"Z"] != nil)
-		[buttons setObject: self.leftTriggerButton forKey: @"LT"];
+    if ([_axes objectForKey: @"Z"] != nil)
+         [buttons setObject: self.leftTriggerButton forKey: @"LT"];
 
-	if ([_axes objectForKey: @"RZ"] != nil)
-		[buttons setObject: self.rightTriggerButton forKey: @"RT"];
+    if ([_axes objectForKey: @"RZ"] != nil)
+         [buttons setObject: self.rightTriggerButton forKey: @"RT"];
 
-	[buttons makeImmutable];
+    [buttons makeImmutable];
 
-	return buttons;
+    return buttons;
 }
 
 - (OFDictionary OF_GENERIC(OFString *, OHGameControllerAxis *) *)axes
 {
-	OFMutableDictionary *axes = objc_autorelease([_axes mutableCopy]);
+    OFMutableDictionary *axes = objc_autorelease([_axes mutableCopy]);
 
-	[axes removeObjectForKey: @"X"];
-	[axes removeObjectForKey: @"Y"];
-	[axes removeObjectForKey: @"RX"];
-	[axes removeObjectForKey: @"RY"];
-	[axes removeObjectForKey: @"Z"];
-	[axes removeObjectForKey: @"RZ"];
-	[axes removeObjectForKey: @"HAT0X"];
-	[axes removeObjectForKey: @"HAT0Y"];
+    [axes removeObjectForKey: @"X"];
+    [axes removeObjectForKey: @"Y"];
+    [axes removeObjectForKey: @"RX"];
+    [axes removeObjectForKey: @"RY"];
+    [axes removeObjectForKey: @"Z"];
+    [axes removeObjectForKey: @"RZ"];
+    [axes removeObjectForKey: @"HAT0X"];
+    [axes removeObjectForKey: @"HAT0Y"];
 
-	[axes makeImmutable];
+    [axes makeImmutable];
 
-	return axes;
+    return axes;
 }
 
 - (OFDictionary OF_GENERIC(OFString *, OHGameControllerDirectionalPad *) *)
-    directionalPads
+  directionalPads
 {
-	return [OFDictionary dictionaryWithKeysAndObjects:
-	    @"Left Thumbstick", self.leftThumbstick,
-	    @"Right Thumbstick", self.rightThumbstick,
-	    @"D-Pad", self.dPad, nil];
+    return [OFDictionary dictionaryWithKeysAndObjects:
+      @"Left Thumbstick", self.leftThumbstick,
+      @"Right Thumbstick", self.rightThumbstick,
+      @"D-Pad", self.dPad, nil];
 }
 
 - (OHGameControllerButton *)northButton
 {
-	return [_buttons objectForKey: @"Y"];
+    return [_buttons objectForKey: @"Y"];
 }
 
 - (OHGameControllerButton *)southButton
 {
-	return [_buttons objectForKey: @"A"];
+    return [_buttons objectForKey: @"A"];
 }
 
 - (OHGameControllerButton *)westButton
 {
-	return [_buttons objectForKey: @"X"];
+    return [_buttons objectForKey: @"X"];
 }
 
 - (OHGameControllerButton *)eastButton
 {
-	return [_buttons objectForKey: @"B"];
+    return [_buttons objectForKey: @"B"];
 }
 
 - (OHGameControllerButton *)leftShoulderButton
 {
-	return [_buttons objectForKey: @"LB"];
+    return [_buttons objectForKey: @"LB"];
 }
 
 - (OHGameControllerButton *)rightShoulderButton
 {
-	return [_buttons objectForKey: @"RB"];
+    return [_buttons objectForKey: @"RB"];
 }
 
 - (OHGameControllerButton *)leftTriggerButton
 {
-	OHGameControllerAxis *axis = [_axes objectForKey: @"Z"];
+    OHGameControllerAxis *axis = [_axes objectForKey: @"Z"];
 
-	if (axis != nil)
-		return [OHEmulatedGameControllerTriggerButton
-		    oh_buttonWithName: @"LT"
-				 axis: axis];
+    if (axis != nil)
+        return [OHEmulatedGameControllerTriggerButton oh_buttonWithName: @"LT"
+                                                                   axis: axis];
 
-	return [_buttons objectForKey: @"LT"];
+    return [_buttons objectForKey: @"LT"];
 }
 
 - (OHGameControllerButton *)rightTriggerButton
 {
-	OHGameControllerAxis *axis = [_axes objectForKey: @"RZ"];
+    OHGameControllerAxis *axis = [_axes objectForKey: @"RZ"];
 
-	if (axis != nil)
-		return [OHEmulatedGameControllerTriggerButton
-		    oh_buttonWithName: @"RT"
-				 axis: axis];
+    if (axis != nil)
+        return [OHEmulatedGameControllerTriggerButton oh_buttonWithName: @"RT"
+                                                                   axis: axis];
 
-	return [_buttons objectForKey: @"RT"];
+    return [_buttons objectForKey: @"RT"];
 }
 
 - (OHGameControllerButton *)leftThumbstickButton
 {
-	return [_buttons objectForKey: @"LSB"];
+    return [_buttons objectForKey: @"LSB"];
 }
 
 - (OHGameControllerButton *)rightThumbstickButton
 {
-	return [_buttons objectForKey: @"RSB"];
+    return [_buttons objectForKey: @"RSB"];
 }
 
 - (OHGameControllerButton *)menuButton
 {
-	return [_buttons objectForKey: @"Start"];
+    return [_buttons objectForKey: @"Start"];
 }
 
 - (OHGameControllerButton *)optionsButton
 {
-	return [_buttons objectForKey: @"Back"];
+    return [_buttons objectForKey: @"Back"];
 }
 
 - (OHGameControllerButton *)homeButton
 {
-	return [_buttons objectForKey: @"Guide"];
+    return [_buttons objectForKey: @"Guide"];
 }
 
 - (OHGameControllerDirectionalPad *)leftThumbstick
 {
-	OHGameControllerAxis *xAxis = [_axes objectForKey: @"X"];
-	OHGameControllerAxis *yAxis = [_axes objectForKey: @"Y"];
+    OHGameControllerAxis *xAxis = [_axes objectForKey: @"X"];
+    OHGameControllerAxis *yAxis = [_axes objectForKey: @"Y"];
 
-	if (xAxis == nil || yAxis == nil)
-		return nil;
+    if (xAxis == nil || yAxis == nil)
+        return nil;
 
-	return [OHGameControllerDirectionalPad
-	    oh_padWithName: @"Left Thumbstick"
-		     xAxis: xAxis
-		     yAxis: yAxis
-		    analog: true];
+    return [OHGameControllerDirectionalPad oh_padWithName: @"Left Thumbstick"
+                                                    xAxis: xAxis
+                                                    yAxis: yAxis
+                                                   analog: true];
 }
 
 - (OHGameControllerDirectionalPad *)rightThumbstick
 {
-	OHGameControllerAxis *xAxis = [_axes objectForKey: @"RX"];
-	OHGameControllerAxis *yAxis = [_axes objectForKey: @"RY"];
+    OHGameControllerAxis *xAxis = [_axes objectForKey: @"RX"];
+    OHGameControllerAxis *yAxis = [_axes objectForKey: @"RY"];
 
-	if (xAxis == nil || yAxis == nil)
-		return nil;
+    if (xAxis == nil || yAxis == nil)
+        return nil;
 
-	return [OHGameControllerDirectionalPad
-	    oh_padWithName: @"Right Thumbstick"
-		     xAxis: xAxis
-		     yAxis: yAxis
-		    analog: true];
+    return [OHGameControllerDirectionalPad oh_padWithName: @"Right Thumbstick"
+                                                    xAxis: xAxis
+                                                    yAxis: yAxis
+                                                   analog: true];
 }
 
 - (OHGameControllerDirectionalPad *)dPad
 {
-	OHGameControllerAxis *xAxis = [_axes objectForKey: @"HAT0X"];
-	OHGameControllerAxis *yAxis = [_axes objectForKey: @"HAT0Y"];
-	OHGameControllerButton *up, *down, *left, *right;
+    OHGameControllerAxis *xAxis = [_axes objectForKey: @"HAT0X"];
+    OHGameControllerAxis *yAxis = [_axes objectForKey: @"HAT0Y"];
 
-	if (xAxis != nil && yAxis != nil)
-		return [OHGameControllerDirectionalPad
-		    oh_padWithName: @"D-Pad"
-			     xAxis: xAxis
-			     yAxis: yAxis
-			    analog: false];
+    if (xAxis != nil && yAxis != nil)
+        return [OHGameControllerDirectionalPad oh_padWithName: @"D-Pad"
+                                                        xAxis: xAxis
+                                                        yAxis: yAxis
+                                                       analog: false];
 
-	up = [_buttons objectForKey: @"D-Pad Up"];
-	down = [_buttons objectForKey: @"D-Pad Down"];
-	left = [_buttons objectForKey: @"D-Pad Left"];
-	right = [_buttons objectForKey: @"D-Pad Right"];
+    OHGameControllerButton *up = [_buttons objectForKey: @"D-Pad Up"];
+    OHGameControllerButton *down = [_buttons objectForKey: @"D-Pad Down"];
+    OHGameControllerButton *left = [_buttons objectForKey: @"D-Pad Left"];
+    OHGameControllerButton *right = [_buttons objectForKey: @"D-Pad Right"];
 
-	if (up != nil && down != nil && left != nil && right != nil)
-		return [OHGameControllerDirectionalPad
-		    oh_padWithName: @"D-Pad"
-				up: up
-			      down: down
-			      left: left
-			     right: right
-			    analog: false];
+    if (up != nil && down != nil && left != nil && right != nil)
+        return [OHGameControllerDirectionalPad oh_padWithName: @"D-Pad"
+                                                           up: up
+                                                         down: down
+                                                         left: left
+                                                        right: right
+                                                       analog: false];
 
-	return nil;
+    return nil;
 }
 @end

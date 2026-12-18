@@ -27,37 +27,34 @@ int _NSNumber_OFObject_reference;
 @implementation NSNumber (OFObject)
 - (OFNumber *)OFObject
 {
-	const char *type = self.objCType;
+    const char *type = self.objCType;
 
-	if (strcmp(type, "c") == 0)
-		return [OFNumber numberWithChar: self.charValue];
-	else if (strcmp(type, "C") == 0)
-		return [OFNumber numberWithUnsignedChar:
-		    self.unsignedCharValue];
-	else if (strcmp(type, "s") == 0)
-		return [OFNumber numberWithShort: self.shortValue];
-	else if (strcmp(type, "S") == 0)
-		return [OFNumber numberWithUnsignedShort:
-		    self.unsignedShortValue];
-	else if (strcmp(type, "i") == 0)
-		return [OFNumber numberWithInt: self.intValue];
-	else if (strcmp(type, "I") == 0)
-		return [OFNumber numberWithUnsignedInt: self.unsignedIntValue];
-	else if (strcmp(type, "l") == 0)
-		return [OFNumber numberWithLong: self.longValue];
-	else if (strcmp(type, "L") == 0)
-		return [OFNumber numberWithUnsignedLong:
-		    self.unsignedLongValue];
-	else if (strcmp(type, "q") == 0)
-		return [OFNumber numberWithLongLong: self.longLongValue];
-	else if (strcmp(type, "Q") == 0)
-		return [OFNumber numberWithUnsignedLongLong:
-		    self.unsignedLongLongValue];
-	else if (strcmp(type, "f") == 0)
-		return [OFNumber numberWithFloat: self.floatValue];
-	else if (strcmp(type, "d") == 0)
-		return [OFNumber numberWithDouble: self.doubleValue];
+    if (strcmp(type, "c") == 0)
+        return [OFNumber numberWithChar: self.charValue];
+    else if (strcmp(type, "C") == 0)
+        return [OFNumber numberWithUnsignedChar: self.unsignedCharValue];
+    else if (strcmp(type, "s") == 0)
+        return [OFNumber numberWithShort: self.shortValue];
+    else if (strcmp(type, "S") == 0)
+        return [OFNumber numberWithUnsignedShort: self.unsignedShortValue];
+    else if (strcmp(type, "i") == 0)
+        return [OFNumber numberWithInt: self.intValue];
+    else if (strcmp(type, "I") == 0)
+        return [OFNumber numberWithUnsignedInt: self.unsignedIntValue];
+    else if (strcmp(type, "l") == 0)
+        return [OFNumber numberWithLong: self.longValue];
+    else if (strcmp(type, "L") == 0)
+        return [OFNumber numberWithUnsignedLong: self.unsignedLongValue];
+    else if (strcmp(type, "q") == 0)
+        return [OFNumber numberWithLongLong: self.longLongValue];
+    else if (strcmp(type, "Q") == 0)
+        return [OFNumber numberWithUnsignedLongLong:
+          self.unsignedLongLongValue];
+    else if (strcmp(type, "f") == 0)
+        return [OFNumber numberWithFloat: self.floatValue];
+    else if (strcmp(type, "d") == 0)
+        return [OFNumber numberWithDouble: self.doubleValue];
 
-	@throw [OFInvalidArgumentException exception];
+    @throw [OFInvalidArgumentException exception];
 }
 @end

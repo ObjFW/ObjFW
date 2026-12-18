@@ -43,77 +43,73 @@ static OFArray OF_GENERIC(OHGameController *) *controllers;
 
 + (void)initialize
 {
-	void *pool;
+    if (self != [OHNintendoDSGameController class])
+        return;
 
-	if (self != [OHNintendoDSGameController class])
-		return;
-
-	pool = objc_autoreleasePoolPush();
-	controllers = [[OFArray alloc] initWithObject:
-	    objc_autorelease([[OHNintendoDSGameController alloc] oh_init])];
-	objc_autoreleasePoolPop(pool);
+    void *pool = objc_autoreleasePoolPush();
+    controllers = [[OFArray alloc] initWithObject:
+      objc_autorelease([[OHNintendoDSGameController alloc] oh_init])];
+    objc_autoreleasePoolPop(pool);
 }
 
 + (OFArray OF_GENERIC(OHGameController *) *)controllers
 {
-	return controllers;
+    return controllers;
 }
 
 - (instancetype)oh_init
 {
-	self = [super oh_init];
+    self = [super oh_init];
 
-	@try {
-		_gamepad = [[OHNintendoDSGamepad alloc] oh_init];
+    @try {
+        _gamepad = [[OHNintendoDSGamepad alloc] oh_init];
 
-		[self updateState];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        [self updateState];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_gamepad);
+    objc_release(_gamepad);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (void)updateState
 {
-	OFDictionary *buttons = _gamepad.buttons;
-	OHGameControllerDirectionalPad *dPad =
-	    [_gamepad.directionalPads objectForKey: @"D-Pad"];
-	u32 keys;
+    scanKeys();
+    u32 keys = keysCurrent();
 
-	scanKeys();
-	keys = keysCurrent();
+    OFDictionary *buttons = _gamepad.buttons;
+    [[buttons objectForKey: @"A"] setValue: !!(keys & KEY_A)];
+    [[buttons objectForKey: @"B"] setValue: !!(keys & KEY_B)];
+    [[buttons objectForKey: @"X"] setValue: !!(keys & KEY_X)];
+    [[buttons objectForKey: @"Y"] setValue: !!(keys & KEY_Y)];
+    [[buttons objectForKey: @"L"] setValue: !!(keys & KEY_L)];
+    [[buttons objectForKey: @"R"] setValue: !!(keys & KEY_R)];
+    [[buttons objectForKey: @"Start"] setValue: !!(keys & KEY_START)];
+    [[buttons objectForKey: @"Select"] setValue: !!(keys & KEY_SELECT)];
 
-	[[buttons objectForKey: @"A"] setValue: !!(keys & KEY_A)];
-	[[buttons objectForKey: @"B"] setValue: !!(keys & KEY_B)];
-	[[buttons objectForKey: @"X"] setValue: !!(keys & KEY_X)];
-	[[buttons objectForKey: @"Y"] setValue: !!(keys & KEY_Y)];
-	[[buttons objectForKey: @"L"] setValue: !!(keys & KEY_L)];
-	[[buttons objectForKey: @"R"] setValue: !!(keys & KEY_R)];
-	[[buttons objectForKey: @"Start"] setValue: !!(keys & KEY_START)];
-	[[buttons objectForKey: @"Select"] setValue: !!(keys & KEY_SELECT)];
-
-	[dPad.up setValue: !!(keys & KEY_UP)];
-	[dPad.down setValue: !!(keys & KEY_DOWN)];
-	[dPad.left setValue: !!(keys & KEY_LEFT)];
-	[dPad.right setValue: !!(keys & KEY_RIGHT)];
+    OHGameControllerDirectionalPad *dPad =
+      [_gamepad.directionalPads objectForKey: @"D-Pad"];
+    [dPad.up setValue: !!(keys & KEY_UP)];
+    [dPad.down setValue: !!(keys & KEY_DOWN)];
+    [dPad.left setValue: !!(keys & KEY_LEFT)];
+    [dPad.right setValue: !!(keys & KEY_RIGHT)];
 }
 
 - (OFString *)name
 {
-	return @"Nintendo DS";
+    return @"Nintendo DS";
 }
 
 - (OFObject <OHGameControllerProfile> *)profile
 {
-	return _gamepad;
+    return _gamepad;
 }
 @end

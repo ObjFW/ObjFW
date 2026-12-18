@@ -25,7 +25,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 @interface OFNSArray: OFArray
 {
-	NSArray *_array;
+    NSArray *_array;
 }
 
 - (instancetype)initWithNSArray: (NSArray *)array;

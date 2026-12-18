@@ -27,50 +27,50 @@
 @implementation OHEmulatedGameControllerButton
 - (instancetype)oh_initWithName: (OFString *)name analog: (bool)analog
 {
-	OF_INVALID_INIT_METHOD
+    OF_INVALID_INIT_METHOD
 }
 
 - (instancetype)oh_initWithAxis: (OHGameControllerAxis *)axis
-		       positive: (bool)positive
+                       positive: (bool)positive
 {
-	void *pool = objc_autoreleasePoolPush();
-	OFString *name;
+    void *pool = objc_autoreleasePoolPush();
 
-	@try {
-		name = [OFString stringWithFormat:
-		    @"%@%c", axis.name, (positive ? '+' : '-')];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    OFString *name;
+    @try {
+        name = [OFString stringWithFormat: @"%@%c",
+                                           axis.name, (positive ? '+' : '-')];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	self = [super oh_initWithName: name analog: false];
+    self = [super oh_initWithName: name analog: false];
 
-	objc_autoreleasePoolPop(pool);
+    objc_autoreleasePoolPop(pool);
 
-	_axis = objc_retain(axis);
-	_positive = positive;
+    _axis = objc_retain(axis);
+    _positive = positive;
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_axis);
+    objc_release(_axis);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (bool)isPressed
 {
-	if (_positive)
-		return (_axis.value > 0);
-	else
-		return (_axis.value < 0);
+    if (_positive)
+        return (_axis.value > 0);
+    else
+        return (_axis.value < 0);
 }
 
 - (float)value
 {
-	return (self.isPressed ? 1 : 0);
+    return (self.isPressed ? 1.0f : 0.0f);
 }
 @end

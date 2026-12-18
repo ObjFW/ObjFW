@@ -42,11 +42,11 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @interface OHGameControllerButton: OHGameControllerElement
 {
-	float _value;
+    float _value;
 #ifdef OF_MORPHOS
-	APTR _notifier;
+    APTR _notifier;
 #endif
-	OF_RESERVE_IVARS(OHGameControllerButton, 4)
+    OF_RESERVE_IVARS(OHGameControllerButton, 4)
 }
 
 /**
@@ -67,7 +67,7 @@ extern "C" {
 * @brief A notification that will be sent when a button value changed.
 */
 extern const OFNotificationName
-    OHGameControllerButtonValueDidChangeNotification;
+  OHGameControllerButtonValueDidChangeNotification;
 #ifdef __cplusplus
 }
 #endif

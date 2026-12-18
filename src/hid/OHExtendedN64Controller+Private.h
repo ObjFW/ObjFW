@@ -28,7 +28,7 @@ OF_ASSUME_NONNULL_BEGIN
 OF_DIRECT_MEMBERS
 @interface OHExtendedN64Controller ()
 #ifdef OF_HAVE_GCF
-    <OHGCFMapping>
+  <OHGCFMapping>
 #endif
 @end
 

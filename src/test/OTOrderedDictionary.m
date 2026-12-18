@@ -23,70 +23,68 @@
 
 @implementation OTOrderedDictionary
 - (instancetype)initWithObjects: (id const *)objects
-			forKeys: (id const *)keys
-			  count: (size_t)count
+                        forKeys: (id const *)keys
+                          count: (size_t)count
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		OFMutableArray *mutableKeys, *mutableObjects;
+    @try {
+        OFMutableArray *mutableKeys =
+          [[OFMutableArray alloc] initWithCapacity: count];
+        _keys = mutableKeys;
 
-		mutableKeys = [[OFMutableArray alloc] initWithCapacity: count];
-		_keys = mutableKeys;
+        OFMutableArray *mutableObjects =
+          [[OFMutableArray alloc] initWithCapacity: count];
+        _objects = mutableObjects;
 
-		mutableObjects = [[OFMutableArray alloc]
-		    initWithCapacity: count];
-		_objects = mutableObjects;
+        for (size_t i = 0; i < count; i++) {
+            [mutableKeys addObject: keys[i]];
+            [mutableObjects addObject: objects[i]];
+        }
 
-		for (size_t i = 0; i < count; i++) {
-			[mutableKeys addObject: keys[i]];
-			[mutableObjects addObject: objects[i]];
-		}
+        [mutableKeys makeImmutable];
+        [mutableObjects makeImmutable];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-		[mutableKeys makeImmutable];
-		[mutableObjects makeImmutable];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
-
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_keys);
-	objc_release(_objects);
+    objc_release(_keys);
+    objc_release(_objects);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (id)objectForKey: (id)key
 {
-	size_t i = 0;
+    size_t i = 0;
+    for (id iter in _keys) {
+        if ([iter isEqual: key])
+            return [_objects objectAtIndex: i];
 
-	for (id iter in _keys) {
-		if ([iter isEqual: key])
-			return [_objects objectAtIndex: i];
+        i++;
+    }
 
-		i++;
-	}
-
-	return nil;
+    return nil;
 }
 
 - (size_t)count
 {
-	return _keys.count;
+    return _keys.count;
 }
 
 - (OFEnumerator *)keyEnumerator
 {
-	return [_keys objectEnumerator];
+    return [_keys objectEnumerator];
 }
 
 - (OFEnumerator *)objectEnumerator
 {
-	return [_objects objectEnumerator];
+    return [_objects objectEnumerator];
 }
 @end

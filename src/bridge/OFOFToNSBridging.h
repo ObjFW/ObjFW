@@ -33,7 +33,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @protocol OFOFToNSBridging OFOFToNSBridging.h ObjFWBridge/ObjFWBridge.h
  *
  * @brief A protocol implemented by classes supporting bridging ObjFW objects
- *	  to Foundation objects.
+ *        to Foundation objects.
  */
 @protocol OFOFToNSBridging
 /**

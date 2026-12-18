@@ -29,48 +29,46 @@
 @implementation NSOFDictionary
 - (instancetype)initWithOFDictionary: (OFDictionary *)dictionary
 {
-	if ((self = [super init]) != nil)
-		_dictionary = objc_retain(dictionary);
+    self = [super init];
 
-	return self;
+    if (self != nil)
+        _dictionary = objc_retain(dictionary);
+
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_dictionary);
+    objc_release(_dictionary);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (id)objectForKey: (id)key
 {
-	id object;
+    if ([(id <NSObject>)key conformsToProtocol: @protocol(OFNSToOFBridging)])
+        key = [key OFObject];
 
-	if ([(id <NSObject>)key conformsToProtocol:
-	    @protocol(OFNSToOFBridging)])
-		key = [key OFObject];
+    id object = [_dictionary objectForKey: key];
 
-	object = [_dictionary objectForKey: key];
+    if ([(id <OFObject>)object conformsToProtocol: @protocol(OFOFToNSBridging)])
+        return [object NSObject];
 
-	if ([(id <OFObject>)object conformsToProtocol:
-	    @protocol(OFOFToNSBridging)])
-		return [object NSObject];
-
-	return object;
+    return object;
 }
 
 - (NSUInteger)count
 {
-	size_t count = _dictionary.count;
+    size_t count = _dictionary.count;
 
-	if (count > NSUIntegerMax)
-		@throw [OFOutOfRangeException exception];
+    if (count > NSUIntegerMax)
+        @throw [OFOutOfRangeException exception];
 
-	return (NSUInteger)count;
+    return (NSUInteger)count;
 }
 
 - (NSEnumerator *)keyEnumerator
 {
-	return [_dictionary keyEnumerator].NSObject;
+    return [_dictionary keyEnumerator].NSObject;
 }
 @end

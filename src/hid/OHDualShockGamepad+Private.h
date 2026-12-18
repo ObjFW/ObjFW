@@ -28,7 +28,7 @@ OF_ASSUME_NONNULL_BEGIN
 OF_DIRECT_MEMBERS
 @interface OHDualShockGamepad ()
 #if defined(OF_LINUX) && defined(OF_HAVE_FILES)
-    <OHEvdevMapping>
+  <OHEvdevMapping>
 #endif
 
 - (instancetype)oh_init OF_METHOD_FAMILY(init);
