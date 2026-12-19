@@ -29,6 +29,6 @@
 @implementation OFConcreteArrayTests
 - (Class)arrayClass
 {
-	return [OFConcreteArray class];
+    return [OFConcreteArray class];
 }
 @end

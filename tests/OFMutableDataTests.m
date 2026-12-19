@@ -25,239 +25,231 @@
 
 @interface CustomMutableData: OFMutableData
 {
-	OFMutableData *_data;
+    OFMutableData *_data;
 }
 @end
 
 @implementation OFMutableDataTests
 - (Class)dataClass
 {
-	return [CustomMutableData class];
+    return [CustomMutableData class];
 }
 
 - (void)setUp
 {
-	[super setUp];
+    [super setUp];
 
-	_mutableData = [[OFMutableData alloc] initWithItems: "abcdef" count: 6];
+    _mutableData = [[OFMutableData alloc] initWithItems: "abcdef" count: 6];
 }
 
 - (void)dealloc
 {
-	objc_release(_mutableData);
+    objc_release(_mutableData);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (void)testMutableCopy
 {
-	OTAssertEqualObjects(objc_autorelease([_data mutableCopy]), _data);
-	OTAssertNotEqual(objc_autorelease([_data mutableCopy]), _data);
+    OTAssertEqualObjects(objc_autorelease([_data mutableCopy]), _data);
+    OTAssertNotEqual(objc_autorelease([_data mutableCopy]), _data);
 }
 
 - (void)testAddItem
 {
-	[_mutableData addItem: "g"];
+    [_mutableData addItem: "g"];
 
-	OTAssertEqualObjects(_mutableData,
-	    [OFData dataWithItems: "abcdefg" count: 7]);
+    OTAssertEqualObjects(_mutableData,
+      [OFData dataWithItems: "abcdefg" count: 7]);
 }
 
 - (void)testAddItemsCount
 {
-	[_mutableData addItems: "gh" count: 2];
+    [_mutableData addItems: "gh" count: 2];
 
-	OTAssertEqualObjects(_mutableData,
-	    [OFData dataWithItems: "abcdefgh" count: 8]);
+    OTAssertEqualObjects(_mutableData,
+      [OFData dataWithItems: "abcdefgh" count: 8]);
 }
 
 - (void)testAddItemsCountThrowsOnOutOfRange
 {
-	OTAssertThrowsSpecific([_mutableData addItems: "" count: SIZE_MAX],
-	    OFOutOfRangeException);
+    OTAssertThrowsSpecific([_mutableData addItems: "" count: SIZE_MAX],
+      OFOutOfRangeException);
 }
 
 - (void)testRemoveLastItem
 {
-	[_mutableData removeLastItem];
+    [_mutableData removeLastItem];
 
-	OTAssertEqualObjects(_mutableData,
-	    [OFData dataWithItems: "abcde" count: 5]);
+    OTAssertEqualObjects(_mutableData,
+      [OFData dataWithItems: "abcde" count: 5]);
 }
 
 - (void)testRemoveItemsInRange
 {
-	[_mutableData removeItemsInRange: OFMakeRange(1, 2)];
+    [_mutableData removeItemsInRange: OFMakeRange(1, 2)];
 
-	OTAssertEqualObjects(_mutableData,
-	    [OFData dataWithItems: "adef" count: 4]);
+    OTAssertEqualObjects(_mutableData, [OFData dataWithItems: "adef" count: 4]);
 }
 
 - (void)testRemoveItemsInRangeThrowsOnOutOfRangeRange
 {
-	OTAssertThrowsSpecific(
-	    [_mutableData removeItemsInRange: OFMakeRange(6, 1)],
-	    OFOutOfRangeException);
+    OTAssertThrowsSpecific([_mutableData removeItemsInRange: OFMakeRange(6, 1)],
+      OFOutOfRangeException);
 
-	OTAssertThrowsSpecific(
-	    [_mutableData removeItemsInRange: OFMakeRange(7, 0)],
-	    OFOutOfRangeException);
+    OTAssertThrowsSpecific([_mutableData removeItemsInRange: OFMakeRange(7, 0)],
+      OFOutOfRangeException);
 }
 
 - (void)testRemoveItemsAtIndexes
 {
-	OFMutableIndexSet *indexes = [OFMutableIndexSet indexSet];
+    OFMutableIndexSet *indexes = [OFMutableIndexSet indexSet];
 
-	[indexes addIndex: 1];
-	[indexes addIndex: 3];
-	[_mutableData removeItemsAtIndexes: indexes];
+    [indexes addIndex: 1];
+    [indexes addIndex: 3];
+    [_mutableData removeItemsAtIndexes: indexes];
 
-	OTAssertEqualObjects(_mutableData,
-	    [OFData dataWithItems: "acef" count: 4]);
+    OTAssertEqualObjects(_mutableData, [OFData dataWithItems: "acef" count: 4]);
 }
 
 - (void)testRemoveItemsAtIndexesThrowsOnOutOfRangeRange
 {
-	OFIndexSet *indexes;
-
-	indexes = [OFIndexSet indexSetWithIndexesInRange: OFMakeRange(6, 1)];
-	OTAssertThrowsSpecific([_mutableData removeItemsAtIndexes: indexes],
-	    OFOutOfRangeException);
+    OFIndexSet *indexes =
+      [OFIndexSet indexSetWithIndexesInRange: OFMakeRange(6, 1)];
+    OTAssertThrowsSpecific([_mutableData removeItemsAtIndexes: indexes],
+      OFOutOfRangeException);
 }
 
 - (void)testInsertItemsAtIndexCount
 {
-	[_mutableData insertItems: "BC" atIndex: 1 count: 2];
+    [_mutableData insertItems: "BC" atIndex: 1 count: 2];
 
-	OTAssertEqualObjects(_mutableData,
-	    [OFData dataWithItems: "aBCbcdef" count: 8]);
+    OTAssertEqualObjects(_mutableData,
+      [OFData dataWithItems: "aBCbcdef" count: 8]);
 }
 
 - (void)testInsertItemsAtIndexCountThrowsOnOutOfRangeIndex
 {
-	OTAssertThrowsSpecific(
-	    [_mutableData insertItems: "a" atIndex: 7 count: 1],
-	    OFOutOfRangeException);
+    OTAssertThrowsSpecific([_mutableData insertItems: "a" atIndex: 7 count: 1],
+      OFOutOfRangeException);
 }
 
 - (void)testInsertItemsAtIndexes
 {
-	OFMutableIndexSet *indexes = [OFMutableIndexSet indexSet];
-	[indexes addIndexesInRange: OFMakeRange(1, 3)];
-	[indexes addIndexesInRange: OFMakeRange(5, 2)];
-	[indexes addIndexesInRange: OFMakeRange(11, 2)];
+    OFMutableIndexSet *indexes = [OFMutableIndexSet indexSet];
+    [indexes addIndexesInRange: OFMakeRange(1, 3)];
+    [indexes addIndexesInRange: OFMakeRange(5, 2)];
+    [indexes addIndexesInRange: OFMakeRange(11, 2)];
 
-	[_mutableData insertItems: "1234567" atIndexes: indexes];
+    [_mutableData insertItems: "1234567" atIndexes: indexes];
 
-	OTAssertEqualObjects(_mutableData,
-	    [OFData dataWithItems: "a123b45cdef67" count: 13]);
+    OTAssertEqualObjects(_mutableData,
+      [OFData dataWithItems: "a123b45cdef67" count: 13]);
 }
 
 - (void)testInsertItemsAtIndexesThrowsOnOutOfRangeIndex
 {
-	OFIndexSet *indexes =
-	    [OFIndexSet indexSetWithIndexesInRange: OFMakeRange(7, 1)];
-	OTAssertThrowsSpecific(
-	    [_mutableData insertItems: "a" atIndexes: indexes],
-	    OFOutOfRangeException);
+    OFIndexSet *indexes =
+      [OFIndexSet indexSetWithIndexesInRange: OFMakeRange(7, 1)];
+    OTAssertThrowsSpecific([_mutableData insertItems: "a" atIndexes: indexes],
+      OFOutOfRangeException);
 }
 @end
 
 @implementation CustomMutableData
 - (instancetype)initWithItemSize: (size_t)itemSize
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_data = [[OFMutableData alloc] initWithItemSize: itemSize];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _data = [[OFMutableData alloc] initWithItemSize: itemSize];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (instancetype)initWithItems: (const void *)items
-			count: (size_t)count
-		     itemSize: (size_t)itemSize
+                        count: (size_t)count
+                     itemSize: (size_t)itemSize
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_data = [[OFMutableData alloc] initWithItems: items
-						       count: count
-						    itemSize: itemSize];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _data = [[OFMutableData alloc] initWithItems: items
+                                               count: count
+                                            itemSize: itemSize];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (instancetype)initWithItemsNoCopy: (void *)items
-			      count: (size_t)count
-			   itemSize: (size_t)itemSize
-		       freeWhenDone: (bool)freeWhenDone
+                              count: (size_t)count
+                           itemSize: (size_t)itemSize
+                       freeWhenDone: (bool)freeWhenDone
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_data = [[OFMutableData alloc]
-		    initWithItemsNoCopy: items
-				  count: count
-			       itemSize: itemSize
-			   freeWhenDone: freeWhenDone];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _data = [[OFMutableData alloc] initWithItemsNoCopy: items
+                                                     count: count
+                                                  itemSize: itemSize
+                                              freeWhenDone: freeWhenDone];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_data);
+    objc_release(_data);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (size_t)count
 {
-	return _data.count;
+    return _data.count;
 }
 
 - (size_t)itemSize
 {
-	return _data.itemSize;
+    return _data.itemSize;
 }
 
 - (const void *)items
 {
-	return _data.items;
+    return _data.items;
 }
 
 - (void *)mutableItems
 {
-	return _data.mutableItems;
+    return _data.mutableItems;
 }
 
 - (void)insertItems: (const void *)items
-	    atIndex: (size_t)idx
-	      count: (size_t)count
+            atIndex: (size_t)idx
+              count: (size_t)count
 {
-	[_data insertItems: items atIndex: idx count: count];
+    [_data insertItems: items atIndex: idx count: count];
 }
 
 - (void)increaseCountBy: (size_t)count
 {
-	[_data increaseCountBy: count];
+    [_data increaseCountBy: count];
 }
 
 - (void)removeItemsInRange: (OFRange)range
 {
-	[_data removeItemsInRange: range];
+    [_data removeItemsInRange: range];
 }
 @end

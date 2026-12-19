@@ -23,89 +23,89 @@
 
 @interface CustomMutableDictionary: OFMutableDictionary
 {
-	OFMutableDictionary *_dictionary;
+    OFMutableDictionary *_dictionary;
 }
 @end
 
 @implementation OFMutableDictionaryTests
 - (Class)dictionaryClass
 {
-	return [CustomMutableDictionary class];
+    return [CustomMutableDictionary class];
 }
 
 - (void)setUp
 {
-	[super setUp];
+    [super setUp];
 
-	_mutableDictionary = [[self.dictionaryClass alloc] init];
+    _mutableDictionary = [[self.dictionaryClass alloc] init];
 }
 
 - (void)dealloc
 {
-	objc_release(_mutableDictionary);
+    objc_release(_mutableDictionary);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (void)testSetObjectForKey
 {
-	[_mutableDictionary setObject: @"bar" forKey: @"foo"];
-	OTAssertEqualObjects([_mutableDictionary objectForKey: @"foo"], @"bar");
+    [_mutableDictionary setObject: @"bar" forKey: @"foo"];
+    OTAssertEqualObjects([_mutableDictionary objectForKey: @"foo"], @"bar");
 
-	[_mutableDictionary setObject: @"qux" forKey: @"baz"];
-	OTAssertEqualObjects(_mutableDictionary,
-	    ([OFDictionary dictionaryWithKeysAndObjects:
-	    @"foo", @"bar", @"baz", @"qux", nil]));
+    [_mutableDictionary setObject: @"qux" forKey: @"baz"];
+    OTAssertEqualObjects(_mutableDictionary,
+      ([OFDictionary dictionaryWithKeysAndObjects:
+      @"foo", @"bar", @"baz", @"qux", nil]));
 }
 
 - (void)testSetValueForKey
 {
-	[_mutableDictionary setValue: @"bar" forKey: @"foo"];
-	OTAssertEqualObjects([_mutableDictionary objectForKey: @"foo"], @"bar");
+    [_mutableDictionary setValue: @"bar" forKey: @"foo"];
+    OTAssertEqualObjects([_mutableDictionary objectForKey: @"foo"], @"bar");
 
-	[_mutableDictionary setValue: @"qux" forKey: @"baz"];
-	OTAssertEqualObjects(_mutableDictionary,
-	    ([OFDictionary dictionaryWithKeysAndObjects:
-	    @"foo", @"bar", @"baz", @"qux", nil]));
+    [_mutableDictionary setValue: @"qux" forKey: @"baz"];
+    OTAssertEqualObjects(_mutableDictionary,
+      ([OFDictionary dictionaryWithKeysAndObjects:
+      @"foo", @"bar", @"baz", @"qux", nil]));
 }
 
 - (void)testRemoveObjectForKey
 {
-	[_mutableDictionary addEntriesFromDictionary: _dictionary];
-	OTAssertEqual(_mutableDictionary.count, 2);
+    [_mutableDictionary addEntriesFromDictionary: _dictionary];
+    OTAssertEqual(_mutableDictionary.count, 2);
 
-	[_mutableDictionary removeObjectForKey: @"key2"];
-	OTAssertEqual(_mutableDictionary.count, 1);
-	OTAssertEqualObjects(_mutableDictionary,
-	    [OFDictionary dictionaryWithObject: @"value1" forKey: @"key1"]);
+    [_mutableDictionary removeObjectForKey: @"key2"];
+    OTAssertEqual(_mutableDictionary.count, 1);
+    OTAssertEqualObjects(_mutableDictionary,
+      [OFDictionary dictionaryWithObject: @"value1" forKey: @"key1"]);
 }
 
 - (void)testMutableCopy
 {
-	OFMutableDictionary *copy = objc_autorelease([_dictionary mutableCopy]);
+    OFMutableDictionary *copy = objc_autorelease([_dictionary mutableCopy]);
 
-	OTAssertEqualObjects(copy, _dictionary);
-	OTAssertNotEqual(copy, _dictionary);
+    OTAssertEqualObjects(copy, _dictionary);
+    OTAssertNotEqual(copy, _dictionary);
 }
 
 #ifdef OF_HAVE_BLOCKS
 - (void)testReplaceObjectsUsingBlock
 {
-	OFMutableDictionary *mutableDictionary =
-	    objc_autorelease([_dictionary mutableCopy]);
+    OFMutableDictionary *mutableDictionary =
+      objc_autorelease([_dictionary mutableCopy]);
 
-	[mutableDictionary replaceObjectsUsingBlock: ^ id (id key, id object) {
-		if ([key isEqual: @"key1"])
-			return @"value_1";
-		if ([key isEqual: @"key2"])
-			return @"value_2";
+    [mutableDictionary replaceObjectsUsingBlock: ^ id (id key, id object) {
+        if ([key isEqual: @"key1"])
+            return @"value_1";
+        if ([key isEqual: @"key2"])
+            return @"value_2";
 
-		return nil;
-	}];
+        return nil;
+    }];
 
-	OTAssertEqualObjects(mutableDictionary,
-	    ([OFDictionary dictionaryWithKeysAndObjects:
-	    @"key1", @"value_1", @"key2", @"value_2", nil]));
+    OTAssertEqualObjects(mutableDictionary,
+      ([OFDictionary dictionaryWithKeysAndObjects:
+      @"key1", @"value_1", @"key2", @"value_2", nil]));
 }
 #endif
 @end
@@ -113,66 +113,65 @@
 @implementation CustomMutableDictionary
 - (instancetype)init
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_dictionary = [[OFMutableDictionary alloc] init];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _dictionary = [[OFMutableDictionary alloc] init];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
-- (instancetype)initWithObjects: (const id *)objects_
-			forKeys: (const id *)keys_
-			  count: (size_t)count
+- (instancetype)initWithObjects: (const id *)objects
+                        forKeys: (const id *)keys
+                          count: (size_t)count
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_dictionary = [[OFMutableDictionary alloc]
-		    initWithObjects: objects_
-			    forKeys: keys_
-			      count: count];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _dictionary = [[OFMutableDictionary alloc] initWithObjects: objects
+                                                           forKeys: keys
+                                                             count: count];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_dictionary);
+    objc_release(_dictionary);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (id)objectForKey: (id)key
 {
-	return [_dictionary objectForKey: key];
+    return [_dictionary objectForKey: key];
 }
 
 - (size_t)count
 {
-	return _dictionary.count;
+    return _dictionary.count;
 }
 
 - (OFEnumerator *)keyEnumerator
 {
-	return [_dictionary keyEnumerator];
+    return [_dictionary keyEnumerator];
 }
 
 - (void)setObject: (id)object forKey: (id)key
 {
-	[_dictionary setObject: object forKey: key];
+    [_dictionary setObject: object forKey: key];
 }
 
 - (void)removeObjectForKey: (id)key
 {
-	[_dictionary removeObjectForKey: key];
+    [_dictionary removeObjectForKey: key];
 }
 @end

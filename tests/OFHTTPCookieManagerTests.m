@@ -28,85 +28,81 @@
 @implementation OFHTTPCookieManagerTests
 - (void)testCookieManager
 {
-	OFHTTPCookieManager *manager = [OFHTTPCookieManager manager];
-	OFIRI *IRI1, *IRI2, *IRI3, *IRI4, *IRI5;
-	OFHTTPCookie *cookie1, *cookie2, *cookie3, *cookie4, *cookie5;
-	OFHTTPCookie *cookie6;
+    OFHTTPCookieManager *manager = [OFHTTPCookieManager manager];
 
-	IRI1 = [OFIRI IRIWithString: @"http://nil.im/foo"];
-	IRI2 = [OFIRI IRIWithString: @"https://nil.im/foo/bar"];
-	IRI3 = [OFIRI IRIWithString: @"https://test.nil.im/foo/bar"];
-	IRI4 = [OFIRI IRIWithString: @"http://webkeks.org/foo/bar"];
-	IRI5 = [OFIRI IRIWithString: @"https://nil.im/foo/bar/"];
+    OFIRI *IRI1 = [OFIRI IRIWithString: @"http://nil.im/foo"];
+    OFIRI *IRI2 = [OFIRI IRIWithString: @"https://nil.im/foo/bar"];
+    OFIRI *IRI3 = [OFIRI IRIWithString: @"https://test.nil.im/foo/bar"];
+    OFIRI *IRI4 = [OFIRI IRIWithString: @"http://webkeks.org/foo/bar"];
+    OFIRI *IRI5 = [OFIRI IRIWithString: @"https://nil.im/foo/bar/"];
 
-	cookie1 = [OFHTTPCookie cookieWithName: @"test"
-					 value: @"1"
-					domain: @"nil.im"
-					  path: @"/foo"];
-	[manager addCookie: cookie1 forIRI: IRI1];
-	OTAssertEqualObjects([manager cookiesForIRI: IRI1],
-	    [OFArray arrayWithObject: cookie1]);
+    OFHTTPCookie *cookie1 = [OFHTTPCookie cookieWithName: @"test"
+                                                   value: @"1"
+                                                  domain: @"nil.im"
+                                                    path: @"/foo"];
+    [manager addCookie: cookie1 forIRI: IRI1];
+    OTAssertEqualObjects([manager cookiesForIRI: IRI1],
+      [OFArray arrayWithObject: cookie1]);
 
-	cookie2 = [OFHTTPCookie cookieWithName: @"test"
-					 value: @"2"
-					domain: @"webkeks.org"
-					  path: @"/foo"];
-	[manager addCookie: cookie2 forIRI: IRI1];
-	OTAssertEqualObjects([manager cookiesForIRI: IRI1],
-	    [OFArray arrayWithObject: cookie1]);
-	OTAssertEqualObjects([manager cookiesForIRI: IRI4], [OFArray array]);
+    OFHTTPCookie *cookie2 = [OFHTTPCookie cookieWithName: @"test"
+                                                   value: @"2"
+                                                  domain: @"webkeks.org"
+                                                    path: @"/foo"];
+    [manager addCookie: cookie2 forIRI: IRI1];
+    OTAssertEqualObjects([manager cookiesForIRI: IRI1],
+      [OFArray arrayWithObject: cookie1]);
+    OTAssertEqualObjects([manager cookiesForIRI: IRI4], [OFArray array]);
 
-	cookie3 = [OFHTTPCookie cookieWithName: @"test"
-					 value: @"3"
-					domain: @"nil.im"
-					  path: @"/foo"];
-	cookie3.secure = true;
-	[manager addCookie: cookie3 forIRI: IRI2];
-	OTAssertEqualObjects([manager cookiesForIRI: IRI2],
-	    [OFArray arrayWithObject: cookie3]);
-	OTAssertEqualObjects([manager cookiesForIRI: IRI1], [OFArray array]);
+    OFHTTPCookie *cookie3 = [OFHTTPCookie cookieWithName: @"test"
+                                                   value: @"3"
+                                                  domain: @"nil.im"
+                                                    path: @"/foo"];
+    cookie3.secure = true;
+    [manager addCookie: cookie3 forIRI: IRI2];
+    OTAssertEqualObjects([manager cookiesForIRI: IRI2],
+      [OFArray arrayWithObject: cookie3]);
+    OTAssertEqualObjects([manager cookiesForIRI: IRI1], [OFArray array]);
 
-	cookie3.expires = [OFDate dateWithTimeIntervalSinceNow: -1];
-	cookie4 = [OFHTTPCookie cookieWithName: @"test"
-					 value: @"4"
-					domain: @".nil.im"
-					  path: @"/"];
-	[manager addCookie: cookie4 forIRI: IRI2];
-	OTAssertEqualObjects([manager cookiesForIRI: IRI2],
-	    [OFArray arrayWithObject: cookie4]);
-	OTAssertEqualObjects([manager cookiesForIRI: IRI3],
-	    [OFArray arrayWithObject: cookie4]);
+    cookie3.expires = [OFDate dateWithTimeIntervalSinceNow: -1];
+    OFHTTPCookie *cookie4 = [OFHTTPCookie cookieWithName: @"test"
+                                                   value: @"4"
+                                                  domain: @".nil.im"
+                                                    path: @"/"];
+    [manager addCookie: cookie4 forIRI: IRI2];
+    OTAssertEqualObjects([manager cookiesForIRI: IRI2],
+      [OFArray arrayWithObject: cookie4]);
+    OTAssertEqualObjects([manager cookiesForIRI: IRI3],
+      [OFArray arrayWithObject: cookie4]);
 
-	cookie5 = [OFHTTPCookie cookieWithName: @"bar"
-					 value: @"5"
-					domain: @"test.nil.im"
-					  path: @"/foo"];
-	[manager addCookie: cookie5 forIRI: IRI1];
-	OTAssertEqualObjects([manager cookiesForIRI: IRI1],
-	    [OFArray arrayWithObject: cookie4]);
-	OTAssertEqualObjects([manager cookiesForIRI: IRI3],
-	    [OFArray arrayWithObject: cookie4]);
-	[manager addCookie: cookie5 forIRI: IRI3];
-	OTAssertEqualObjects([manager cookiesForIRI: IRI1],
-	    [OFArray arrayWithObject: cookie4]);
-	OTAssertEqualObjects([manager cookiesForIRI: IRI3],
-	    ([OFArray arrayWithObjects: cookie4, cookie5, nil]));
+    OFHTTPCookie *cookie5 = [OFHTTPCookie cookieWithName: @"bar"
+                                                   value: @"5"
+                                                  domain: @"test.nil.im"
+                                                    path: @"/foo"];
+    [manager addCookie: cookie5 forIRI: IRI1];
+    OTAssertEqualObjects([manager cookiesForIRI: IRI1],
+      [OFArray arrayWithObject: cookie4]);
+    OTAssertEqualObjects([manager cookiesForIRI: IRI3],
+      [OFArray arrayWithObject: cookie4]);
+    [manager addCookie: cookie5 forIRI: IRI3];
+    OTAssertEqualObjects([manager cookiesForIRI: IRI1],
+      [OFArray arrayWithObject: cookie4]);
+    OTAssertEqualObjects([manager cookiesForIRI: IRI3],
+      ([OFArray arrayWithObjects: cookie4, cookie5, nil]));
 
-	cookie6 = [OFHTTPCookie cookieWithName: @"blub"
-					 value: @"6"
-					domain: @"nil.im"
-					  path: @"/foo/bar"];
-	[manager addCookie: cookie6 forIRI: IRI5];
-	OTAssertEqualObjects([manager cookiesForIRI: IRI1],
-	    [OFArray arrayWithObject: cookie4]);
-	OTAssertEqualObjects([manager cookiesForIRI: IRI5],
-	    ([OFArray arrayWithObjects: cookie4, cookie6, nil]));
+    OFHTTPCookie *cookie6 = [OFHTTPCookie cookieWithName: @"blub"
+                                                   value: @"6"
+                                                  domain: @"nil.im"
+                                                    path: @"/foo/bar"];
+    [manager addCookie: cookie6 forIRI: IRI5];
+    OTAssertEqualObjects([manager cookiesForIRI: IRI1],
+      [OFArray arrayWithObject: cookie4]);
+    OTAssertEqualObjects([manager cookiesForIRI: IRI5],
+      ([OFArray arrayWithObjects: cookie4, cookie6, nil]));
 
-	OTAssertEqualObjects(manager.cookies,
-	    ([OFArray arrayWithObjects: cookie3, cookie4, cookie5, cookie6,
-	    nil]));
-	[manager purgeExpiredCookies];
-	OTAssertEqualObjects(manager.cookies,
-	    ([OFArray arrayWithObjects: cookie4, cookie5, cookie6, nil]));
+    OTAssertEqualObjects(manager.cookies,
+      ([OFArray arrayWithObjects: cookie3, cookie4, cookie5, cookie6, nil]));
+    [manager purgeExpiredCookies];
+    OTAssertEqualObjects(manager.cookies,
+      ([OFArray arrayWithObjects: cookie4, cookie5, cookie6, nil]));
 }
 @end

@@ -49,6 +49,6 @@ cat <<EOF
 static void __attribute__((__constructor__))
 ctor(void)
 {
-	OFRegisterEmbeddedFile(@"$2", bytes, sizeof(bytes));
+    OFRegisterEmbeddedFile(@"$2", bytes, sizeof(bytes));
 }
 EOF

@@ -27,15 +27,15 @@
 
 @interface OFHTTPClientTests: OTTestCase <OFHTTPClientDelegate>
 {
-	OFHTTPResponse *_response;
+    OFHTTPResponse *_response;
 }
 @end
 
 @interface HTTPClientTestsServer: OFThread
 {
-	OFCondition *_condition;
-	uint16_t _port;
-	OFConstantString *_skip;
+    OFCondition *_condition;
+    uint16_t _port;
+    OFConstantString *_skip;
 }
 
 @property (readonly, nonatomic) OFCondition *condition;
@@ -46,78 +46,72 @@
 @implementation OFHTTPClientTests
 - (void)dealloc
 {
-	objc_release(_response);
+    objc_release(_response);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 -     (void)client: (OFHTTPClient *)client
   wantsRequestBody: (OFStream *)body
-	   request: (OFHTTPRequest *)request
+           request: (OFHTTPRequest *)request
 {
-	[body writeString: @"Hello"];
+    [body writeString: @"Hello"];
 }
 
 -      (void)client: (OFHTTPClient *)client
   didPerformRequest: (OFHTTPRequest *)request
-	   response: (OFHTTPResponse *)response_
-	  exception: (id)exception
+           response: (OFHTTPResponse *)response_
+          exception: (id)exception
 {
-	OTAssertNil(exception);
+    OTAssertNil(exception);
 
-	objc_release(_response);
-	_response = objc_retain(response_);
+    objc_release(_response);
+    _response = objc_retain(response_);
 
-	[[OFRunLoop mainRunLoop] stop];
+    [[OFRunLoop mainRunLoop] stop];
 }
 
 - (void)testClient
 {
-	HTTPClientTestsServer *server;
-	OFIRI *IRI;
-	OFHTTPRequest *request;
-	OFHTTPClient *client;
-	OFData *data;
+    HTTPClientTestsServer *server =
+      objc_autorelease([[HTTPClientTestsServer alloc] init]);
+    server.supportsSockets = true;
 
-	server = objc_autorelease([[HTTPClientTestsServer alloc] init]);
-	server.supportsSockets = true;
+    [server.condition lock];
 
-	[server.condition lock];
+    [server start];
 
-	[server start];
+    [server.condition wait];
+    [server.condition unlock];
 
-	[server.condition wait];
-	[server.condition unlock];
+    if (server.skip != nil)
+        OTSkip(server.skip);
 
-	if (server.skip != nil)
-		OTSkip(server.skip);
+    OFIRI *IRI = [OFIRI IRIWithString:
+      [OFString stringWithFormat: @"http://127.0.0.1:%" @PRIu16 "/foo",
+                                  server.port]];
 
-	IRI = [OFIRI IRIWithString:
-	    [OFString stringWithFormat: @"http://127.0.0.1:%" @PRIu16 "/foo",
-					server.port]];
+    OFHTTPRequest *request = [OFHTTPRequest requestWithIRI: IRI];
+    request.headers = [OFDictionary
+      dictionaryWithObject: @"5"
+                    forKey: @"Content-Length"];
 
-	request = [OFHTTPRequest requestWithIRI: IRI];
-	request.headers = [OFDictionary
-	    dictionaryWithObject: @"5"
-			  forKey: @"Content-Length"];
+    OFHTTPClient *client = [OFHTTPClient client];
+    client.delegate = self;
+    [client asyncPerformRequest: request];
 
-	client = [OFHTTPClient client];
-	client.delegate = self;
-	[client asyncPerformRequest: request];
+    [[OFRunLoop mainRunLoop] runUntilDate:
+      [OFDate dateWithTimeIntervalSinceNow: 2]];
 
-	[[OFRunLoop mainRunLoop] runUntilDate:
-	    [OFDate dateWithTimeIntervalSinceNow: 2]];
+    OTAssertNotNil(_response);
+    OTAssertNotNil([_response.headers objectForKey: @"Content-Length"]);
 
-	OTAssertNotNil(_response);
-	OTAssertNotNil([_response.headers objectForKey: @"Content-Length"]);
+    OFData *data = [_response readDataUntilEndOfStream];
+    OTAssertEqual(data.count, 7);
+    OTAssertEqual(data.itemSize, 1);
+    OTAssertEqual(OFCompareMemory(data.items, "foo\nbar", 7), OFOrderedSame);
 
-	data = [_response readDataUntilEndOfStream];
-	OTAssertEqual(data.count, 7);
-	OTAssertEqual(data.itemSize, 1);
-	OTAssertEqual(OFCompareMemory(data.items, "foo\nbar", 7),
-	    OFOrderedSame);
-
-	OTAssertNil([server join]);
+    OTAssertNil([server join]);
 }
 @end
 
@@ -126,101 +120,99 @@
 
 - (instancetype)init
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_condition = [[OFCondition alloc] init];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _condition = [[OFCondition alloc] init];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_condition);
-	objc_release(_skip);
+    objc_release(_condition);
+    objc_release(_skip);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (id)main
 {
-	OFTCPSocket *listener, *client;
-	OFSocketAddress address;
-	bool sawHost = false, sawContentLength = false, sawContentType = false;
-	bool sawUserAgent = false;
-	char buffer[5];
+    [_condition lock];
 
-	[_condition lock];
+    OFTCPSocket *listener = [OFTCPSocket socket];
+    listener.allowsMPTCP = true;
 
-	listener = [OFTCPSocket socket];
-	listener.allowsMPTCP = true;
+    OFSocketAddress address;
+    @try {
+        address = [listener bindToHost: @"127.0.0.1" port: 0];
+    } @catch (OFBindIPSocketFailedException *e) {
+        if (e.errNo != EAFNOSUPPORT)
+            @throw e;
 
-	@try {
-		address = [listener bindToHost: @"127.0.0.1" port: 0];
-	} @catch (OFBindIPSocketFailedException *e) {
-		if (e.errNo != EAFNOSUPPORT)
-			@throw e;
+        _skip = @"TCP/IP unsupported";
 
-		_skip = @"TCP/IP unsupported";
+        [_condition signal];
+        [_condition unlock];
 
-		[_condition signal];
-		[_condition unlock];
+        return nil;
+    }
 
-		return nil;
-	}
+    _port = OFSocketAddressIPPort(&address);
+    [listener listen];
 
-	_port = OFSocketAddressIPPort(&address);
-	[listener listen];
+    [_condition signal];
+    [_condition unlock];
+    OFTCPSocket *client = [listener accept];
 
-	[_condition signal];
-	[_condition unlock];
-	client = [listener accept];
+    if (![[client readLine] isEqual: @"GET /foo HTTP/1.1"])
+        return @"Wrong request";
 
-	if (![[client readLine] isEqual: @"GET /foo HTTP/1.1"])
-		return @"Wrong request";
+    bool sawHost = false, sawContentLength = false, sawContentType = false;
+    bool sawUserAgent = false;
+    for (size_t i = 0; i < 4; i++) {
+        OFString *line = [client readLine];
 
-	for (size_t i = 0; i < 4; i++) {
-		OFString *line = [client readLine];
+        if ([line isEqual:
+          [OFString stringWithFormat: @"Host: 127.0.0.1:%" @PRIu16, _port]])
+            sawHost = true;
+        else if ([line isEqual: @"Content-Length: 5"])
+            sawContentLength = true;
+        if ([line isEqual:
+           @"Content-Type: application/x-www-form-urlencoded; charset=UTF-8"])
+            sawContentType = true;
+        else if ([line hasPrefix: @"User-Agent:"])
+            sawUserAgent = true;
+    }
 
-		if ([line isEqual: [OFString stringWithFormat:
-		    @"Host: 127.0.0.1:%" @PRIu16, _port]])
-			sawHost = true;
-		else if ([line isEqual: @"Content-Length: 5"])
-			sawContentLength = true;
-		if ([line isEqual: @"Content-Type: application/"
-		    @"x-www-form-urlencoded; charset=UTF-8"])
-			sawContentType = true;
-		else if ([line hasPrefix: @"User-Agent:"])
-			sawUserAgent = true;
-	}
+    if (!sawHost)
+        return @"Missing host";
+    if (!sawContentLength)
+        return @"Missing content length";
+    if (!sawContentType)
+        return @"Missing content type";
+    if (!sawUserAgent)
+        return @"Missing user agent";
 
-	if (!sawHost)
-		return @"Missing host";
-	if (!sawContentLength)
-		return @"Missing content length";
-	if (!sawContentType)
-		return @"Missing content type";
-	if (!sawUserAgent)
-		return @"Missing user agent";
+    if (![[client readLine] isEqual: @""])
+        return @"Missing empty line";
 
-	if (![[client readLine] isEqual: @""])
-		return @"Missing empty line";
+    char buffer[5];
+    [client readIntoBuffer: buffer exactLength: 5];
+    if (OFCompareMemory(buffer, "Hello", 5) != OFOrderedSame)
+        return @"Missing body";
 
-	[client readIntoBuffer: buffer exactLength: 5];
-	if (OFCompareMemory(buffer, "Hello", 5) != OFOrderedSame)
-		return @"Missing body";
+    [client writeString: @"HTTP/1.0 200 OK\r\n"
+                         @"cONTeNT-lENgTH: 7\r\n"
+                         @"\r\n"
+                         @"foo\n"
+                         @"bar"];
+    [client close];
 
-	[client writeString: @"HTTP/1.0 200 OK\r\n"
-			     @"cONTeNT-lENgTH: 7\r\n"
-			     @"\r\n"
-			     @"foo\n"
-			     @"bar"];
-	[client close];
-
-	return nil;
+    return nil;
 }
 @end

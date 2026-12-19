@@ -29,6 +29,6 @@
 @implementation OFConcreteDataTests
 - (Class)dataClass
 {
-	return [OFConcreteData class];
+    return [OFConcreteData class];
 }
 @end

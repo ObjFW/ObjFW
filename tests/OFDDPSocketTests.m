@@ -31,37 +31,33 @@
 @implementation OFDDPSocketTests
 - (void)testDDPSocket
 {
-	OFDDPSocket *sock;
-	OFSocketAddress address1, address2;
-	char buffer[5];
+    char buffer[5];
 
-	sock = [OFDDPSocket socket];
+    OFDDPSocket *sock = [OFDDPSocket socket];
 
-	@try {
-		address1 = [sock bindToNetwork: 0
-					  node: 0
-					  port: 0
-				  protocolType: 11];
-	} @catch (OFBindSocketFailedException *e) {
-		switch (e.errNo) {
-		case EAFNOSUPPORT:
-		case EPROTONOSUPPORT:
-			OTSkip(@"AppleTalk unsupported");
-		case EADDRNOTAVAIL:
-			OTSkip(@"AppleTalk not configured");
-		default:
-			@throw e;
-		}
-	}
+    OFSocketAddress address1;
+    @try {
+        address1 = [sock bindToNetwork: 0 node: 0 port: 0 protocolType: 11];
+    } @catch (OFBindSocketFailedException *e) {
+        switch (e.errNo) {
+        case EAFNOSUPPORT:
+        case EPROTONOSUPPORT:
+            OTSkip(@"AppleTalk unsupported");
+        case EADDRNOTAVAIL:
+            OTSkip(@"AppleTalk not configured");
+        default:
+            @throw e;
+        }
+    }
 
-	[sock sendBuffer: "Hello" length: 5 receiver: &address1];
+    [sock sendBuffer: "Hello" length: 5 receiver: &address1];
 
-	OTAssertEqual([sock receiveIntoBuffer: buffer
-				       length: 5
-				       sender: &address2], 5);
-	OTAssertEqual(OFCompareMemory(buffer, "Hello", 5), OFOrderedSame);
-	OTAssertTrue(OFSocketAddressEqual(&address1, &address2));
-	OTAssertEqual(OFSocketAddressHash(&address1),
-	    OFSocketAddressHash(&address2));
+    OFSocketAddress address2;
+    OTAssertEqual([sock receiveIntoBuffer: buffer length: 5 sender: &address2],
+      5);
+    OTAssertEqual(OFCompareMemory(buffer, "Hello", 5), OFOrderedSame);
+    OTAssertTrue(OFSocketAddressEqual(&address1, &address2));
+    OTAssertEqual(OFSocketAddressHash(&address1),
+      OFSocketAddressHash(&address2));
 }
 @end

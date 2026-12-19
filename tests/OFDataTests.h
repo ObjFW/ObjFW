@@ -22,8 +22,8 @@
 
 @interface OFDataTests: OTTestCase
 {
-	OFData *_data;
-	unsigned char _items[2][4096];
+    OFData *_data;
+    unsigned char _items[2][4096];
 }
 
 @property (readonly, nonatomic) Class dataClass;

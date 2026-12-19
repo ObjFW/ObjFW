@@ -23,124 +23,121 @@
 
 @interface CustomMutableSet: OFMutableSet
 {
-	OFMutableSet *_set;
+    OFMutableSet *_set;
 }
 @end
 
 @implementation OFMutableSetTests
 - (Class)setClass
 {
-	return [CustomMutableSet class];
+    return [CustomMutableSet class];
 }
 
 - (void)setUp
 {
-	[super setUp];
+    [super setUp];
 
-	_mutableSet = [[OFMutableSet alloc]
-	    initWithObjects: @"foo", @"bar", @"baz", nil];
+    _mutableSet = [[OFMutableSet alloc]
+      initWithObjects: @"foo", @"bar", @"baz", nil];
 }
 
 - (void)dealloc
 {
-	objc_release(_mutableSet);
+    objc_release(_mutableSet);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (void)testAddObject
 {
-	[_mutableSet addObject: @"x"];
+    [_mutableSet addObject: @"x"];
 
-	OTAssertEqualObjects(_mutableSet,
-	    ([OFSet setWithObjects: @"foo", @"bar", @"baz", @"x", nil]));
+    OTAssertEqualObjects(_mutableSet,
+      ([OFSet setWithObjects: @"foo", @"bar", @"baz", @"x", nil]));
 }
 
 - (void)testRemoveObject
 {
-	[_mutableSet removeObject: @"foo"];
+    [_mutableSet removeObject: @"foo"];
 
-	OTAssertEqualObjects(_mutableSet,
-	    ([OFSet setWithObjects: @"bar", @"baz", nil]));
+    OTAssertEqualObjects(_mutableSet,
+      ([OFSet setWithObjects: @"bar", @"baz", nil]));
 }
 
 - (void)testMinusSet
 {
-	[_mutableSet minusSet: [OFSet setWithObjects: @"foo", @"bar", nil]];
+    [_mutableSet minusSet: [OFSet setWithObjects: @"foo", @"bar", nil]];
 
-	OTAssertEqualObjects(_mutableSet,
-	    ([OFSet setWithObjects: @"baz", nil]));
+    OTAssertEqualObjects(_mutableSet, ([OFSet setWithObjects: @"baz", nil]));
 }
 
 - (void)testIntersectSet
 {
-	[_mutableSet intersectSet: [OFSet setWithObjects: @"foo", @"qux", nil]];
+    [_mutableSet intersectSet: [OFSet setWithObjects: @"foo", @"qux", nil]];
 
-	OTAssertEqualObjects(_mutableSet,
-	    ([OFSet setWithObjects: @"foo", nil]));
+    OTAssertEqualObjects(_mutableSet, ([OFSet setWithObjects: @"foo", nil]));
 }
 
 - (void)testUnionSet
 {
-	[_mutableSet unionSet: [OFSet setWithObjects: @"x", @"y", nil]];
+    [_mutableSet unionSet: [OFSet setWithObjects: @"x", @"y", nil]];
 
-	OTAssertEqualObjects(_mutableSet,
-	    ([OFSet setWithObjects: @"foo", @"bar", @"baz", @"x", @"y", nil]));
+    OTAssertEqualObjects(_mutableSet,
+      ([OFSet setWithObjects: @"foo", @"bar", @"baz", @"x", @"y", nil]));
 }
 
 - (void)testRemoveAllObjects
 {
-	[_mutableSet removeAllObjects];
+    [_mutableSet removeAllObjects];
 
-	OTAssertEqual(_mutableSet.count, 0);
+    OTAssertEqual(_mutableSet.count, 0);
 }
 @end
 
 @implementation CustomMutableSet
 - (instancetype)initWithObjects: (id const *)objects count: (size_t)count
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_set = [[OFMutableSet alloc] initWithObjects: objects
-						       count: count];
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+    @try {
+        _set = [[OFMutableSet alloc] initWithObjects: objects count: count];
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	objc_release(_set);
+    objc_release(_set);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (size_t)count
 {
-	return _set.count;
+    return _set.count;
 }
 
 - (bool)containsObject: (id)object
 {
-	return [_set containsObject: object];
+    return [_set containsObject: object];
 }
 
 - (OFEnumerator *)objectEnumerator
 {
-	return [_set objectEnumerator];
+    return [_set objectEnumerator];
 }
 
 - (void)addObject: (id)object
 {
-	[_set addObject: object];
+    [_set addObject: object];
 }
 
 - (void)removeObject: (id)object
 {
-	[_set removeObject: object];
+    [_set removeObject: object];
 }
 @end

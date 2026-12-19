@@ -29,6 +29,6 @@
 @implementation OFConcreteSetTests
 - (Class)setClass
 {
-	return [OFConcreteSet class];
+    return [OFConcreteSet class];
 }
 @end

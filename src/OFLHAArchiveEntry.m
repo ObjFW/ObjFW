@@ -69,10 +69,10 @@ parseFileNameExtension(OFLHAArchiveEntry *entry, OFData *extension,
     objc_release(entry->_fileName);
     entry->_fileName = nil;
 
-    entry->_fileName = [[OFString alloc]
-      initWithCString: (char *)extension.items + 1
-             encoding: encoding
-               length: extension.count - 1];
+    entry->_fileName =
+      [[OFString alloc] initWithCString: (char *)extension.items + 1
+                               encoding: encoding
+                                 length: extension.count - 1];
 }
 
 static void
@@ -113,10 +113,10 @@ parseCommentExtension(OFLHAArchiveEntry *entry, OFData *extension,
     objc_release(entry->_fileComment);
     entry->_fileComment = nil;
 
-    entry->_fileComment = [[OFString alloc]
-      initWithCString: (char *)extension.items + 1
-             encoding: encoding
-               length: extension.count - 1];
+    entry->_fileComment =
+      [[OFString alloc] initWithCString: (char *)extension.items + 1
+                               encoding: encoding
+                                 length: extension.count - 1];
 }
 
 static void
@@ -171,10 +171,10 @@ parseGroupExtension(OFLHAArchiveEntry *entry, OFData *extension,
     objc_release(entry->_groupOwnerAccountName);
     entry->_groupOwnerAccountName = nil;
 
-    entry->_groupOwnerAccountName = [[OFString alloc]
-      initWithCString: (char *)extension.items + 1
-             encoding: encoding
-               length: extension.count - 1];
+    entry->_groupOwnerAccountName =
+      [[OFString alloc] initWithCString: (char *)extension.items + 1
+                               encoding: encoding
+                                 length: extension.count - 1];
 }
 
 static void
@@ -184,10 +184,10 @@ parseOwnerExtension(OFLHAArchiveEntry *entry, OFData *extension,
     objc_release(entry->_ownerAccountName);
     entry->_ownerAccountName = nil;
 
-    entry->_ownerAccountName = [[OFString alloc]
-      initWithCString: (char *)extension.items + 1
-             encoding: encoding
-               length: extension.count - 1];
+    entry->_ownerAccountName =
+      [[OFString alloc] initWithCString: (char *)extension.items + 1
+                               encoding: encoding
+                                 length: extension.count - 1];
 }
 
 static void
@@ -246,10 +246,10 @@ parseAmigaCommentExtension(OFLHAArchiveEntry *entry, OFData *extension,
     objc_release(entry->_amigaComment);
     entry->_amigaComment = nil;
 
-    entry->_amigaComment = [[OFString alloc]
-      initWithCString: (char *)extension.items + 1
-             encoding: encoding
-               length: [extension count] - 1];
+    entry->_amigaComment =
+      [[OFString alloc] initWithCString: (char *)extension.items + 1
+                               encoding: encoding
+                                 length: [extension count] - 1];
 }
 
 static bool

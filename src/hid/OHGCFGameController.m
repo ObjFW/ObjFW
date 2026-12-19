@@ -171,40 +171,39 @@
 
     [_profile.buttons enumerateKeysAndObjectsUsingBlock:
       ^ (OFString *name, OHGameControllerButton *button, bool *stop) {
-          NSString *nameGC = _profile.oh_buttonsMap[name];
-          OFAssert(nameGC != nil);
+        NSString *nameGC = _profile.oh_buttonsMap[name];
+        OFAssert(nameGC != nil);
 
-          id <GCButtonElement> buttonGC =
-            (id <GCButtonElement>)snapshot[nameGC];
-          OFAssert(buttonGC != nil);
+        id <GCButtonElement> buttonGC = (id <GCButtonElement>)snapshot[nameGC];
+        OFAssert(buttonGC != nil);
 
-          button.value = buttonGC.pressedInput.value;
+        button.value = buttonGC.pressedInput.value;
     }];
 
     [_profile.axes enumerateKeysAndObjectsUsingBlock:
       ^ (OFString *name, OHGameControllerAxis *axis, bool *stop) {
-          NSString *nameGC = _profile.oh_axesMap[name];
-          OFAssert(nameGC != nil);
+        NSString *nameGC = _profile.oh_axesMap[name];
+        OFAssert(nameGC != nil);
 
-          id <GCAxisElement> axisGC = (id <GCAxisElement>)snapshot[nameGC];
-          OFAssert(axisGC != nil);
+        id <GCAxisElement> axisGC = (id <GCAxisElement>)snapshot[nameGC];
+        OFAssert(axisGC != nil);
 
-          axis.value = axisGC.absoluteInput.value;
+        axis.value = axisGC.absoluteInput.value;
     }];
 
     [_profile.directionalPads enumerateKeysAndObjectsUsingBlock:
       ^ (OFString *name, OHGameControllerDirectionalPad *directionalPad,
       bool *stop) {
-          NSString *nameGC = _profile.oh_directionalPadsMap[name];
-          OFAssert(nameGC != nil);
+        NSString *nameGC = _profile.oh_directionalPadsMap[name];
+        OFAssert(nameGC != nil);
 
-          id <GCDirectionPadElement> directionalPadGC =
-            (id <GCDirectionPadElement>)snapshot[nameGC];
-          OFAssert(directionalPadGC != nil);
+        id <GCDirectionPadElement> directionalPadGC =
+          (id <GCDirectionPadElement>)snapshot[nameGC];
+        OFAssert(directionalPadGC != nil);
 
-          directionalPad.xAxis.value = directionalPadGC.xAxis.value;
-          directionalPad.yAxis.value = (directionalPadGC.yAxis.value != 0
-            ? -directionalPadGC.yAxis.value : 0);
+        directionalPad.xAxis.value = directionalPadGC.xAxis.value;
+        directionalPad.yAxis.value = (directionalPadGC.yAxis.value != 0
+          ? -directionalPadGC.yAxis.value : 0);
     }];
 
     objc_autoreleasePoolPop(pool);

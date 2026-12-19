@@ -24,6 +24,6 @@
 
 @interface OFMutableStringTests: OFStringTests
 {
-	OFMutableString *_mutableString;
+    OFMutableString *_mutableString;
 }
 @end

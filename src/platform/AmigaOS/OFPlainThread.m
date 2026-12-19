@@ -222,7 +222,7 @@ OFPlainThreadJoin(OFPlainThread thread)
             return EINVAL;
 
         thread->joinSigBit = AllocSignal(-1);
-        if (thread->joinSigBit == (BYTE)-1)
+        if (thread->joinSigBit == (UBYTE)-1)
             return EAGAIN;
 
         thread->joinTask = FindTask(NULL);

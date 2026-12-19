@@ -31,66 +31,62 @@
 @implementation OFIPXSocketTests
 - (void)testIPXSocket
 {
-	OFIPXSocket *sock = [OFIPXSocket socket];
-	const unsigned char zeroNode[IPX_NODE_LEN] = { 0 };
-	OFSocketAddress address1, address2;
-	OFDictionary *networkInterfaces;
-	char buffer[5];
-	unsigned char node1[IPX_NODE_LEN], node2[IPX_NODE_LEN];
-	unsigned char node[IPX_NODE_LEN];
+    OFIPXSocket *sock = [OFIPXSocket socket];
 
-	@try {
-		address1 = [sock bindToNetwork: 0
-					  node: zeroNode
-					  port: 0
-				    packetType: 0];
-	} @catch (OFBindSocketFailedException *e) {
-		switch (e.errNo) {
-		case EAFNOSUPPORT:
-			OTSkip(@"IPX unsupported");
-		case EADDRNOTAVAIL:
-			OTSkip(@"IPX not configured");
-		default:
-			@throw e;
-		}
-	}
+    const unsigned char zeroNode[IPX_NODE_LEN] = { 0 };
+    OFSocketAddress address1;
+    @try {
+        address1 = [sock bindToNetwork: 0 node: zeroNode port: 0 packetType: 0];
+    } @catch (OFBindSocketFailedException *e) {
+        switch (e.errNo) {
+        case EAFNOSUPPORT:
+            OTSkip(@"IPX unsupported");
+        case EADDRNOTAVAIL:
+            OTSkip(@"IPX not configured");
+        default:
+            @throw e;
+        }
+    }
 
-	/*
-	 * Find any network interface with IPX and send to it. Any should be
-	 * fine since we bound to 0.0.
-	 */
-	networkInterfaces = [OFSystemInfo networkInterfaces];
-	for (OFString *name in networkInterfaces) {
-		OFNetworkInterface interface = [networkInterfaces
-		    objectForKey: name];
-		OFData *addresses = [interface
-		    objectForKey: OFNetworkInterfaceIPXAddresses];
+    /*
+     * Find any network interface with IPX and send to it. Any should be fine
+     * since we bound to 0.0.
+     */
+    OFDictionary *networkInterfaces = [OFSystemInfo networkInterfaces];
+    for (OFString *name in networkInterfaces) {
+        OFNetworkInterface interface = [networkInterfaces objectForKey: name];
+        OFData *addresses =
+          [interface objectForKey: OFNetworkInterfaceIPXAddresses];
 
-		if (addresses.count == 0)
-			continue;
+        if (addresses.count == 0)
+            continue;
 
-		OFSocketAddressSetIPXNetwork(&address1,
-		    OFSocketAddressIPXNetwork([addresses itemAtIndex: 0]));
-		OFSocketAddressGetIPXNode([addresses itemAtIndex: 0], node);
-		OFSocketAddressSetIPXNode(&address1, node);
-	}
+        OFSocketAddressSetIPXNetwork(&address1,
+          OFSocketAddressIPXNetwork([addresses itemAtIndex: 0]));
+        unsigned char node[IPX_NODE_LEN];
+        OFSocketAddressGetIPXNode([addresses itemAtIndex: 0], node);
+        OFSocketAddressSetIPXNode(&address1, node);
+    }
 
-	OFSocketAddressGetIPXNode(&address1, node);
-	if (OFSocketAddressIPXNetwork(&address1) == 0 &&
-	    OFCompareMemory(node, zeroNode, 6) == OFOrderedSame)
-		OTSkip(@"Could not determine own IPX address");
+    unsigned char node[IPX_NODE_LEN];
+    OFSocketAddressGetIPXNode(&address1, node);
+    if (OFSocketAddressIPXNetwork(&address1) == 0 &&
+      OFCompareMemory(node, zeroNode, 6) == OFOrderedSame)
+        OTSkip(@"Could not determine own IPX address");
 
-	[sock sendBuffer: "Hello" length: 5 receiver: &address1];
+    [sock sendBuffer: "Hello" length: 5 receiver: &address1];
 
-	OTAssertEqual([sock receiveIntoBuffer: buffer
-				       length: 5
-				       sender: &address2], 5);
-	OTAssertEqual(OFCompareMemory(buffer, "Hello", 5), OFOrderedSame);
-	OFSocketAddressGetIPXNode(&address1, node1);
-	OFSocketAddressGetIPXNode(&address2, node2);
-	OTAssertEqual(OFCompareMemory(node1, node2, IPX_NODE_LEN),
-	    OFOrderedSame);
-	OTAssertEqual(OFSocketAddressIPXPort(&address1),
-	    OFSocketAddressIPXPort(&address2));
+    char buffer[5];
+    OFSocketAddress address2;
+    OTAssertEqual([sock receiveIntoBuffer: buffer
+                                   length: 5
+                                   sender: &address2], 5);
+    OTAssertEqual(OFCompareMemory(buffer, "Hello", 5), OFOrderedSame);
+    unsigned char node1[IPX_NODE_LEN], node2[IPX_NODE_LEN];
+    OFSocketAddressGetIPXNode(&address1, node1);
+    OFSocketAddressGetIPXNode(&address2, node2);
+    OTAssertEqual(OFCompareMemory(node1, node2, IPX_NODE_LEN), OFOrderedSame);
+    OTAssertEqual(OFSocketAddressIPXPort(&address1),
+      OFSocketAddressIPXPort(&address2));
 }
 @end

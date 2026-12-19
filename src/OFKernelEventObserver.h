@@ -142,7 +142,7 @@ OF_ASSUME_NONNULL_BEGIN
     id <OFKernelEventObserverDelegate> _Nullable _delegate;
 # if defined(OF_AMIGAOS)
     struct Task *_waitingTask;
-    ULONG _cancelSignal;
+    UBYTE _cancelSignal;
 # elif defined(OF_HAVE_PIPE)
     int _cancelFD[2];
 # else

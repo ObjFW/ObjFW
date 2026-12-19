@@ -22,7 +22,7 @@
 
 @interface OFSetTests: OTTestCase
 {
-	OFSet *_set;
+    OFSet *_set;
 }
 
 @property (readonly, nonatomic) Class setClass;

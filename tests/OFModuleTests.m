@@ -30,29 +30,26 @@
 @implementation OFModuleTests
 - (void)testModule
 {
-	TestPlugin *test = nil;
-	OFString *path;
-	OFModule *module;
-	Class (*class)(void);
-
 #ifndef OF_IOS
-	path = [OFModule pathForPluginWithName: @"plugin/TestPlugin"];
+    OFString *path = [OFModule pathForPluginWithName: @"plugin/TestPlugin"];
 #else
-	path = [OFModule pathForPluginWithName: @"PlugIns/TestPlugin"];
+    OFString *path = [OFModule pathForPluginWithName: @"PlugIns/TestPlugin"];
 #endif
-	OTAssertNotNil(path);
+    OTAssertNotNil(path);
 
-	module = [OFModule moduleWithPath: path];
-	OTAssertNotNil(module);
+    OFModule *module = [OFModule moduleWithPath: path];
+    OTAssertNotNil(module);
 
-	class = (Class (*)(void))(uintptr_t)[module addressForSymbol: @"class"];
-	OTAssert(class != NULL);
+    Class (*class)(void) =
+      (Class (*)(void))(uintptr_t)[module addressForSymbol: @"class"];
+    OTAssert(class != NULL);
 
-	@try {
-		test = [[class() alloc] init];
-		OTAssertEqual([test test: 1234], 2468);
-	} @finally {
-		objc_release(test);
-	}
+    TestPlugin *test = nil;
+    @try {
+        test = [[class() alloc] init];
+        OTAssertEqual([test test: 1234], 2468);
+    } @finally {
+        objc_release(test);
+    }
 }
 @end

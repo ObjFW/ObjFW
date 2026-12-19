@@ -24,6 +24,6 @@
 
 @interface OFMutableDictionaryTests: OFDictionaryTests
 {
-	OFMutableDictionary *_mutableDictionary;
+    OFMutableDictionary *_mutableDictionary;
 }
 @end

@@ -221,7 +221,6 @@ writeFunc(gnutls_transport_ptr_t transport, const void *buffer, size_t length)
                                   server: (bool)server
                              runLoopMode: (OFRunLoopMode)runLoopMode
 {
-
     if (_handshakeDone)
         @throw [OFAlreadyOpenException exceptionWithObject: self];
 

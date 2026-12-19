@@ -29,41 +29,40 @@
 @implementation OFConcreteMutableSetTests
 - (Class)setClass
 {
-	return [OFConcreteMutableSet class];
+    return [OFConcreteMutableSet class];
 }
 
 - (void)testDetectMutationDuringEnumeration
 {
-	OFEnumerator *enumerator = [_mutableSet objectEnumerator];
+    OFEnumerator *enumerator = [_mutableSet objectEnumerator];
 
-	[_mutableSet removeObject: @"foo"];
+    [_mutableSet removeObject: @"foo"];
 
-	OTAssertThrowsSpecific([enumerator nextObject],
-	    OFEnumerationMutationException);
+    OTAssertThrowsSpecific([enumerator nextObject],
+      OFEnumerationMutationException);
 }
 
 - (void)testDetectMutationDuringFastEnumeration
 {
-	bool detected = false;
+    bool detected = false;
+    @try {
+        for (OFString *object in _mutableSet)
+            [_mutableSet removeObject: object];
+    } @catch (OFEnumerationMutationException *e) {
+        detected = true;
+    }
 
-	@try {
-		for (OFString *object in _mutableSet)
-			[_mutableSet removeObject: object];
-	} @catch (OFEnumerationMutationException *e) {
-		detected = true;
-	}
-
-	OTAssertTrue(detected);
+    OTAssertTrue(detected);
 }
 
 #ifdef OF_HAVE_BLOCKS
 - (void)testDetectMutationDuringEnumerateObjectsUsingBlock
 {
-	OTAssertThrowsSpecific(
-	    [_mutableSet enumerateObjectsUsingBlock: ^ (id object, bool *stop) {
-		[_mutableSet removeObject: object];
-	    }],
-	    OFEnumerationMutationException);
+    void (^block)(id, bool *) = ^ (id object, bool *stop) {
+        [_mutableSet removeObject: object];
+    };
+    OTAssertThrowsSpecific([_mutableSet enumerateObjectsUsingBlock: block],
+      OFEnumerationMutationException);
 }
 #endif
 @end

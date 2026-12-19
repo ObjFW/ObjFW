@@ -22,7 +22,7 @@
 
 @interface OFStringTests: OTTestCase
 {
-	OFString *_string;
+    OFString *_string;
 }
 
 @property (readonly, nonatomic) Class stringClass;

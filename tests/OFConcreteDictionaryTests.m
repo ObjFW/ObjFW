@@ -29,6 +29,6 @@
 @implementation OFConcreteDictionaryTests
 - (Class)dictionaryClass
 {
-	return [OFConcreteDictionary class];
+    return [OFConcreteDictionary class];
 }
 @end

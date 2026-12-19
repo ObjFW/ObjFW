@@ -28,47 +28,43 @@
 @implementation OFRangeTests
 - (void)testIntersectionRange
 {
-	OFRange range1, range2, range;
+    OFRange range1 = OFMakeRange(1, 1);
+    OFRange range2 = OFMakeRange(1, 2);
+    OFRange range = OFMakeRange(1, 1);
+    OTAssert(OFEqualRanges(OFIntersectionRange(range1, range2), range));
+    OTAssert(OFEqualRanges(OFIntersectionRange(range2, range1), range));
 
-	range1 = OFMakeRange(1, 1);
-	range2 = OFMakeRange(1, 2);
-	range = OFMakeRange(1, 1);
-	OTAssert(OFEqualRanges(OFIntersectionRange(range1, range2), range));
-	OTAssert(OFEqualRanges(OFIntersectionRange(range2, range1), range));
+    range1 = OFMakeRange(1, 2);
+    range2 = OFMakeRange(2, 2);
+    range = OFMakeRange(2, 1);
+    OTAssert(OFEqualRanges(OFIntersectionRange(range1, range2), range));
+    OTAssert(OFEqualRanges(OFIntersectionRange(range2, range1), range));
 
-	range1 = OFMakeRange(1, 2);
-	range2 = OFMakeRange(2, 2);
-	range = OFMakeRange(2, 1);
-	OTAssert(OFEqualRanges(OFIntersectionRange(range1, range2), range));
-	OTAssert(OFEqualRanges(OFIntersectionRange(range2, range1), range));
-
-	range1 = OFMakeRange(1, 2);
-	range2 = OFMakeRange(3, 2);
-	range = OFMakeRange(OFNotFound, 0);
-	OTAssert(OFEqualRanges(OFIntersectionRange(range1, range2), range));
-	OTAssert(OFEqualRanges(OFIntersectionRange(range2, range1), range));
+    range1 = OFMakeRange(1, 2);
+    range2 = OFMakeRange(3, 2);
+    range = OFMakeRange(OFNotFound, 0);
+    OTAssert(OFEqualRanges(OFIntersectionRange(range1, range2), range));
+    OTAssert(OFEqualRanges(OFIntersectionRange(range2, range1), range));
 }
 
 - (void)testUnionRange
 {
-	OFRange range1, range2, range;
+    OFRange range1 = OFMakeRange(1, 2);
+    OFRange range2 = OFMakeRange(2, 2);
+    OFRange range = OFMakeRange(1, 3);
+    OTAssert(OFEqualRanges(OFUnionRange(range1, range2), range));
+    OTAssert(OFEqualRanges(OFUnionRange(range2, range1), range));
 
-	range1 = OFMakeRange(1, 2);
-	range2 = OFMakeRange(2, 2);
-	range = OFMakeRange(1, 3);
-	OTAssert(OFEqualRanges(OFUnionRange(range1, range2), range));
-	OTAssert(OFEqualRanges(OFUnionRange(range2, range1), range));
+    range1 = OFMakeRange(1, 2);
+    range2 = OFMakeRange(3, 1);
+    range = OFMakeRange(1, 3);
+    OTAssert(OFEqualRanges(OFUnionRange(range1, range2), range));
+    OTAssert(OFEqualRanges(OFUnionRange(range2, range1), range));
 
-	range1 = OFMakeRange(1, 2);
-	range2 = OFMakeRange(3, 1);
-	range = OFMakeRange(1, 3);
-	OTAssert(OFEqualRanges(OFUnionRange(range1, range2), range));
-	OTAssert(OFEqualRanges(OFUnionRange(range2, range1), range));
-
-	range1 = OFMakeRange(1, 1);
-	range2 = OFMakeRange(3, 1);
-	range = OFMakeRange(OFNotFound, 0);
-	OTAssert(OFEqualRanges(OFUnionRange(range1, range2), range));
-	OTAssert(OFEqualRanges(OFUnionRange(range2, range1), range));
+    range1 = OFMakeRange(1, 1);
+    range2 = OFMakeRange(3, 1);
+    range = OFMakeRange(OFNotFound, 0);
+    OTAssert(OFEqualRanges(OFUnionRange(range1, range2), range));
+    OTAssert(OFEqualRanges(OFUnionRange(range2, range1), range));
 }
 @end

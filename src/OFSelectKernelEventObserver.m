@@ -334,8 +334,8 @@ copyFDSet(fd_set *set, int maxFD)
         };
 
 #ifdef OF_AMIGAOS
-        BYTE cancelSignal = AllocSignal(-1);
-        if (cancelSignal == (BYTE)-1)
+        UBYTE cancelSignal = AllocSignal(-1);
+        if (cancelSignal == (UBYTE)-1)
             @throw [OFObserveKernelEventsFailedException
               exceptionWithObserver: self
                               errNo: EAGAIN];
@@ -360,7 +360,6 @@ copyFDSet(fd_set *set, int maxFD)
 
         if (events < 0) {
             int errNo = _OFSocketErrNo();
-
             if (errNo != EINTR)
                 @throw [OFObserveKernelEventsFailedException
                   exceptionWithObserver: self

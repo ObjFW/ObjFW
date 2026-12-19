@@ -22,7 +22,7 @@
 
 @interface OFDictionaryTests: OTTestCase
 {
-	OFDictionary *_dictionary;
+    OFDictionary *_dictionary;
 }
 
 @property (readonly, nonatomic) Class dictionaryClass;

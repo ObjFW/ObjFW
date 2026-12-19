@@ -22,7 +22,7 @@
 
 @interface OFArrayTests: OTTestCase
 {
-	OFArray *_array;
+    OFArray *_array;
 }
 
 @property (readonly, nonatomic) Class arrayClass;

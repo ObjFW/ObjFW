@@ -21,6 +21,6 @@
 
 @interface OFMutableDataTests: OFDataTests
 {
-	OFMutableData *_mutableData;
+    OFMutableData *_mutableData;
 }
 @end

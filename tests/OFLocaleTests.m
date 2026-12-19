@@ -28,19 +28,19 @@
 @implementation OFLocaleTests
 + (OFArray OF_GENERIC(OFPair OF_GENERIC(OFString *, id) *) *)summary
 {
-	OFMutableArray *summary = [OFMutableArray array];
+    OFMutableArray *summary = [OFMutableArray array];
 
-#define ADD(name, value)						\
-	[summary addObject: [OFPair pairWithFirstObject: name		\
-					   secondObject: value]];
+#define ADD(name, value)                                      \
+    [summary addObject: [OFPair pairWithFirstObject: name     \
+                                       secondObject: value]];
 
-	ADD(@"Language code", [OFLocale languageCode])
-	ADD(@"Country code", [OFLocale countryCode])
-	ADD(@"Encoding", OFStringEncodingName([OFLocale encoding]))
-	ADD(@"Decimal separator", [OFLocale decimalSeparator])
+    ADD(@"Language code", [OFLocale languageCode])
+    ADD(@"Country code", [OFLocale countryCode])
+    ADD(@"Encoding", OFStringEncodingName([OFLocale encoding]))
+    ADD(@"Decimal separator", [OFLocale decimalSeparator])
 
 #undef ADD
 
-	return summary;
+    return summary;
 }
 @end

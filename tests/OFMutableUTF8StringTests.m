@@ -29,6 +29,6 @@
 @implementation OFMutableUTF8StringTests
 - (Class)stringClass
 {
-	return [OFMutableUTF8String class];
+    return [OFMutableUTF8String class];
 }
 @end

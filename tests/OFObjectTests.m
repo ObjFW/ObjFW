@@ -24,24 +24,24 @@
 
 @interface MyObject: OFObject
 {
-	id _objectValue;
-	Class _classValue;
-	bool _boolValue;
-	char _charValue;
-	short _shortValue;
-	int _intValue;
-	long _longValue;
-	long long _longLongValue;
-	unsigned char _unsignedCharValue;
-	unsigned short _unsignedShortValue;
-	unsigned int _unsignedIntValue;
-	unsigned long _unsignedLongValue;
-	unsigned long long _unsignedLongLongValue;
-	float _floatValue;
-	double _doubleValue;
-	int *_pointerValue;
-	const char *_cStringValue;
-	SEL _selectorValue;
+    id _objectValue;
+    Class _classValue;
+    bool _boolValue;
+    char _charValue;
+    short _shortValue;
+    int _intValue;
+    long _longValue;
+    long long _longLongValue;
+    unsigned char _unsignedCharValue;
+    unsigned short _unsignedShortValue;
+    unsigned int _unsignedIntValue;
+    unsigned long _unsignedLongValue;
+    unsigned long long _unsignedLongLongValue;
+    float _floatValue;
+    double _doubleValue;
+    int *_pointerValue;
+    const char *_cStringValue;
+    SEL _selectorValue;
 }
 
 @property (nonatomic, retain) id objectValue;
@@ -66,211 +66,202 @@
 
 @interface OFObjectTests: OTTestCase
 {
-	MyObject *_myObject;
+    MyObject *_myObject;
 }
 @end
 
 @implementation OFObjectTests
 - (void)setUp
 {
-	[super setUp];
+    [super setUp];
 
-	_myObject = [[MyObject alloc] init];
+    _myObject = [[MyObject alloc] init];
 }
 
 - (void)dealloc
 {
-	objc_release(_myObject);
+    objc_release(_myObject);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (void)testClassDescription
 {
-	OTAssertEqualObjects([OFObject description], @"OFObject");
-	OTAssertEqualObjects([MyObject description], @"MyObject");
+    OTAssertEqualObjects([OFObject description], @"OFObject");
+    OTAssertEqualObjects([MyObject description], @"MyObject");
 }
 
 - (void)testInstanceDescription
 {
-	OFObject *object = objc_autorelease([[OFObject alloc] init]);
+    OFObject *object = objc_autorelease([[OFObject alloc] init]);
 
-	OTAssertEqualObjects(object.description, @"<OFObject>");
-	OTAssertEqualObjects(_myObject.description, @"<MyObject>");
+    OTAssertEqualObjects(object.description, @"<OFObject>");
+    OTAssertEqualObjects(_myObject.description, @"<MyObject>");
 }
 
 - (void)testValueForKey
 {
-	_myObject.objectValue = @"Hello";
-	_myObject.classValue = _myObject.class;
+    _myObject.objectValue = @"Hello";
+    _myObject.classValue = _myObject.class;
 
-	OTAssertEqualObjects([_myObject valueForKey: @"objectValue"], @"Hello");
-	OTAssertEqualObjects([_myObject valueForKey: @"classValue"],
-	    _myObject.class);
-	OTAssertEqualObjects([_myObject valueForKey: @"class"],
-	    _myObject.class);
+    OTAssertEqualObjects([_myObject valueForKey: @"objectValue"], @"Hello");
+    OTAssertEqualObjects([_myObject valueForKey: @"classValue"],
+      _myObject.class);
+    OTAssertEqualObjects([_myObject valueForKey: @"class"], _myObject.class);
 }
 
 - (void)testValueForKeyWithUndefinedKeyThrows
 {
-	OTAssertThrowsSpecific([_myObject valueForKey: @"undefined"],
-	   OFUndefinedKeyException);
+    OTAssertThrowsSpecific([_myObject valueForKey: @"undefined"],
+      OFUndefinedKeyException);
 }
 
 - (void)testSetValueForKey
 {
-	[_myObject setValue: @"World" forKey: @"objectValue"];
-	[_myObject setValue: [OFObject class] forKey: @"classValue"];
+    [_myObject setValue: @"World" forKey: @"objectValue"];
+    [_myObject setValue: [OFObject class] forKey: @"classValue"];
 
-	OTAssertEqualObjects(_myObject.objectValue, @"World");
-	OTAssertEqualObjects(_myObject.classValue, [OFObject class]);
+    OTAssertEqualObjects(_myObject.objectValue, @"World");
+    OTAssertEqualObjects(_myObject.classValue, [OFObject class]);
 }
 
 - (void)testSetValueWithUndefinedKeyThrows
 {
-	OTAssertThrowsSpecific([_myObject setValue: @"x" forKey: @"undefined"],
-	    OFUndefinedKeyException);
+    OTAssertThrowsSpecific([_myObject setValue: @"x" forKey: @"undefined"],
+      OFUndefinedKeyException);
 }
 
 - (void)testAutoWrappingOfValueForKey
 {
-	int i;
-	const char *cString = "test";
+    _myObject.boolValue = 1;
+    _myObject.charValue = 2;
+    _myObject.shortValue = 3;
+    _myObject.intValue = 4;
+    _myObject.longValue = 5;
+    _myObject.longLongValue = 6;
+    _myObject.unsignedCharValue = 7;
+    _myObject.unsignedShortValue = 8;
+    _myObject.unsignedIntValue = 9;
+    _myObject.unsignedLongValue = 10;
+    _myObject.unsignedLongLongValue = 11;
+    _myObject.floatValue = 12;
+    _myObject.doubleValue = 13;
+    int i;
+    _myObject.pointerValue = &i;
+    const char *cString = "test";
+    _myObject.cStringValue = cString;
+    _myObject.selectorValue = _cmd;
 
-	_myObject.boolValue = 1;
-	_myObject.charValue = 2;
-	_myObject.shortValue = 3;
-	_myObject.intValue = 4;
-	_myObject.longValue = 5;
-	_myObject.longLongValue = 6;
-	_myObject.unsignedCharValue = 7;
-	_myObject.unsignedShortValue = 8;
-	_myObject.unsignedIntValue = 9;
-	_myObject.unsignedLongValue = 10;
-	_myObject.unsignedLongLongValue = 11;
-	_myObject.floatValue = 12;
-	_myObject.doubleValue = 13;
-	_myObject.pointerValue = &i;
-	_myObject.cStringValue = cString;
-	_myObject.selectorValue = _cmd;
-
-	OTAssertEqualObjects([_myObject valueForKey: @"boolValue"],
-	    [OFNumber numberWithBool: 1]);
-	OTAssertEqualObjects([_myObject valueForKey: @"charValue"],
-	    [OFNumber numberWithChar: 2]);
-	OTAssertEqualObjects([_myObject valueForKey: @"shortValue"],
-	    [OFNumber numberWithShort: 3]);
-	OTAssertEqualObjects([_myObject valueForKey: @"intValue"],
-	    [OFNumber numberWithInt: 4]);
-	OTAssertEqualObjects([_myObject valueForKey: @"longValue"],
-	    [OFNumber numberWithLong: 5]);
-	OTAssertEqualObjects([_myObject valueForKey: @"longLongValue"],
-	    [OFNumber numberWithLongLong: 6]);
-	OTAssertEqualObjects([_myObject valueForKey: @"unsignedCharValue"],
-	    [OFNumber numberWithUnsignedChar: 7]);
-	OTAssertEqualObjects([_myObject valueForKey: @"unsignedShortValue"],
-	    [OFNumber numberWithUnsignedShort: 8]);
-	OTAssertEqualObjects([_myObject valueForKey: @"unsignedIntValue"],
-	    [OFNumber numberWithUnsignedInt: 9]);
-	OTAssertEqualObjects([_myObject valueForKey: @"unsignedLongValue"],
-	    [OFNumber numberWithUnsignedLong: 10]);
-	OTAssertEqualObjects([_myObject valueForKey: @"unsignedLongLongValue"],
-	    [OFNumber numberWithUnsignedLongLong: 11]);
-	OTAssertEqualObjects([_myObject valueForKey: @"floatValue"],
-	    [OFNumber numberWithFloat: 12]);
-	OTAssertEqualObjects([_myObject valueForKey: @"doubleValue"],
-	    [OFNumber numberWithDouble: 13]);
-	OTAssertEqualObjects([_myObject valueForKey: @"pointerValue"],
-	    [OFValue valueWithPointer: &i]);
-	OTAssertEqualObjects([_myObject valueForKey: @"cStringValue"],
-	    [OFValue valueWithPointer: cString]);
-	OTAssertEqualObjects([_myObject valueForKey: @"selectorValue"],
-	    [OFValue valueWithPointer: _cmd]);
+    OTAssertEqualObjects([_myObject valueForKey: @"boolValue"],
+      [OFNumber numberWithBool: 1]);
+    OTAssertEqualObjects([_myObject valueForKey: @"charValue"],
+      [OFNumber numberWithChar: 2]);
+    OTAssertEqualObjects([_myObject valueForKey: @"shortValue"],
+      [OFNumber numberWithShort: 3]);
+    OTAssertEqualObjects([_myObject valueForKey: @"intValue"],
+      [OFNumber numberWithInt: 4]);
+    OTAssertEqualObjects([_myObject valueForKey: @"longValue"],
+      [OFNumber numberWithLong: 5]);
+    OTAssertEqualObjects([_myObject valueForKey: @"longLongValue"],
+      [OFNumber numberWithLongLong: 6]);
+    OTAssertEqualObjects([_myObject valueForKey: @"unsignedCharValue"],
+      [OFNumber numberWithUnsignedChar: 7]);
+    OTAssertEqualObjects([_myObject valueForKey: @"unsignedShortValue"],
+      [OFNumber numberWithUnsignedShort: 8]);
+    OTAssertEqualObjects([_myObject valueForKey: @"unsignedIntValue"],
+      [OFNumber numberWithUnsignedInt: 9]);
+    OTAssertEqualObjects([_myObject valueForKey: @"unsignedLongValue"],
+      [OFNumber numberWithUnsignedLong: 10]);
+    OTAssertEqualObjects([_myObject valueForKey: @"unsignedLongLongValue"],
+      [OFNumber numberWithUnsignedLongLong: 11]);
+    OTAssertEqualObjects([_myObject valueForKey: @"floatValue"],
+      [OFNumber numberWithFloat: 12]);
+    OTAssertEqualObjects([_myObject valueForKey: @"doubleValue"],
+      [OFNumber numberWithDouble: 13]);
+    OTAssertEqualObjects([_myObject valueForKey: @"pointerValue"],
+      [OFValue valueWithPointer: &i]);
+    OTAssertEqualObjects([_myObject valueForKey: @"cStringValue"],
+      [OFValue valueWithPointer: cString]);
+    OTAssertEqualObjects([_myObject valueForKey: @"selectorValue"],
+      [OFValue valueWithPointer: _cmd]);
 }
 
 - (void)testAutoWrappingOfSetValueForKey
 {
-	int i;
-	const char *cString = "test";
+    [_myObject setValue: [OFNumber numberWithBool: 0] forKey: @"boolValue"];
+    [_myObject setValue: [OFNumber numberWithChar: 10] forKey: @"charValue"];
+    [_myObject setValue: [OFNumber numberWithShort: 20] forKey: @"shortValue"];
+    [_myObject setValue: [OFNumber numberWithInt: 30] forKey: @"intValue"];
+    [_myObject setValue: [OFNumber numberWithLong: 40] forKey: @"longValue"];
+    [_myObject setValue: [OFNumber numberWithLongLong: 50]
+                 forKey: @"longLongValue"];
+    [_myObject setValue: [OFNumber numberWithUnsignedChar: 60]
+                 forKey: @"unsignedCharValue"];
+    [_myObject setValue: [OFNumber numberWithUnsignedShort: 70]
+                 forKey: @"unsignedShortValue"];
+    [_myObject setValue: [OFNumber numberWithUnsignedInt: 80]
+                 forKey: @"unsignedIntValue"];
+    [_myObject setValue: [OFNumber numberWithUnsignedLong: 90]
+                 forKey: @"unsignedLongValue"];
+    [_myObject setValue: [OFNumber numberWithUnsignedLongLong: 100]
+                 forKey: @"unsignedLongLongValue"];
+    [_myObject setValue: [OFNumber numberWithFloat: 110] forKey: @"floatValue"];
+    [_myObject setValue: [OFNumber numberWithDouble: 120]
+                 forKey: @"doubleValue"];
+    int i;
+    [_myObject setValue: [OFValue valueWithPointer: &i]
+                 forKey: @"pointerValue"];
+    const char *cString = "test";
+    [_myObject setValue: [OFValue valueWithPointer: cString]
+                 forKey: @"cStringValue"];
+    [_myObject setValue: [OFValue valueWithPointer: _cmd]
+                 forKey: @"selectorValue"];
 
-	[_myObject setValue: [OFNumber numberWithBool: 0]
-		     forKey: @"boolValue"];
-	[_myObject setValue: [OFNumber numberWithChar: 10]
-		     forKey: @"charValue"];
-	[_myObject setValue: [OFNumber numberWithShort: 20]
-		     forKey: @"shortValue"];
-	[_myObject setValue: [OFNumber numberWithInt: 30]
-		     forKey: @"intValue"];
-	[_myObject setValue: [OFNumber numberWithLong: 40]
-		     forKey: @"longValue"];
-	[_myObject setValue: [OFNumber numberWithLongLong: 50]
-		     forKey: @"longLongValue"];
-	[_myObject setValue: [OFNumber numberWithUnsignedChar: 60]
-		     forKey: @"unsignedCharValue"];
-	[_myObject setValue: [OFNumber numberWithUnsignedShort: 70]
-		     forKey: @"unsignedShortValue"];
-	[_myObject setValue: [OFNumber numberWithUnsignedInt: 80]
-		     forKey: @"unsignedIntValue"];
-	[_myObject setValue: [OFNumber numberWithUnsignedLong: 90]
-		     forKey: @"unsignedLongValue"];
-	[_myObject setValue: [OFNumber numberWithUnsignedLongLong: 100]
-		     forKey: @"unsignedLongLongValue"];
-	[_myObject setValue: [OFNumber numberWithFloat: 110]
-		     forKey: @"floatValue"];
-	[_myObject setValue: [OFNumber numberWithDouble: 120]
-		     forKey: @"doubleValue"];
-	[_myObject setValue: [OFValue valueWithPointer: &i]
-		     forKey: @"pointerValue"];
-	[_myObject setValue: [OFValue valueWithPointer: cString]
-		     forKey: @"cStringValue"];
-	[_myObject setValue: [OFValue valueWithPointer: _cmd]
-		     forKey: @"selectorValue"];
-
-	OTAssertEqual(_myObject.isBoolValue, 0);
-	OTAssertEqual(_myObject.charValue, 10);
-	OTAssertEqual(_myObject.shortValue, 20);
-	OTAssertEqual(_myObject.intValue, 30);
-	OTAssertEqual(_myObject.longValue, 40);
-	OTAssertEqual(_myObject.longLongValue, 50);
-	OTAssertEqual(_myObject.unsignedCharValue, 60);
-	OTAssertEqual(_myObject.unsignedShortValue, 70);
-	OTAssertEqual(_myObject.unsignedIntValue, 80);
-	OTAssertEqual(_myObject.unsignedLongValue, 90);
-	OTAssertEqual(_myObject.unsignedLongLongValue, 100);
-	OTAssertEqual(_myObject.floatValue, 110);
-	OTAssertEqual(_myObject.doubleValue, 120);
-	OTAssertEqual(_myObject.pointerValue, &i);
-	OTAssertEqual(_myObject.cStringValue, cString);
-	OTAssertEqual(_myObject.selectorValue, _cmd);
+    OTAssertEqual(_myObject.isBoolValue, 0);
+    OTAssertEqual(_myObject.charValue, 10);
+    OTAssertEqual(_myObject.shortValue, 20);
+    OTAssertEqual(_myObject.intValue, 30);
+    OTAssertEqual(_myObject.longValue, 40);
+    OTAssertEqual(_myObject.longLongValue, 50);
+    OTAssertEqual(_myObject.unsignedCharValue, 60);
+    OTAssertEqual(_myObject.unsignedShortValue, 70);
+    OTAssertEqual(_myObject.unsignedIntValue, 80);
+    OTAssertEqual(_myObject.unsignedLongValue, 90);
+    OTAssertEqual(_myObject.unsignedLongLongValue, 100);
+    OTAssertEqual(_myObject.floatValue, 110);
+    OTAssertEqual(_myObject.doubleValue, 120);
+    OTAssertEqual(_myObject.pointerValue, &i);
+    OTAssertEqual(_myObject.cStringValue, cString);
+    OTAssertEqual(_myObject.selectorValue, _cmd);
 }
 
 - (void)testSetValueForKeyWithNilThrows
 {
-	OTAssertThrowsSpecific(
-	    [_myObject setValue: (id _Nonnull)nil forKey: @"intValue"],
-	    OFInvalidArgumentException);
+    OTAssertThrowsSpecific(
+      [_myObject setValue: (id _Nonnull)nil forKey: @"intValue"],
+      OFInvalidArgumentException);
 }
 
 - (void)testValueForKeyPath
 {
-	_myObject.objectValue = objc_autorelease([[MyObject alloc] init]);
-	[_myObject.objectValue setObjectValue:
-	    objc_autorelease([[MyObject alloc] init])];
-	[[_myObject.objectValue objectValue] setDoubleValue: 0.5];
+    _myObject.objectValue = objc_autorelease([[MyObject alloc] init]);
+    [_myObject.objectValue setObjectValue:
+      objc_autorelease([[MyObject alloc] init])];
+    [[_myObject.objectValue objectValue] setDoubleValue: 0.5];
 
-	OTAssertEqual([[_myObject valueForKeyPath:
-	    @"objectValue.objectValue.doubleValue"] doubleValue], 0.5);
+    OTAssertEqual([[_myObject valueForKeyPath:
+      @"objectValue.objectValue.doubleValue"] doubleValue], 0.5);
 }
 
 - (void)testSetValueForKeyPath
 {
-	_myObject.objectValue = objc_autorelease([[MyObject alloc] init]);
-	[_myObject.objectValue setObjectValue:
-	    objc_autorelease([[MyObject alloc] init])];
-	[_myObject setValue: [OFNumber numberWithDouble: 0.75]
-		 forKeyPath: @"objectValue.objectValue.doubleValue"];
+    _myObject.objectValue = objc_autorelease([[MyObject alloc] init]);
+    [_myObject.objectValue setObjectValue:
+      objc_autorelease([[MyObject alloc] init])];
+    [_myObject setValue: [OFNumber numberWithDouble: 0.75]
+             forKeyPath: @"objectValue.objectValue.doubleValue"];
 
-	OTAssertEqual([[_myObject.objectValue objectValue] doubleValue], 0.75);
+    OTAssertEqual([[_myObject.objectValue objectValue] doubleValue], 0.75);
 }
 @end
 
@@ -290,8 +281,8 @@
 
 - (void)dealloc
 {
-	objc_release(_objectValue);
+    objc_release(_objectValue);
 
-	[super dealloc];
+    [super dealloc];
 }
 @end

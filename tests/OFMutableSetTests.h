@@ -21,6 +21,6 @@
 
 @interface OFMutableSetTests: OFSetTests
 {
-	OFMutableSet *_mutableSet;
+    OFMutableSet *_mutableSet;
 }
 @end

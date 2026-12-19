@@ -62,8 +62,8 @@ static WINAPI DWORD (*XInputGetCapabilitiesExFuncPtr)(DWORD, DWORD, DWORD,
     if (self != [OHXInputGameController class])
         return;
 
-    HMODULE module = LoadLibraryA("xinput1_4.dll");
-    if (module != NULL) {
+    HMODULE module;
+    if ((module = LoadLibraryA("xinput1_4.dll")) != NULL) {
         XInputGetStateFuncPtr = (WINAPI DWORD (*)(DWORD, XINPUT_STATE *))
           GetProcAddress(module, (LPCSTR)100);
         XInputGetCapabilitiesExFuncPtr = (WINAPI DWORD (*)(DWORD, DWORD,

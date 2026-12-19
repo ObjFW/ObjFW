@@ -23,9 +23,9 @@
 #import "ObjFWTest.h"
 
 static const OFNotificationName notificationName =
-    @"OFNotificationCenterTestName";
+  @"OFNotificationCenterTestName";
 static const OFNotificationName otherNotificationName =
-    @"OFNotificationCenterTestOtherName";
+  @"OFNotificationCenterTestOtherName";
 
 @interface OFNotificationCenterTests: OTTestCase
 @end
@@ -33,8 +33,8 @@ static const OFNotificationName otherNotificationName =
 @interface OFNotificationCenterTestClass: OFObject
 {
 @public
-	id _expectedObject;
-	int _received;
+    id _expectedObject;
+    int _received;
 }
 
 - (void)handleNotification: (OFNotification *)notification;
@@ -43,123 +43,123 @@ static const OFNotificationName otherNotificationName =
 @implementation OFNotificationCenterTestClass
 - (void)handleNotification: (OFNotification *)notification
 {
-	OTAssertEqualObjects(notification.name, notificationName);
-	OTAssert(_expectedObject == nil ||
-	    notification.object == _expectedObject);
+    OTAssertEqualObjects(notification.name, notificationName);
+    OTAssert(_expectedObject == nil || notification.object == _expectedObject);
 
-	_received++;
+    _received++;
 }
 @end
 
 @implementation OFNotificationCenterTests
 - (void)testNotificationCenter
 {
-	OFNotificationCenter *center = [OFNotificationCenter defaultCenter];
-	OFNotificationCenterTestClass *test1, *test2, *test3, *test4;
-	OFNotification *notification;
+    OFNotificationCenterTestClass *test1 =
+      objc_autorelease([[OFNotificationCenterTestClass alloc] init]);
+    test1->_expectedObject = self;
+    OFNotificationCenterTestClass *test2 =
+      objc_autorelease([[OFNotificationCenterTestClass alloc] init]);
+    OFNotificationCenterTestClass *test3 =
+      objc_autorelease([[OFNotificationCenterTestClass alloc] init]);
+    test3->_expectedObject = self;
+    OFNotificationCenterTestClass *test4 =
+      objc_autorelease([[OFNotificationCenterTestClass alloc] init]);
 
-	test1 = objc_autorelease([[OFNotificationCenterTestClass alloc] init]);
-	test1->_expectedObject = self;
-	test2 = objc_autorelease([[OFNotificationCenterTestClass alloc] init]);
-	test3 = objc_autorelease([[OFNotificationCenterTestClass alloc] init]);
-	test3->_expectedObject = self;
-	test4 = objc_autorelease([[OFNotificationCenterTestClass alloc] init]);
+    OFNotificationCenter *center = [OFNotificationCenter defaultCenter];
+    /* First one intentionally added twice to test deduplication. */
+    [center addObserver: test1
+               selector: @selector(handleNotification:)
+                   name: notificationName
+                 object: self];
+    [center addObserver: test1
+               selector: @selector(handleNotification:)
+                   name: notificationName
+                 object: self];
+    [center addObserver: test2
+               selector: @selector(handleNotification:)
+                   name: notificationName
+                 object: nil];
+    [center addObserver: test3
+               selector: @selector(handleNotification:)
+                   name: otherNotificationName
+                 object: self];
+    [center addObserver: test4
+               selector: @selector(handleNotification:)
+                   name: otherNotificationName
+                 object: nil];
 
-	/* First one intentionally added twice to test deduplication. */
-	[center addObserver: test1
-		   selector: @selector(handleNotification:)
-		       name: notificationName
-		     object: self];
-	[center addObserver: test1
-		   selector: @selector(handleNotification:)
-		       name: notificationName
-		     object: self];
-	[center addObserver: test2
-		   selector: @selector(handleNotification:)
-		       name: notificationName
-		     object: nil];
-	[center addObserver: test3
-		   selector: @selector(handleNotification:)
-		       name: otherNotificationName
-		     object: self];
-	[center addObserver: test4
-		   selector: @selector(handleNotification:)
-		       name: otherNotificationName
-		     object: nil];
+    OFNotification *notification =
+      [OFNotification notificationWithName: notificationName object: nil];
+    [center postNotification: notification];
+    OTAssertEqual(test1->_received, 0);
+    OTAssertEqual(test2->_received, 1);
+    OTAssertEqual(test3->_received, 0);
+    OTAssertEqual(test4->_received, 0);
 
-	notification = [OFNotification notificationWithName: notificationName
-						     object: nil];
-	[center postNotification: notification];
-	OTAssertEqual(test1->_received, 0);
-	OTAssertEqual(test2->_received, 1);
-	OTAssertEqual(test3->_received, 0);
-	OTAssertEqual(test4->_received, 0);
+    notification = [OFNotification notificationWithName: notificationName
+                                                 object: self];
+    [center postNotification: notification];
+    OTAssertEqual(test1->_received, 1);
+    OTAssertEqual(test2->_received, 2);
+    OTAssertEqual(test3->_received, 0);
+    OTAssertEqual(test4->_received, 0);
 
-	notification = [OFNotification notificationWithName: notificationName
-						     object: self];
-	[center postNotification: notification];
-	OTAssertEqual(test1->_received, 1);
-	OTAssertEqual(test2->_received, 2);
-	OTAssertEqual(test3->_received, 0);
-	OTAssertEqual(test4->_received, 0);
-
-	notification = [OFNotification notificationWithName: notificationName
-						     object: @"foo"];
-	[center postNotification: notification];
-	OTAssertEqual(test1->_received, 1);
-	OTAssertEqual(test2->_received, 3);
-	OTAssertEqual(test3->_received, 0);
-	OTAssertEqual(test4->_received, 0);
+    notification = [OFNotification notificationWithName: notificationName
+                                                 object: @"foo"];
+    [center postNotification: notification];
+    OTAssertEqual(test1->_received, 1);
+    OTAssertEqual(test2->_received, 3);
+    OTAssertEqual(test3->_received, 0);
+    OTAssertEqual(test4->_received, 0);
 
 #ifdef OF_HAVE_BLOCKS
-	__block bool received = false;
-	id handle;
+    __block bool received = false;
+    id handle;
 
-	notification = [OFNotification notificationWithName: notificationName
-						     object: self];
-	handle = [center addObserverForName: notificationName
-				     object: self
-				 usingBlock: ^ (OFNotification *notification_) {
-		OTAssertEqual(notification_, notification);
-		OTAssertFalse(received);
-		received = true;
-	    }];
-	[center postNotification: notification];
-	OTAssertTrue(received);
-	OTAssertEqual(test1->_received, 2);
-	OTAssertEqual(test2->_received, 4);
-	OTAssertEqual(test3->_received, 0);
-	OTAssertEqual(test4->_received, 0);
+    notification = [OFNotification notificationWithName: notificationName
+                                                 object: self];
+    handle = [center addObserverForName: notificationName
+                                 object: self
+                             usingBlock: ^ (OFNotification *notification_) {
+        OTAssertEqual(notification_, notification);
+        OTAssertFalse(received);
+        received = true;
+    }];
+    [center postNotification: notification];
+    OTAssertTrue(received);
+    OTAssertEqual(test1->_received, 2);
+    OTAssertEqual(test2->_received, 4);
+    OTAssertEqual(test3->_received, 0);
+    OTAssertEqual(test4->_received, 0);
 
-	/* Act like the block test didn't happen. */
-	[center removeObserver: handle];
-	test1->_received--;
-	test2->_received--;
+    /* Act like the block test didn't happen. */
+    [center removeObserver: handle];
+    test1->_received--;
+    test2->_received--;
 #endif
 
-	[center removeObserver: test1
-		      selector: @selector(handleNotification:)
-			  name: notificationName
-			object: self];
-	[center removeObserver: test2
-		      selector: @selector(handleNotification:)
-			  name: notificationName
-			object: nil];
-	[center removeObserver: test3
-		      selector: @selector(handleNotification:)
-			  name: otherNotificationName
-			object: self];
-	[center removeObserver: test4
-		      selector: @selector(handleNotification:)
-			  name: otherNotificationName
-			object: nil];
+    [center removeObserver: test1
+                  selector: @selector(handleNotification:)
+                      name: notificationName
+                    object: self];
+    [center removeObserver: test2
+                  selector: @selector(handleNotification:)
+                      name: notificationName
+                    object: nil];
+    [center removeObserver: test3
+                  selector: @selector(handleNotification:)
+                      name: otherNotificationName
+                    object: self];
+    [center removeObserver: test4
+                  selector: @selector(handleNotification:)
+                      name: otherNotificationName
+                    object: nil];
 
-	notification = [OFNotification notificationWithName: notificationName
-						     object: self];
-	[center postNotification: notification];
-	OTAssertEqual(test1->_received, 1);
-	OTAssertEqual(test2->_received, 3);
-	OTAssertEqual(test3->_received, 0);
-	OTAssertEqual(test4->_received, 0);
+    notification = [OFNotification notificationWithName: notificationName
+                                                 object: self];
+    [center postNotification: notification];
+    OTAssertEqual(test1->_received, 1);
+    OTAssertEqual(test2->_received, 3);
+    OTAssertEqual(test3->_received, 0);
+    OTAssertEqual(test4->_received, 0);
 }
 @end

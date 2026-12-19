@@ -21,6 +21,6 @@
 
 @interface OFMutableArrayTests: OFArrayTests
 {
-	OFMutableArray *_mutableArray;
+    OFMutableArray *_mutableArray;
 }
 @end

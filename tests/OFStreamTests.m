@@ -27,105 +27,103 @@
 
 @interface OFTestStream: OFStream
 {
-	int _state;
+    int _state;
 }
 @end
 
 @implementation OFStreamTests
 - (void)testStream
 {
-	size_t pageSize = [OFSystemInfo pageSize];
-	OFTestStream *stream = objc_autorelease([[OFTestStream alloc] init]);
-	char *cString = OFAllocMemory(pageSize - 2, 1);
+    OFTestStream *stream = objc_autorelease([[OFTestStream alloc] init]);
 
-	@try {
-		OFString *string;
+    size_t pageSize = [OFSystemInfo pageSize];
+    char *cString = OFAllocMemory(pageSize - 2, 1);
+    @try {
+        OFFillMemory(cString, 'X', pageSize - 3);
+        cString[pageSize - 3] = '\0';
 
-		OFFillMemory(cString, 'X', pageSize - 3);
-		cString[pageSize - 3] = '\0';
+        OTAssertEqualObjects([stream readLine], @"foo");
 
-		OTAssertEqualObjects([stream readLine], @"foo");
+        OFString *string = [stream readLine];
+        OTAssertNotNil(string);
+        OTAssertEqual(string.length, pageSize - 3);
+        OTAssertEqual(strcmp(string.UTF8String, cString), 0);
 
-		string = [stream readLine];
-		OTAssertNotNil(string);
-		OTAssertEqual(string.length, pageSize - 3);
-		OTAssertEqual(strcmp(string.UTF8String, cString), 0);
+        string = [stream readString];
+        OTAssertEqualObjects(string, @"aaa");
 
-		string = [stream readString];
-		OTAssertEqualObjects(string, @"aaa");
-
-		string = [stream readString];
-		OTAssertEqualObjects(string, @"b");
-	} @finally {
-		OFFreeMemory(cString);
-	}
+        string = [stream readString];
+        OTAssertEqualObjects(string, @"b");
+    } @finally {
+        OFFreeMemory(cString);
+    }
 }
 @end
 
 @implementation OFTestStream
 - (bool)lowlevelIsAtEndOfStream
 {
-	return (_state > 7);
+    return (_state > 7);
 }
 
 - (size_t)lowlevelReadIntoBuffer: (void *)buffer length: (size_t)size
 {
-	size_t pageSize = [OFSystemInfo pageSize];
+    size_t pageSize = [OFSystemInfo pageSize];
 
-	switch (_state) {
-	case 0:
-		if (size < 1)
-			return 0;
+    switch (_state) {
+    case 0:
+        if (size < 1)
+            return 0;
 
-		OFCopyMemory(buffer, "f", 1);
+        OFCopyMemory(buffer, "f", 1);
 
-		_state++;
-		return 1;
-	case 1:
-		if (size < pageSize)
-			return 0;
+        _state++;
+        return 1;
+    case 1:
+        if (size < pageSize)
+            return 0;
 
-		OFCopyMemory(buffer, "oo\n", 3);
-		OFFillMemory((char *)buffer + 3, 'X', pageSize - 3);
+        OFCopyMemory(buffer, "oo\n", 3);
+        OFFillMemory((char *)buffer + 3, 'X', pageSize - 3);
 
-		_state++;
-		return pageSize;
-	case 2:
-		if (size < 1)
-			return 0;
+        _state++;
+        return pageSize;
+    case 2:
+        if (size < 1)
+            return 0;
 
-		OFCopyMemory(buffer, "", 1);
+        OFCopyMemory(buffer, "", 1);
 
-		_state++;
-		return 1;
-	case 3:
-	case 4:
-	case 5:
-		if (size < 1)
-			return 0;
+        _state++;
+        return 1;
+    case 3:
+    case 4:
+    case 5:
+        if (size < 1)
+            return 0;
 
-		OFCopyMemory(buffer, "a", 1);
+        OFCopyMemory(buffer, "a", 1);
 
-		_state++;
-		return 1;
-	case 6:
-		if (size < 1)
-			return 0;
+        _state++;
+        return 1;
+    case 6:
+        if (size < 1)
+            return 0;
 
-		OFCopyMemory(buffer, "", 1);
+        OFCopyMemory(buffer, "", 1);
 
-		_state++;
-		return 1;
-	case 7:
-		if (size < 1)
-			return 0;
+        _state++;
+        return 1;
+    case 7:
+        if (size < 1)
+            return 0;
 
-		OFCopyMemory(buffer, "b", 1);
+        OFCopyMemory(buffer, "b", 1);
 
-		_state++;
-		return 1;
-	}
+        _state++;
+        return 1;
+    }
 
-	return 0;
+    return 0;
 }
 @end

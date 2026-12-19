@@ -115,7 +115,7 @@ static const size_t numButtons = sizeof(buttonNames) / sizeof(*buttonNames);
                                               analog: false];
         OHGameControllerButton *left =
           [OHGameControllerButton oh_elementWithName: @"D-Pad Left"
-                                                   analog: false];
+                                              analog: false];
         OHGameControllerButton *right =
           [OHGameControllerButton oh_elementWithName: @"D-Pad Right"
                                               analog: false];

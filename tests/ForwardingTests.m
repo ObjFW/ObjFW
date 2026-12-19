@@ -25,8 +25,9 @@
 #import "ObjFWTest.h"
 
 #define FORMAT @"%@ %@ %@ %@ %@ %@ %@ %@ %@ %g %g %g %g %g %g %g %g %g"
-#define ARGS @"a", @"b", @"c", @"d", @"e", @"f", @"g", @"h", @"i", \
-	    1.5, 2.25, 3.125, 4.0625, 5.03125, 6.5, 7.25, 8.0, 9.0
+#define ARGS                                                              \
+  @"a", @"b", @"c", @"d", @"e", @"f", @"g", @"h", @"i", 1.5, 2.25, 3.125, \
+  4.0625, 5.03125, 6.5, 7.25, 8.0, 9.0
 #define RESULT @"a b c d e f g h i 1.5 2.25 3.125 4.0625 5.03125 6.5 7.25 8 9"
 
 @interface ForwardingTests: OTTestCase
@@ -37,7 +38,7 @@ static bool success = false;
 static id target = nil;
 
 struct StretTest {
-	char buffer[1024];
+    char buffer[1024];
 };
 
 @interface ForwardingTestObject: OFObject
@@ -47,9 +48,9 @@ struct StretTest {
 + (void)test;
 - (void)test;
 - (uint32_t)forwardingTargetTest: (intptr_t)a0
-				: (intptr_t)a1
-				: (double)a2
-				: (double)a3;
+                                : (intptr_t)a1
+                                : (double)a2
+                                : (double)a3;
 - (OFString *)forwardingTargetVarArgTest: (OFConstantString *)format, ...;
 - (long double)forwardingTargetFPRetTest;
 - (struct StretTest)forwardingTargetStRetTest;
@@ -65,66 +66,65 @@ struct StretTest {
 static void
 test(id self, SEL _cmd)
 {
-	success = true;
+    success = true;
 }
 
 @implementation ForwardingTests
 - (void)setUp
 {
-	[super setUp];
+    [super setUp];
 
-	forwardingCount = 0;
-	success = false;
-	target = nil;
+    forwardingCount = 0;
+    success = false;
+    target = nil;
 }
 
 - (void)testForwardingMessageAndAddingClassMethod
 {
-	[ForwardingTestObject test];
-	OTAssertTrue(success);
-	OTAssertEqual(forwardingCount, 1);
+    [ForwardingTestObject test];
+    OTAssertTrue(success);
+    OTAssertEqual(forwardingCount, 1);
 
-	[ForwardingTestObject test];
-	OTAssertEqual(forwardingCount, 1);
+    [ForwardingTestObject test];
+    OTAssertEqual(forwardingCount, 1);
 }
 
 - (void)testForwardingMessageAndAddingInstanceMethod
 {
-	ForwardingTestObject *testObject =
-	    objc_autorelease([[ForwardingTestObject alloc] init]);
+    ForwardingTestObject *testObject =
+      objc_autorelease([[ForwardingTestObject alloc] init]);
 
-	[testObject test];
-	OTAssertTrue(success);
-	OTAssertEqual(forwardingCount, 1);
+    [testObject test];
+    OTAssertTrue(success);
+    OTAssertEqual(forwardingCount, 1);
 
-	[testObject test];
-	OTAssertEqual(forwardingCount, 1);
+    [testObject test];
+    OTAssertEqual(forwardingCount, 1);
 }
 
 #ifdef OF_HAVE_FORWARDING_TARGET_FOR_SELECTOR
 - (void)testForwardingTargetForSelector
 {
-	ForwardingTestObject *testObject =
-	    objc_autorelease([[ForwardingTestObject alloc] init]);
+    ForwardingTestObject *testObject =
+      objc_autorelease([[ForwardingTestObject alloc] init]);
 
-	target = objc_autorelease([[ForwardingTarget alloc] init]);
+    target = objc_autorelease([[ForwardingTarget alloc] init]);
 
-	OTAssertEqual(
-	    [testObject forwardingTargetTest: 0xDEADBEEF
-					    : -1
-					    : 1.25
-					    : 2.75], 0x12345678);
+    OTAssertEqual([testObject forwardingTargetTest: 0xDEADBEEF
+                                                  : -1
+                                                  : 1.25
+                                                  : 2.75], 0x12345678);
 }
 
 - (void)testForwardingTargetForSelectorWithVariableArguments
 {
-	ForwardingTestObject *testObject =
-	    objc_autorelease([[ForwardingTestObject alloc] init]);
+    ForwardingTestObject *testObject =
+      objc_autorelease([[ForwardingTestObject alloc] init]);
 
-	target = objc_autorelease([[ForwardingTarget alloc] init]);
+    target = objc_autorelease([[ForwardingTarget alloc] init]);
 
-	OTAssertEqualObjects(
-	    ([testObject forwardingTargetVarArgTest: FORMAT, ARGS]), RESULT);
+    OTAssertEqualObjects(
+      ([testObject forwardingTargetVarArgTest: FORMAT, ARGS]), RESULT);
 }
 
 /*
@@ -136,77 +136,77 @@ test(id self, SEL _cmd)
  * stret forwarding handler instead of the regular one.
  */
 # if !(defined(OF_WINDOWS) && defined(OF_AMD64) && \
-    !defined(OF_HAVE_FORWARDING_TARGET_FOR_SELECTOR_STRET)) && \
-    !(defined(OF_APPLE_RUNTIME) && defined(OF_AMD64))
+  !defined(OF_HAVE_FORWARDING_TARGET_FOR_SELECTOR_STRET)) && \
+  !(defined(OF_APPLE_RUNTIME) && defined(OF_AMD64))
 - (void)testForwardingTargetForSelectorFPRet
 {
-	ForwardingTestObject *testObject =
-	    objc_autorelease([[ForwardingTestObject alloc] init]);
+    ForwardingTestObject *testObject =
+      objc_autorelease([[ForwardingTestObject alloc] init]);
 
-	target = objc_autorelease([[ForwardingTarget alloc] init]);
+    target = objc_autorelease([[ForwardingTarget alloc] init]);
 
-	OTAssertEqual([testObject forwardingTargetFPRetTest],
-	    12345678.00006103515625);
+    OTAssertEqual([testObject forwardingTargetFPRetTest],
+      12345678.00006103515625);
 }
 # endif
 
 # ifdef OF_HAVE_FORWARDING_TARGET_FOR_SELECTOR_STRET
 - (void)testForwardingTargetForSelectorStRet
 {
-	ForwardingTestObject *testObject =
-	    objc_autorelease([[ForwardingTestObject alloc] init]);
+    ForwardingTestObject *testObject =
+      objc_autorelease([[ForwardingTestObject alloc] init]);
 
-	target = objc_autorelease([[ForwardingTarget alloc] init]);
+    target = objc_autorelease([[ForwardingTarget alloc] init]);
 
-	OTAssertEqual(OFCompareMemory(
-	    [testObject forwardingTargetStRetTest].buffer,
-	    "abcdefghijklmnopqrstuvwxyz", 27), OFOrderedSame);
+    OTAssertEqual(OFCompareMemory(
+      [testObject forwardingTargetStRetTest].buffer,
+      "abcdefghijklmnopqrstuvwxyz", 27), OFOrderedSame);
 }
 # endif
 
 - (void)testForwardingTargetForSelectorReturningNilThrows
 {
-	ForwardingTestObject *testObject =
-	    objc_autorelease([[ForwardingTestObject alloc] init]);
+    ForwardingTestObject *testObject =
+      objc_autorelease([[ForwardingTestObject alloc] init]);
 
-	target = objc_autorelease([[ForwardingTarget alloc] init]);
+    target = objc_autorelease([[ForwardingTarget alloc] init]);
 
-	OTAssertThrowsSpecific([testObject forwardingTargetNilTest],
-	    OFNotImplementedException);
+    OTAssertThrowsSpecific([testObject forwardingTargetNilTest],
+      OFNotImplementedException);
 }
 
 - (void)testForwardingTargetForSelectorReturningSelfThrows
 {
-	ForwardingTestObject *testObject =
-	    objc_autorelease([[ForwardingTestObject alloc] init]);
+    ForwardingTestObject *testObject =
+      objc_autorelease([[ForwardingTestObject alloc] init]);
 
-	target = objc_autorelease([[ForwardingTarget alloc] init]);
+    target = objc_autorelease([[ForwardingTarget alloc] init]);
 
-	OTAssertThrowsSpecific([testObject forwardingTargetSelfTest],
-	    OFNotImplementedException);
+    OTAssertThrowsSpecific([testObject forwardingTargetSelfTest],
+      OFNotImplementedException);
 }
 
 # ifdef OF_HAVE_FORWARDING_TARGET_FOR_SELECTOR_STRET
 - (void)testForwardingTargetForSelectorStRetReturningNilThrows
 {
-	ForwardingTestObject *testObject =
-	    objc_autorelease([[ForwardingTestObject alloc] init]);
+    ForwardingTestObject *testObject =
+      objc_autorelease([[ForwardingTestObject alloc] init]);
 
-	target = objc_autorelease([[ForwardingTarget alloc] init]);
+    target = objc_autorelease([[ForwardingTarget alloc] init]);
 
-	OTAssertThrowsSpecific([testObject forwardingTargetNilStRetTest],
-	    OFNotImplementedException);
+    OTAssertThrowsSpecific([testObject forwardingTargetNilStRetTest],
+      OFNotImplementedException);
 }
 
 - (void)testForwardingTargetForSelectorStRetReturningSelfThrows
 {
-	ForwardingTestObject *testObject =
-	    objc_autorelease([[ForwardingTestObject alloc] init]);
+    ForwardingTestObject *testObject =
+      objc_autorelease([[ForwardingTestObject alloc] init]);
 
-	target = objc_autorelease([[ForwardingTarget alloc] init]);
+    target = objc_autorelease([[ForwardingTarget alloc] init]);
 
-	OTAssertThrowsSpecific([testObject forwardingTargetSelfStRetTest],
-	    OFNotImplementedException);
+    OTAssertThrowsSpecific([testObject forwardingTargetSelfStRetTest],
+      OFNotImplementedException);
 }
 # endif
 #endif
@@ -215,112 +215,110 @@ test(id self, SEL _cmd)
 @implementation ForwardingTestObject
 + (bool)resolveClassMethod: (SEL)selector
 {
-	forwardingCount++;
+    forwardingCount++;
 
-	if (sel_isEqual(selector, @selector(test))) {
-		class_replaceMethod(object_getClass(self), @selector(test),
-		    (IMP)test, "v#:");
-		return YES;
-	}
+    if (sel_isEqual(selector, @selector(test))) {
+        class_replaceMethod(object_getClass(self), @selector(test),
+          (IMP)test, "v#:");
+        return YES;
+    }
 
-	return NO;
+    return NO;
 }
 
 + (bool)resolveInstanceMethod: (SEL)selector
 {
-	forwardingCount++;
+    forwardingCount++;
 
-	if (sel_isEqual(selector, @selector(test))) {
-		class_replaceMethod(self, @selector(test), (IMP)test, "v@:");
-		return YES;
-	}
+    if (sel_isEqual(selector, @selector(test))) {
+        class_replaceMethod(self, @selector(test), (IMP)test, "v@:");
+        return YES;
+    }
 
-	return NO;
+    return NO;
 }
 
 - (id)forwardingTargetForSelector: (SEL)selector
 {
-	/*
-	 * Do some useless calculations in as many registers as possible to
-	 * check if the arguments are properly saved and restored.
-	 */
-	volatile register intptr_t r0 = 0, r1 = 1, r2 = 2, r3 = 3, r4 = 4,
-	    r5 = 5, r6 = 6, r7 = 7, r8 = 8, r9 = 9, r10 = 10, r11 = 11;
-	volatile register double f0 = 0.5, f1 = 1.5, f2 = 2.5, f3 = 3.5,
-	    f4 = 4.5, f5 = 5.5, f6 = 6.5, f7 = 7.5, f8 = 8.5, f9 = 9.5,
-	    f10 = 10.5, f11 = 11.5;
-	double add = r0 * r1 * r2 * r3 * r4 * r5 * r6 * r7 * r8 * r9 * r10 *
-	    r11 * f0 * f1 * f2 * f3 * f4 * f5 * f6 * f7 * f8 * f9 * f10 * f11;
+    /*
+     * Do some useless calculations in as many registers as possible to check
+     * if the arguments are properly saved and restored.
+     */
+    volatile register intptr_t r0 = 0, r1 = 1, r2 = 2, r3 = 3, r4 = 4, r5 = 5,
+      r6 = 6, r7 = 7, r8 = 8, r9 = 9, r10 = 10, r11 = 11;
+    volatile register double f0 = 0.5, f1 = 1.5, f2 = 2.5, f3 = 3.5, f4 = 4.5,
+      f5 = 5.5, f6 = 6.5, f7 = 7.5, f8 = 8.5, f9 = 9.5, f10 = 10.5, f11 = 11.5;
+    double add = r0 * r1 * r2 * r3 * r4 * r5 * r6 * r7 * r8 * r9 * r10 * r11 *
+      f0 * f1 * f2 * f3 * f4 * f5 * f6 * f7 * f8 * f9 * f10 * f11;
 
-	if (sel_isEqual(selector, @selector(forwardingTargetTest::::)) ||
-	    sel_isEqual(selector, @selector(forwardingTargetVarArgTest:)) ||
-	    sel_isEqual(selector, @selector(forwardingTargetFPRetTest)) ||
-	    sel_isEqual(selector, @selector(forwardingTargetStRetTest)))
-		return (id)((char *)target + (ptrdiff_t)add);
+    if (sel_isEqual(selector, @selector(forwardingTargetTest::::)) ||
+      sel_isEqual(selector, @selector(forwardingTargetVarArgTest:)) ||
+      sel_isEqual(selector, @selector(forwardingTargetFPRetTest)) ||
+      sel_isEqual(selector, @selector(forwardingTargetStRetTest)))
+        return (id)((char *)target + (ptrdiff_t)add);
 
-	if (sel_isEqual(selector, @selector(forwardingTargetNilTest)) ||
-	    sel_isEqual(selector, @selector(forwardingTargetNilStRetTest)))
-		return nil;
+    if (sel_isEqual(selector, @selector(forwardingTargetNilTest)) ||
+      sel_isEqual(selector, @selector(forwardingTargetNilStRetTest)))
+        return nil;
 
-	if (sel_isEqual(selector, @selector(forwardingTargetSelfTest)) ||
-	    sel_isEqual(selector, @selector(forwardingTargetSelfStRetTest)))
-		return self;
+    if (sel_isEqual(selector, @selector(forwardingTargetSelfTest)) ||
+      sel_isEqual(selector, @selector(forwardingTargetSelfStRetTest)))
+        return self;
 
-	abort();
+    abort();
 
-	OF_UNREACHABLE
+    OF_UNREACHABLE
 }
 @end
 
 @implementation ForwardingTarget
 - (uint32_t)forwardingTargetTest: (intptr_t)a0
-				: (intptr_t)a1
-				: (double)a2
-				: (double)a3
+                                : (intptr_t)a1
+                                : (double)a2
+                                : (double)a3
 {
-	OTAssertEqual(self, target);
+    OTAssertEqual(self, target);
 
-	if (a0 != (intptr_t)0xDEADBEEF)
-		return 0;
-	if (a1 != -1)
-		return 0;
-	if (a2 != 1.25)
-		return 0;
-	if (a3 != 2.75)
-		return 0;
+    if (a0 != (intptr_t)0xDEADBEEF)
+        return 0;
+    if (a1 != -1)
+        return 0;
+    if (a2 != 1.25)
+        return 0;
+    if (a3 != 2.75)
+        return 0;
 
-	return 0x12345678;
+    return 0x12345678;
 }
 
 - (OFString *)forwardingTargetVarArgTest: (OFConstantString *)format, ...
 {
-	va_list args;
-	OFString *ret;
+    va_list args;
 
-	OTAssertEqual(self, target);
+    OTAssertEqual(self, target);
 
-	va_start(args, format);
-	ret = [[OFString alloc] initWithFormat: format arguments: args];
-	va_end(args);
+    va_start(args, format);
+    OFString *ret = [[OFString alloc] initWithFormat: format arguments: args];
+    va_end(args);
 
-	return objc_autoreleaseReturnValue(ret);
+    return objc_autoreleaseReturnValue(ret);
 }
 
 - (long double)forwardingTargetFPRetTest
 {
-	OTAssertEqual(self, target);
+    OTAssertEqual(self, target);
 
-	return 12345678.00006103515625;
+    return 12345678.00006103515625;
 }
 
 - (struct StretTest)forwardingTargetStRetTest
 {
-	struct StretTest ret = { { 0 } };
+    struct StretTest ret = { { 0 } };
 
-	OTAssertEqual(self, target);
+    OTAssertEqual(self, target);
 
-	OFCopyMemory(ret.buffer, "abcdefghijklmnopqrstuvwxyz", 27);
+    OFCopyMemory(ret.buffer, "abcdefghijklmnopqrstuvwxyz", 27);
 
-	return ret;
+    return ret;
 }
 @end

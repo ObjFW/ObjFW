@@ -35,70 +35,68 @@
 @implementation CustomCharacterSet
 - (bool)characterIsMember: (OFUnichar)character
 {
-	return (character % 2 == 0);
+    return (character % 2 == 0);
 }
 @end
 
 @implementation OFCharacterSetTests
 - (void)testCustomCharacterSet
 {
-	OFCharacterSet *characterSet =
-	    objc_autorelease([[CustomCharacterSet alloc] init]);
+    OFCharacterSet *characterSet =
+      objc_autorelease([[CustomCharacterSet alloc] init]);
 
-	for (OFUnichar c = 0; c < 65536; c++)
-		if (c % 2 == 0)
-			OTAssertTrue([characterSet characterIsMember: c]);
-		else
-			OTAssertFalse([characterSet characterIsMember: c]);
+    for (OFUnichar c = 0; c < 65536; c++)
+        if (c % 2 == 0)
+            OTAssertTrue([characterSet characterIsMember: c]);
+        else
+            OTAssertFalse([characterSet characterIsMember: c]);
 }
 
 - (void)testBitSetCharacterSet
 {
-	OFCharacterSet *characterSet =
-	    [OFCharacterSet characterSetWithCharactersInString: @"0123456789"];
+    OFCharacterSet *characterSet =
+      [OFCharacterSet characterSetWithCharactersInString: @"0123456789"];
 
-	OTAssertTrue(
-	    [characterSet isKindOfClass: [OFBitSetCharacterSet class]]);
+    OTAssertTrue([characterSet isKindOfClass: [OFBitSetCharacterSet class]]);
 
-	for (OFUnichar c = 0; c < 65536; c++)
-		if (c >= '0' && c <= '9')
-			OTAssertTrue([characterSet characterIsMember: c]);
-		else if ([characterSet characterIsMember: c])
-			OTAssertFalse([characterSet characterIsMember: c]);
+    for (OFUnichar c = 0; c < 65536; c++)
+        if (c >= '0' && c <= '9')
+            OTAssertTrue([characterSet characterIsMember: c]);
+        else if ([characterSet characterIsMember: c])
+            OTAssertFalse([characterSet characterIsMember: c]);
 }
 
 - (void)testRangeCharacterSet
 {
-	OFCharacterSet *characterSet =
-	    [OFCharacterSet characterSetWithRange: OFMakeRange('0', 10)];
+    OFCharacterSet *characterSet =
+      [OFCharacterSet characterSetWithRange: OFMakeRange('0', 10)];
 
-	OTAssertTrue(
-	    [characterSet isKindOfClass: [OFRangeCharacterSet class]]);
+    OTAssertTrue([characterSet isKindOfClass: [OFRangeCharacterSet class]]);
 
-	for (OFUnichar c = 0; c < 65536; c++)
-		if (c >= '0' && c <= '9')
-			OTAssertTrue([characterSet characterIsMember: c]);
-		else
-			OTAssertFalse([characterSet characterIsMember: c]);
+    for (OFUnichar c = 0; c < 65536; c++)
+        if (c >= '0' && c <= '9')
+            OTAssertTrue([characterSet characterIsMember: c]);
+        else
+            OTAssertFalse([characterSet characterIsMember: c]);
 }
 
 - (void)testInvertedCharacterSet
 {
-	OFCharacterSet *characterSet = [[OFCharacterSet
-	    characterSetWithRange: OFMakeRange('0', 10)] invertedSet];
+    OFCharacterSet *characterSet = [[OFCharacterSet
+      characterSetWithRange: OFMakeRange('0', 10)] invertedSet];
 
-	for (OFUnichar c = 0; c < 65536; c++)
-		if (c >= '0' && c <= '9')
-			OTAssertFalse([characterSet characterIsMember: c]);
-		else
-			OTAssertTrue([characterSet characterIsMember: c]);
+    for (OFUnichar c = 0; c < 65536; c++)
+        if (c >= '0' && c <= '9')
+            OTAssertFalse([characterSet characterIsMember: c]);
+        else
+            OTAssertTrue([characterSet characterIsMember: c]);
 }
 
 - (void)testInvertingInvertedSetReturnsOriginal
 {
-	OFCharacterSet *characterSet =
-	    [OFCharacterSet characterSetWithRange: OFMakeRange('0', 10)];
+    OFCharacterSet *characterSet =
+      [OFCharacterSet characterSetWithRange: OFMakeRange('0', 10)];
 
-	OTAssertEqual(characterSet, characterSet.invertedSet.invertedSet);
+    OTAssertEqual(characterSet, characterSet.invertedSet.invertedSet);
 }
 @end
