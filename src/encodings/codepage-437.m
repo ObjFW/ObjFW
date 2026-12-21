@@ -138,7 +138,7 @@ _OFUnicodeToCodepage437(const OFUnichar *input, unsigned char *output,
 {
     for (size_t i = 0; i < length; i++) {
         if OF_UNLIKELY (!insecure && input[i] == 0)
-            return 0;
+            return false;
 
         OFUnichar c = input[i];
 

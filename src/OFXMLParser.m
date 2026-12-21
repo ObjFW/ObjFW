@@ -455,8 +455,7 @@ parseXMLProcessingInstruction(OFXMLParser *self, OFString *data)
                 @try {
                     self->_encoding = OFStringEncodingParseName(value);
                 } @catch (OFInvalidArgumentException *e) {
-                    @throw [OFInvalidEncodingException
-                      exception];
+                    @throw [OFInvalidEncodingException exception];
                 }
             }
 
@@ -941,8 +940,7 @@ inCDATAState(OFXMLParser *self)
           self->_encoding, self->_i - self->_last);
         OFString *CDATA = transformString(self, self->_buffer, 2, false);
 
-        if ([self->_delegate respondsToSelector:
-          @selector(parser:foundCDATA:)])
+        if ([self->_delegate respondsToSelector: @selector(parser:foundCDATA:)])
             [self->_delegate parser: self foundCDATA: CDATA];
 
         objc_autoreleasePoolPop(pool);
@@ -1008,8 +1006,8 @@ inDOCTYPEState(OFXMLParser *self)
 {
     if ((self->_level < 6 && self->_data[self->_i] != "OCTYPE"[self->_level]) ||
       (self->_level == 6 && self->_data[self->_i] != ' ' &&
-       self->_data[self->_i] != '\t' && self->_data[self->_i] != '\n' &&
-       self->_data[self->_i] != '\r'))
+      self->_data[self->_i] != '\t' && self->_data[self->_i] != '\n' &&
+      self->_data[self->_i] != '\r'))
         @throw [OFMalformedXMLException exceptionWithParser: self];
 
     self->_level++;

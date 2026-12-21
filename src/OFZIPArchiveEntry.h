@@ -112,7 +112,7 @@ typedef enum {
  *        archive.
  */
 @interface OFZIPArchiveEntry: OFObject <OFArchiveEntry, OFCopying,
-    OFMutableCopying>
+  OFMutableCopying>
 {
     OFZIPArchiveEntryAttributeCompatibility _versionMadeBy;
     OFZIPArchiveEntryAttributeCompatibility _minVersionNeeded;

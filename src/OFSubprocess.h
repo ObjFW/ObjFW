@@ -126,11 +126,11 @@ OF_SUBCLASSING_RESTRICTED
  * @throw OFCreateSubprocessFailedException Creating the subprocess failed
  */
 + (instancetype)
-    subprocessWithProgram: (OFString *)program
-              programName: (OFString *)programName
-                arguments: (nullable OFArray OF_GENERIC(OFString *) *)arguments
-              environment: (nullable OFDictionary
-                             OF_GENERIC(OFString *, OFString *) *)environment;
+  subprocessWithProgram: (OFString *)program
+            programName: (OFString *)programName
+              arguments: (nullable OFArray OF_GENERIC(OFString *) *)arguments
+            environment: (nullable OFDictionary
+                           OF_GENERIC(OFString *, OFString *) *)environment;
 
 - (instancetype)init OF_UNAVAILABLE;
 
@@ -200,8 +200,8 @@ OF_SUBCLASSING_RESTRICTED
   initWithProgram: (OFString *)program
       programName: (OFString *)programName
         arguments: (nullable OFArray OF_GENERIC(OFString *) *)arguments
-      environment: (nullable OFDictionary
-        OF_GENERIC(OFString *, OFString *) *)environment
+      environment: (nullable OFDictionary OF_GENERIC(OFString *, OFString *) *)
+                     environment
   OF_DESIGNATED_INITIALIZER;
 
 /**

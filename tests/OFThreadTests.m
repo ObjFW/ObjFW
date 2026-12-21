@@ -31,23 +31,22 @@
 @implementation OFThreadTestsThread
 - (id)main
 {
-	[[OFThreadTestsThread threadDictionary] setObject: @"bar"
-						   forKey: @"foo"];
-	OTAssertEqualObjects([[OFThread threadDictionary] objectForKey: @"foo"],
-	    @"bar");
+    [[OFThreadTestsThread threadDictionary] setObject: @"bar" forKey: @"foo"];
+    OTAssertEqualObjects([[OFThread threadDictionary] objectForKey: @"foo"],
+      @"bar");
 
-	return @"success";
+    return @"success";
 }
 @end
 
 @implementation OFThreadTests
 - (void)testThread
 {
-	OFThreadTestsThread *thread = [OFThreadTestsThread thread];
+    OFThreadTestsThread *thread = [OFThreadTestsThread thread];
 
-	[thread start];
+    [thread start];
 
-	OTAssertEqualObjects([thread join], @"success");
-	OTAssertNil([[OFThread threadDictionary] objectForKey: @"foo"]);
+    OTAssertEqualObjects([thread join], @"success");
+    OTAssertNil([[OFThread threadDictionary] objectForKey: @"foo"]);
 }
 @end

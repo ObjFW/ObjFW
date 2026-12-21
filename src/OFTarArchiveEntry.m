@@ -529,8 +529,8 @@ octalValueFromBuffer(const unsigned char *buffer, size_t length,
             if (length >= nextDigitAt)
                 length++;
 
-            OFString *string;
-            string = [OFString stringWithFormat: @"%zu %@=", length, key];
+            OFString *string =
+              [OFString stringWithFormat: @"%zu %@=", length, key];
             [header addItems: string.UTF8String count: string.UTF8StringLength];
             [header addItems: value.items count: value.count * value.itemSize];
             [header addItem: "\n"];

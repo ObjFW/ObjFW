@@ -408,8 +408,7 @@ generateStringAndData(OFString **string, OFMutableData **data, size_t length,
 
     extension = [OFMessagePackExtension
       extensionWithType: 1
-                   data: [OFData dataWithItems: "12345678ABCDEFGH"
-                  count: 16]];
+                   data: [OFData dataWithItems: "12345678ABCDEFGH" count: 16]];
     OTAssertEqualObjects(extension.messagePackRepresentation,
       [OFData dataWithItems: "\xD8\x01" "12345678ABCDEFGH" count: 18]);
 
@@ -475,8 +474,7 @@ generateStringAndData(OFString **string, OFMutableData **data, size_t length,
 
     extension = [OFMessagePackExtension
       extensionWithType: 1
-                   data: [OFData dataWithItems: "12345678ABCDEFGH"
-                  count: 16]];
+                   data: [OFData dataWithItems: "12345678ABCDEFGH" count: 16]];
     OTAssertEqualObjects(
       [[OFData dataWithItems: "\xD8\x01" "12345678ABCDEFGH"
                        count: 18] objectByParsingMessagePack],

@@ -24,108 +24,107 @@
 
 @interface OFWindowsRegistryKeyTests: OTTestCase
 {
-	OFWindowsRegistryKey *_softwareKey, *_objFWKey;
+    OFWindowsRegistryKey *_softwareKey, *_objFWKey;
 }
 @end
 
 @implementation OFWindowsRegistryKeyTests
 - (void)setUp
 {
-	[super setUp];
+    [super setUp];
 
-	_softwareKey = objc_retain([[OFWindowsRegistryKey currentUserKey]
-	    openSubkeyAtPath: @"Software"
-		accessRights: KEY_ALL_ACCESS
-		     options: 0]);
-	_objFWKey = objc_retain([_softwareKey createSubkeyAtPath: @"ObjFW"
-						    accessRights: KEY_ALL_ACCESS
-					      securityAttributes: NULL
-							 options: 0
-						     disposition: NULL]);
+    _softwareKey = objc_retain(
+      [[OFWindowsRegistryKey currentUserKey] openSubkeyAtPath: @"Software"
+                                                 accessRights: KEY_ALL_ACCESS
+                                                      options: 0]);
+    _objFWKey = objc_retain([_softwareKey createSubkeyAtPath: @"ObjFW"
+                                                accessRights: KEY_ALL_ACCESS
+                                          securityAttributes: NULL
+                                                     options: 0
+                                                 disposition: NULL]);
 }
 
 - (void)tearDown
 {
-	[_softwareKey deleteSubkeyAtPath: @"ObjFW"];
+    [_softwareKey deleteSubkeyAtPath: @"ObjFW"];
 
-	[super tearDown];
+    [super tearDown];
 }
 
 - (void)dealloc
 {
-	objc_release(_softwareKey);
-	objc_release(_objFWKey);
+    objc_release(_softwareKey);
+    objc_release(_objFWKey);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (void)testClassesRootKey
 {
-	OTAssertEqual([[OFWindowsRegistryKey classesRootKey] class],
-	    [OFWindowsRegistryKey class]);
+    OTAssertEqual([[OFWindowsRegistryKey classesRootKey] class],
+      [OFWindowsRegistryKey class]);
 }
 
 - (void)testCurrentConfigKey
 {
-	OTAssertEqual([[OFWindowsRegistryKey currentConfigKey] class],
-	    [OFWindowsRegistryKey class]);
+    OTAssertEqual([[OFWindowsRegistryKey currentConfigKey] class],
+      [OFWindowsRegistryKey class]);
 }
 
 - (void)testCurrentUserKey
 {
-	OTAssertEqual([[OFWindowsRegistryKey currentUserKey] class],
-	    [OFWindowsRegistryKey class]);
+    OTAssertEqual([[OFWindowsRegistryKey currentUserKey] class],
+      [OFWindowsRegistryKey class]);
 }
 
 - (void)testLocalMachineKey
 {
-	OTAssertEqual([[OFWindowsRegistryKey localMachineKey] class],
-	    [OFWindowsRegistryKey class]);
+    OTAssertEqual([[OFWindowsRegistryKey localMachineKey] class],
+      [OFWindowsRegistryKey class]);
 }
 
 - (void)testOpenSubkeyAtPathAccessRightsOptionsThrowsForNonExistentKey
 {
-	OTAssertThrowsSpecific([[OFWindowsRegistryKey currentUserKey]
-	    openSubkeyAtPath: @"nonexistent"
-		accessRights: KEY_ALL_ACCESS
-		     options: 0], OFOpenWindowsRegistryKeyFailedException);
+    OTAssertThrowsSpecific(
+      [[OFWindowsRegistryKey currentUserKey] openSubkeyAtPath: @"nonexistent"
+                                                 accessRights: KEY_ALL_ACCESS
+                                                      options: 0],
+      OFOpenWindowsRegistryKeyFailedException);
 }
 
 - (void)testSetAndGetData
 {
-	OFData *data = [OFData dataWithItems: "abcdef" count: 6];
-	DWORD type;
+    OFData *data = [OFData dataWithItems: "abcdef" count: 6];
 
-	[_objFWKey setData: data forValueNamed: @"data" type: REG_BINARY];
-	OTAssertEqualObjects([_objFWKey dataForValueNamed: @"data" type: &type],
-	    data);
-	OTAssertEqual(type, REG_BINARY);
+    [_objFWKey setData: data forValueNamed: @"data" type: REG_BINARY];
+    DWORD type;
+    OTAssertEqualObjects([_objFWKey dataForValueNamed: @"data" type: &type],
+      data);
+    OTAssertEqual(type, REG_BINARY);
 }
 
 - (void)testSetAndGetString
 {
-	DWORD type;
+    [_objFWKey setString: @"foobar" forValueNamed: @"string"];
+    OTAssertEqualObjects([_objFWKey stringForValueNamed: @"string"], @"foobar");
 
-	[_objFWKey setString: @"foobar" forValueNamed: @"string"];
-	OTAssertEqualObjects([_objFWKey stringForValueNamed: @"string"],
-	    @"foobar");
-
-	[_objFWKey setString: @"%PATH%;foo"
-	       forValueNamed: @"expand"
-			type: REG_EXPAND_SZ];
-	OTAssertEqualObjects([_objFWKey stringForValueNamed: @"expand"
-						       type: &type],
-	    @"%PATH%;foo");
-	OTAssertEqual(type, REG_EXPAND_SZ);
+    [_objFWKey setString: @"%PATH%;foo"
+           forValueNamed: @"expand"
+                    type: REG_EXPAND_SZ];
+    DWORD type;
+    OTAssertEqualObjects([_objFWKey stringForValueNamed: @"expand"
+                                                   type: &type],
+      @"%PATH%;foo");
+    OTAssertEqual(type, REG_EXPAND_SZ);
 }
 
 - (void)testDeleteValue
 {
-	[_objFWKey setString: @"foobar" forValueNamed: @"deleteme"];
-	OTAssertEqualObjects([_objFWKey stringForValueNamed: @"deleteme"],
-	    @"foobar");
+    [_objFWKey setString: @"foobar" forValueNamed: @"deleteme"];
+    OTAssertEqualObjects([_objFWKey stringForValueNamed: @"deleteme"],
+      @"foobar");
 
-	[_objFWKey deleteValueNamed: @"deleteme"];
-	OTAssertNil([_objFWKey stringForValueNamed: @"deleteme"]);
+    [_objFWKey deleteValueNamed: @"deleteme"];
+    OTAssertNil([_objFWKey stringForValueNamed: @"deleteme"]);
 }
 @end

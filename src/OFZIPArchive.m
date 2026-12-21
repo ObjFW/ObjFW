@@ -596,7 +596,7 @@ seekOrThrowInvalidFormat(OFZIPArchive *archive, const uint32_t *diskNumber,
 
     [_stream writeLittleEndianInt16: fileNameLength];
     [_stream writeLittleEndianInt16:
-        extraFieldLength + (entry.usesZIP64 ? 20 : 0)];
+      extraFieldLength + (entry.usesZIP64 ? 20 : 0)];
     int64_t offsetAdd = 4 + (5 * 2) + (3 * 4) + (2 * 2);
 
     [_stream writeString: fileName encoding: encoding];

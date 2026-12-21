@@ -415,7 +415,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
  *                                 reading the specified amount
  * @throw OFNotOpenException The stream is not open
  */
- - (void)readIntoBuffer: (void *)buffer exactLength: (size_t)length;
+- (void)readIntoBuffer: (void *)buffer exactLength: (size_t)length;
 
 #ifdef OF_HAVE_SOCKETS
 /**
@@ -1580,8 +1580,8 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
  *                should return the string for the next write with the same
  *                callback or `nil` if it should not repeat.
  */
-  - (void)asyncWriteString: (OFString *)string
-                   handler: (OFStreamStringWrittenHandler)handler;
+- (void)asyncWriteString: (OFString *)string
+                 handler: (OFStreamStringWrittenHandler)handler;
 
 /**
  * @brief Asynchronously writes a string in the specified encoding into the

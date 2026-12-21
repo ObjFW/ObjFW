@@ -275,7 +275,7 @@ int _OFString_PathAdditions_reference;
         [array insertObject: @"" atIndex: 0];
 
     if ([self hasSuffix: @"/"])
-       [array addObject: @""];
+        [array addObject: @""];
 
     OFString *ret = objc_retain([array componentsJoinedByString: @"/"]);
 
@@ -340,7 +340,7 @@ int _OFString_PathAdditions_reference;
     OFString *path = self;
 
     if (path.length > 1 && [path hasSuffix: @"/"])
-             path = [path substringToIndex: path.length - 1];
+        path = [path substringToIndex: path.length - 1];
 
     return path;
 }

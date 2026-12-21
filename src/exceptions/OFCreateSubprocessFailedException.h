@@ -56,7 +56,7 @@ OF_ASSUME_NONNULL_BEGIN
   OFArray OF_GENERIC(OFString *) *arguments;
 
 /**
- * @brief The enviroment passed to the program that could not be invoked.
+ * @brief The environment passed to the program that could not be invoked.
  */
 @property OF_NULLABLE_PROPERTY (readonly, copy, nonatomic)
   OFDictionary OF_GENERIC(OFString *, OFString *) *environment;
@@ -67,14 +67,13 @@ OF_ASSUME_NONNULL_BEGIN
 @property (readonly, nonatomic) int errNo;
 
 /**
- * @brief Creates a new, autoreleased create subprocess failed key failed
- *        exception.
+ * @brief Creates a new, autoreleased create subprocess failed exception.
  *
  * @param program The program that could not be invoked
  * @param programName The program name for the program that could not be invoked
  * @param arguments The arguments passed to the program that could not be
  *                  invoked
- * @param environment The enviroment passed to the program that could not be
+ * @param environment The environment passed to the program that could not be
  *                    invoked
  * @param errNo The errno of the error that occurred
  * @return A new, autoreleased creates subprocess failed exception
@@ -96,7 +95,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @param programName The program name for the program that could not be invoked
  * @param arguments The arguments passed to the program that could not be
  *                  invoked
- * @param environment The enviroment passed to the program that could not be
+ * @param environment The environment passed to the program that could not be
  *                    invoked
  * @param errNo The errno of the error that occurred
  * @return An initialized create subprocess failed exception

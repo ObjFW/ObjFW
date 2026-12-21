@@ -392,7 +392,7 @@
     void *pool = objc_autoreleasePoolPush();
 
     self.children = [OFArray arrayWithObject:
-       [OFXMLCharacters charactersWithString: stringValue]];
+      [OFXMLCharacters charactersWithString: stringValue]];
 
     objc_autoreleasePoolPop(pool);
 }
@@ -503,8 +503,7 @@
 
             cString[i++] = ' ';
             if (attributePrefix != nil) {
-                OFCopyMemory(cString + i,
-                  attributePrefix.UTF8String,
+                OFCopyMemory(cString + i, attributePrefix.UTF8String,
                   attributePrefix.UTF8StringLength);
                 i += attributePrefix.UTF8StringLength;
                 cString[i++] = ':';

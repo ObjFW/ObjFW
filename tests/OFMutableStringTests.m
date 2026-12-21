@@ -268,8 +268,7 @@ static OFString *const whitespace[] = {
 
 - (void)testReplaceControlCharacters
 {
-    OFMutableString *string =
-      [self.stringClass stringWithString: @"foo\0bar"];
+    OFMutableString *string = [self.stringClass stringWithString: @"foo\0bar"];
     [string replaceControlCharacters];
     OTAssertEqualObjects(string, @"foo␀bar");
 

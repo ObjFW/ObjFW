@@ -31,29 +31,27 @@
 @implementation OFUDPSocketTests
 - (void)testUDPSocket
 {
-	OFUDPSocket *sock = [OFUDPSocket socket];
-	OFSocketAddress addr1, addr2;
-	char buffer[6];
+    OFUDPSocket *sock = [OFUDPSocket socket];
 
-	sock = [OFUDPSocket socket];
+    OFSocketAddress addr1;
+    @try {
+        addr1 = [sock bindToHost: @"127.0.0.1" port: 0];
+    } @catch (OFBindIPSocketFailedException *e) {
+        if (e.errNo == EAFNOSUPPORT)
+            OTSkip(@"TCP/IP unsupported");
 
-	@try {
-		addr1 = [sock bindToHost: @"127.0.0.1" port: 0];
-	} @catch (OFBindIPSocketFailedException *e) {
-		if (e.errNo == EAFNOSUPPORT)
-			OTSkip(@"TCP/IP unsupported");
+        @throw e;
+    }
 
-		@throw e;
-	}
+    OTAssertEqualObjects(OFSocketAddressString(&addr1), @"127.0.0.1");
 
-	OTAssertEqualObjects(OFSocketAddressString(&addr1), @"127.0.0.1");
+    [sock sendBuffer: "Hello" length: 6 receiver: &addr1];
 
-	[sock sendBuffer: "Hello" length: 6 receiver: &addr1];
-
-	[sock receiveIntoBuffer: buffer length: 6 sender: &addr2];
-	OTAssertEqual(OFCompareMemory(buffer, "Hello", 6), OFOrderedSame);
-	OTAssertEqualObjects(OFSocketAddressString(&addr2), @"127.0.0.1");
-	OTAssertEqual(OFSocketAddressIPPort(&addr2),
-	    OFSocketAddressIPPort(&addr1));
+    char buffer[6];
+    OFSocketAddress addr2;
+    [sock receiveIntoBuffer: buffer length: 6 sender: &addr2];
+    OTAssertEqual(OFCompareMemory(buffer, "Hello", 6), OFOrderedSame);
+    OTAssertEqualObjects(OFSocketAddressString(&addr2), @"127.0.0.1");
+    OTAssertEqual(OFSocketAddressIPPort(&addr2), OFSocketAddressIPPort(&addr1));
 }
 @end

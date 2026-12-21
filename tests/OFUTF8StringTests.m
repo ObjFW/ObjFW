@@ -29,6 +29,6 @@
 @implementation OFUTF8StringTests
 - (Class)stringClass
 {
-	return [OFUTF8String class];
+    return [OFUTF8String class];
 }
 @end

@@ -31,34 +31,31 @@
 @implementation OFTCPSocketTests
 - (void)testTCPSocket
 {
-	OFTCPSocket *server, *client, *accepted;
-	OFSocketAddress address;
-	char buffer[6];
+    OFTCPSocket *server = [OFTCPSocket socket];
+    OFTCPSocket *client = [OFTCPSocket socket];
 
-	server = [OFTCPSocket socket];
-	client = [OFTCPSocket socket];
+    OFSocketAddress address;
+    @try {
+        address = [server bindToHost: @"127.0.0.1" port: 0];
+    } @catch (OFBindIPSocketFailedException *e) {
+        if (e.errNo == EAFNOSUPPORT)
+            OTSkip(@"TCP/IP unsupported");
 
-	@try {
-		address = [server bindToHost: @"127.0.0.1" port: 0];
-	} @catch (OFBindIPSocketFailedException *e) {
-		if (e.errNo == EAFNOSUPPORT)
-			OTSkip(@"TCP/IP unsupported");
+        @throw e;
+    }
 
-		@throw e;
-	}
+    [server listen];
 
-	[server listen];
+    [client connectToHost: @"127.0.0.1" port: OFSocketAddressIPPort(&address)];
 
-	[client connectToHost: @"127.0.0.1"
-			 port: OFSocketAddressIPPort(&address)];
+    OFTCPSocket *accepted = [server accept];
+    OTAssertEqualObjects(OFSocketAddressString(accepted.remoteAddress),
+      @"127.0.0.1");
 
-	accepted = [server accept];
-	OTAssertEqualObjects(OFSocketAddressString(accepted.remoteAddress),
-	    @"127.0.0.1");
+    [client writeString: @"Hello!"];
 
-	[client writeString: @"Hello!"];
-
-	[accepted readIntoBuffer: buffer exactLength: 6];
-	OTAssertEqual(OFCompareMemory(buffer, "Hello!", 6), OFOrderedSame);
+    char buffer[6];
+    [accepted readIntoBuffer: buffer exactLength: 6];
+    OTAssertEqual(OFCompareMemory(buffer, "Hello!", 6), OFOrderedSame);
 }
 @end

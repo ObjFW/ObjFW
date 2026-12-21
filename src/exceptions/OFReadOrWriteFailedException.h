@@ -75,7 +75,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @param requestedLength The requested length of the data that could not be
  *                        read / written
  * @param errNo The errno of the error that occurred
- * @return A new open file failed exception
+ * @return A new read or write failed exception
  */
 - (instancetype)initWithObject: (id)object
                requestedLength: (size_t)requestedLength

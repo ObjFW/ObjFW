@@ -66,7 +66,7 @@ _objc_hashtable_new(uint32_t (*hash)(const void *key),
 
 static OF_INLINE void
 _objc_hashtable_set(_objc_hashtable *hashtable, const void *key,
-    const void *object)
+  const void *object)
 {
     return [hashtable setObject: (void *)object forKey: (void *)key];
 }

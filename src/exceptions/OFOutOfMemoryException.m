@@ -49,7 +49,7 @@
 {
     if (_requestedSize != 0)
         return [OFString stringWithFormat: @"Could not allocate %zu bytes!",
-           _requestedSize];
+          _requestedSize];
     else
         return @"Could not allocate enough memory!";
 }

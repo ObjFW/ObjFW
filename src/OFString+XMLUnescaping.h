@@ -77,7 +77,8 @@ typedef OFString *_Nullable (^OFStringXMLUnescapingBlock)(OFString *string,
  * @brief Unescapes XML in the string and uses the specified delegate for
  *        unknown entities.
  *
- * @param delegate An OFXMLUnescapingDelegate as a handler for unknown entities
+ * @param delegate An @ref OFStringXMLUnescapingDelegate as a handler for
+ *                 unknown entities
  * @throw OFInvalidFormatException The string is not a valid XML string
  * @throw OFUnknownXMLEntityException The string contains unknown XML entities
  */

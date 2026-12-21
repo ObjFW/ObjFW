@@ -29,32 +29,32 @@
 - (void)testSubprocess
 {
 #ifdef OF_HAVE_FILES
-	OFString *program = [@"subprocess" stringByAppendingPathComponent:
-	    @"subprocess" @PROG_SUFFIX];
+    OFString *program = [@"subprocess" stringByAppendingPathComponent:
+      @"subprocess" @PROG_SUFFIX];
 #else
-	OFString *program = @"subprocess/subprocess" @PROG_SUFFIX;
+    OFString *program = @"subprocess/subprocess" @PROG_SUFFIX;
 #endif
-	OFArray *arguments = [OFArray arrayWithObjects: @"tést", @"123", nil];
-	OFMutableDictionary *environment =
-	    objc_autorelease([[OFApplication environment] mutableCopy]);
-	OFSubprocess *subprocess;
+    OFArray *arguments = [OFArray arrayWithObjects: @"tést", @"123", nil];
+    OFMutableDictionary *environment =
+      objc_autorelease([[OFApplication environment] mutableCopy]);
+    OFSubprocess *subprocess;
 
-	[environment setObject: @"yés" forKey: @"tëst"];
+    [environment setObject: @"yés" forKey: @"tëst"];
 
-	subprocess = [OFSubprocess subprocessWithProgram: program
-					     programName: program
-					       arguments: arguments
-					     environment: environment];
+    subprocess = [OFSubprocess subprocessWithProgram: program
+                                         programName: program
+                                           arguments: arguments
+                                         environment: environment];
 
-	[subprocess writeLine: @"Hellö world!"];
+    [subprocess writeLine: @"Hellö world!"];
 #ifdef OF_HAVE_UNICODE_TABLES
-	OTAssertEqualObjects([subprocess readLine], @"HELLÖ WORLD!");
+    OTAssertEqualObjects([subprocess readLine], @"HELLÖ WORLD!");
 #else
-	OTAssertEqualObjects([subprocess readLine], @"HELLö WORLD!");
+    OTAssertEqualObjects([subprocess readLine], @"HELLö WORLD!");
 #endif
 
-	[subprocess closeForWriting];
+    [subprocess closeForWriting];
 
-	OTAssertEqual([subprocess waitForTermination], 0);
+    OTAssertEqual([subprocess waitForTermination], 0);
 }
 @end

@@ -168,8 +168,7 @@ OFLogV(OFConstantString *format, va_list arguments)
         me = @"?";
 
     OFString *msg = objc_autorelease(
-      [[OFString alloc] initWithFormat: format
-                             arguments: arguments]);
+      [[OFString alloc] initWithFormat: format arguments: arguments]);
 
     [OFStdErr writeFormat: @"[%@.%03d %@(%ld)] %@\n",
       dateString, date.microsecond / 1000, me, [OFApplication processID], msg];

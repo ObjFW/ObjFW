@@ -58,7 +58,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @param addressFamily The address family for which the host could not be
  *                      resolved
  * @param errorCode The error code from the resolver
- * @return A new, autoreleased address translation failed exception
+ * @return A new, autoreleased resolve host failed exception
  */
 + (instancetype)exceptionWithHost: (OFString *)host
                     addressFamily: (OFSocketAddressFamily)addressFamily
@@ -73,7 +73,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @param addressFamily The address family for which the host could not be
  *                      resolved
  * @param errorCode The error code from the resolver
- * @return An initialized address translation failed exception
+ * @return An initialized resolve host failed exception
  */
 - (instancetype)initWithHost: (OFString *)host
                addressFamily: (OFSocketAddressFamily)addressFamily

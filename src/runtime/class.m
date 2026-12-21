@@ -233,7 +233,7 @@ _objc_updateDTable(Class class)
 
             for (; methodList != NULL; methodList = methodList->next) {
                 for (unsigned int j = 0; j < methodList->count; j++) {
-                    SEL selector = (SEL) &methodList->methods[j].selector;
+                    SEL selector = (SEL)&methodList->methods[j].selector;
 
                     _objc_dtable_set(class->initDTable, (uint32_t)selector->UID,
                       methodList->methods[j].implementation);

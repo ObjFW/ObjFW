@@ -31,79 +31,75 @@
 @implementation OFUNIXSequencedPacketSocketTests
 - (void)testUNIXSequencedSocketWithPath: (OFString *)path
 {
-	OFUNIXSequencedPacketSocket *sockClient, *sockServer, *sockAccepted;
-	char buffer[5];
+    OFUNIXSequencedPacketSocket *client = [OFUNIXSequencedPacketSocket socket];
+    OFUNIXSequencedPacketSocket *server = [OFUNIXSequencedPacketSocket socket];
 
-	sockClient = [OFUNIXSequencedPacketSocket socket];
-	sockServer = [OFUNIXSequencedPacketSocket socket];
-
-	@try {
-		[sockServer bindToPath: path];
-	} @catch (OFBindSocketFailedException *e) {
-		switch (e.errNo) {
-		case EAFNOSUPPORT:
-		case EPERM:
-		case EPROTONOSUPPORT:
+    @try {
+        [server bindToPath: path];
+    } @catch (OFBindSocketFailedException *e) {
+        switch (e.errNo) {
+        case EAFNOSUPPORT:
+            case EPERM:
+        case EPROTONOSUPPORT:
 #ifdef ESOCKTNOSUPPORT
-		case ESOCKTNOSUPPORT:
+        case ESOCKTNOSUPPORT:
 #endif
-			OTSkip(@"UNIX sequenced packet sockets unsupported");
-		default:
-			@throw e;
-		}
-	}
+            OTSkip(@"UNIX sequenced packet sockets unsupported");
+        default:
+            @throw e;
+        }
+    }
 
-	@try {
-		[sockServer listen];
+    @try {
+        [server listen];
 
-		[sockClient connectToPath: path];
+        [client connectToPath: path];
 
-		sockAccepted = [sockServer accept];
-		[sockAccepted sendBuffer: "Hello" length: 5];
+        OFUNIXSequencedPacketSocket *accepted = [server accept];
+        [accepted sendBuffer: "Hello" length: 5];
 
-		OTAssertEqual([sockClient receiveIntoBuffer: buffer
-						     length: 5], 5);
-		OTAssertEqual(OFCompareMemory(buffer, "Hello", 5),
-		    OFOrderedSame);
+        char buffer[5];
+        OTAssertEqual([client receiveIntoBuffer: buffer length: 5], 5);
+        OTAssertEqual(OFCompareMemory(buffer, "Hello", 5), OFOrderedSame);
 
-		OTAssertEqual(OFSocketAddressUNIXPath(
-		    sockAccepted.remoteAddress).length, 0);
-	} @finally {
+        OTAssertEqual(OFSocketAddressUNIXPath(accepted.remoteAddress).length,
+          0);
+    } @finally {
 #ifdef OF_HAVE_FILES
-		if (![path hasPrefix: @"@"])
-			[[OFFileManager defaultManager] removeItemAtPath: path];
+        if (![path hasPrefix: @"@"])
+            [[OFFileManager defaultManager] removeItemAtPath: path];
 #endif
-	}
+    }
 }
 
 - (void)testUNIXSequencedSocket
 {
 #if defined(OF_HAVE_FILES) && !defined(OF_IOS)
-	OFString *path = [[OFSystemInfo temporaryDirectoryIRI]
-	    IRIByAppendingPathComponent: [[OFUUID UUID] UUIDString]]
-	    .fileSystemRepresentation;
+    OFString *path = [[OFSystemInfo temporaryDirectoryIRI]
+      IRIByAppendingPathComponent: [[OFUUID UUID] UUIDString]]
+      .fileSystemRepresentation;
 #else
-	/*
-	 * We can have sockets, including UNIX sockets, while file support is
-	 * disabled.
-	 *
-	 * We also use this code path for iOS, as the temporaryDirectoryIRI is
-	 * too long on the iOS simulator.
-	 */
-	OFString *path = [OFString stringWithFormat:
-	    @"/tmp/%@", [[OFUUID UUID] UUIDString]];
+    /*
+     * We can have sockets, including UNIX sockets, while file support is
+     * disabled.
+     *
+     * We also use this code path for iOS, as the temporaryDirectoryIRI is too
+     * long on the iOS simulator.
+     */
+    OFString *path = [OFString stringWithFormat: @"/tmp/%@",
+                                                 [[OFUUID UUID] UUIDString]];
 #endif
 
-	OTAssertNotNil(path);
+    OTAssertNotNil(path);
 
-	[self testUNIXSequencedSocketWithPath: path];
+    [self testUNIXSequencedSocketWithPath: path];
 }
 
 #ifdef OF_LINUX
 - (void)testAbstractUNIXSequencedSocket
 {
-	[self testUNIXSequencedSocketWithPath: [OFString stringWithFormat:
-	    @"@/tmp/%@", [[OFUUID UUID] UUIDString]]];
+    [self testUNIXSequencedSocketWithPath:
+      [OFString stringWithFormat: @"@/tmp/%@", [[OFUUID UUID] UUIDString]]];
 }
 #endif
 @end

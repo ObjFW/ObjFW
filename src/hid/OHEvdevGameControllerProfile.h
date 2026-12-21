@@ -24,7 +24,7 @@
 OF_ASSUME_NONNULL_BEGIN
 
 @interface OHEvdevGameControllerProfile: OFObject <OHGameControllerProfile,
-    OHEvdevMapping>
+  OHEvdevMapping>
 {
     OFDictionary OF_GENERIC(OFString *, OF_KINDOF(OHGameControllerButton *))
       *_buttons;

@@ -576,7 +576,7 @@ _OFByteSwap32NonConst(uint32_t i)
     );
 #else
     return (i & UINT32_C(0xFF000000)) >> 24 | (i & UINT32_C(0x00FF0000)) >> 8 |
-      (i & UINT32_C(0x0000FF00)) << 8| (i & UINT32_C(0x000000FF)) << 24;
+      (i & UINT32_C(0x0000FF00)) << 8 | (i & UINT32_C(0x000000FF)) << 24;
 #endif
     return i;
 }
@@ -1121,7 +1121,7 @@ OFFloat16ToFloat(OFFloat16 value)
     uint32 |= (value & 0x3FF) << 13;
 
 # if (defined(OF_BIG_ENDIAN) && !defined(OF_FLOAT_BIG_ENDIAN)) || \
-    (!defined(OF_BIG_ENDIAN) && defined(OF_FLOAT_BIG_ENDIAN))
+  (!defined(OF_BIG_ENDIAN) && defined(OF_FLOAT_BIG_ENDIAN))
     uint32 = OFByteSwap32(uint32);
 # endif
     return OFBitConvertUInt32ToFloat(uint32);

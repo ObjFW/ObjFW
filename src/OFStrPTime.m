@@ -78,8 +78,8 @@ _OFStrPTime(const char *buffer, const char *format, struct tm *tm, short *tz)
                 return NULL;
 
             int number = 0;
-            for (int k = 0; k < maxLen && j < bufferLen && buffer[j] >= '0' &&
-              buffer[j] <= '9'; k++, j++)
+            for (int k = 0; k < maxLen &&
+              j < bufferLen && buffer[j] >= '0' && buffer[j] <= '9'; k++, j++)
                 number = (number * 10) + buffer[j] - '0';
 
             switch (format[i]) {

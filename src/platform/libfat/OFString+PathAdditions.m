@@ -154,10 +154,10 @@ int _OFString_PathAdditions_reference;
         return @"";
     }
 
-    OFString *ret = [fileName substringFromIndex: pos + 1];
+    OFString *ret = objc_retain([fileName substringFromIndex: pos + 1]);
 
-    objc_retain(ret);
     objc_autoreleasePoolPop(pool);
+
     return objc_autoreleaseReturnValue(ret);
 }
 
@@ -241,7 +241,7 @@ int _OFString_PathAdditions_reference;
         return objc_autoreleaseReturnValue([self copy]);
     }
 
-    OFMutableArray *array= objc_autorelease([components mutableCopy]);
+    OFMutableArray *array = objc_autorelease([components mutableCopy]);
     bool done = false;
     while (!done) {
         done = true;
@@ -268,7 +268,7 @@ int _OFString_PathAdditions_reference;
         }
     }
     if ([self hasSuffix: @"/"])
-       [array addObject: @""];
+        [array addObject: @""];
 
     OFString *ret = objc_retain([array componentsJoinedByString: @"/"]);
 
@@ -335,7 +335,7 @@ int _OFString_PathAdditions_reference;
     OFString *path = self;
 
     if (path.length > 1 && [path hasSuffix: @"/"])
-             path = [path substringToIndex: path.length - 1];
+        path = [path substringToIndex: path.length - 1];
 
     return [path substringFromIndex: 1];
 }

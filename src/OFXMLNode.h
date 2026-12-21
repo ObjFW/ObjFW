@@ -78,7 +78,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @throw OFInvalidFormatException The node cannot be parsed as a `double`
  */
 @property (readonly, nonatomic) double doubleValue
-  OF_DEPRECATED(ObjFW, 1, 3, "Use .doubleValue.floatValue instead");
+  OF_DEPRECATED(ObjFW, 1, 3, "Use .stringValue.doubleValue instead");
 
 /**
  * @brief A string representing the node as an XML string.

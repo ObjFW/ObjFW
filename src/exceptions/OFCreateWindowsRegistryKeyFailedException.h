@@ -78,7 +78,7 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * @param registryKey The registry key on which creating the subkey failed
  * @param path The path for the subkey that could not be created
- * @param accessRights The access rights for the sub key that could not be
+ * @param accessRights The access rights for the subkey that could not be
  *                     created
  * @param securityAttributes The security options for the subkey that could
  *                           not be created
@@ -102,7 +102,7 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * @param registryKey The registry key on which creating the subkey failed
  * @param path The path for the subkey that could not be created
- * @param accessRights The access rights for the sub key that could not be
+ * @param accessRights The access rights for the subkey that could not be
  *                     created
  * @param securityAttributes The security options for the subkey that could
  *                           not be created

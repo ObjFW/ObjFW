@@ -56,7 +56,7 @@ OF_SUBCLASSING_RESTRICTED
  *
  * @param stream A stream from which the Tar archive will be read.
  *               For append mode, this needs to be an @ref OFSeekableStream.
- * @param mode The mode for the tar file. Valid modes are "r" for reading,
+ * @param mode The mode for the Tar file. Valid modes are "r" for reading,
  *             "w" for creating a new file and "a" for appending to an existing
  *             archive.
  * @return A new, autoreleased OFTarArchive
@@ -70,7 +70,7 @@ OF_SUBCLASSING_RESTRICTED
  * @brief Creates a new OFTarArchive object with the specified file.
  *
  * @param IRI The IRI to the Tar archive
- * @param mode The mode for the tar file. Valid modes are "r" for reading,
+ * @param mode The mode for the Tar file. Valid modes are "r" for reading,
  *             "w" for creating a new file and "a" for appending to an existing
  *             archive.
  * @return A new, autoreleased OFTarArchive
@@ -98,8 +98,8 @@ OF_SUBCLASSING_RESTRICTED
  *        specified stream.
  *
  * @param stream A stream from which the Tar archive will be read.
- *               For append mode, this needs to be an OFSeekableStream.
- * @param mode The mode for the tar file. Valid modes are "r" for reading,
+ *               For append mode, this needs to be an @ref OFSeekableStream.
+ * @param mode The mode for the Tar file. Valid modes are "r" for reading,
  *             "w" for creating a new file and "a" for appending to an existing
  *             archive.
  * @return An initialized OFTarArchive
@@ -115,7 +115,7 @@ OF_SUBCLASSING_RESTRICTED
  *        specified file.
  *
  * @param IRI The IRI to the Tar archive
- * @param mode The mode for the tar file. Valid modes are "r" for reading,
+ * @param mode The mode for the Tar file. Valid modes are "r" for reading,
  *             "w" for creating a new file and "a" for appending to an existing
  *             archive.
  * @return An initialized OFTarArchive

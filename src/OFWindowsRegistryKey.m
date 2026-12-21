@@ -465,8 +465,8 @@ retry:
         const char *cString = data.items;
         size_t length = data.count;
         /*
-         * REG_SZ and REG_EXPAND_SZ contain a \0, but can contain data
-         * after it that should be ignored.
+         * REG_SZ and REG_EXPAND_SZ contain a \0, but can contain data after it
+         * that should be ignored.
          */
         for (size_t i = 0; i < length; i++) {
             if (cString[i] == 0) {

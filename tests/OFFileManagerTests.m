@@ -49,7 +49,7 @@
 
     /* In case a previous test run failed and left things. */
     if ([_fileManager directoryExistsAtIRI: _testsDirectoryIRI])
-       [_fileManager removeItemAtIRI: _testsDirectoryIRI];
+        [_fileManager removeItemAtIRI: _testsDirectoryIRI];
 
     [_fileManager createDirectoryAtIRI: _testsDirectoryIRI];
     [@"test" writeToIRI: _testFileIRI];
@@ -273,8 +273,7 @@
 {
     OFIRI *subdirectoryIRI =
       [_testsDirectoryIRI IRIByAppendingPathComponent: @"dir"];
-    OFIRI *fileIRI =
-      [subdirectoryIRI IRIByAppendingPathComponent: @"file.txt"];
+    OFIRI *fileIRI = [subdirectoryIRI IRIByAppendingPathComponent: @"file.txt"];
 
     [_fileManager createDirectoryAtIRI: subdirectoryIRI];
     [@"file" writeToIRI: fileIRI];

@@ -100,7 +100,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @class OFXMLElementBuilder OFXMLElementBuilder.h ObjFW/ObjFW.h
  *
  * @brief A class implementing the @ref OFXMLParserDelegate protocol that can
- * build XML elements from the document parsed by the @ref OFXMLParser.
+ *        build XML elements from the document parsed by the @ref OFXMLParser.
  *
  * It can also be used to build XML elements from parts of the document by
  * first parsing using the @ref OFXMLParser with another delegate and then

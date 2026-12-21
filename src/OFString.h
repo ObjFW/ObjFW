@@ -598,7 +598,7 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @param format A string used as format to initialize the OFString
  * @return A new autoreleased OFString
  * @throw OFInvalidFormatException The specified format is invalid
- * @throw OFInvalidEncodingException The resulting string is not in not in UTF-8
+ * @throw OFInvalidEncodingException The resulting string is not in UTF-8
  *                                   encoding
  */
 + (instancetype)stringWithFormat: (OFConstantString *)format, ...;
@@ -881,7 +881,7 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @param format A string used as format to initialize the OFString
  * @return An initialized OFString
  * @throw OFInvalidFormatException The specified format is invalid
- * @throw OFInvalidEncodingException The resulting string is not in not in UTF-8
+ * @throw OFInvalidEncodingException The resulting string is not in UTF-8
  *                                   encoding
  */
 - (instancetype)initWithFormat: (OFConstantString *)format, ...;
@@ -897,7 +897,7 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
  * @param arguments The arguments used in the format string
  * @return An initialized OFString
  * @throw OFInvalidFormatException The specified format is invalid
- * @throw OFInvalidEncodingException The resulting string is not in not in UTF-8
+ * @throw OFInvalidEncodingException The resulting string is not in UTF-8
  *                                   encoding
  */
 - (instancetype)initWithFormat: (OFConstantString *)format
@@ -1579,9 +1579,9 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
 
 #ifdef OF_HAVE_BLOCKS
 /**
- * Enumerates all lines in the receiver using the specified block.
+ * @brief Enumerates all lines in the receiver using the specified block.
  *
- * @brief block The block to call for each line
+ * @param block The block to call for each line
  */
 - (void)enumerateLinesUsingBlock: (OFStringLineEnumerationBlock)block;
 #endif

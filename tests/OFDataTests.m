@@ -137,48 +137,48 @@
                                            count: 7
                                         itemSize: 2];
     OFRange range = [data rangeOfData: [self.dataClass dataWithItems: "aa"
-                                count: 1
-                             itemSize: 2]
+                                                               count: 1
+                                                            itemSize: 2]
                               options: 0
                                 range: OFMakeRange(0, 7)];
     OTAssertEqual(range.location, 0);
     OTAssertEqual(range.length, 1);
 
     range = [data rangeOfData: [self.dataClass dataWithItems: "aa"
-                        count: 1
-                     itemSize: 2]
+                                                       count: 1
+                                                    itemSize: 2]
                       options: OFDataSearchBackwards
                         range: OFMakeRange(0, 7)];
     OTAssertEqual(range.location, 5);
     OTAssertEqual(range.length, 1);
 
     range = [data rangeOfData: [self.dataClass dataWithItems: "ac"
-                        count: 1
-                     itemSize: 2]
+                                                       count: 1
+                                                    itemSize: 2]
                       options: 0
                         range: OFMakeRange(0, 7)];
     OTAssertEqual(range.location, 2);
     OTAssertEqual(range.length, 1);
 
     range = [data rangeOfData: [self.dataClass dataWithItems: "aabb"
-                        count: 2
-                     itemSize: 2]
+                                                       count: 2
+                                                    itemSize: 2]
                       options: 0
                         range: OFMakeRange(0, 7)];
     OTAssertEqual(range.location, 5);
     OTAssertEqual(range.length, 2);
 
     range = [data rangeOfData: [self.dataClass dataWithItems: "aa"
-                        count: 1
-                     itemSize: 2]
+                                                       count: 1
+                                                    itemSize: 2]
                       options: 0
                         range: OFMakeRange(1, 6)];
     OTAssertEqual(range.location, 5);
     OTAssertEqual(range.length, 1);
 
     range = [data rangeOfData: [self.dataClass dataWithItems: "aa"
-                        count: 1
-                     itemSize: 2]
+                                                       count: 1
+                                                    itemSize: 2]
                       options: OFDataSearchBackwards
                         range: OFMakeRange(0, 5)];
     OTAssertEqual(range.location, 0);
@@ -217,10 +217,10 @@
     OFData *data2 = [self.dataClass dataWithItems: "abcde" count: 5];
 
     OTAssertEqualObjects([data1 subdataWithRange: OFMakeRange(2, 4)],
-        [OFData dataWithItems: "accdacaa" count: 4 itemSize: 2]);
+      [OFData dataWithItems: "accdacaa" count: 4 itemSize: 2]);
 
     OTAssertEqualObjects([data2 subdataWithRange: OFMakeRange(2, 3)],
-        [OFData dataWithItems: "cde" count: 3]);
+      [OFData dataWithItems: "cde" count: 3]);
 }
 
 - (void)testSubdataWithRangeThrowsOnOutOfRangeRange

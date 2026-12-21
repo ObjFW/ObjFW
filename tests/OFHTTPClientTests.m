@@ -183,7 +183,7 @@
         else if ([line isEqual: @"Content-Length: 5"])
             sawContentLength = true;
         if ([line isEqual:
-           @"Content-Type: application/x-www-form-urlencoded; charset=UTF-8"])
+          @"Content-Type: application/x-www-form-urlencoded; charset=UTF-8"])
             sawContentType = true;
         else if ([line hasPrefix: @"User-Agent:"])
             sawUserAgent = true;

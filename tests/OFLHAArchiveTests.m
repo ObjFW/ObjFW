@@ -40,8 +40,8 @@
     OFLHAArchive *archive = [OFLHAArchive archiveWithStream: stream mode: @"w"];
     OFLHAArchiveEntry *entry =
       [OFMutableLHAArchiveEntry entryWithFileName: @"testfile.txt"];
-    OFStream *entryStream = [archive streamForWritingEntry: entry];
 
+    OFStream *entryStream = [archive streamForWritingEntry: entry];
     [entryStream writeString: @"Hello World!"];
     [archive close];
 

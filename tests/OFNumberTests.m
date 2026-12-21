@@ -89,7 +89,7 @@
 - (void)testLongMinAndMaxUnmodified
 {
     OTAssertEqual([[OFNumber numberWithLong: LONG_MIN] longValue], LONG_MIN);
-    OTAssertEqual([[OFNumber numberWithLong: LONG_MAX] longValue], LONG_MAX);;
+    OTAssertEqual([[OFNumber numberWithLong: LONG_MAX] longValue], LONG_MAX);
 }
 
 - (void)testLongLongMinAndMaxUnmodified

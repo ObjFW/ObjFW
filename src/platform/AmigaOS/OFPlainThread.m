@@ -162,7 +162,7 @@ OFPlainThreadNew(OFPlainThread *thread, const char *name, void (*function)(id),
 
             /*
              * -1 should be -128 (lowest possible priority) while +1 should be
-             *  +127 (highest possible priority).
+             * +127 (highest possible priority).
              */
             ADD_TAG(NP_Priority, (attr->priority > 0
               ? attr->priority * 127 : attr->priority * 128))

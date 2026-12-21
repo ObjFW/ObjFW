@@ -174,7 +174,7 @@ codepageToEncoding(UINT codepage)
         if (UTF16Len > 0 && _incompleteUTF16Surrogate != 0 &&
           (UTF16[0] & 0xFC00) == 0xDC00) {
             OFUnichar c = (((_incompleteUTF16Surrogate & 0x3FF) << 10) |
-               (UTF16[0] & 0x3FF)) + 0x10000;
+              (UTF16[0] & 0x3FF)) + 0x10000;
 
             char UTF8[4];
             size_t UTF8Len = _OFUTF8StringEncode(c, UTF8);
@@ -252,7 +252,6 @@ codepageToEncoding(UINT codepage)
 
     size_t i = 0, j = 0;
     if (_incompleteUTF8SurrogateLen > 0) {
-
         OFUnichar c;
         ssize_t UTF8Len = -_OFUTF8StringDecode(
           _incompleteUTF8Surrogate, _incompleteUTF8SurrogateLen, &c);

@@ -68,7 +68,7 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * @param request The HTTP request which failed
  * @param response The response for the failed HTTP request
- * @return A new HTTP request failed exception
+ * @return An initialized HTTP request failed exception
  */
 - (instancetype)initWithRequest: (OFHTTPRequest *)request
                        response: (OFHTTPResponse *)response

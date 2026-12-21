@@ -73,8 +73,7 @@
 
 - (OFString *)description
 {
-    return [OFString stringWithFormat:
-       @"Failed to get value named %@: %@",
+    return [OFString stringWithFormat: @"Failed to get value named %@: %@",
       _valueName, _OFWindowsStatusToString(_status)];
 }
 @end

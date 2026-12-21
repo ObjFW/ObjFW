@@ -24,51 +24,51 @@
 
 @interface OFXMLElementBuilderTests: OTTestCase <OFXMLElementBuilderDelegate>
 {
-	OFXMLNode *_nodes[2];
-	size_t _i;
+    OFXMLNode *_nodes[2];
+    size_t _i;
 }
 @end
 
 @implementation OFXMLElementBuilderTests
 - (void)dealloc
 {
-	objc_release(_nodes[0]);
-	objc_release(_nodes[1]);
+    objc_release(_nodes[0]);
+    objc_release(_nodes[1]);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (void)elementBuilder: (OFXMLElementBuilder *)builder
        didBuildElement: (OFXMLElement *)element
 {
-	OTAssertEqual(_i, 0);
-	_nodes[_i++] = objc_retain(element);
+    OTAssertEqual(_i, 0);
+    _nodes[_i++] = objc_retain(element);
 }
 
 - (void)elementBuilder: (OFXMLElementBuilder *)builder
     didBuildOrphanNode: (OFXMLNode *)node
 {
-	OTAssertEqual(_i, 1);
-	_nodes[_i++] = objc_retain(node);
+    OTAssertEqual(_i, 1);
+    _nodes[_i++] = objc_retain(node);
 }
 
 - (void)testElementBuilder
 {
-	OFXMLParser *parser = [OFXMLParser parser];
-	OFXMLElementBuilder *builder = [OFXMLElementBuilder builder];
-	OFString *string = @"<foo>bar<![CDATA[f<oo]]>baz<qux/>"
-	    " <qux xmlns:qux='urn:qux'><?asd?><qux:bar/><x qux:y='z'/></qux>"
-	    "</foo>";
+    OFXMLParser *parser = [OFXMLParser parser];
+    OFXMLElementBuilder *builder = [OFXMLElementBuilder builder];
+    OFString *string = @"<foo>bar<![CDATA[f<oo]]>baz<qux/>"
+      " <qux xmlns:qux='urn:qux'><?asd?><qux:bar/><x qux:y='z'/></qux>"
+      "</foo>";
 
-	parser.delegate = builder;
-	builder.delegate = self;
+    parser.delegate = builder;
+    builder.delegate = self;
 
-	[parser parseString: string];
-	OTAssertEqualObjects(_nodes[0].XMLString, string);
+    [parser parseString: string];
+    OTAssertEqualObjects(_nodes[0].XMLString, string);
 
-	[parser parseString: @"<!--foo-->"];
-	OTAssertEqualObjects(_nodes[1].XMLString, @"<!--foo-->");
+    [parser parseString: @"<!--foo-->"];
+    OTAssertEqualObjects(_nodes[1].XMLString, @"<!--foo-->");
 
-	OTAssertEqual(_i, 2);
+    OTAssertEqual(_i, 2);
 }
 @end

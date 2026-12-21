@@ -56,7 +56,9 @@ OFPlainConditionSignal(OFPlainCondition *condition)
 int
 OFPlainConditionBroadcast(OFPlainCondition *condition)
 {
-    for (int i = 0; i < condition->count; i++) {
+    int count = condition->count;
+
+    for (int i = 0; i < count; i++) {
         if (!SetEvent(condition->event)) {
             switch (GetLastError()) {
             case ERROR_INVALID_HANDLE:

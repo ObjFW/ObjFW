@@ -57,8 +57,7 @@ static OFDictionary<OFString *, NSString *> *directionalPadsMap;
     if (self != [OHNESGamepad class])
         return;
 
-    void *pool;
-    pool = objc_autoreleasePoolPush();
+    void *pool = objc_autoreleasePoolPush();
 
     buttonsMap = [[OFDictionary alloc] initWithKeysAndObjects:
       @"A", @"Button A".NSObject,

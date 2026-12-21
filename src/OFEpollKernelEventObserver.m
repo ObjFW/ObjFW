@@ -53,7 +53,7 @@ static const OFMapTableFunctions mapFunctions = { NULL };
               exceptionWithClass: self.class];
 #else
         _epfd = epoll_create(1);
-        if (epfd == -1)
+        if (_epfd == -1)
             @throw [OFInitializationFailedException
               exceptionWithClass: self.class];
 

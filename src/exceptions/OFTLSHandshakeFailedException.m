@@ -82,6 +82,6 @@ int _OFTLSHandshakeFailedException_reference;
     else
         return [OFString stringWithFormat:
           @"TLS handshake in class %@ failed: %@",
-         _stream.class, OFTLSStreamErrorCodeDescription(_errorCode)];
+          _stream.class, OFTLSStreamErrorCodeDescription(_errorCode)];
 }
 @end

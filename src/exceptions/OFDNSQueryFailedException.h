@@ -51,7 +51,7 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * @param query The query which could not be performed
  * @param errorCode The error from the resolver
- * @return A new, autoreleased address translation failed exception
+ * @return A new, autoreleased DNS query failed exception
  */
 + (instancetype)exceptionWithQuery: (OFDNSQuery *)query
                          errorCode: (OFDNSResolverErrorCode)errorCode;
@@ -63,7 +63,7 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * @param query The query which could not be performed
  * @param errorCode The error from the resolver
- * @return An initialized address translation failed exception
+ * @return An initialized DNS query failed exception
  */
 - (instancetype)initWithQuery: (OFDNSQuery *)query
                     errorCode: (OFDNSResolverErrorCode)errorCode;

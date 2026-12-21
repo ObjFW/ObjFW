@@ -70,10 +70,10 @@
     [buttons removeObjectForKey: @"D-Pad Right"];
 
     if ([_axes objectForKey: @"Z"] != nil)
-         [buttons setObject: self.leftTriggerButton forKey: @"LT"];
+        [buttons setObject: self.leftTriggerButton forKey: @"LT"];
 
     if ([_axes objectForKey: @"RZ"] != nil)
-         [buttons setObject: self.rightTriggerButton forKey: @"RT"];
+        [buttons setObject: self.rightTriggerButton forKey: @"RT"];
 
     [buttons makeImmutable];
 

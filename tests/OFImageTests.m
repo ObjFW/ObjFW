@@ -349,10 +349,10 @@ static const float allowedImprecision = 0.0000001f;
                        blue: 4.0f / 31.0f
                       alpha: 1.0f]);
     OTAssertEqualObjects([image colorAtPoint: OFMakePoint(2.0f, 0.0f)],
-                       [OFColor colorWithRed: 4.0f / 31.0f
-                                       green: 44.0f / 63.0f
-                                        blue: 9.0f / 31.0f
-                                       alpha: 1.0f]);
+      [OFColor colorWithRed: 4.0f / 31.0f
+                      green: 44.0f / 63.0f
+                       blue: 9.0f / 31.0f
+                      alpha: 1.0f]);
     OTAssertEqualObjects([image colorAtPoint: OFMakePoint(0.0f, 1.0f)],
       [OFColor white]);
     OTAssertEqualObjects([image colorAtPoint: OFMakePoint(1.0f, 1.0f)],

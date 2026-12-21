@@ -50,7 +50,7 @@ int _OFString_PercentEncoding_reference;
 
         if (characterIsMember(allowedCharacters,
           @selector(characterIsMember:), c))
-                [ret appendCharacters: &c length: 1];
+            [ret appendCharacters: &c length: 1];
         else {
             char buffer[4];
             size_t bufferLen = _OFUTF8StringEncode(c, buffer);

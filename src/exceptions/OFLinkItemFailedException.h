@@ -72,7 +72,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @param errNo The errno of the error that occurred
  * @return An initialized link failed exception
  */
-- (instancetype)initWithSourceIRI: (OFIRI*)sourceIRI
+- (instancetype)initWithSourceIRI: (OFIRI *)sourceIRI
                    destinationIRI: (OFIRI *)destinationIRI
                             errNo: (int)errNo OF_DESIGNATED_INITIALIZER;
 

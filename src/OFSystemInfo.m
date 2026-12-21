@@ -331,7 +331,7 @@ x86CPUID(uint32_t eax, uint32_t ecx)
         "=d" (regs.edx)
       : "a" (eax),
         "c" (ecx)
-      );
+    );
 # elif defined(OF_X86) && defined(__GNUC__)
     /*
      * This workaround is required by older GCC versions when using -fPIC, as
@@ -348,7 +348,7 @@ x86CPUID(uint32_t eax, uint32_t ecx)
         "=c" (regs.ecx),
         "=d" (regs.edx)
       : "a" (eax),
-      "c" (ecx)
+        "c" (ecx)
     );
 # else
     OFFillMemory(&regs, 0, sizeof(regs));

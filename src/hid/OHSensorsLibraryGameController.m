@@ -94,7 +94,7 @@ OHReleaseSensorsList(struct OHSensorsList *list)
     UtilityBase = OpenLibrary("utility.library", 0);
     struct Library *PsdBase = OpenLibrary("poseidon.library", 1);
 
-    if (SensorsBase == NULL || UtilityBase == NULL ||PsdBase == NULL)
+    if (SensorsBase == NULL || UtilityBase == NULL || PsdBase == NULL)
         @throw [OFInitializationFailedException exceptionWithClass: self];
 
     Forbid();

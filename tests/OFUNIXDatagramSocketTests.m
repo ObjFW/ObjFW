@@ -31,69 +31,69 @@
 @implementation OFUNIXDatagramSocketTests
 - (void)testUNIXDatagramSocketWithPath: (OFString *)path
 {
-	OFUNIXDatagramSocket *sock = [OFUNIXDatagramSocket socket];
-	OFSocketAddress address1, address2;
-	char buffer[5];
+    OFUNIXDatagramSocket *sock = [OFUNIXDatagramSocket socket];
 
-	@try {
-		address1 = [sock bindToPath: path];
-	} @catch (OFBindSocketFailedException *e) {
-		switch (e.errNo) {
-		case EAFNOSUPPORT:
-		case EPERM:
-			OTSkip(@"UNIX datagram sockets unsupported");
-		default:
-			@throw e;
-		}
-	}
+    OFSocketAddress address1;
+    @try {
+        address1 = [sock bindToPath: path];
+    } @catch (OFBindSocketFailedException *e) {
+        switch (e.errNo) {
+        case EAFNOSUPPORT:
+        case EPERM:
+            OTSkip(@"UNIX datagram sockets unsupported");
+        default:
+            @throw e;
+        }
+    }
 
-	@try {
-		[sock sendBuffer: "Hello" length: 5 receiver: &address1];
+    @try {
+        [sock sendBuffer: "Hello" length: 5 receiver: &address1];
 
-		OTAssertEqual([sock receiveIntoBuffer: buffer
-					       length: 5
-					       sender: &address2], 5);
-		OTAssertEqual(OFCompareMemory(buffer, "Hello", 5),
-		    OFOrderedSame);
-		OTAssertTrue(OFSocketAddressEqual(&address1, &address2));
-		OTAssertEqual(OFSocketAddressHash(&address1),
-		    OFSocketAddressHash(&address2));
-	} @finally {
+        char buffer[5];
+        OFSocketAddress address2;
+        OTAssertEqual([sock receiveIntoBuffer: buffer
+                                       length: 5
+                                       sender: &address2], 5);
+        OTAssertEqual(OFCompareMemory(buffer, "Hello", 5), OFOrderedSame);
+        OTAssertTrue(OFSocketAddressEqual(&address1, &address2));
+        OTAssertEqual(OFSocketAddressHash(&address1),
+          OFSocketAddressHash(&address2));
+    } @finally {
 #ifdef OF_HAVE_FILES
-		if (![path hasPrefix: @"@"])
-			[[OFFileManager defaultManager] removeItemAtPath: path];
+        if (![path hasPrefix: @"@"])
+            [[OFFileManager defaultManager] removeItemAtPath: path];
 #endif
-	}
+    }
 }
 
 - (void)testUNIXDatagramSocket
 {
 #if defined(OF_HAVE_FILES) && !defined(OF_IOS)
-	OFString *path = [[OFSystemInfo temporaryDirectoryIRI]
-	    IRIByAppendingPathComponent: [[OFUUID UUID] UUIDString]]
-	    .fileSystemRepresentation;
+    OFString *path = [[OFSystemInfo temporaryDirectoryIRI]
+      IRIByAppendingPathComponent: [[OFUUID UUID] UUIDString]]
+      .fileSystemRepresentation;
 #else
-	/*
-	 * We can have sockets, including UNIX sockets, while file support is
-	 * disabled.
-	 *
-	 * We also use this code path for iOS, as the temporaryDirectoryIRI is
-	 * too long on the iOS simulator.
-	 */
-	OFString *path = [OFString stringWithFormat:
-	    @"/tmp/%@", [[OFUUID UUID] UUIDString]];
+    /*
+     * We can have sockets, including UNIX sockets, while file support is
+     * disabled.
+     *
+     * We also use this code path for iOS, as the temporaryDirectoryIRI is too
+     * long on the iOS simulator.
+     */
+    OFString *path = [OFString stringWithFormat: @"/tmp/%@",
+                                                 [[OFUUID UUID] UUIDString]];
 #endif
 
-	OTAssertNotNil(path);
+    OTAssertNotNil(path);
 
-	[self testUNIXDatagramSocketWithPath: path];
+    [self testUNIXDatagramSocketWithPath: path];
 }
 
 #ifdef OF_LINUX
 - (void)testAbstractUNIXDatagramSocket
 {
-	[self testUNIXDatagramSocketWithPath: [OFString stringWithFormat:
-	    @"@/tmp/%@", [[OFUUID UUID] UUIDString]]];
+    [self testUNIXDatagramSocketWithPath:
+      [OFString stringWithFormat: @"@/tmp/%@", [[OFUUID UUID] UUIDString]]];
 }
 #endif
 @end

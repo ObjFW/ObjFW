@@ -39,7 +39,7 @@ static const char string[] = "abcdefghijkl";
      * Test the lowlevel methods, as otherwise OFStream will do one big read
      * and we will not test OFMemoryStream.
      */
-	char buffer[10];
+    char buffer[10];
     OTAssertEqual([stream lowlevelReadIntoBuffer: buffer length: 5], 5);
     OTAssertEqual(OFCompareMemory(buffer, "abcde", 5), OFOrderedSame);
     OTAssertEqual([stream lowlevelReadIntoBuffer: buffer length: 3], 3);

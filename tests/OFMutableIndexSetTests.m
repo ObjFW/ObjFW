@@ -40,7 +40,7 @@
     OTAssertFalse([indexSet containsIndexesInRange: OFMakeRange(2, 5)]);
     OTAssertEqual(indexSet.count, 4);
     OTAssertEqual(indexSet.of_ranges.count, 1);
-    const OFRange *ranges;ranges = indexSet.of_ranges.items;
+    const OFRange *ranges = indexSet.of_ranges.items;
     OTAssert(OFEqualRanges(ranges[0], OFMakeRange(2, 4)));
 
     [indexSet addIndex: 6];

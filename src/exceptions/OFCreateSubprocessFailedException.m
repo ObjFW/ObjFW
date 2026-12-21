@@ -30,11 +30,11 @@
 
 + (instancetype)exceptionWithProgram: (OFString *)program
                          programName: (OFString *)programName
-                           arguments: (OFArray OF_GENERIC(
-                             OFString *) *)arguments
-                           environment: (OFDictionary OF_GENERIC(
-                             OFString *, OFString *) *)environment
-                           errNo: (int)errNo
+                           arguments: (OFArray OF_GENERIC(OFString *) *)
+                                        arguments
+                         environment: (OFDictionary OF_GENERIC(OFString *,
+                                        OFString *) *)environment
+                               errNo: (int)errNo
 {
     return objc_autoreleaseReturnValue(
       [[self alloc] initWithProgram: program

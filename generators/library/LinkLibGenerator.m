@@ -119,7 +119,7 @@
 
             [_impl writeString: argType];
             if (![argType hasSuffix: @"*"])
-                 [_impl writeString: @" "];
+                [_impl writeString: @" "];
             [_impl writeString: argName];
         }
 
@@ -134,12 +134,12 @@
           libBase, libBase];
 
         if (![returnType isEqual: @"void"])
-              [_impl writeString: @"return "];
+            [_impl writeString: @"return "];
 
         [_impl writeString: @"__extension__ (("];
         [_impl writeString: returnType];
         if (![returnType hasSuffix: @"*"])
-                [_impl writeString: @" "];
+            [_impl writeString: @" "];
         [_impl writeString: @"(*)("];
 
         OFArray OF_GENERIC(OFXMLElement *) *arguments =

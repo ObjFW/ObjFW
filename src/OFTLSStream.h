@@ -161,7 +161,7 @@ typedef enum {
  * @return A new, autoreleased TLS stream
  */
 + (instancetype)streamWithStream: (OFStream <OFReadyForReadingObserving,
-  OFReadyForWritingObserving> *)stream;
+                                    OFReadyForWritingObserving> *)stream;
 
 /**
  * @brief Initializes the TLS stream with the specified stream as its

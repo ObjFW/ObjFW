@@ -120,7 +120,7 @@ parsePAXExtendedHeader(OFStream *stream, OFMutableDictionary *header)
 
         [header setObject: value
                    forKey: [OFString stringWithUTF8String: name.items
-                   length: name.count]];
+                                                   length: name.count]];
 
         if ([stream readInt8] != '\n')
             @throw [OFInvalidFormatException exception];
@@ -237,8 +237,7 @@ parsePAXExtendedHeader(OFStream *stream, OFMutableDictionary *header)
     if (_currentEntry != nil && _lastReturnedStream == nil) {
         /*
          * No read stream was created since the last call to
-         * -[nextEntry]. Create it so that we can properly skip the
-         *  data.
+         * -[nextEntry]. Create it so that we can properly skip the data.
          */
         void *pool = objc_autoreleasePoolPush();
 
@@ -510,7 +509,6 @@ parsePAXExtendedHeader(OFStream *stream, OFMutableDictionary *header)
             [(OFSeekableStream *)_stream seekToOffset: 512 - (size % 512)
                                                whence: OFSeekCurrent];
     } else {
-
         while (_toRead >= 512) {
             char buffer[512];
             [_stream readIntoBuffer: buffer exactLength: 512];

@@ -63,7 +63,7 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * @param firstObject The first object for the triple
  * @param secondObject The second object for the triple
- * @param thirdObject The second object for the triple
+ * @param thirdObject The third object for the triple
  * @return A new, autoreleased OFTriple
  */
 + (instancetype)tripleWithFirstObject: (nullable FirstType)firstObject
@@ -75,7 +75,7 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * @param firstObject The first object for the triple
  * @param secondObject The second object for the triple
- * @param thirdObject The second object for the triple
+ * @param thirdObject The third object for the triple
  * @return An initialized OFTriple
  */
 - (instancetype)initWithFirstObject: (nullable FirstType)firstObject

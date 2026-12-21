@@ -47,7 +47,7 @@
 #import "OFData.h"
 #import "OFDictionary.h"
 #ifdef OF_HAVE_FILES
- #import "OFFile.h"
+# import "OFFile.h"
 #endif
 #import "OFLocale.h"
 #import "OFNumber.h"

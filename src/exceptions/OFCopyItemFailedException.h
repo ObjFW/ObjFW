@@ -26,7 +26,7 @@ OF_ASSUME_NONNULL_BEGIN
 /**
  * @class OFCopyItemFailedException OFCopyItemFailedException.h ObjFW/ObjFW.h
  *
- * @brief An exception indicating that copying a item failed.
+ * @brief An exception indicating that copying an item failed.
  */
 @interface OFCopyItemFailedException: OFException
 {

@@ -42,7 +42,7 @@
           library.namespace != nil)
             @throw [OFInvalidFormatException exception];
 
-        version = [library attributeForName: @"version"]
+        version = [library attributeForName: @"version"];
         if (version == nil)
             @throw [OFInvalidFormatException exception];
 

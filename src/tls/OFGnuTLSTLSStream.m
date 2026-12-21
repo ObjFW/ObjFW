@@ -175,7 +175,7 @@ writeFunc(gnutls_transport_ptr_t transport, const void *buffer, size_t length)
          * GnuTLS to return decrypted data. This means the caller might have
          * observed the TLS stream for reading, got a ready signal and read -
          * and expects the read to succeed, not to fail with EWOULDBLOCK/EAGAIN,
-         * as it was signaled ready.Therefore, return 0, as we could read 0
+         * as it was signaled ready. Therefore, return 0, as we could read 0
          * decrypted bytes, but cleared the ready signal of the underlying
          * stream.
          */

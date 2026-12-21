@@ -39,7 +39,7 @@ extern int _OFTLSHandshakeFailedException_reference OF_VISIBILITY_HIDDEN;
  * @class OFTLSHandshakeFailedException OFTLSHandshakeFailedException.h
  *        ObjFW/ObjFW.h
  *
- * @brief An exception indicating that a TLS handshake.
+ * @brief An exception indicating that a TLS handshake failed.
  */
 @interface OFTLSHandshakeFailedException: OFException
 {

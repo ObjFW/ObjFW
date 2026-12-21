@@ -26,42 +26,39 @@
 
 @interface OFZIPArchiveTests: OTTestCase
 {
-	char _buffer[bufferSize];
+    char _buffer[bufferSize];
 }
 @end
 
 @implementation OFZIPArchiveTests
 - (void)testCreateAndExtractArchive
 {
-	OFMemoryStream *stream = [OFMemoryStream
-	    streamWithMemoryAddress: _buffer
-			       size: bufferSize
-			   writable: true];
-	OFZIPArchive *archive = [OFZIPArchive archiveWithStream: stream
-							   mode: @"w"];
-	OFZIPArchiveEntry *entry =
-	    [OFMutableZIPArchiveEntry entryWithFileName: @"testfile.txt"];
-	OFStream *entryStream = [archive streamForWritingEntry: entry];
-	size_t size;
+    OFMemoryStream *stream = [OFMemoryStream streamWithMemoryAddress: _buffer
+                                                                size: bufferSize
+                                                            writable: true];
+    OFZIPArchive *archive = [OFZIPArchive archiveWithStream: stream mode: @"w"];
+    OFZIPArchiveEntry *entry =
+      [OFMutableZIPArchiveEntry entryWithFileName: @"testfile.txt"];
 
-	[entryStream writeString: @"Hello World!"];
-	[archive close];
+    OFStream *entryStream = [archive streamForWritingEntry: entry];
+    [entryStream writeString: @"Hello World!"];
+    [archive close];
 
-	size = (size_t)[stream seekToOffset: 0 whence: OFSeekCurrent];
-	OTAssertLessThanOrEqual(size, bufferSize);
+    OFStreamOffset size = [stream seekToOffset: 0 whence: OFSeekCurrent];
+    OTAssertLessThanOrEqual(size, bufferSize);
 
-	stream = [OFMemoryStream streamWithMemoryAddress: _buffer
-						    size: size
-						writable: false];
-	archive = [OFZIPArchive archiveWithStream: stream mode: @"r"];
+    stream = [OFMemoryStream streamWithMemoryAddress: _buffer
+                                                size: (size_t)size
+                                            writable: false];
+    archive = [OFZIPArchive archiveWithStream: stream mode: @"r"];
 
-	OTAssertEqual(archive.entries.count, 1);
+    OTAssertEqual(archive.entries.count, 1);
 
-	entry = archive.entries.firstObject;
-	OTAssertEqualObjects(entry.fileName, @"testfile.txt");
+    entry = archive.entries.firstObject;
+    OTAssertEqualObjects(entry.fileName, @"testfile.txt");
 
-	entryStream = [archive streamForReadingFile: entry.fileName];
-	OTAssertEqualObjects([entryStream readLine], @"Hello World!");
-	OTAssertNil([entryStream readLine]);
+    entryStream = [archive streamForReadingFile: entry.fileName];
+    OTAssertEqualObjects([entryStream readLine], @"Hello World!");
+    OTAssertNil([entryStream readLine]);
 }
 @end

@@ -226,7 +226,8 @@ static OFString *const cArray[] = {
       arrayWithObjects: @"", @"foo", @"", @"", @"bar", @"", nil];
     OTAssertEqualObjects(
       [array componentsJoinedByString: @" "
-                              options: OFArraySkipEmptyComponents], @"foo bar"); }
+                              options: OFArraySkipEmptyComponents], @"foo bar");
+}
 
 - (void)testSortedArray
 {
@@ -262,7 +263,7 @@ static OFString *const cArray[] = {
 
 - (void)testMappedArrayUsingBlock
 {
-    id (^block)(id, size_t) =  ^ id (id object, size_t idx) {
+    id (^block)(id, size_t) = ^ id (id object, size_t idx) {
         switch (idx) {
         case 0:
             return @"foobar";

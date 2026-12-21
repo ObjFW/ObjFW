@@ -68,7 +68,7 @@ typedef void (^OFSPXSocketConnectedHandler)(OFSPXSocket *socket,
  * @param network The network of the node the socket connected to
  * @param node The node the socket connected to
  * @param port The port of the node to which the socket connected
- * @param exception An exception that occurred while connecting, or nil on
+ * @param exception An exception that occurred while connecting, or `nil` on
  *                  success
  */
 -        (void)socket: (OFSPXSocket *)socket

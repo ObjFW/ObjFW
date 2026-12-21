@@ -1603,12 +1603,11 @@ OF_SINGLETON_METHODS
 
         cString = OFAllocMemory(length * 4 + 1, 1);
         @try {
-            cStringLength = [self
-              of_getCString: cString
-                  maxLength: length * 4 + 1
-                   encoding: OFStringEncodingUTF8
-                      lossy: lossy
-                   insecure: insecure];
+            cStringLength = [self of_getCString: cString
+                                      maxLength: length * 4 + 1
+                                       encoding: OFStringEncodingUTF8
+                                          lossy: lossy
+                                       insecure: insecure];
         } @catch (id e) {
             OFFreeMemory(cString);
             @throw e;
@@ -2529,8 +2528,8 @@ OF_SINGLETON_METHODS
 }
 
 - (OFArray *)
- componentsSeparatedByCharactersInSet: (OFCharacterSet *)characterSet
-                              options: (OFStringSeparationOptions)options
+  componentsSeparatedByCharactersInSet: (OFCharacterSet *)characterSet
+                               options: (OFStringSeparationOptions)options
 {
     OFMutableArray *array = [OFMutableArray array];
     void *pool = objc_autoreleasePoolPush();

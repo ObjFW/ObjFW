@@ -64,7 +64,7 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * @param IRI The IRI of the item whose attributes could not be set
  * @param attributes The attributes that should have been set for the specified
- *                   item.
+ *                   item
  * @param failedAttribute The first attribute that could not be set
  * @param errNo The errno of the error that occurred
  * @return A new, autoreleased set item attributes failed exception

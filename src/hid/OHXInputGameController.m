@@ -194,17 +194,17 @@ static WINAPI DWORD (*XInputGetCapabilitiesExFuncPtr)(DWORD, DWORD, DWORD,
       (float)state.Gamepad.bRightTrigger / 255];
 
     [_extendedGamepad.leftThumbstick.xAxis setValue:
-      (float)state.Gamepad.sThumbLX / (state.Gamepad.sThumbLX < 0
-      ? -INT16_MIN : INT16_MAX)];
+      (float)state.Gamepad.sThumbLX /
+      (state.Gamepad.sThumbLX < 0 ? -INT16_MIN : INT16_MAX)];
     [_extendedGamepad.leftThumbstick.yAxis setValue:
-      -(float)state.Gamepad.sThumbLY / (state.Gamepad.sThumbLY < 0
-      ? -INT16_MIN : INT16_MAX)];
+      -(float)state.Gamepad.sThumbLY /
+      (state.Gamepad.sThumbLY < 0 ? -INT16_MIN : INT16_MAX)];
     [_extendedGamepad.rightThumbstick.xAxis setValue:
-      (float)state.Gamepad.sThumbRX / (state.Gamepad.sThumbRX < 0
-      ? -INT16_MIN : INT16_MAX)];
+      (float)state.Gamepad.sThumbRX /
+      (state.Gamepad.sThumbRX < 0 ? -INT16_MIN : INT16_MAX)];
     [_extendedGamepad.rightThumbstick.yAxis setValue:
-      -(float)state.Gamepad.sThumbRY / (state.Gamepad.sThumbRY < 0
-      ? -INT16_MIN : INT16_MAX)];
+      -(float)state.Gamepad.sThumbRY /
+      (state.Gamepad.sThumbRY < 0 ? -INT16_MIN : INT16_MAX)];
 
     [_extendedGamepad.dPad.up setValue:
       !!(state.Gamepad.wButtons & XINPUT_GAMEPAD_DPAD_UP)];

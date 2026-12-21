@@ -90,6 +90,6 @@
     OTAssertEqualObjects([OFHTTPCookie requestHeaderFieldsWithCookies:
       ([OFArray arrayWithObjects: cookie1, cookie2, nil])],
       [OFDictionary dictionaryWithObject: @"foo=bar; qux=cookie"
-                                   forKey: @"Cookie"]);
+                                  forKey: @"Cookie"]);
 }
 @end

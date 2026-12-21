@@ -32,7 +32,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @brief A class which represents an entry in a Zoo archive.
  */
 @interface OFZooArchiveEntry: OFObject <OFArchiveEntry, OFCopying,
-    OFMutableCopying>
+  OFMutableCopying>
 {
     uint8_t _headerType, _compressionMethod;
 #ifdef OF_ZOO_ARCHIVE_M

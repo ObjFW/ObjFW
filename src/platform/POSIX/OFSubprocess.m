@@ -283,18 +283,13 @@ OF_DIRECT_MEMBERS
     size_t count = arguments.count;
 
     *argv = OFAllocMemory(count + 2, sizeof(char *));
-    @try {
-        (*argv)[0] = (char *)[programName cStringWithEncoding: encoding];
+    (*argv)[0] = (char *)[programName cStringWithEncoding: encoding];
 
-        size_t i;
-        for (i = 0; i < count; i++)
-            (*argv)[i + 1] = (char *)[objects[i] cStringWithEncoding: encoding];
+    size_t i;
+    for (i = 0; i < count; i++)
+        (*argv)[i + 1] = (char *)[objects[i] cStringWithEncoding: encoding];
 
-        (*argv)[i + 1] = NULL;
-    } @catch (id e) {
-        OFFreeMemory(*argv);
-        @throw e;
-    }
+    (*argv)[i + 1] = NULL;
 }
 
 - (char **)of_environmentForDictionary: (OFDictionary *)environment

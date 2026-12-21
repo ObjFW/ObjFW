@@ -185,7 +185,7 @@ OF_SUBCLASSING_RESTRICTED
  *          @ref OFWriteFailedException!
  *
  * @param path The path to the file inside the archive
- * @return A stream for reading the specified file form the archive
+ * @return A stream for reading the specified file from the archive
  * @throw OFNotOpenException The archive is not open
  * @throw OFInvalidArgumentException The archive is not in read mode
  * @throw OFOpenItemFailedException Opening the specified file within the

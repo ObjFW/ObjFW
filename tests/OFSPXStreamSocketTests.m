@@ -134,14 +134,14 @@
     [_sockServer listen];
     [_sockServer asyncAccept];
 
-    uint32_t network = OFSocketAddressIPXNetwork(&_addrServer);;
+    uint32_t network = OFSocketAddressIPXNetwork(&_addrServer);
     unsigned char node[IPX_NODE_LEN];
     OFSocketAddressGetIPXNode(&_addrServer, node);
     uint16_t port = OFSocketAddressIPXPort(&_addrServer);
 
     /*
-     * Find any network interface with IPX and send to it. Any should be
-     * fine since we bound to 0.0.
+     * Find any network interface with IPX and send to it. Any should be fine
+     * since we bound to 0.0.
      */
     OFDictionary *networkInterfaces = [OFSystemInfo networkInterfaces];
     for (OFString *name in networkInterfaces) {

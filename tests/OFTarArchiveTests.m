@@ -26,47 +26,42 @@
 
 @interface OFTarArchiveTests: OTTestCase
 {
-	char _buffer[bufferSize];
+    char _buffer[bufferSize];
 }
 @end
 
 @implementation OFTarArchiveTests
 - (void)testCreateAndExtractArchive
 {
-	OFMemoryStream *stream = [OFMemoryStream
-	    streamWithMemoryAddress: _buffer
-			       size: bufferSize
-			   writable: true];
-	OFTarArchive *archive = [OFTarArchive archiveWithStream: stream
-							   mode: @"w"];
-	OFMutableTarArchiveEntry *entry =
-	    [OFMutableTarArchiveEntry entryWithFileName: @"testfile.txt"];
-	OFTarArchiveEntry *entry2;
-	OFStream *entryStream;
-	size_t size;
+    OFMemoryStream *stream = [OFMemoryStream streamWithMemoryAddress: _buffer
+                                                                size: bufferSize
+                                                            writable: true];
+    OFTarArchive *archive = [OFTarArchive archiveWithStream: stream mode: @"w"];
 
-	entry.uncompressedSize = 12;
+    OFMutableTarArchiveEntry *entry =
+      [OFMutableTarArchiveEntry entryWithFileName: @"testfile.txt"];
+    entry.uncompressedSize = 12;
 
-	entryStream = [archive streamForWritingEntry: entry];
-	[entryStream writeString: @"Hello World!"];
+    OFStream *entryStream = [archive streamForWritingEntry: entry];
+    [entryStream writeString: @"Hello World!"];
 
-	[archive close];
+    [archive close];
 
-	size = (size_t)[stream seekToOffset: 0 whence: OFSeekCurrent];
-	OTAssertLessThanOrEqual(size, bufferSize);
+    OFStreamOffset size = [stream seekToOffset: 0 whence: OFSeekCurrent];
+    OTAssertLessThanOrEqual(size, bufferSize);
 
-	stream = [OFMemoryStream streamWithMemoryAddress: _buffer
-						    size: size
-						writable: false];
-	archive = [OFTarArchive archiveWithStream: stream mode: @"r"];
+    stream = [OFMemoryStream streamWithMemoryAddress: _buffer
+                                                size: (size_t)size
+                                            writable: false];
+    archive = [OFTarArchive archiveWithStream: stream mode: @"r"];
 
-	entry2 = [archive nextEntry];
-	OTAssertEqualObjects(entry2.fileName, @"testfile.txt");
+    OFTarArchiveEntry *entry2 = [archive nextEntry];
+    OTAssertEqualObjects(entry2.fileName, @"testfile.txt");
 
-	entryStream = [archive streamForReadingCurrentEntry];
-	OTAssertEqualObjects([entryStream readLine], @"Hello World!");
-	OTAssertNil([entryStream readLine]);
+    entryStream = [archive streamForReadingCurrentEntry];
+    OTAssertEqualObjects([entryStream readLine], @"Hello World!");
+    OTAssertNil([entryStream readLine]);
 
-	OTAssertNil([archive nextEntry]);
+    OTAssertNil([archive nextEntry]);
 }
 @end

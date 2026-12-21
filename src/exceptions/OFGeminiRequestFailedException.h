@@ -68,7 +68,7 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * @param request The Gemini request which failed
  * @param response The response for the failed Gemini request
- * @return A new Gemini request failed exception
+ * @return An initialized Gemini request failed exception
  */
 - (instancetype)initWithRequest: (OFGeminiRequest *)request
                        response: (OFGeminiResponse *)response

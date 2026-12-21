@@ -66,7 +66,7 @@
 - (OFString *)description
 {
     return [OFString stringWithFormat:
-      @"A connection to could not be established in socket of type %@: %@",
+      @"A connection could not be established in socket of type %@: %@",
       [_socket class], OFStrError(_errNo)];
 }
 @end

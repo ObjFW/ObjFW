@@ -132,8 +132,8 @@ int _OFString_PathAdditions_reference;
 - (OFString *)stringByDeletingLastPathComponent
 {
     /*
-     * AmigaOS needs the full parsing to delete the last path component.  This
-     * could be optimized, though.
+     * AmigaOS needs the full parsing to delete the last path component.
+     * This could be optimized, though.
      */
     void *pool = objc_autoreleasePoolPush();
 
@@ -293,7 +293,7 @@ int _OFString_PathAdditions_reference;
             continue;
 
         if ([component isEqual: @"/"])
-             [ret appendString: @"/.."];
+            [ret appendString: @"/.."];
         else {
             [ret appendString: @"/"];
             [ret appendString: component];
@@ -311,7 +311,7 @@ int _OFString_PathAdditions_reference;
     OFString *path = self;
 
     if (path.length > 1 && [path hasSuffix: @"/"])
-             path = [path substringToIndex: path.length - 1];
+        path = [path substringToIndex: path.length - 1];
 
     path = [path substringFromIndex: 1];
     OFMutableArray *components =
