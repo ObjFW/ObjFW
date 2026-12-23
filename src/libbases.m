@@ -62,34 +62,63 @@ OF_CONSTRUCTOR()
 
 #ifdef OF_AMIGAOS4
     IDOS = (struct DOSIFace *)GetInterface(DOSBase, "main", 1, NULL);
-    if (IDOS == NULL)
+    if (IDOS == NULL) {
+        CloseLibrary(IDOS);
         @throw [OFInitializationFailedException exception];
+    }
 #endif
 
     LocaleBase = OpenLibrary("locale.library", 38);
-    if (LocaleBase == NULL)
+    if (LocaleBase == NULL) {
+#ifdef OF_AMIGAOS4
+        DropInterface(IDOS);
+#endif
+#if defined(OF_COMPILING_AMIGA_LIBRARY) || defined(OF_AMIGAOS4)
+        CloseLibrary(DOSBase);
+#endif
         @throw [OFInitializationFailedException exception];
+    }
 
 #ifdef OF_AMIGAOS4
     ILocale = (struct LocaleIFace *)GetInterface(LocaleBase, "main", 1, NULL);
-    if (ILocale == NULL)
+    if (ILocale == NULL) {
+        DropInterface(IDOS);
+        CloseLibrary(DOSBase);
+        CloseLibrary(LocaleBase);
         @throw [OFInitializationFailedException exception];
+    }
 #endif
 
 #ifdef OF_AMIGAOS4
     if (OpenDevice("timer.device", UNIT_MICROHZ, &OFTimeRequest.Request, 0) !=
-      0)
+      0) {
+        DropInterface(IDOS);
+        CloseLibrary(DOSBase);
+        DropInterface(ILocale);
+        CloseLibrary(LocaleBase);
         @throw [OFInitializationFailedException exception];
+    }
 #else
     if (OpenDevice("timer.device", UNIT_MICROHZ, &OFTimeRequest.tr_node, 0) !=
-      0)
+      0) {
+# ifdef OF_COMPILING_AMIGA_LIBRARY
+        CloseLibrary(DOSBase);
+# endif
+        CloseLibrary(LocaleBase);
         @throw [OFInitializationFailedException exception];
+    }
 #endif
 
 #ifdef OF_MORPHOS
     RandomBase = OpenLibrary("random.library", 2);
-    if (RandomBase == NULL)
+    if (RandomBase == NULL) {
+# ifdef OF_COMPILING_AMIGA_LIBRARY
+        CloseLibrary(DOSBase);
+# endif
+        CloseLibrary(LocaleBase);
+        CloseDevice(&OFTimeRequest.tr_node);
         @throw [OFInitializationFailedException exception];
+    }
 #endif
 }
 

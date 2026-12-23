@@ -416,8 +416,10 @@ uncaughtExceptionHandler(id exception)
 #  ifdef OF_AMIGAOS4
     struct IntuitionIFace *IIntuition =
       (struct IntuitionIFace *)GetInterface(IntuitionBase, "main", 1, NULL);
-    if (IIntuition == NULL)
+    if (IIntuition == NULL) {
+        CloseLibrary(IntuitionBase);
         abort();
+    }
 #  endif
 
     struct EasyStruct easy = {

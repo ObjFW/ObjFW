@@ -91,11 +91,21 @@ OHReleaseSensorsList(struct OHSensorsList *list)
         return;
 
     SensorsBase = OpenLibrary("sensors.library", 53);
-    UtilityBase = OpenLibrary("utility.library", 0);
-    struct Library *PsdBase = OpenLibrary("poseidon.library", 1);
-
-    if (SensorsBase == NULL || UtilityBase == NULL || PsdBase == NULL)
+    if (SensorsBase == NULL)
         @throw [OFInitializationFailedException exceptionWithClass: self];
+
+    UtilityBase = OpenLibrary("utility.library", 0);
+    if (UtilityBase == NULL) {
+        CloseLibrary(SensorsBase);
+        @throw [OFInitializationFailedException exceptionWithClass: self];
+    }
+
+    struct Library *PsdBase = OpenLibrary("poseidon.library", 1);
+    if (PsdBase == NULL) {
+        CloseLibrary(SensorsBase);
+        CloseLibrary(UtilityBase);
+        @throw [OFInitializationFailedException exceptionWithClass: self];
+    }
 
     Forbid();
 
