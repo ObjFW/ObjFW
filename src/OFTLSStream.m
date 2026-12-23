@@ -128,7 +128,7 @@ OFTLSStreamErrorCodeDescription(OFTLSStreamErrorCode errorCode)
 }
 
 + (instancetype)streamWithStream: (OFStream <OFReadyForReadingObserving,
-  OFReadyForWritingObserving> *)stream
+                                    OFReadyForWritingObserving> *)stream
 {
     return objc_autoreleaseReturnValue([[self alloc] initWithStream: stream]);
 }

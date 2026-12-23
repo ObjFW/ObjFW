@@ -28,13 +28,13 @@ OF_ASSUME_NONNULL_BEGIN
 
 @protocol Archive <OFObject>
 + (instancetype)archiveWithIRI: (nullable OFIRI *)IRI
-			stream: (OF_KINDOF(OFStream *))stream
-			  mode: (OFString *)mode
-		      encoding: (OFStringEncoding)encoding;
+                        stream: (OF_KINDOF(OFStream *))stream
+                          mode: (OFString *)mode
+                      encoding: (OFStringEncoding)encoding;
 - (instancetype)initWithIRI: (nullable OFIRI *)IRI
-		     stream: (OF_KINDOF(OFStream *))stream
-		       mode: (OFString *)mode
-		   encoding: (OFStringEncoding)encoding;
+                     stream: (OF_KINDOF(OFStream *))stream
+                       mode: (OFString *)mode
+                   encoding: (OFStringEncoding)encoding;
 - (void)listFiles;
 - (void)extractFiles: (OFArray OF_GENERIC(OFString *) *)files;
 - (void)printFiles: (OFArray OF_GENERIC(OFString *) *)files;

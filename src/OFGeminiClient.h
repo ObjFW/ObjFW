@@ -116,9 +116,9 @@ OF_SUBCLASSING_RESTRICTED
 #ifdef OF_GEMINI_CLIENT_M
 @public
 #endif
-  OFObject <OFGeminiClientDelegate> *_Nullable _delegate;
-  bool _allowsIPv4, _allowsIPv6, _allowsMPTCP, _inProgress;
-  OFStream *_streamToCancel;
+    OFObject <OFGeminiClientDelegate> *_Nullable _delegate;
+    bool _allowsIPv4, _allowsIPv6, _allowsMPTCP, _inProgress;
+    OFStream *_streamToCancel;
 }
 
 /**

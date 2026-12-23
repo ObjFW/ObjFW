@@ -22,7 +22,7 @@
 OF_ASSUME_NONNULL_BEGIN
 
 #if !defined(OF_CONSTANT_STRING_M) && \
-    defined(OF_APPLE_RUNTIME) && !defined(__OBJC2__)
+  defined(OF_APPLE_RUNTIME) && !defined(__OBJC2__)
 # ifdef __cplusplus
 extern "C" {
 # endif

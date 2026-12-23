@@ -164,7 +164,7 @@ typedef void (^OFTCPSocketConnectedHandler)(OFTCPSocket *socket,
   id <OFTCPSocketDelegate> delegate;
 
 /**
- * @brief Sets the global SOCKS5 proxy host to use when creating a new socket
+ * @brief Sets the global SOCKS5 proxy host to use when creating a new socket.
  *
  * @param SOCKS5Host The host to use as a SOCKS5 proxy when creating a new
  *                   socket
@@ -172,14 +172,14 @@ typedef void (^OFTCPSocketConnectedHandler)(OFTCPSocket *socket,
 + (void)setSOCKS5Host: (nullable OFString *)SOCKS5Host;
 
 /**
- * @brief Returns the host to use as a SOCKS5 proxy when creating a new socket
+ * @brief Returns the host to use as a SOCKS5 proxy when creating a new socket.
  *
  * @return The host to use as a SOCKS5 proxy when creating a new socket
  */
 + (nullable OFString *)SOCKS5Host;
 
 /**
- * @brief Sets the global SOCKS5 proxy port to use when creating a new socket
+ * @brief Sets the global SOCKS5 proxy port to use when creating a new socket.
  *
  * @param SOCKS5Port The port to use as a SOCKS5 proxy when creating a new
  *                   socket
@@ -187,7 +187,7 @@ typedef void (^OFTCPSocketConnectedHandler)(OFTCPSocket *socket,
 + (void)setSOCKS5Port: (uint16_t)SOCKS5Port;
 
 /**
- * @brief Returns the port to use as a SOCKS5 proxy when creating a new socket
+ * @brief Returns the port to use as a SOCKS5 proxy when creating a new socket.
  *
  * @return The port to use as a SOCKS5 proxy when creating a new socket
  */

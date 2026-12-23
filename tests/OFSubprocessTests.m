@@ -34,17 +34,18 @@
 #else
     OFString *program = @"subprocess/subprocess" @PROG_SUFFIX;
 #endif
+
     OFArray *arguments = [OFArray arrayWithObjects: @"tést", @"123", nil];
+
     OFMutableDictionary *environment =
       objc_autorelease([[OFApplication environment] mutableCopy]);
-    OFSubprocess *subprocess;
-
     [environment setObject: @"yés" forKey: @"tëst"];
 
-    subprocess = [OFSubprocess subprocessWithProgram: program
-                                         programName: program
-                                           arguments: arguments
-                                         environment: environment];
+    OFSubprocess *subprocess =
+      [OFSubprocess subprocessWithProgram: program
+                              programName: program
+                                arguments: arguments
+                              environment: environment];
 
     [subprocess writeLine: @"Hellö world!"];
 #ifdef OF_HAVE_UNICODE_TABLES

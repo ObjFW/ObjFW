@@ -148,7 +148,7 @@ OF_ASSUME_NONNULL_BEGIN
 /**
  * @class OFException OFException.h ObjFW/ObjFW.h
  *
- * @brief The base class for all exceptions in ObjFW
+ * @brief The base class for all exceptions in ObjFW.
  *
  * The OFException class is the base class for all exceptions in ObjFW, except
  * the OFAllocFailedException.

@@ -27,13 +27,13 @@ OF_ASSUME_NONNULL_BEGIN
 /**
  * @class OFSettings OFSettings.h ObjFW/ObjFW.h
  *
+ * @brief A class for storing and retrieving settings.
+ *
  * Paths are delimited by dots, for example `category.subcategory.key`.
  *
  * @note The behavior when accessing a path with a different type than it has
  *       been accessed with before is undefined! If you want to change the type
  *       for a path, remove it and then set it with the new type.
- *
- * @brief A class for storing and retrieving settings
  */
 @interface OFSettings: OFObject
 {

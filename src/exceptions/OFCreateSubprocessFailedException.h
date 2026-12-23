@@ -76,7 +76,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @param environment The environment passed to the program that could not be
  *                    invoked
  * @param errNo The errno of the error that occurred
- * @return A new, autoreleased creates subprocess failed exception
+ * @return A new, autoreleased create subprocess failed exception
  */
 + (instancetype)exceptionWithProgram: (OFString *)program
                          programName: (OFString *)programName

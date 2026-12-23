@@ -213,7 +213,7 @@ OF_ASSUME_NONNULL_BEGIN
                 isDirectory: (bool)isDirectory;
 
 /**
- * @brief Appends the specified path extension
+ * @brief Appends the specified path extension.
  *
  * @param extension The path extension to append
  */

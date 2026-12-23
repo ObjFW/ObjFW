@@ -50,7 +50,7 @@ OF_ASSUME_NONNULL_BEGIN
 + (instancetype)exceptionWithIRI: (nullable OFIRI *)IRI;
 
 /**
- * @brief Initializes an already allocated unsupported protocol exception
+ * @brief Initializes an already allocated unsupported protocol exception.
  *
  * @param IRI The IRI whose protocol is unsupported
  * @return An initialized unsupported protocol exception

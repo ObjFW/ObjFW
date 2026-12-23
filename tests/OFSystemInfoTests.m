@@ -170,8 +170,8 @@ appendAddresses(OFMutableString *string, OFData *addresses, bool *firstAddress)
 # endif
 # ifdef OF_HAVE_APPLETALK
         appendAddresses(networkInterfacesString,
-          [interface objectForKey:
-          OFNetworkInterfaceAppleTalkAddresses], &firstAddress);
+          [interface objectForKey: OFNetworkInterfaceAppleTalkAddresses],
+          &firstAddress);
 # endif
 
         OFData *hardwareAddress =

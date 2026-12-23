@@ -215,7 +215,7 @@ typedef bool (^OFSetFilterBlock)(id object);
 - (bool)containsObject: (ObjectType)object;
 
 /**
- * @brief Returns the value for the specified key
+ * @brief Returns the value for the specified key.
  *
  * A new set with the value for the specified key for each object is returned.
  *
@@ -229,7 +229,7 @@ typedef bool (^OFSetFilterBlock)(id object);
 - (nullable id)valueForKey: (OFString *)key;
 
 /**
- * @brief Set the value for the specified key
+ * @brief Set the value for the specified key.
  *
  * @ref setValue:forKey: is called for each object.
  *

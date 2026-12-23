@@ -38,7 +38,7 @@ OF_ASSUME_NONNULL_BEGIN
 }
 
 /**
- * @brief The name of the INI section
+ * @brief The name of the INI section.
  */
 @property (copy, nonatomic) OFString *name;
 
@@ -260,7 +260,7 @@ OF_ASSUME_NONNULL_BEGIN
                forKey: (OFString *)key;
 
 /**
- * @brief Removes the value for the specified key
+ * @brief Removes the value for the specified key.
  *
  * If the specified key is a multi-key (see @ref arrayValueForKey:), all
  * key/value pairs matching the specified key are removed.

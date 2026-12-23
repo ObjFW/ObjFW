@@ -65,7 +65,7 @@ OF_ASSUME_NONNULL_BEGIN
  *        still ongoing.
  */
 @property OF_NULLABLE_PROPERTY (assign, nonatomic)
-    id <OFIPXSocketDelegate> delegate;
+  id <OFIPXSocketDelegate> delegate;
 
 /**
  * @brief Bind the socket to the specified network, node and port with the

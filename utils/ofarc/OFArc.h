@@ -35,22 +35,22 @@ OF_ASSUME_NONNULL_BEGIN
 
 @interface OFArc: OFObject <OFApplicationDelegate>
 {
-	OFData *_quarantine;
-	int8_t _overwrite;
+    OFData *_quarantine;
+    int8_t _overwrite;
 @public
-	int8_t _outputLevel;
-	int _exitStatus;
+    int8_t _outputLevel;
+    int _exitStatus;
 }
 
 - (id <Archive>)openArchiveWithIRI: (nullable OFIRI *)IRI
-			      type: (OFString *)type
-			      mode: (char)mode
-			  encoding: (OFStringEncoding)encoding;
+                              type: (OFString *)type
+                              mode: (char)mode
+                          encoding: (OFStringEncoding)encoding;
 - (bool)shouldExtractFile: (OFString *)fileName
-	      outFileName: (OFString *)outFileName;
+              outFileName: (OFString *)outFileName;
 - (ssize_t)copyBlockFromStream: (OFStream *)input
-		      toStream: (OFStream *)output
-		      fileName: (OFString *)fileName;
+                      toStream: (OFStream *)output
+                      fileName: (OFString *)fileName;
 - (nullable OFString *)safeLocalPathForPath: (OFString *)path;
 - (OFString *)archivePathForPath: (OFString *)path;
 - (void)quarantineFile: (OFString *)path;

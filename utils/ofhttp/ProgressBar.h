@@ -26,20 +26,20 @@
 
 @interface ProgressBar: OFObject
 {
-	bool _useUnicode;
-	unsigned long long _received, _lastReceived, _length, _resumedFrom;
-	OFDate *_startDate, *_lastReceivedDate;
-	OFTimer *_drawTimer, *_BPSTimer;
-	bool _stopped;
-	float _BPS;
-	double _ETA;
-	float _BPSWindow[BPS_WINDOW_SIZE];
-	size_t _BPSWindowIndex, _BPSWindowLength;
+    bool _useUnicode;
+    unsigned long long _received, _lastReceived, _length, _resumedFrom;
+    OFDate *_startDate, *_lastReceivedDate;
+    OFTimer *_drawTimer, *_BPSTimer;
+    bool _stopped;
+    float _BPS;
+    double _ETA;
+    float _BPSWindow[BPS_WINDOW_SIZE];
+    size_t _BPSWindowIndex, _BPSWindowLength;
 }
 
 - (instancetype)initWithLength: (unsigned long long)length
-		   resumedFrom: (unsigned long long)resumedFrom
-		    useUnicode: (bool)useUnicode OF_DESIGNATED_INITIALIZER;
+                   resumedFrom: (unsigned long long)resumedFrom
+                    useUnicode: (bool)useUnicode OF_DESIGNATED_INITIALIZER;
 - (void)setReceived: (unsigned long long)received;
 - (void)draw;
 - (void)stop;

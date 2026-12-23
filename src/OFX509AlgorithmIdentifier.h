@@ -97,42 +97,42 @@ OF_SUBCLASSING_RESTRICTED
 + (OFASN1ObjectIdentifier *)SHA224WithRSAEncryptionOID;
 
 /**
- * @brief Returns the OID for ECDSA with SHA-224
+ * @brief Returns the OID for ECDSA with SHA-224.
  *
  * @return The OID for ECDSA with SHA-224
  */
 + (OFASN1ObjectIdentifier *)ECDSAWithSHA224OID;
 
 /**
- * @brief Returns the OID for ECDSA with SHA-256
+ * @brief Returns the OID for ECDSA with SHA-256.
  *
  * @return The OID for ECDSA with SHA-256
  */
 + (OFASN1ObjectIdentifier *)ECDSAWithSHA256OID;
 
 /**
- * @brief Returns the OID for ECDSA with SHA-384
+ * @brief Returns the OID for ECDSA with SHA-384.
  *
  * @return The OID for ECDSA with SHA-384
  */
 + (OFASN1ObjectIdentifier *)ECDSAWithSHA384OID;
 
 /**
- * @brief Returns the OID for ECDSA with SHA-512
+ * @brief Returns the OID for ECDSA with SHA-512.
  *
  * @return The OID for ECDSA with SHA-512
  */
 + (OFASN1ObjectIdentifier *)ECDSAWithSHA512OID;
 
 /**
- * @brief Returns the OID for Ed25519
+ * @brief Returns the OID for Ed25519.
  *
  * @return The OID for Ed25519
  */
 + (OFASN1ObjectIdentifier *)Ed25519OID;
 
 /**
- * @brief Returns the OID for Ed448
+ * @brief Returns the OID for Ed448.
  *
  * @return The OID for Ed448
  */

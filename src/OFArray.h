@@ -261,7 +261,7 @@ typedef id _Nullable (^OFArrayFoldBlock)(id _Nullable left, id right);
 - (ObjectType)objectAtIndexedSubscript: (size_t)index;
 
 /**
- * @brief Returns the value for the specified key
+ * @brief Returns the value for the specified key.
  *
  * A new array with the value for the specified key for each object is
  * returned.
@@ -276,7 +276,7 @@ typedef id _Nullable (^OFArrayFoldBlock)(id _Nullable left, id right);
 - (nullable id)valueForKey: (OFString *)key;
 
 /**
- * @brief Set the value for the specified key
+ * @brief Set the value for the specified key.
  *
  * @ref setValue:forKey: is called for each object in the array.
  *

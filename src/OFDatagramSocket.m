@@ -390,9 +390,9 @@
                                        receiver: receiver
                                            mode: runLoopMode
 # ifdef OF_HAVE_BLOCKS
-                                           handler: NULL
+                                        handler: NULL
 # endif
-                                           delegate: _delegate];
+                                       delegate: _delegate];
 }
 
 #ifdef OF_HAVE_BLOCKS

@@ -766,7 +766,7 @@ static const char *range80ToFF =
       [[self.stringClass stringWithString: @"0 1"] longLongValue],
       OFInvalidFormatException);
 
-    OTAssertThrowsSpecific( [[self.stringClass stringWithString: @"0xABCDEFG"]
+    OTAssertThrowsSpecific([[self.stringClass stringWithString: @"0xABCDEFG"]
       longLongValueWithBase: 0],
       OFInvalidFormatException);
 
@@ -1247,24 +1247,24 @@ static const char *range80ToFF =
       @"c:\\tmp.bar");
 # elif defined(OF_AMIGAOS)
     OTAssertEqualObjects([[self.stringClass stringWithString:
-       @"foo"] stringByAppendingPathExtension: @"bar"],
-       @"foo.bar");
+      @"foo"] stringByAppendingPathExtension: @"bar"],
+      @"foo.bar");
 
     OTAssertEqualObjects([[self.stringClass stringWithString:
-       @"foo/bar"] stringByAppendingPathExtension: @"baz"],
-       @"foo/bar.baz");
+      @"foo/bar"] stringByAppendingPathExtension: @"baz"],
+      @"foo/bar.baz");
 # else
     OTAssertEqualObjects([[self.stringClass stringWithString:
-       @"foo"] stringByAppendingPathExtension: @"bar"],
-       @"foo.bar");
+      @"foo"] stringByAppendingPathExtension: @"bar"],
+      @"foo.bar");
 
     OTAssertEqualObjects([[self.stringClass stringWithString:
-       @"foo/bar"] stringByAppendingPathExtension: @"baz"],
-       @"foo/bar.baz");
+      @"foo/bar"] stringByAppendingPathExtension: @"baz"],
+      @"foo/bar.baz");
 
     OTAssertEqualObjects([[self.stringClass stringWithString:
-       @"foo///"] stringByAppendingPathExtension: @"bar"],
-       @"foo.bar");
+      @"foo///"] stringByAppendingPathExtension: @"bar"],
+      @"foo.bar");
 # endif
 }
 
@@ -1272,28 +1272,28 @@ static const char *range80ToFF =
 {
 # if defined(OF_WINDOWS) || defined(OF_MSDOS)
     OTAssertEqualObjects([self.stringClass pathWithComponents:
-       ([OFArray arrayWithObjects: @"foo", @"bar", @"baz", nil])],
-       @"foo\\bar\\baz");
+      ([OFArray arrayWithObjects: @"foo", @"bar", @"baz", nil])],
+      @"foo\\bar\\baz");
 
     OTAssertEqualObjects([self.stringClass pathWithComponents:
-       ([OFArray arrayWithObjects: @"c:\\", @"foo", @"bar", @"baz", nil])],
-       @"c:\\foo\\bar\\baz");
+      ([OFArray arrayWithObjects: @"c:\\", @"foo", @"bar", @"baz", nil])],
+      @"c:\\foo\\bar\\baz");
 
     OTAssertEqualObjects([self.stringClass pathWithComponents:
-       ([OFArray arrayWithObjects: @"c:", @"foo", @"bar", @"baz", nil])],
-       @"c:foo\\bar\\baz");
+      ([OFArray arrayWithObjects: @"c:", @"foo", @"bar", @"baz", nil])],
+      @"c:foo\\bar\\baz");
 
     OTAssertEqualObjects([self.stringClass pathWithComponents:
-       ([OFArray arrayWithObjects: @"c:", @"\\", @"foo", @"bar", @"baz", nil])],
-       @"c:\\foo\\bar\\baz");
+      ([OFArray arrayWithObjects: @"c:", @"\\", @"foo", @"bar", @"baz", nil])],
+      @"c:\\foo\\bar\\baz");
 
     OTAssertEqualObjects([self.stringClass pathWithComponents:
-       ([OFArray arrayWithObjects: @"c:", @"/", @"foo", @"bar", @"baz", nil])],
-       @"c:/foo\\bar\\baz");
+      ([OFArray arrayWithObjects: @"c:", @"/", @"foo", @"bar", @"baz", nil])],
+      @"c:/foo\\bar\\baz");
 
     OTAssertEqualObjects([self.stringClass pathWithComponents:
-       ([OFArray arrayWithObjects: @"foo/", @"bar\\", @"", @"baz", @"\\",
-       nil])], @"foo/bar\\baz");
+      ([OFArray arrayWithObjects: @"foo/", @"bar\\", @"", @"baz", @"\\",
+      nil])], @"foo/bar\\baz");
 
     OTAssertEqualObjects(
       [self.stringClass pathWithComponents: [OFArray arrayWithObject: @"foo"]],
@@ -1397,7 +1397,7 @@ static const char *range80ToFF =
 # if defined(OF_WINDOWS) || defined(OF_MSDOS)
     OTAssertEqualObjects(
       [[self.stringClass stringWithString: @"c:/tmp"] pathComponents],
-     ([OFArray arrayWithObjects: @"c:/", @"tmp", nil]));
+      ([OFArray arrayWithObjects: @"c:/", @"tmp", nil]));
 
     OTAssertEqualObjects(
       [[self.stringClass stringWithString: @"c:\\tmp\\"] pathComponents],

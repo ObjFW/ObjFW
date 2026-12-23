@@ -364,9 +364,9 @@ static const OFRunLoopMode connectRunLoopMode =
 
     void *pool = objc_autoreleasePoolPush();
 
-    OFData *socketAddresses = [[OFThread DNSResolver]
-      resolveAddressesForHost: host
-                addressFamily: addressFamily];
+    OFData *socketAddresses =
+      [[OFThread DNSResolver] resolveAddressesForHost: host
+                                        addressFamily: addressFamily];
 
     OFSocketAddress address =
       *(OFSocketAddress *)[socketAddresses itemAtIndex: 0];

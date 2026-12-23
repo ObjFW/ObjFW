@@ -140,7 +140,7 @@
 
     OTAssertThrowsSpecific([[OFData dataWithItems: "\x03\x01\x01"
                                             count: 3] valueByParsingDER],
-     OFInvalidFormatException);
+      OFInvalidFormatException);
 }
 
 - (void)testOutOfRangeBitStringFails
@@ -439,7 +439,7 @@
       dataWithItems: "\x12\x81\x80" "000000000000000000000000000000000000000000"
                      "000000000000000000000000000000000000000000000000000000000"
                      "00000000000000000000000000000"
-      count: 131] valueByParsingDER] stringValue],
+              count: 131] valueByParsingDER] stringValue],
       @"00000000000000000000000000000000000000000000000000000000000000000000000"
       @"000000000000000000000000000000000000000000000000000000000");
 }

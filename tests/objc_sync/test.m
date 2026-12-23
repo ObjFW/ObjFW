@@ -32,40 +32,38 @@ OFObject *lock;
 @implementation MyThread
 - (id)main
 {
-	const char *name = [[[OFThread currentThread] name] UTF8String];
+    const char *name = [[[OFThread currentThread] name] UTF8String];
 
-	printf("[%s] Entering #1\n", name);
-	@synchronized (lock) {
-		printf("[%s] Entering #2\n", name);
-		@synchronized (lock) {
-			printf("[%s] Hello!\n", name);
-		}
-		printf("[%s] Left #2\n", name);
-	}
-	printf("[%s] Left #1\n", name);
+    printf("[%s] Entering #1\n", name);
+    @synchronized (lock) {
+        printf("[%s] Entering #2\n", name);
+        @synchronized (lock) {
+            printf("[%s] Hello!\n", name);
+        }
+        printf("[%s] Left #2\n", name);
+    }
+    printf("[%s] Left #1\n", name);
 
-	return nil;
+    return nil;
 }
 @end
 
 int
 main(void)
 {
-	MyThread *t1, *t2;
+    lock = [[OFObject alloc] init];
 
-	lock = [[OFObject alloc] init];
+    MyThread *t1 = [MyThread thread];
+    t1.name = @"A";
 
-	t1 = [MyThread thread];
-	t1.name = @"A";
+    MyThread *t2 = [MyThread thread];
+    t2.name = @"B";
 
-	t2 = [MyThread thread];
-	t2.name = @"B";
+    [t1 start];
+    [t2 start];
 
-	[t1 start];
-	[t2 start];
+    [t1 join];
+    [t2 join];
 
-	[t1 join];
-	[t2 join];
-
-	return 0;
+    return 0;
 }

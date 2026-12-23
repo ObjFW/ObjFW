@@ -29,12 +29,12 @@ const PIMAGE_TLS_CALLBACK __dyn_tls_init_callback __attribute__((__common__));
 @implementation TestPlugin
 - (int)test: (int)num
 {
-	return num * 2;
+    return num * 2;
 }
 @end
 
 Class
 class(void)
 {
-	return [TestPlugin class];
+    return [TestPlugin class];
 }

@@ -36,13 +36,13 @@ OF_SUBCLASSING_RESTRICTED
 }
 
 /**
- * @brief Whether the certificate is a CA
+ * @brief Whether the certificate is a CA.
  */
 @property (readonly, nonatomic, getter=isCA) bool CA;
 
 /**
  * @brief The maximum number intermediate certificates that may follow this
- *        certificate
+ *        certificate.
  */
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic)
   OFASN1Integer *pathLengthConstraint;

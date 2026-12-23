@@ -29,27 +29,24 @@ OF_APPLICATION_DELEGATE(Subprocess)
 @implementation Subprocess
 - (void)applicationDidFinishLaunching: (OFNotification *)notification
 {
-	OFString *line;
+    if (![[OFApplication arguments] isEqual:
+      [OFArray arrayWithObjects: @"tést", @"123", nil]])
+        [OFApplication terminateWithStatus: 1];
 
-	if (![[OFApplication arguments] isEqual:
-	    [OFArray arrayWithObjects: @"tést", @"123", nil]])
-		[OFApplication terminateWithStatus: 1];
+    if (![[[OFApplication environment] objectForKey: @"tëst"] isEqual: @"yés"])
+        [OFApplication terminateWithStatus: 2];
 
-	if (![[[OFApplication environment] objectForKey: @"tëst"]
-	    isEqual: @"yés"]) {
-		[OFApplication terminateWithStatus: 2];
-	}
-
+    OFString *line;
 #ifdef OF_WINDOWS
-	/* On Windows 9x, closing the pipe doesn't seem to cause EOF. */
-	if (![OFSystemInfo isWindowsNT]) {
-		if ((line = [OFStdIn readLine]) != nil)
-			[OFStdOut writeLine: line.uppercaseString];
-	} else
+    /* On Windows 9x, closing the pipe doesn't seem to cause EOF. */
+    if (![OFSystemInfo isWindowsNT]) {
+        if ((line = [OFStdIn readLine]) != nil)
+            [OFStdOut writeLine: line.uppercaseString];
+    } else
 #endif
-		while ((line = [OFStdIn readLine]) != nil)
-			[OFStdOut writeLine: line.uppercaseString];
+        while ((line = [OFStdIn readLine]) != nil)
+            [OFStdOut writeLine: line.uppercaseString];
 
-	[OFApplication terminate];
+    [OFApplication terminate];
 }
 @end

@@ -39,7 +39,7 @@
     } @catch (OFBindSocketFailedException *e) {
         switch (e.errNo) {
         case EAFNOSUPPORT:
-            case EPERM:
+        case EPERM:
         case EPROTONOSUPPORT:
 #ifdef ESOCKTNOSUPPORT
         case ESOCKTNOSUPPORT:

@@ -28,7 +28,7 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @protocol OFCollection <OFEnumeration, OFFastEnumeration>
 /**
- * @brief The number of objects in the collection
+ * @brief The number of objects in the collection.
  */
 @property (readonly, nonatomic) size_t count;
 

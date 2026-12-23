@@ -50,297 +50,292 @@ static const OFTimeInterval updateInterval = 0.1;
 
 @implementation ProgressBar
 - (instancetype)initWithLength: (unsigned long long)length
-		   resumedFrom: (unsigned long long)resumedFrom
-		    useUnicode: (bool)useUnicode
+                   resumedFrom: (unsigned long long)resumedFrom
+                    useUnicode: (bool)useUnicode
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		void *pool = objc_autoreleasePoolPush();
+    @try {
+        void *pool = objc_autoreleasePoolPush();
 
-		_useUnicode = useUnicode;
-		_length = length;
-		_resumedFrom = resumedFrom;
-		_startDate = [[OFDate alloc] init];
-		_lastReceivedDate = [[OFDate alloc] init];
-		_drawTimer = objc_retain([OFTimer
-		    scheduledTimerWithTimeInterval: updateInterval
-					    target: self
-					  selector: @selector(draw)
-					   repeats: true]);
-		_BPSTimer = objc_retain([OFTimer
-		    scheduledTimerWithTimeInterval: 1.0
-					    target: self
-					  selector: @selector(
-							_calculateBPSAndETA)
-					   repeats: true]);
+        _useUnicode = useUnicode;
+        _length = length;
+        _resumedFrom = resumedFrom;
+        _startDate = [[OFDate alloc] init];
+        _lastReceivedDate = [[OFDate alloc] init];
+        _drawTimer = objc_retain(
+          [OFTimer scheduledTimerWithTimeInterval: updateInterval
+                                           target: self
+                                         selector: @selector(draw)
+                                          repeats: true]);
+        _BPSTimer = objc_retain([OFTimer
+          scheduledTimerWithTimeInterval: 1.0
+                                  target: self
+                                selector: @selector(_calculateBPSAndETA)
+                                 repeats: true]);
 
-		objc_autoreleasePoolPop(pool);
-	} @catch (id e) {
-		objc_release(self);
-		@throw e;
-	}
+        objc_autoreleasePoolPop(pool);
+    } @catch (id e) {
+        objc_release(self);
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc
 {
-	[self stop];
+    [self stop];
 
-	objc_release(_startDate);
-	objc_release(_lastReceivedDate);
-	objc_release(_drawTimer);
-	objc_release(_BPSTimer);
+    objc_release(_startDate);
+    objc_release(_lastReceivedDate);
+    objc_release(_drawTimer);
+    objc_release(_BPSTimer);
 
-	[super dealloc];
+    [super dealloc];
 }
 
 - (void)setReceived: (unsigned long long)received
 {
-	_received = received;
+    _received = received;
 }
 
 - (void)_drawProgress
 {
-	float bars, progress, percent;
-	int columns, barWidth;
+    int columns = OFStdErr.columns;
+    int barWidth;
+    if (columns >= 0) {
+        if (columns > 37)
+            barWidth = columns - 37;
+        else
+            barWidth = 0;
+    } else
+        barWidth = 43;
 
-	if ((columns = OFStdErr.columns) >= 0) {
-		if (columns > 37)
-			barWidth = columns - 37;
-		else
-			barWidth = 0;
-	} else
-		barWidth = 43;
+    float progress = (float)(_resumedFrom + _received) /
+      (float)(_resumedFrom + _length);
+    float bars = progress * barWidth;
+    float percent = progress * 100.0f;
 
-	progress = (float)(_resumedFrom + _received) /
-	    (float)(_resumedFrom + _length);
-	bars = progress * barWidth;
-	percent = progress * 100.0f;
+    [OFStdErr setProgressIndicator: progress];
 
-	[OFStdErr setProgressIndicator: progress];
+    if (_useUnicode) {
+        [OFStdErr writeString: @"\r  ▕"];
 
-	if (_useUnicode) {
-		[OFStdErr writeString: @"\r  ▕"];
+        for (size_t i = 0; i < (size_t)bars; i++)
+            [OFStdErr writeString: @"█"];
+        if (bars < barWidth) {
+            float rem = bars - truncf(bars);
 
-		for (size_t i = 0; i < (size_t)bars; i++)
-			[OFStdErr writeString: @"█"];
-		if (bars < barWidth) {
-			float rem = bars - truncf(bars);
+            if (rem >= 0.875)
+                [OFStdErr writeString: @"▉"];
+            else if (rem >= 0.75)
+                [OFStdErr writeString: @"▊"];
+            else if (rem >= 0.625)
+                [OFStdErr writeString: @"▋"];
+            else if (rem >= 0.5)
+                [OFStdErr writeString: @"▌"];
+            else if (rem >= 0.375)
+                [OFStdErr writeString: @"▍"];
+            else if (rem >= 0.25)
+                [OFStdErr writeString: @"▎"];
+            else if (rem >= 0.125)
+                [OFStdErr writeString: @"▏"];
+            else
+                [OFStdErr writeString: @" "];
 
-			if (rem >= 0.875)
-				[OFStdErr writeString: @"▉"];
-			else if (rem >= 0.75)
-				[OFStdErr writeString: @"▊"];
-			else if (rem >= 0.625)
-				[OFStdErr writeString: @"▋"];
-			else if (rem >= 0.5)
-				[OFStdErr writeString: @"▌"];
-			else if (rem >= 0.375)
-				[OFStdErr writeString: @"▍"];
-			else if (rem >= 0.25)
-				[OFStdErr writeString: @"▎"];
-			else if (rem >= 0.125)
-				[OFStdErr writeString: @"▏"];
-			else
-				[OFStdErr writeString: @" "];
+            for (size_t i = 0; i < barWidth - (size_t)bars - 1; i++)
+                [OFStdErr writeString: @" "];
+        }
 
-			for (size_t i = 0; i < barWidth - (size_t)bars - 1; i++)
-				[OFStdErr writeString: @" "];
-		}
+        [OFStdErr writeString: @"▏ "];
+    } else {
+        [OFStdErr writeString: @"\r  ["];
 
-		[OFStdErr writeString: @"▏ "];
-	} else {
-		[OFStdErr writeString: @"\r  ["];
+        for (size_t i = 0; i < (size_t)bars; i++)
+            [OFStdErr writeString: @"#"];
+        if (bars < barWidth) {
+            float rem = bars - truncf(bars);
 
-		for (size_t i = 0; i < (size_t)bars; i++)
-			[OFStdErr writeString: @"#"];
-		if (bars < barWidth) {
-			float rem = bars - truncf(bars);
+            if (rem >= 0.75)
+                [OFStdErr writeString: @"O"];
+            else if (rem >= 0.5)
+                [OFStdErr writeString: @"o"];
+            else if (rem >= 0.25)
+                [OFStdErr writeString: @"."];
+            else
+                [OFStdErr writeString: @" "];
 
-			if (rem >= 0.75)
-				[OFStdErr writeString: @"O"];
-			else if (rem >= 0.5)
-				[OFStdErr writeString: @"o"];
-			else if (rem >= 0.25)
-				[OFStdErr writeString: @"."];
-			else
-				[OFStdErr writeString: @" "];
+            for (size_t i = 0; i < barWidth - (size_t)bars - 1; i++)
+                [OFStdErr writeString: @" "];
+        }
 
-			for (size_t i = 0; i < barWidth - (size_t)bars - 1; i++)
-				[OFStdErr writeString: @" "];
-		}
+        [OFStdErr writeString: @"] "];
+    }
 
-		[OFStdErr writeString: @"] "];
-	}
+    OFStdErr.foregroundColor =
+      [OFColor colorWithRed: (percent < 50.0f ? 1.0f : 1.0f -
+                             ((percent - 50.0f) / 50.0f))
+                      green: (percent < 50.0f ? percent / 50.0f : 1.0f)
+                       blue: 0.0f
+                      alpha: 1.0f];
+    [OFStdErr writeFormat: @"%,6.2f%%", percent];
+    OFStdErr.foregroundColor = nil;
+    [OFStdErr writeString: @" "];
 
-	OFStdErr.foregroundColor = [OFColor
-	    colorWithRed: (percent < 50.0f
-			      ? 1.0f : 1.0f - ((percent - 50.0f) / 50.0f))
-		   green: (percent < 50.0f ? percent / 50.0f : 1.0f)
-		    blue: 0.0f
-		   alpha: 1.0f];
-	[OFStdErr writeFormat: @"%,6.2f%%", percent];
-	OFStdErr.foregroundColor = nil;
-	[OFStdErr writeString: @" "];
+    if (progress >= 1.0f) {
+        double timeInterval = -_startDate.timeIntervalSinceNow;
 
-	if (progress >= 1.0f) {
-		double timeInterval = -_startDate.timeIntervalSinceNow;
+        _BPS = (float)_received / (float)timeInterval;
+        _ETA = timeInterval;
+    }
 
-		_BPS = (float)_received / (float)timeInterval;
-		_ETA = timeInterval;
-	}
+    if (isinf(_ETA) || isnan(_ETA))
+        [OFStdErr writeString: @"--:--:-- "];
+    else if (_ETA >= 99 * 3600) {
+        OFString *num = [OFString stringWithFormat: @"%,4.2f",
+          _ETA / (24 * 3600)];
+        [OFStdErr writeString: OF_LOCALIZED(@"eta_days",
+          @"%[num] d ",
+          @"num", num)];
+    } else
+        [OFStdErr writeFormat: @"%2.0f:%02.0f:%02.0f ",
+          trunc(_ETA / 3600), trunc(fmod(_ETA / 60, 60)),
+          trunc(fmod(_ETA, 60))];
 
-	if (isinf(_ETA) || isnan(_ETA))
-		[OFStdErr writeString: @"--:--:-- "];
-	else if (_ETA >= 99 * 3600) {
-		OFString *num = [OFString stringWithFormat:
-		    @"%,4.2f", _ETA / (24 * 3600)];
-		[OFStdErr writeString: OF_LOCALIZED(@"eta_days",
-		    @"%[num] d ",
-		    @"num", num)];
-	} else
-		[OFStdErr writeFormat: @"%2.0f:%02.0f:%02.0f ",
-		    trunc(_ETA / 3600), trunc(fmod(_ETA / 60, 60)),
-		    trunc(fmod(_ETA, 60))];
-
-	if (_BPS >= oneGibibyte) {
-		OFString *num = [OFString stringWithFormat:
-		    @"%,7.2f", _BPS / oneGibibyte];
-		[OFStdErr writeString: OF_LOCALIZED(@"progress_gibs",
-		    @"%[num] GiB/s",
-		    @"num", num)];
-	} else if (_BPS >= oneMebibyte) {
-		OFString *num = [OFString stringWithFormat:
-		    @"%,7.2f", _BPS / oneMebibyte];
-		[OFStdErr writeString: OF_LOCALIZED(@"progress_mibs",
-		    @"%[num] MiB/s",
-		    @"num", num)];
-	} else if (_BPS >= oneKibibyte) {
-		OFString *num = [OFString stringWithFormat:
-		    @"%,7.2f", _BPS / oneKibibyte];
-		[OFStdErr writeString: OF_LOCALIZED(@"progress_kibs",
-		    @"%[num] KiB/s",
-		    @"num", num)];
-	} else {
-		OFString *num = [OFString stringWithFormat:
-		    @"%,7.2f", _BPS];
-		[OFStdErr writeString: OF_LOCALIZED(@"progress_bps",
-		    @"%[num] B/s  ",
-		    @"num", num)];
-	}
+    if (_BPS >= oneGibibyte) {
+        OFString *num = [OFString stringWithFormat: @"%,7.2f",
+          _BPS / oneGibibyte];
+        [OFStdErr writeString: OF_LOCALIZED(@"progress_gibs",
+          @"%[num] GiB/s",
+          @"num", num)];
+    } else if (_BPS >= oneMebibyte) {
+        OFString *num = [OFString stringWithFormat: @"%,7.2f",
+          _BPS / oneMebibyte];
+        [OFStdErr writeString: OF_LOCALIZED(@"progress_mibs",
+          @"%[num] MiB/s",
+          @"num", num)];
+    } else if (_BPS >= oneKibibyte) {
+        OFString *num = [OFString stringWithFormat: @"%,7.2f",
+          _BPS / oneKibibyte];
+        [OFStdErr writeString: OF_LOCALIZED(@"progress_kibs",
+          @"%[num] KiB/s",
+          @"num", num)];
+    } else {
+        OFString *num = [OFString stringWithFormat: @"%,7.2f", _BPS];
+        [OFStdErr writeString: OF_LOCALIZED(@"progress_bps",
+          @"%[num] B/s  ",
+          @"num", num)];
+    }
 }
 
 - (void)_drawReceived
 {
-	[OFStdErr writeString: @"\r  "];
+    [OFStdErr writeString: @"\r  "];
 
-	if (_resumedFrom + _received >= oneGibibyte) {
-		OFString *num = [OFString stringWithFormat:
-		    @"%,7.2f", (float)(_resumedFrom + _received) / oneGibibyte];
-		[OFStdErr writeString: OF_LOCALIZED(@"progress_gib",
-		    @"%[num] GiB",
-		    @"num", num)];
-	} else if (_resumedFrom + _received >= oneMebibyte) {
-		OFString *num = [OFString stringWithFormat:
-		    @"%,7.2f", (float)(_resumedFrom + _received) / oneMebibyte];
-		[OFStdErr writeString: OF_LOCALIZED(@"progress_mib",
-		    @"%[num] MiB",
-		    @"num", num)];
-	} else if (_resumedFrom + _received >= oneKibibyte) {
-		OFString *num = [OFString stringWithFormat:
-		    @"%,7.2f", (float)(_resumedFrom + _received) / oneKibibyte];
-		[OFStdErr writeString: OF_LOCALIZED(@"progress_kib",
-		    @"%[num] KiB",
-		    @"num", num)];
-	} else {
-		OFString *num = [OFString stringWithFormat:
-		    @"%llu", _resumedFrom + _received];
-		[OFStdErr writeString: OF_LOCALIZED(@"progress_bytes",
-		    @"["
-		    @"    ["
-		    @"        {'num == 1': '1 byte '},"
-		    @"        {'': '%[num] bytes'}"
-		    @"    ]"
-		    @"]".objectByParsingJSON,
-		    @"num", num)];
-	}
+    if (_resumedFrom + _received >= oneGibibyte) {
+        OFString *num = [OFString stringWithFormat: @"%,7.2f",
+          (float)(_resumedFrom + _received) / oneGibibyte];
+        [OFStdErr writeString: OF_LOCALIZED(@"progress_gib",
+          @"%[num] GiB",
+          @"num", num)];
+    } else if (_resumedFrom + _received >= oneMebibyte) {
+        OFString *num = [OFString stringWithFormat: @"%,7.2f",
+          (float)(_resumedFrom + _received) / oneMebibyte];
+        [OFStdErr writeString: OF_LOCALIZED(@"progress_mib",
+          @"%[num] MiB",
+          @"num", num)];
+    } else if (_resumedFrom + _received >= oneKibibyte) {
+        OFString *num = [OFString stringWithFormat: @"%,7.2f",
+          (float)(_resumedFrom + _received) / oneKibibyte];
+        [OFStdErr writeString: OF_LOCALIZED(@"progress_kib",
+          @"%[num] KiB",
+          @"num", num)];
+    } else {
+        OFString *num = [OFString stringWithFormat: @"%llu",
+          _resumedFrom + _received];
+        [OFStdErr writeString: OF_LOCALIZED(@"progress_bytes",
+          @"["
+          @"    ["
+          @"        {'num == 1': '1 byte '},"
+          @"        {'': '%[num] bytes'}"
+          @"    ]"
+          @"]".objectByParsingJSON,
+          @"num", num)];
+    }
 
-	[OFStdErr writeString: @" "];
+    [OFStdErr writeString: @" "];
 
-	if (_stopped)
-		_BPS = (float)_received /
-		    -(float)_startDate.timeIntervalSinceNow;
+    if (_stopped)
+        _BPS = (float)_received / -(float)_startDate.timeIntervalSinceNow;
 
-	if (_BPS >= oneGibibyte) {
-		OFString *num = [OFString stringWithFormat:
-		    @"%,7.2f", _BPS / oneGibibyte];
-		[OFStdErr writeString: OF_LOCALIZED(@"progress_gibs",
-		    @"%[num] GiB/s",
-		    @"num", num)];
-	} else if (_BPS >= oneMebibyte) {
-		OFString *num = [OFString stringWithFormat:
-		    @"%,7.2f", _BPS / oneMebibyte];
-		[OFStdErr writeString: OF_LOCALIZED(@"progress_mibs",
-		    @"%[num] MiB/s",
-		    @"num", num)];
-	} else if (_BPS >= oneKibibyte) {
-		OFString *num = [OFString stringWithFormat:
-		    @"%,7.2f", _BPS / oneKibibyte];
-		[OFStdErr writeString: OF_LOCALIZED(@"progress_kibs",
-		    @"%[num] KiB/s",
-		    @"num", num)];
-	} else {
-		OFString *num = [OFString stringWithFormat:
-		    @"%,7.2f", _BPS];
-		[OFStdErr writeString: OF_LOCALIZED(@"progress_bps",
-		    @"%[num] B/s  ",
-		    @"num", num)];
-	}
+    if (_BPS >= oneGibibyte) {
+        OFString *num = [OFString stringWithFormat: @"%,7.2f",
+          _BPS / oneGibibyte];
+        [OFStdErr writeString: OF_LOCALIZED(@"progress_gibs",
+          @"%[num] GiB/s",
+          @"num", num)];
+    } else if (_BPS >= oneMebibyte) {
+        OFString *num = [OFString stringWithFormat: @"%,7.2f",
+          _BPS / oneMebibyte];
+        [OFStdErr writeString: OF_LOCALIZED(@"progress_mibs",
+          @"%[num] MiB/s",
+          @"num", num)];
+    } else if (_BPS >= oneKibibyte) {
+        OFString *num = [OFString stringWithFormat: @"%,7.2f",
+          _BPS / oneKibibyte];
+        [OFStdErr writeString: OF_LOCALIZED(@"progress_kibs",
+          @"%[num] KiB/s",
+          @"num", num)];
+    } else {
+        OFString *num = [OFString stringWithFormat: @"%,7.2f", _BPS];
+        [OFStdErr writeString: OF_LOCALIZED(@"progress_bps",
+          @"%[num] B/s  ",
+          @"num", num)];
+    }
 }
 
 - (void)draw
 {
-	OFStdErr.cursorVisible = false;
+    OFStdErr.cursorVisible = false;
 
-	if (_length > 0)
-		[self _drawProgress];
-	else
-		[self _drawReceived];
+    if (_length > 0)
+        [self _drawProgress];
+    else
+        [self _drawReceived];
 }
 
 - (void)_calculateBPSAndETA
 {
-	_BPSWindow[_BPSWindowIndex++ % BPS_WINDOW_SIZE] =
-	    (float)(_received - _lastReceived) /
-	    -(float)_lastReceivedDate.timeIntervalSinceNow;
+    _BPSWindow[_BPSWindowIndex++ % BPS_WINDOW_SIZE] =
+      (float)(_received - _lastReceived) /
+      -(float)_lastReceivedDate.timeIntervalSinceNow;
 
-	if (_BPSWindowLength < BPS_WINDOW_SIZE)
-		_BPSWindowLength++;
+    if (_BPSWindowLength < BPS_WINDOW_SIZE)
+        _BPSWindowLength++;
 
-	_BPS = 0;
-	for (size_t i = 0; i < _BPSWindowLength; i++)
-		_BPS += _BPSWindow[i];
-	_BPS /= _BPSWindowLength;
+    _BPS = 0;
+    for (size_t i = 0; i < _BPSWindowLength; i++)
+        _BPS += _BPSWindow[i];
+    _BPS /= _BPSWindowLength;
 
-	_ETA = (double)(_length - _received) / _BPS;
+    _ETA = (double)(_length - _received) / _BPS;
 
-	_lastReceived = _received;
-	objc_release(_lastReceivedDate);
-	_lastReceivedDate = nil;
-	_lastReceivedDate = [[OFDate alloc] init];
+    _lastReceived = _received;
+    objc_release(_lastReceivedDate);
+    _lastReceivedDate = nil;
+    _lastReceivedDate = [[OFDate alloc] init];
 }
 
 - (void)stop
 {
-	[OFStdErr removeProgressIndicator];
+    [OFStdErr removeProgressIndicator];
 
-	[_drawTimer invalidate];
-	[_BPSTimer invalidate];
+    [_drawTimer invalidate];
+    [_BPSTimer invalidate];
 
-	_stopped = true;
+    _stopped = true;
 
-	OFStdErr.cursorVisible = true;
+    OFStdErr.cursorVisible = true;
 }
 @end

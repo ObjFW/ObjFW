@@ -23,6 +23,6 @@
 
 @interface ZooArchive: OFObject <Archive>
 {
-	OFZooArchive *_archive;
+    OFZooArchive *_archive;
 }
 @end

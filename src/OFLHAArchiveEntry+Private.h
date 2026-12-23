@@ -27,7 +27,7 @@ OF_DIRECT_MEMBERS
 - (instancetype)of_initWithHeader: (uint8_t [_Nonnull 21])header
                            stream: (OFStream *)stream
                          encoding: (OFStringEncoding)encoding
-    OF_METHOD_FAMILY(init);
+  OF_METHOD_FAMILY(init);
 - (void)of_writeToStream: (OFStream *)stream
                 encoding: (OFStringEncoding)encoding;
 @end

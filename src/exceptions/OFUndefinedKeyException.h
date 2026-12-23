@@ -46,7 +46,7 @@ OF_ASSUME_NONNULL_BEGIN
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic) OFString *key;
 
 /**
- * @brief The value for the undefined key
+ * @brief The value for the undefined key.
  */
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic) id value;
 

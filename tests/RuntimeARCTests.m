@@ -31,40 +31,40 @@
 @implementation RuntimeARCTests
 - (void)testExceptionsDuringInit
 {
-	OTAssertThrows((void)[[RuntimeARCTestClass alloc] init]);
+    OTAssertThrows((void)[[RuntimeARCTestClass alloc] init]);
 }
 
 - (void)testWeakReferences
 {
-	id object = [[OFObject alloc] init];
-	__weak id weak1 = object;
-	__weak id weak2 = object;
+    id object = [[OFObject alloc] init];
+    __weak id weak1 = object;
+    __weak id weak2 = object;
 
-	OTAssertEqual(weak1, object);
-	OTAssertEqual(weak2, object);
+    OTAssertEqual(weak1, object);
+    OTAssertEqual(weak2, object);
 
-	object = nil;
-	OTAssertNil(weak1);
-	OTAssertNil(weak2);
+    object = nil;
+    OTAssertNil(weak1);
+    OTAssertNil(weak2);
 }
 @end
 
 @implementation RuntimeARCTestClass
 - (instancetype)init
 {
-	self = [super init];
+    self = [super init];
 
 #if defined(OF_WINDOWS) && defined(OF_AMD64)
-	/*
-	 * Clang has a bug on Windows where it creates an invalid call into
-	 * objc_retainAutoreleasedReturnValue(). Work around it by not using an
-	 * autoreleased exception.
-	 */
-	@throw [[OFException alloc] init];
+    /*
+     * Clang has a bug on Windows where it creates an invalid call into
+     * objc_retainAutoreleasedReturnValue(). Work around it by not using an
+     * autoreleased exception.
+     */
+    @throw [[OFException alloc] init];
 #else
-	@throw [OFException exception];
+    @throw [OFException exception];
 #endif
 
-	return self;
+    return self;
 }
 @end

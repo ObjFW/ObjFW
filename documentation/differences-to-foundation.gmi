@@ -15,16 +15,16 @@ Without ARC, an init method should look like this:
 ```objc
 - (instancetype)init
 {
-	self = [super init];
+    self = [super init];
 
-	@try {
-		_myIVar = somethingThatCanFail();
-	} @catch (id e) {
-		[self release];
-		@throw e;
-	}
+    @try {
+        _myIVar = somethingThatCanFail();
+    } @catch (id e) {
+        [self release];
+        @throw e;
+    }
 
-	return self;
+    return self;
 }
 ```
 
@@ -33,10 +33,10 @@ With ARC, -fobjc-arc-exceptions is required, which makes the compiler handle rel
 ```objc
 - (instancetype)init
 {
-	self = [super init];
+    self = [super init];
 
-	_myIVar = somethingThatCanFail();
+    _myIVar = somethingThatCanFail();
 
-	return self;
+    return self;
 }
 ```

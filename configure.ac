@@ -457,7 +457,7 @@ AC_COMPILE_IFELSE([
 		#endif
 		@interface Foo
 		{
-			id bar;
+		    id bar;
 		}
 
 		@property (nonatomic, retain) id bar;
@@ -682,7 +682,7 @@ case "$objc_runtime" in
 			void *
 			objc_msg_lookup(void *obj, void *sel)
 			{
-				return (void *)0;
+			    return (void *)0;
 			}
 
 			void
@@ -873,7 +873,7 @@ AC_COMPILE_IFELSE([
 		#endif
 		@interface Foo
 		{
-			struct objc_class *_isa;
+		    struct objc_class *_isa;
 		}
 
 		+ (id)alloc;
@@ -882,7 +882,7 @@ AC_COMPILE_IFELSE([
 		@implementation Foo
 		+ (id)alloc
 		{
-			return (id)0;
+		    return (id)0;
 		}
 		@end
 	], [[
@@ -973,10 +973,10 @@ mingw*)
 	AC_MSG_CHECKING(for working _Float16)
 	AC_LINK_IFELSE([
 		AC_LANG_PROGRAM([
-			_Float16 f16;
-			float f32;
+		    _Float16 f16;
+		    float f32;
 		], [
-			f32 = f16;
+		    f32 = f16;
 		])
 	], [
 		AC_MSG_RESULT(yes)
@@ -1020,9 +1020,9 @@ arm* | earm*)
 	AC_COMPILE_IFELSE([
 		AC_LANG_PROGRAM([], [
 			#if !defined(__arm64__) && !defined(__arch64__) && \
-			    !defined(__ARM64_ARCH_8__)
+			  !defined(__ARM64_ARCH_8__)
 			__asm__ __volatile__ (
-				"blx	r12"
+			  "blx     r12"
 			);
 			#endif
 		])
@@ -1037,9 +1037,9 @@ arm* | earm*)
 	AC_COMPILE_IFELSE([
 		AC_LANG_PROGRAM([], [
 			#if !defined(__arm64__) && !defined(__aarch64__) && \
-			    !defined(__ARM64_ARCH_8__)
+			  !defined(__ARM64_ARCH_8__)
 			__asm__ __volatile__ (
-			    "vstmdb	sp!, {d0-d7}"
+			  "vstmdb  sp!, {d0-d7}"
 			);
 			#endif
 		])
@@ -1221,7 +1221,7 @@ AS_IF([test x"$enable_threads" != x"no"], [
 			], [
 				pthread_mutexattr_t attr;
 				pthread_mutexattr_settype(&attr,
-				    PTHREAD_MUTEX_RECURSIVE);
+				  PTHREAD_MUTEX_RECURSIVE);
 			])
 		], [
 			AC_DEFINE(OF_HAVE_RECURSIVE_PTHREAD_MUTEXES, 1,
@@ -1249,7 +1249,7 @@ AS_IF([test x"$enable_threads" != x"no"], [
 				#include <pthread.h>
 			], [
 				pthread_attr_setinheritsched(
-				    (pthread_attr_t *)-1, 0);
+				  (pthread_attr_t *)-1, 0);
 			])
 		], [
 			AC_MSG_RESULT(yes)
@@ -1408,10 +1408,10 @@ AS_IF([test x"$enable_threads" != x"no"], [
 			], [
 				int32_t i, j;
 				if (__atomic_add_fetch(&i, 1, __ATOMIC_RELAXED))
-					j = __atomic_sub_fetch(&i, 1,
-					    __ATOMIC_RELAXED);
+				    j = __atomic_sub_fetch(&i, 1,
+				      __ATOMIC_RELAXED);
 				while (!__atomic_compare_exchange_n(&i, &j, 1,
-				    false, __ATOMIC_RELAXED, __ATOMIC_RELAXED));
+				  false, __ATOMIC_RELAXED, __ATOMIC_RELAXED));
 				__atomic_thread_fence(__ATOMIC_SEQ_CST);
 			])
 		], [
@@ -1431,7 +1431,7 @@ AS_IF([test x"$enable_threads" != x"no"], [
 			], [
 				int32_t i, j;
 				if (__sync_add_and_fetch(&i, 1))
-					j = __sync_sub_and_fetch(&i, 1);
+				    j = __sync_sub_and_fetch(&i, 1);
 				while (!__sync_bool_compare_and_swap(&i, 0, 1));
 			])
 		], [
@@ -2354,12 +2354,12 @@ AS_IF([test x"$GOBJC" = x"yes"], [
 			#endif
 			@interface Foo
 			{
-				struct objc_class *_isa;
+			    struct objc_class *_isa;
 			}
 			@end
 
 			static struct {
-				struct objc_class *_isa;
+			    struct objc_class *_isa;
 			} object;
 		], [
 			Foo *test = (Foo *)&object;
@@ -2684,9 +2684,9 @@ darwin*)
 			#import <GameController/GameController.h>
 		], [[
 			if (@available(macOS 14.0, iOS 17.0, *)) {
-				GCController *controller =
-				    GCController.controllers[0];
-				(void)controller.input;
+			    GCController *controller =
+			      GCController.controllers[0];
+			    (void)controller.input;
 			}
 		]])
 	], [

@@ -10,22 +10,21 @@ OF_APPLICATION_DELEGATE(CXXTest)
 @implementation CXXTest
 - (void)applicationDidFinishLaunching: (OFNotification *)notification
 {
-	std::string output;
+    std::string output;
+    try {
+        @try {
+            throw @"Hello ";
+        } @catch (OFString *string) {
+            output += string.UTF8String;
+        }
 
-	try {
-		@try {
-			throw @"Hello ";
-		} @catch (OFString *string) {
-			output += string.UTF8String;
-		}
+        throw std::string("C++");
+    } catch (std::string &string) {
+        output += "C++";
+    }
 
-		throw std::string("C++");
-	} catch (std::string &string) {
-		output += "C++";
-	}
+    OFLog(@"%s", output.c_str());
 
-	OFLog(@"%s", output.c_str());
-
-	[OFApplication terminate];
+    [OFApplication terminate];
 }
 @end

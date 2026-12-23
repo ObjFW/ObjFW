@@ -34,12 +34,12 @@ OF_ASSUME_NONNULL_BEGIN
 }
 
 /**
- * @brief The path of the module which could not be loaded
+ * @brief The path of the module which could not be loaded.
  */
 @property (readonly, nonatomic) OFString *path;
 
 /**
- * @brief The error why the module could not be loaded, as a string
+ * @brief The error why the module could not be loaded, as a string.
  */
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic) OFString *error;
 

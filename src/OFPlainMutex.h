@@ -151,7 +151,7 @@ extern int OFPlainRecursiveMutexTryLock(OFPlainRecursiveMutex *rmutex);
 extern int OFPlainRecursiveMutexUnlock(OFPlainRecursiveMutex *rmutex);
 
 /**
- * @brief Destroys the specified recursive mutex
+ * @brief Destroys the specified recursive mutex.
  *
  * @param rmutex A pointer to the recursive mutex to destruct
  * @return 0 on success, or an error number from `<errno.h>` on error

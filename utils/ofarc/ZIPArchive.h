@@ -23,7 +23,7 @@
 
 @interface ZIPArchive: OFObject <OFZIPArchiveDelegate, Archive>
 {
-	OFIRI *_archiveIRI;
-	OFZIPArchive *_archive;
+    OFIRI *_archiveIRI;
+    OFZIPArchive *_archive;
 }
 @end

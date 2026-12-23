@@ -349,7 +349,7 @@ extern IMP _Nullable class_getMethodImplementation_stret(Class _Nullable class_,
   SEL _Nonnull selector);
 
 /**
- * @brief Returns the class's instance method for the specified selector
+ * @brief Returns the class's instance method for the specified selector.
  *
  * @param class_ The class whose instance method should be returned
  * @param selector The selector of the instance method to return

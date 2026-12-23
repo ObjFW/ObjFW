@@ -23,6 +23,6 @@
 
 @interface LHAArchive: OFObject <Archive>
 {
-	OFLHAArchive *_archive;
+    OFLHAArchive *_archive;
 }
 @end

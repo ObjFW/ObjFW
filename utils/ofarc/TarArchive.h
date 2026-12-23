@@ -23,6 +23,6 @@
 
 @interface TarArchive: OFObject <Archive>
 {
-	OFTarArchive *_archive;
+    OFTarArchive *_archive;
 }
 @end

@@ -72,19 +72,19 @@ OF_DIRECT_MEMBERS
 @interface OFDNSResolverContext: OFObject
 {
 @public
-  OFDNSQuery *_query;
-  OFNumber *_ID;
-  OFDNSResolverSettings *_settings;
-  size_t _nameServersIndex;
-  unsigned int _attempt;
-  id <OFDNSResolverQueryDelegate> _delegate;
-  OFData *_queryData;
-  OFSocketAddress _usedNameServer;
-  OFTCPSocket *_TCPSocket;
-  OFMutableData *_TCPQueryData;
-  void *_TCPBuffer;
-  size_t _responseLength;
-  OFTimer *_cancelTimer;
+    OFDNSQuery *_query;
+    OFNumber *_ID;
+    OFDNSResolverSettings *_settings;
+    size_t _nameServersIndex;
+    unsigned int _attempt;
+    id <OFDNSResolverQueryDelegate> _delegate;
+    OFData *_queryData;
+    OFSocketAddress _usedNameServer;
+    OFTCPSocket *_TCPSocket;
+    OFMutableData *_TCPQueryData;
+    void *_TCPBuffer;
+    size_t _responseLength;
+    OFTimer *_cancelTimer;
 }
 
 - (instancetype)initWithQuery: (OFDNSQuery *)query

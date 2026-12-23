@@ -44,7 +44,7 @@ OF_ASSUME_NONNULL_BEGIN
 @property (readonly, nonatomic) OFWindowsRegistryKey *registryKey;
 
 /**
- * @brief The status returned during enumeration
+ * @brief The status returned during enumeration.
  */
 @property (readonly, nonatomic) LSTATUS status;
 

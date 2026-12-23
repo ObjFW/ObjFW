@@ -837,7 +837,7 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
 
 /**
  * @brief Initializes an already allocated OFString with a UTF-32 string with
- *        the specified length
+ *        the specified length.
  *
  * @param string A zero-terminated UTF-32 string
  * @param length The length of the UTF-32 string

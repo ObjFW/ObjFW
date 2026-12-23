@@ -513,7 +513,7 @@ OFDotProductOfVectors3D(OFVector3D vector1, OFVector3D vector2)
 }
 
 /**
- * @brief Calculates the distance between two vectors
+ * @brief Calculates the distance between two vectors.
  *
  * @param vector1 The first vector
  * @param vector2 The second vector
@@ -638,7 +638,7 @@ OFDotProductOfVectors4D(OFVector4D vector1, OFVector4D vector2)
 }
 
 /**
- * @brief Calculates the distance between two vectors
+ * @brief Calculates the distance between two vectors.
  *
  * @param vector1 The first vector
  * @param vector2 The second vector
