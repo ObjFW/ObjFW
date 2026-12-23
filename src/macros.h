@@ -406,24 +406,15 @@
 
 #define OFMaxRetainCount UINT_MAX
 
-#ifdef OBJC_COMPILING_RUNTIME
-# define OFEnsure(cond)                                 \
-    do {                                                \
-        if OF_UNLIKELY (!(cond))                        \
-            objc_error("ObjFWRT @ " __FILE__ ":"        \
-              OF_PREPROCESSOR_STRINGIFY(__LINE__)       \
-              ": Failed to ensure condition:\n" #cond); \
-    } while (0)
-#else
 @class OFConstantString;
-# ifdef __cplusplus
+#ifdef __cplusplus
 extern "C" {
-# endif
+#endif
 extern void OFLog(OFConstantString *_Nonnull, ...);
-# ifdef __cplusplus
+#ifdef __cplusplus
 }
-# endif
-# define OFEnsure(cond)                             \
+#endif
+#define OFEnsure(cond)                              \
     do {                                            \
         if OF_UNLIKELY (!(cond)) {                  \
             OFLog(@"Failed to ensure condition in " \
@@ -431,7 +422,6 @@ extern void OFLog(OFConstantString *_Nonnull, ...);
             abort();                                \
         }                                           \
     } while (0)
-#endif
 
 #ifndef NDEBUG
 # define OFAssert(...) OFEnsure(__VA_ARGS__)

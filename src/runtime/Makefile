@@ -52,7 +52,6 @@ AMIGA_LIB_OBJS_END = amiga-library-end.amigalib.o
 include ../../buildsys.mk
 
 CPPFLAGS += -I. -I.. -I../..					\
-	    -DOBJC_COMPILING_RUNTIME				\
 	    -DOBJFWRT_AMIGA_LIB=\"${OBJFWRT_AMIGA_LIB}\"	\
 	    -DOBJFWRT_LIB_MAJOR=${OBJFWRT_LIB_MAJOR}		\
 	    -DOBJFWRT_LIB_MINOR=${OBJFWRT_LIB_MINOR}		\
