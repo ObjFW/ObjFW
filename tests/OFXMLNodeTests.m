@@ -183,10 +183,10 @@
 - (void)testElementsForNameNamespace
 {
     OFXMLElement *element = [OFXMLElement elementWithName: @"foo"];
-    OFXMLElement *bar;
 
     [element addChild: [OFXMLElement elementWithName: @"foo"]];
-    bar = [OFXMLElement elementWithName: @"bar" namespace: @"urn:objfw:test"];
+    OFXMLElement *bar =
+      [OFXMLElement elementWithName: @"bar" namespace: @"urn:objfw:test"];
     [element addChild: bar];
 
     OTAssertEqualObjects([element elementsForName: @"bar"

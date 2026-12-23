@@ -106,7 +106,7 @@ OF_ASSUME_NONNULL_BEGIN
  */
 - (long long)longLongValueWithBase: (unsigned char)base
   OF_DEPRECATED(ObjFW, 1, 3,
-    "Use [node.stringValue longLongValueWithBase:] instead");
+  "Use [node.stringValue longLongValueWithBase:] instead");
 
 /**
  * @brief The contents of the receiver as an `unsigned long long` value in the
@@ -123,7 +123,7 @@ OF_ASSUME_NONNULL_BEGIN
  */
 - (unsigned long long)unsignedLongLongValueWithBase: (unsigned char)base
   OF_DEPRECATED(ObjFW, 1, 3,
-    "Use [node.stringValue unsignedLongLongValueWithBase:] instead");
+  "Use [node.stringValue unsignedLongLongValueWithBase:] instead");
 @end
 
 OF_ASSUME_NONNULL_END

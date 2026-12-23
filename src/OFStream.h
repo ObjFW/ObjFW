@@ -536,7 +536,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
                      length: (size_t)length
                       block: (OFStreamAsyncReadBlock)block
   OF_DEPRECATED(ObjFW, 1, 2,
-    "Use -[asyncReadIntoBuffer:length:handler:] instead");
+  "Use -[asyncReadIntoBuffer:length:handler:] instead");
 
 /**
  * @brief Asynchronously reads *at most* `length` bytes from the stream into a
@@ -601,7 +601,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
                 runLoopMode: (OFRunLoopMode)runLoopMode
                       block: (OFStreamAsyncReadBlock)block
   OF_DEPRECATED(ObjFW, 1, 2,
-    "Use -[asyncReadIntoBuffer:length:runLoopMode:handler:] instead");
+  "Use -[asyncReadIntoBuffer:length:runLoopMode:handler:] instead");
 
 /**
  * @brief Asynchronously reads *at most* `length` bytes from the stream into a
@@ -662,7 +662,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
                 exactLength: (size_t)length
                       block: (OFStreamAsyncReadBlock)block
   OF_DEPRECATED(ObjFW, 1, 2,
-    "Use -[asyncReadIntoBuffer:exactLength:handler:] instead");
+  "Use -[asyncReadIntoBuffer:exactLength:handler:] instead");
 
 /**
  * @brief Asynchronously reads exactly the specified `length` bytes from the
@@ -720,7 +720,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
                 runLoopMode: (OFRunLoopMode)runLoopMode
                       block: (OFStreamAsyncReadBlock)block
   OF_DEPRECATED(ObjFW, 1, 2,
-    "Use -[asyncReadIntoBuffer:exactLength:runLoopMode:handler:] instead");
+  "Use -[asyncReadIntoBuffer:exactLength:runLoopMode:handler:] instead");
 
 /**
  * @brief Asynchronously reads exactly the specified `length` bytes from the
@@ -1217,7 +1217,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
 - (void)asyncReadLineWithEncoding: (OFStringEncoding)encoding
                             block: (OFStreamAsyncReadLineBlock)block
   OF_DEPRECATED(ObjFW, 1, 2,
-    "Use -[asyncReadLineWithEncoding:handler:] instead");
+  "Use -[asyncReadLineWithEncoding:handler:] instead");
 
 /**
  * @brief Asynchronously reads with the specified encoding until a newline,
@@ -1257,7 +1257,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
                       runLoopMode: (OFRunLoopMode)runLoopMode
                             block: (OFStreamAsyncReadLineBlock)block
   OF_DEPRECATED(ObjFW, 1, 2,
-    "Use -[asyncReadLineWithEncoding:runLoopMode:handler:] instead");
+  "Use -[asyncReadLineWithEncoding:runLoopMode:handler:] instead");
 
 /**
  * @brief Asynchronously reads with the specified encoding until a newline,
@@ -1534,7 +1534,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
            runLoopMode: (OFRunLoopMode)runLoopMode
                  block: (OFStreamAsyncWriteDataBlock)block
   OF_DEPRECATED(ObjFW, 1, 2,
-    "Use -[asyncWriteData:runLoopMode:handler:] instead");
+  "Use -[asyncWriteData:runLoopMode:handler:] instead");
 
 /**
  * @brief Asynchronously writes data into the stream.
@@ -1603,7 +1603,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
                 encoding: (OFStringEncoding)encoding
                    block: (OFStreamAsyncWriteStringBlock)block
   OF_DEPRECATED(ObjFW, 1, 2,
-    "Use -[asyncWriteString:encoding:handler:] instead");
+  "Use -[asyncWriteString:encoding:handler:] instead");
 
 /**
  * @brief Asynchronously writes a string in the specified encoding into the
@@ -1645,7 +1645,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
              runLoopMode: (OFRunLoopMode)runLoopMode
                    block: (OFStreamAsyncWriteStringBlock)block
   OF_DEPRECATED(ObjFW, 1, 2,
-    "Use -[asyncWriteString:encoding:runLoopMode:handler:] instead");
+  "Use -[asyncWriteString:encoding:runLoopMode:handler:] instead");
 
 /**
  * @brief Asynchronously writes a string in the specified encoding into the

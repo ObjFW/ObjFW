@@ -191,8 +191,7 @@ setModificationDate(OFString *path, OFZIPArchiveEntry *entry)
 
         void *pool = objc_autoreleasePoolPush();
 
-        [OFStdOut writeLine:
-          entry.fileName.stringByReplacingControlCharacters];
+        [OFStdOut writeLine: entry.fileName.stringByReplacingControlCharacters];
 
         if (app->_outputLevel >= 1) {
             OFString *compressedSize = [OFString stringWithFormat: @"%" PRIu64,
@@ -242,14 +241,12 @@ setModificationDate(OFString *path, OFZIPArchiveEntry *entry)
             if (app->_outputLevel >= 2) {
                 [OFStdOut writeString: @"\t"];
                 uint16_t versionMadeBy = entry.versionMadeBy;
-                [OFStdOut writeLine: OF_LOCALIZED(
-                  @"list_version_made_by",
+                [OFStdOut writeLine: OF_LOCALIZED(@"list_version_made_by",
                   @"Version made by: %[version]",
                   @"version",
                   OFZIPArchiveEntryVersionToString(versionMadeBy))];
                 [OFStdOut writeString: @"\t"];
-                [OFStdOut writeLine: OF_LOCALIZED(
-                  @"list_min_version_needed",
+                [OFStdOut writeLine: OF_LOCALIZED(@"list_min_version_needed",
                   @"Minimum version needed: %[version]",
                   @"version",
                   OFZIPArchiveEntryVersionToString(entry.minVersionNeeded))];
@@ -299,8 +296,7 @@ setModificationDate(OFString *path, OFZIPArchiveEntry *entry)
                     [OFStdOut writeString: @"\t"];
                     [OFStdOut writeLine: OF_LOCALIZED(@"list_extra_field",
                       @"Extra field: %[extra]",
-                      @"extra",
-                      entry.extraField.description)];
+                      @"extra", entry.extraField.description)];
                 }
             }
 
@@ -413,8 +409,8 @@ setModificationDate(OFString *path, OFZIPArchiveEntry *entry)
 
             if (app->_outputLevel >= 0 && percent != newPercent) {
                 percent = newPercent;
-                OFString *percentString = [OFString stringWithFormat: @"%3u",
-                  percent];
+                OFString *percentString =
+                  [OFString stringWithFormat: @"%3u", percent];
 
                 [OFStdErr writeString: @"\r"];
                 [OFStdErr writeString: OF_LOCALIZED(@"extracting_file_percent",

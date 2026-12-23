@@ -161,7 +161,7 @@ typedef void (^OFSPXSocketConnectedHandler)(OFSPXSocket *socket,
                          port: (uint16_t)port
                         block: (OFSPXSocketAsyncConnectBlock)block
   OF_DEPRECATED(ObjFW, 1, 2,
-    "Use -[asyncConnectToNetwork:node:port:handler:] instead");
+  "Use -[asyncConnectToNetwork:node:port:handler:] instead");
 
 /**
  * @brief Asynchronously connect the OFSPXSocket to the specified destination.
@@ -197,7 +197,7 @@ typedef void (^OFSPXSocketConnectedHandler)(OFSPXSocket *socket,
                   runLoopMode: (OFRunLoopMode)runLoopMode
                         block: (OFSPXSocketAsyncConnectBlock)block
   OF_DEPRECATED(ObjFW, 1, 2,
-    "Use -[asyncConnectToNetwork:node:port:runLoopMode:handler:] instead");
+  "Use -[asyncConnectToNetwork:node:port:runLoopMode:handler:] instead");
 
 /**
  * @brief Asynchronously connect the OFSPXSocket to the specified destination.

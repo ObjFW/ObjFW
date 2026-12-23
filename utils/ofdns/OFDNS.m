@@ -125,8 +125,7 @@ version(void)
     [OFApplication of_activateSandbox: sandbox];
 #endif
 
-    OFMutableArray OF_GENERIC(OFString *) *recordTypes =
-      [OFMutableArray array];
+    OFMutableArray OF_GENERIC(OFString *) *recordTypes = [OFMutableArray array];
 
     OFString *DNSClassString, *server;
     bool forceTCP;
@@ -158,16 +157,14 @@ version(void)
             if (optionsParser.lastLongOption != nil)
                 [OFStdErr writeLine: OF_LOCALIZED(
                   @"long_option_requires_argument",
-                  @"%[prog]: Option --%[opt] requires an "
-                  @"argument",
+                  @"%[prog]: Option --%[opt] requires an argument",
                   @"prog", [OFApplication programName],
                   @"opt", optionsParser.lastLongOption)];
             else {
                 OFString *optStr = [OFString stringWithFormat: @"%C",
                   optionsParser.lastOption];
                 [OFStdErr writeLine: OF_LOCALIZED(@"option_requires_argument",
-                  @"%[prog]: Option -%[opt] requires an "
-                  @"argument",
+                  @"%[prog]: Option -%[opt] requires an argument",
                   @"prog", [OFApplication programName],
                   @"opt", optStr)];
             }
@@ -183,8 +180,7 @@ version(void)
             else {
                 OFString *optStr = [OFString stringWithFormat: @"%C",
                   optionsParser.lastOption];
-                [OFStdErr writeLine: OF_LOCALIZED(
-                  @"unknown_option",
+                [OFStdErr writeLine: OF_LOCALIZED(@"unknown_option",
                   @"%[prog]: Unknown option: -%[opt]",
                   @"prog", [OFApplication programName],
                   @"opt", optStr)];

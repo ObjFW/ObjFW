@@ -99,7 +99,7 @@ OF_ASSUME_NONNULL_BEGIN
 -                         (bool)server: (OFHTTPServer *)server
   didReceiveExceptionOnListeningSocket: (id)exception
   OF_DEPRECATED(ObjFW, 1, 3,
-    "Use -[server:didEncounterException:request:response:] instead");
+  "Use -[server:didEncounterException:request:response:] instead");
 
 /**
  * @brief This method is called when a socket for a client encountered an
@@ -123,7 +123,7 @@ OF_ASSUME_NONNULL_BEGIN
                          request: (OFHTTPRequest *)request
                        exception: (id)exception
   OF_DEPRECATED(ObjFW, 1, 3,
-    "Use -[server:didEncounterException:request:response:] instead");
+  "Use -[server:didEncounterException:request:response:] instead");
 @end
 
 /**

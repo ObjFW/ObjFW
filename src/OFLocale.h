@@ -152,8 +152,8 @@ OF_SUBCLASSING_RESTRICTED
 
 - (instancetype)init
   OF_DEPRECATED(ObjFW, 1, 1,
-    "Manually creating an OFLocale is no longer necessary. "
-    "Use +[OFLocale currentLocale] instead.");
+  "Manually creating an OFLocale is no longer necessary. "
+  "Use +[OFLocale currentLocale] instead.");
 
 /**
  * @brief Adds a directory to scan for localizations.

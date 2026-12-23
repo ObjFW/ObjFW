@@ -171,8 +171,7 @@ setModificationDate(OFString *path, OFGZIPStream *stream)
       _archiveIRI.IRIByDeletingPathExtension.lastPathComponent;
 
     if (files.count > 0) {
-        [OFStdErr writeLine: OF_LOCALIZED(
-          @"cannot_print_specific_file_from_gz",
+        [OFStdErr writeLine: OF_LOCALIZED(@"cannot_print_specific_file_from_gz",
           @"Cannot print a specific file of a .gz archive!")];
         app->_exitStatus = 1;
         return;

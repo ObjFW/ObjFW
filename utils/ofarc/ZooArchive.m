@@ -250,10 +250,8 @@ setModificationDate(OFString *path, OFZooArchiveEntry *entry)
                 [OFStdOut writeString: @"\t"];
                 OFString *OSID = [OFString stringWithFormat: @"%u",
                   entry.operatingSystemIdentifier];
-                [OFStdOut writeLine: OF_LOCALIZED(
-                  @"list_osid",
-                  @"Operating system identifier: "
-                  @"%[osid]",
+                [OFStdOut writeLine: OF_LOCALIZED(@"list_osid",
+                  @"Operating system identifier: %[osid]",
                   @"osid", OSID)];
             }
 
@@ -261,8 +259,7 @@ setModificationDate(OFString *path, OFZooArchiveEntry *entry)
                 [OFStdOut writeString: @"\t"];
                 OFString *permissionsString = [OFString stringWithFormat:
                   @"%llo", entry.POSIXPermissions.unsignedLongLongValue];
-                [OFStdOut writeLine: OF_LOCALIZED(
-                  @"list_posix_permissions",
+                [OFStdOut writeLine: OF_LOCALIZED(@"list_posix_permissions",
                   @"POSIX permissions: %[perm]",
                   @"perm", permissionsString)];
             }

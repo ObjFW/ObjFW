@@ -287,8 +287,7 @@ setModificationDate(OFString *path, OFTarArchiveEntry *entry)
             }
 
             if (entry.extendedHeader != nil) {
-                OFString *header =
-                  [entry.extendedHeader.description
+                OFString *header = [entry.extendedHeader.description
                   stringByReplacingOccurrencesOfString: @"\n"
                                             withString: @"\n\t"];
                 [OFStdOut writeString: @"\t"];
@@ -411,8 +410,8 @@ setModificationDate(OFString *path, OFTarArchiveEntry *entry)
 
             if (app->_outputLevel >= 0 && percent != newPercent) {
                 percent = newPercent;
-                OFString *percentString = [OFString stringWithFormat: @"%3u",
-                  percent];
+                OFString *percentString =
+                  [OFString stringWithFormat: @"%3u", percent];
 
                 [OFStdErr writeString: @"\r"];
                 [OFStdErr writeString: OF_LOCALIZED(@"extracting_file_percent",
@@ -591,8 +590,8 @@ outer_loop_end:
 
                 if (app->_outputLevel >= 0 && percent != newPercent) {
                     percent = newPercent;
-                    OFString *percentString = [OFString stringWithFormat:
-                      @"%3u", percent];
+                    OFString *percentString =
+                      [OFString stringWithFormat: @"%3u", percent];
 
                     [OFStdErr writeString: @"\r"];
                     [OFStdErr writeString: OF_LOCALIZED(@"adding_file_percent",

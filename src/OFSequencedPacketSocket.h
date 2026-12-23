@@ -43,7 +43,7 @@ OF_ASSUME_NONNULL_BEGIN
 typedef bool (^OFSequencedPacketSocketAsyncReceiveBlock)(size_t length,
   id _Nullable exception)
   OF_DEPRECATED(ObjFW, 1, 2,
-    "Use OFSequencedPacketSocketPacketReceivedHandler instead");
+  "Use OFSequencedPacketSocketPacketReceivedHandler instead");
 
 /**
  * @brief A handler which is called when a packet has been received.
@@ -71,7 +71,7 @@ typedef bool (^OFSequencedPacketSocketPacketReceivedHandler)(
 typedef OFData *_Nullable (^OFSequencedPacketSocketAsyncSendDataBlock)(
   id _Nullable exception)
   OF_DEPRECATED(ObjFW, 1, 2,
-    "Use OFSequencedPacketSocketDataSentHandler instead");
+  "Use OFSequencedPacketSocketDataSentHandler instead");
 
 /**
  * @brief A handler which is called when a packet has been sent.
@@ -99,7 +99,7 @@ typedef OFData *_Nullable (^OFSequencedPacketSocketDataSentHandler)(
 typedef bool (^OFSequencedPacketSocketAsyncAcceptBlock)(
   OFSequencedPacketSocket *acceptedSocket, id _Nullable exception)
   OF_DEPRECATED(ObjFW, 1, 2,
-    "Use OFSequencedPacketSocketAcceptedHandler instead");
+  "Use OFSequencedPacketSocketAcceptedHandler instead");
 
 /**
  * @brief A handler which is called when the socket accepted a connection.
@@ -292,7 +292,7 @@ typedef bool (^OFSequencedPacketSocketAcceptedHandler)(
                         length: (size_t)length
                          block: (OFSequencedPacketSocketAsyncReceiveBlock)block
   OF_DEPRECATED(ObjFW, 1, 2,
-    "Use -[asyncReceiveIntoBuffer:length:handler:] instead");
+  "Use -[asyncReceiveIntoBuffer:length:handler:] instead");
 
 /**
  * @brief Asynchronously receives a packet and stores it into the specified
@@ -338,7 +338,7 @@ typedef bool (^OFSequencedPacketSocketAcceptedHandler)(
                    runLoopMode: (OFRunLoopMode)runLoopMode
                          block: (OFSequencedPacketSocketAsyncReceiveBlock)block
   OF_DEPRECATED(ObjFW, 1, 2,
-    "Use -[asyncReceiveIntoBuffer:length:runLoopMode:handler:] instead");
+  "Use -[asyncReceiveIntoBuffer:length:runLoopMode:handler:] instead");
 
 /**
  * @brief Asynchronously receives a packet and stores it into the specified
@@ -432,7 +432,7 @@ typedef bool (^OFSequencedPacketSocketAcceptedHandler)(
           runLoopMode: (OFRunLoopMode)runLoopMode
                 block: (OFSequencedPacketSocketAsyncSendDataBlock)block
   OF_DEPRECATED(ObjFW, 1, 2,
-    "Use -[asyncSendData:runLoopMode:handler:] instead");
+  "Use -[asyncSendData:runLoopMode:handler:] instead");
 
 /**
  * @brief Asynchronously sends the specified packet.
@@ -525,7 +525,7 @@ typedef bool (^OFSequencedPacketSocketAcceptedHandler)(
   asyncAcceptWithRunLoopMode: (OFRunLoopMode)runLoopMode
                        block: (OFSequencedPacketSocketAsyncAcceptBlock)block
   OF_DEPRECATED(ObjFW, 1, 2,
-    "Use -[asyncAcceptWithRunLoopMode:handler:] instead");
+  "Use -[asyncAcceptWithRunLoopMode:handler:] instead");
 
 /**
  * @brief Asynchronously accept an incoming connection.

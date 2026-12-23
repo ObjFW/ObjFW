@@ -66,8 +66,7 @@
       pointer);
 
     OTAssertThrowsSpecific(
-      [[OFValue valueWithBytes: "a"
-                      objCType: @encode(char)] pointerValue],
+      [[OFValue valueWithBytes: "a" objCType: @encode(char)] pointerValue],
       OFOutOfRangeException);
 }
 
@@ -102,8 +101,7 @@
     OTAssert(OFEqualRanges(range2, range));
 
     OTAssertThrowsSpecific(
-      [[OFValue valueWithBytes: "a"
-                      objCType: @encode(char)] rangeValue],
+      [[OFValue valueWithBytes: "a" objCType: @encode(char)] rangeValue],
       OFOutOfRangeException);
 }
 
@@ -122,8 +120,7 @@
     OTAssert(OFEqualPoints(point2, point));
 
     OTAssertThrowsSpecific(
-      [[OFValue valueWithBytes: "a"
-                      objCType: @encode(char)] pointValue],
+      [[OFValue valueWithBytes: "a" objCType: @encode(char)] pointValue],
       OFOutOfRangeException);
 }
 
@@ -142,8 +139,7 @@
     OTAssert(OFEqualSizes(size2, size));
 
     OTAssertThrowsSpecific(
-      [[OFValue valueWithBytes: "a"
-                      objCType: @encode(char)] sizeValue],
+      [[OFValue valueWithBytes: "a" objCType: @encode(char)] sizeValue],
       OFOutOfRangeException);
 }
 

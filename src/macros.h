@@ -407,13 +407,13 @@
 #define OFMaxRetainCount UINT_MAX
 
 #ifdef OBJC_COMPILING_RUNTIME
-# define OFEnsure(cond)                               \
-    do {                                              \
-        if OF_UNLIKELY (!(cond))                      \
-            objc_error("ObjFWRT @ " __FILE__ ":"      \
-              OF_PREPROCESSOR_STRINGIFY(__LINE__)     \
-              "Failed to ensure condition:\n" #cond); \
-    } while(0)
+# define OFEnsure(cond)                                 \
+    do {                                                \
+        if OF_UNLIKELY (!(cond))                        \
+            objc_error("ObjFWRT @ " __FILE__ ":"        \
+              OF_PREPROCESSOR_STRINGIFY(__LINE__)       \
+              ": Failed to ensure condition:\n" #cond); \
+    } while (0)
 #else
 @class OFConstantString;
 # ifdef __cplusplus

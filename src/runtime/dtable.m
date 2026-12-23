@@ -128,8 +128,7 @@ _objc_dtable_set(struct objc_dtable *dTable, uint32_t idx, IMP implementation)
     if (dTable->buckets[i] == emptyLevel2) {
         struct objc_dtable_level2 *level2 = malloc(sizeof(*level2));
         if (level2 == NULL)
-            _OBJC_ERROR("Not enough memory to insert into "
-              "dispatch table!");
+            _OBJC_ERROR("Not enough memory to insert into dispatch table!");
 
         for (uint_fast16_t l = 0; l < 256; l++)
 #ifdef OF_SELUID24
@@ -149,8 +148,7 @@ _objc_dtable_set(struct objc_dtable *dTable, uint32_t idx, IMP implementation)
     if (dTable->buckets[i]->buckets[j] == emptyLevel3) {
         struct objc_dtable_level3 *level3 = malloc(sizeof(*level3));
         if (level3 == NULL)
-            _OBJC_ERROR("Not enough memory to insert into "
-              "dispatch table!");
+            _OBJC_ERROR("Not enough memory to insert into dispatch table!");
 
         for (uint_fast16_t l = 0; l < 256; l++)
             level3->buckets[l] = (IMP)0;

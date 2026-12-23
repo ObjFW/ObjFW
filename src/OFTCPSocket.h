@@ -265,7 +265,7 @@ typedef void (^OFTCPSocketConnectedHandler)(OFTCPSocket *socket,
                runLoopMode: (OFRunLoopMode)runLoopMode
                      block: (OFTCPSocketAsyncConnectBlock)block
   OF_DEPRECATED(ObjFW, 1, 2,
-    "Use -[asyncConnectToHost:port:runLoopMode:handler:] instead");
+  "Use -[asyncConnectToHost:port:runLoopMode:handler:] instead");
 
 /**
  * @brief Asynchronously connects the OFTCPSocket to the specified destination.

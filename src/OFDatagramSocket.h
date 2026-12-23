@@ -44,7 +44,7 @@ OF_ASSUME_NONNULL_BEGIN
 typedef bool (^OFDatagramSocketAsyncReceiveBlock)(size_t length,
   const OFSocketAddress *_Nonnull sender, id _Nullable exception)
   OF_DEPRECATED(ObjFW, 1, 2,
-    "Use OFDatagramSocketPacketReceivedHandler instead");
+  "Use OFDatagramSocketPacketReceivedHandler instead");
 
 /**
  * @brief A handler which is called when a packet has been received.
@@ -255,7 +255,7 @@ typedef OFData *_Nullable (^OFDatagramSocketDataSentHandler)(
                         length: (size_t)length
                          block: (OFDatagramSocketAsyncReceiveBlock)block
   OF_DEPRECATED(ObjFW, 1, 2,
-    "Use -[asyncReceiveIntoBuffer:length:handler:] instead");
+  "Use -[asyncReceiveIntoBuffer:length:handler:] instead");
 
 /**
  * @brief Asynchronously receives a datagram and stores it into the specified
@@ -301,7 +301,7 @@ typedef OFData *_Nullable (^OFDatagramSocketDataSentHandler)(
                    runLoopMode: (OFRunLoopMode)runLoopMode
                          block: (OFDatagramSocketAsyncReceiveBlock)block
   OF_DEPRECATED(ObjFW, 1, 2,
-    "Use -[asyncReceiveIntoBuffer:length:runLoopMode:handler:] instead");
+  "Use -[asyncReceiveIntoBuffer:length:runLoopMode:handler:] instead");
 
 /**
  * @brief Asynchronously receives a datagram and stores it into the specified
@@ -414,7 +414,7 @@ typedef OFData *_Nullable (^OFDatagramSocketDataSentHandler)(
           runLoopMode: (OFRunLoopMode)runLoopMode
                 block: (OFDatagramSocketAsyncSendDataBlock)block
   OF_DEPRECATED(ObjFW, 1, 2,
-    "Use -[asyncSendData:receiver:runLoopMode:handler:] instead");
+  "Use -[asyncSendData:receiver:runLoopMode:handler:] instead");
 
 /**
  * @brief Asynchronously sends the specified datagram to the specified address.

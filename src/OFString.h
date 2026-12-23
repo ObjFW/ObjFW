@@ -1177,7 +1177,7 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
                           options: (OFStringSearchOptions)options
                             range: (OFRange)range
   OF_DEPRECATED(ObjFW, 1, 3,
-    "Use -[rangeOfCharacterFromSet:options:range:] instead");
+  "Use -[rangeOfCharacterFromSet:options:range:] instead");
 
 /**
  * @brief Returns whether the string contains the specified string.

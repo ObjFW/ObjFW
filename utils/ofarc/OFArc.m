@@ -104,8 +104,7 @@ help(OFStream *stream, bool full, int status)
           @"zoo)\n"
           @"    -v  --verbose           Verbose output for file list\n"
           @"    -x  --extract           Extract files\n"
-          @"        --version           Print the version "
-          @"information")];
+          @"        --version           Print the version information")];
     }
 
     [OFApplication terminateWithStatus: status];
@@ -134,8 +133,7 @@ mutuallyExclusiveError(OFUnichar shortOption1, OFString *longOption1,
 
     [OFStdErr writeLine: OF_LOCALIZED(@"2_options_mutually_exclusive",
       @"Error: -%[shortopt1] / --%[longopt1] and "
-      @"-%[shortopt2] / --%[longopt2] "
-      @"are mutually exclusive!",
+      @"-%[shortopt2] / --%[longopt2] are mutually exclusive!",
       @"shortopt1", shortOption1Str,
       @"longopt1", longOption1,
       @"shortopt2", shortOption2Str,
@@ -362,16 +360,14 @@ addFiles(OFIRI *IRI, OFUnichar mode, int8_t outputLevel, id <Archive> archive,
             if (optionsParser.lastLongOption != nil)
                 [OFStdErr writeLine: OF_LOCALIZED(
                   @"long_option_requires_argument",
-                  @"%[prog]: Option --%[opt] requires an "
-                  @"argument",
+                  @"%[prog]: Option --%[opt] requires an argument",
                   @"prog", [OFApplication programName],
                   @"opt", optionsParser.lastLongOption)];
             else {
                 OFString *optStr = [OFString stringWithFormat: @"%C",
                   optionsParser.lastOption];
                 [OFStdErr writeLine: OF_LOCALIZED(@"option_requires_argument",
-                  @"%[prog]: Option -%[opt] requires an "
-                  @"argument",
+                  @"%[prog]: Option -%[opt] requires an argument",
                   @"prog", [OFApplication programName],
                   @"opt", optStr)];
             }
@@ -691,10 +687,10 @@ open_file:
                                              mode: modeString
                                          encoding: encoding];
         else if ([type isEqual: @"lha"])
-             archive = [LHAArchive archiveWithIRI: IRI
-                                           stream: file
-                                             mode: modeString
-                                         encoding: encoding];
+            archive = [LHAArchive archiveWithIRI: IRI
+                                          stream: file
+                                            mode: modeString
+                                        encoding: encoding];
         else if ([type isEqual: @"tar"])
             archive = [TarArchive archiveWithIRI: IRI
                                           stream: file

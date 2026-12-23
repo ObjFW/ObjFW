@@ -498,16 +498,14 @@ fileNameFromContentDisposition(OFString *contentDisposition)
         case ':':
             if (optionsParser.lastLongOption != nil)
                 [OFStdErr writeLine: OF_LOCALIZED(@"long_argument_missing",
-                  @"%[prog]: Argument for option --%[opt] "
-                  @"missing",
+                  @"%[prog]: Argument for option --%[opt] missing",
                   @"prog", [OFApplication programName],
                   @"opt", optionsParser.lastLongOption)];
             else {
                 OFString *optStr = [OFString stringWithFormat: @"%C",
                   optionsParser.lastOption];
                 [OFStdErr writeLine: OF_LOCALIZED(@"argument_missing",
-                  @"%[prog]: Argument for option -%[opt] "
-                  @"missing",
+                  @"%[prog]: Argument for option -%[opt] missing",
                   @"prog", [OFApplication programName],
                   @"opt", optStr)];
             }
@@ -1171,8 +1169,7 @@ fileNameFromContentDisposition(OFString *contentDisposition)
                                               mode: mode];
         } @catch (OFOpenItemFailedException *e) {
             [OFStdErr writeLine: OF_LOCALIZED(@"failed_to_open_output",
-              @"%[prog]: Failed to open file %[filename]: "
-              @"%[exception]",
+              @"%[prog]: Failed to open file %[filename]: %[exception]",
               @"prog", [OFApplication programName],
               @"filename", _currentFileName,
               @"exception", e)];

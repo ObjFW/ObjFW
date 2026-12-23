@@ -276,8 +276,7 @@ setModificationDate(OFString *path, OFLHAArchiveEntry *entry)
 
                     [OFStdOut writeString: @"\t"];
                     [OFStdOut writeLine: OF_LOCALIZED(@"list_osid",
-                      @"Operating system identifier: "
-                      @"%[osid]",
+                      @"Operating system identifier: %[osid]",
                       @"osid", OSID)];
                 }
             }
@@ -356,13 +355,14 @@ setModificationDate(OFString *path, OFLHAArchiveEntry *entry)
 
         OFString *directory = outFileName.stringByDeletingLastPathComponent;
         if (![fileManager directoryExistsAtPath: directory])
-             [fileManager createDirectoryAtPath: directory createParents: true];
+            [fileManager createDirectoryAtPath: directory createParents: true];
 
         if (![app shouldExtractFile: fileName outFileName: outFileName])
             goto outer_loop_end;
 
         OFStream *stream = [_archive streamForReadingCurrentEntry];
         OFFile *output = [OFFile fileWithPath: outFileName mode: @"w"];
+
         /*
          * Permissions on AmigaOS apply even to already opened files, so need
          * to be set after the file is written and the modification date is
@@ -407,6 +407,7 @@ setModificationDate(OFString *path, OFLHAArchiveEntry *entry)
 
         [output close];
         setModificationDate(outFileName, entry);
+
         /*
          * Permissions on AmigaOS apply even to already opened files, so need
          * to be set after the file is written and the modification date is
@@ -526,8 +527,7 @@ outer_loop_end:
         entry.modificationDate = attributes.fileModificationDate;
 
 #ifdef OF_FILE_MANAGER_SUPPORTS_OWNER
-        entry.ownerAccountID =
-          [attributes objectForKey: OFFileOwnerAccountID];
+        entry.ownerAccountID = [attributes objectForKey: OFFileOwnerAccountID];
         entry.groupOwnerAccountID =
           [attributes objectForKey: OFFileGroupOwnerAccountID];
         entry.ownerAccountName =

@@ -112,7 +112,7 @@ OF_SUBCLASSING_RESTRICTED
   certificateChainFromPEMFileAtIRI: (OFIRI *)certificatesIRI
                      privateKeyIRI: (nullable OFIRI *)privateKeyIRI
   OF_DEPRECATED(ObjFW, 1, 6,
-    "Use -[certificateChainFromPEMFileAtIRI:] and OFPKCS8PrivateKey");
+  "Use -[certificateChainFromPEMFileAtIRI:] and OFPKCS8PrivateKey");
 
 /**
  * @brief Returns the certificate chain from the PKCS #12 file at the specified

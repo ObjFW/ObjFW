@@ -360,9 +360,7 @@ enum EventType {
 
     /* Simulate a stream where we only get chunks */
     size_t length = strlen(string);
-
-    size_t j;
-    for (j = 0; j < length; j+= 2) {
+    for (size_t j = 0; j < length; j += 2) {
         OTAssertFalse(parser.hasFinishedParsing);
 
         if (j + 2 > length)

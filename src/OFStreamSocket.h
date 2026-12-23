@@ -207,7 +207,7 @@ typedef bool (^OFStreamSocketAcceptedHandler)(OFStreamSocket *socket,
 - (void)asyncAcceptWithRunLoopMode: (OFRunLoopMode)runLoopMode
                              block: (OFStreamSocketAsyncAcceptBlock)block
   OF_DEPRECATED(ObjFW, 1, 2,
-    "Use -[asyncAcceptWithRunLoopMode:handler:] instead");
+  "Use -[asyncAcceptWithRunLoopMode:handler:] instead");
 
 /**
  * @brief Asynchronously accept an incoming connection.
