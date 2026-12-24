@@ -679,6 +679,12 @@ OFHashAddByte(unsigned long *_Nonnull hash, unsigned char byte)
 static OF_INLINE void
 OFHashAddHash(unsigned long *_Nonnull hash, unsigned long otherHash)
 {
+#if ULONG_MAX >= UINT64_MAX
+    OFHashAddByte(hash, (otherHash >> 56) & 0xFF);
+    OFHashAddByte(hash, (otherHash >> 48) & 0xFF);
+    OFHashAddByte(hash, (otherHash >> 40) & 0xFF);
+    OFHashAddByte(hash, (otherHash >> 32) & 0xFF);
+#endif
     OFHashAddByte(hash, (otherHash >> 24) & 0xFF);
     OFHashAddByte(hash, (otherHash >> 16) & 0xFF);
     OFHashAddByte(hash, (otherHash >>  8) & 0xFF);
