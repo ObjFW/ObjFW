@@ -63,6 +63,8 @@ const char *VER = "$VER: ofarc " OF_PREPROCESSOR_STRINGIFY(OBJFW_VERSION_MAJOR)
   "\xA9 2008-2026 Jonathan Schleifer";
 #endif
 
+OFArc *app;
+
 #ifdef HAVE_TLS_SUPPORT
 void
 _reference_to_ObjFWTLS(void)
@@ -251,6 +253,8 @@ addFiles(OFIRI *IRI, OFUnichar mode, int8_t outputLevel, id <Archive> archive,
 @implementation OFArc
 - (void)applicationDidFinishLaunching: (OFNotification *)notification
 {
+    app = self;
+
 #ifdef OF_HAVE_SANDBOX
     OFSandbox *sandbox = [OFSandbox sandbox];
     sandbox.allowsStdIO = true;

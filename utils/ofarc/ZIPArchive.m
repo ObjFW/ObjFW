@@ -44,8 +44,6 @@
 #import "OFOutOfRangeException.h"
 #import "OFSetItemAttributesFailedException.h"
 
-static OFArc *app;
-
 static void
 setPermissions(OFString *path, OFZIPArchiveEntry *entry)
 {
@@ -104,12 +102,6 @@ setModificationDate(OFString *path, OFZIPArchiveEntry *entry)
 }
 
 @implementation ZIPArchive
-+ (void)initialize
-{
-    if (self == [ZIPArchive class])
-        app = (OFArc *)[OFApplication sharedApplication].delegate;
-}
-
 + (instancetype)archiveWithIRI: (OFIRI *)IRI
                         stream: (OF_KINDOF(OFStream *))stream
                           mode: (OFString *)mode

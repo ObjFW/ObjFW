@@ -37,8 +37,6 @@
 
 #import "OFSetItemAttributesFailedException.h"
 
-static OFArc *app;
-
 static void
 setPermissions(OFString *path, OFZooArchiveEntry *entry)
 {
@@ -74,12 +72,6 @@ setModificationDate(OFString *path, OFZooArchiveEntry *entry)
 }
 
 @implementation ZooArchive
-+ (void)initialize
-{
-    if (self == [ZooArchive class])
-        app = (OFArc *)[OFApplication sharedApplication].delegate;
-}
-
 + (instancetype)archiveWithIRI: (OFIRI *)IRI
                         stream: (OF_KINDOF(OFStream *))stream
                           mode: (OFString *)mode

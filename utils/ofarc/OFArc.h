@@ -60,4 +60,6 @@ OF_ASSUME_NONNULL_BEGIN
 #endif
 @end
 
+extern OFArc *app;
+
 OF_ASSUME_NONNULL_END

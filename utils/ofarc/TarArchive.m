@@ -38,8 +38,6 @@
 
 #import "OFSetItemAttributesFailedException.h"
 
-static OFArc *app;
-
 static void
 setPermissions(OFString *path, OFTarArchiveEntry *entry)
 {
@@ -87,12 +85,6 @@ setModificationDate(OFString *path, OFTarArchiveEntry *entry)
 }
 
 @implementation TarArchive
-+ (void)initialize
-{
-    if (self == [TarArchive class])
-        app = (OFArc *)[OFApplication sharedApplication].delegate;
-}
-
 + (instancetype)archiveWithIRI: (OFIRI *)IRI
                         stream: (OF_KINDOF(OFStream *))stream
                           mode: (OFString *)mode

@@ -31,8 +31,6 @@
 #import "GZIPArchive.h"
 #import "OFArc.h"
 
-static OFArc *app;
-
 static void
 setPermissions(OFString *destination, OFIRI *source)
 {
@@ -68,12 +66,6 @@ setModificationDate(OFString *path, OFGZIPStream *stream)
 }
 
 @implementation GZIPArchive
-+ (void)initialize
-{
-    if (self == [GZIPArchive class])
-        app = (OFArc *)[OFApplication sharedApplication].delegate;
-}
-
 + (instancetype)archiveWithIRI: (OFIRI *)IRI
                         stream: (OF_KINDOF(OFStream *))stream
                           mode: (OFString *)mode

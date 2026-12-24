@@ -39,8 +39,6 @@
 
 #import "OFSetItemAttributesFailedException.h"
 
-static OFArc *app;
-
 static OFString *
 indent(OFString *string)
 {
@@ -106,12 +104,6 @@ setModificationDate(OFString *path, OFLHAArchiveEntry *entry)
 }
 
 @implementation LHAArchive
-+ (void)initialize
-{
-    if (self == [LHAArchive class])
-        app = (OFArc *)[OFApplication sharedApplication].delegate;
-}
-
 + (instancetype)archiveWithIRI: (OFIRI *)IRI
                         stream: (OF_KINDOF(OFStream *))stream
                           mode: (OFString *)mode
