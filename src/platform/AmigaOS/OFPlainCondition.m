@@ -213,8 +213,8 @@ OFPlainConditionTimedWaitOrExecSignal(OFPlainCondition *condition,
 
     SendIO((struct IORequest *)&request);
 
-    ULONG mask = Wait((1ul << waitingTask.sigBit) | (1ul << port.mp_SigBit) |
-      *signalMask);
+    ULONG mask = Wait(
+      (1ul << waitingTask.sigBit) | (1ul << port.mp_SigBit) | *signalMask);
     error = OFPlainMutexLock(mutex);
 
     if (!(mask & (1ul << waitingTask.sigBit)) && !(*signalMask &= mask)) {

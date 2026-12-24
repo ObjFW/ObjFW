@@ -600,8 +600,8 @@ OF_SINGLETON_METHODS
             ret = [[OFMessagePackExtension extensionWithType: -1 data: data]
               messagePackRepresentation];
         } else {
-            uint64_t combined = ((uint64_t)nanoseconds << 34) |
-              (uint64_t)seconds;
+            uint64_t combined =
+              ((uint64_t)nanoseconds << 34) | (uint64_t)seconds;
             combined = OFToBigEndian64(combined);
             OFData *data = [OFData dataWithItems: &combined
                                            count: sizeof(combined)];

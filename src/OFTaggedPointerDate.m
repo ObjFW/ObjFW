@@ -36,8 +36,8 @@ static int dateTag;
 
 - (OFTimeInterval)timeIntervalSince1970
 {
-    uint64_t value = (uint64_t)object_getTaggedPointerValue(self) |
-      UINT64_C(4) << 60;
+    uint64_t value =
+      (uint64_t)object_getTaggedPointerValue(self) | UINT64_C(4) << 60;
     return OFFromBigEndianDouble(OFBitConvertUInt64ToDouble(OFToBigEndian64(
       value)));
 }

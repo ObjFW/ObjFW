@@ -353,9 +353,9 @@ _OFUTF8StringDecode(const char *buffer_, size_t length, OFUnichar *ret)
           (buffer[2] & 0xC0) != 0x80 || (buffer[3] & 0xC0) != 0x80)
             return 0;
 
-        OFUnichar tmp = ((buffer[0] & 0x07) << 18) |
-          ((buffer[1] & 0x3F) << 12) | ((buffer[2] & 0x3F) << 6) |
-          (buffer[3] & 0x3F);
+        OFUnichar tmp =
+          ((buffer[0] & 0x07) << 18) | ((buffer[1] & 0x3F) << 12) |
+          ((buffer[2] & 0x3F) << 6) | (buffer[3] & 0x3F);
 
         if (tmp < 0x10000)
             return 0;

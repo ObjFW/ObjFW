@@ -1542,8 +1542,8 @@ setExtendedAttributes(OFMutableFileAttributes attributes, OFIRI *IRI)
     OFString *path = IRI.fileSystemRepresentation;
 
     if (_chmod([path cStringWithEncoding: [OFLocale encoding]], 1,
-      MSDOSAttributes.intValue & ~(OFFileMSDOSAttributeVolumeLabel |
-      OFFileMSDOSAttributeDirectory)) == -1)
+      MSDOSAttributes.intValue &
+      ~(OFFileMSDOSAttributeVolumeLabel | OFFileMSDOSAttributeDirectory)) == -1)
         @throw [OFSetItemAttributesFailedException
           exceptionWithIRI: IRI
                 attributes: attributes

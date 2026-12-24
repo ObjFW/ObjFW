@@ -953,8 +953,7 @@ IPXString(const OFSocketAddress *address)
       ((uint64_t)addrIPX->sipx_node[1] << 32) |
       ((uint64_t)addrIPX->sipx_node[2] << 24) |
       ((uint64_t)addrIPX->sipx_node[3] << 16) |
-      ((uint64_t)addrIPX->sipx_node[4] << 8) |
-      (uint64_t)addrIPX->sipx_node[5];
+      ((uint64_t)addrIPX->sipx_node[4] << 8) | (uint64_t)addrIPX->sipx_node[5];
 
     return [OFString stringWithFormat: @"%" PRIX32 ".%" PRIX64,
       OFFromBigEndian32(network), node];
