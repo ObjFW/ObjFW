@@ -39,18 +39,7 @@ typedef HANDLE OFPlainThread;
 #elif defined(OF_AMIGAOS)
 # include <exec/tasks.h>
 # include <exec/semaphores.h>
-typedef struct {
-    struct Task *task;
-# if defined(OF_MORPHOS) && defined(OF_COMPILING_AMIGA_LIBRARY)
-    struct Library *ObjFWBase;
-# endif
-    void (*function)(id);
-    id object;
-    struct SignalSemaphore semaphore;
-    struct Task *joinTask;
-    UBYTE joinSigBit;
-    bool detached, done;
-} *OFPlainThread;
+typedef struct _OFPlainThread *OFPlainThread;
 #endif
 
 OF_ASSUME_NONNULL_BEGIN

@@ -32,6 +32,19 @@
 #include <proto/exec.h>
 #undef Class
 
+struct OFPlainThread {
+    struct Task *task;
+#if defined(OF_MORPHOS) && defined(OF_COMPILING_AMIGA_LIBRARY)
+    struct Library *ObjFWBase;
+#endif
+    void (*function)(id);
+    id object;
+    struct SignalSemaphore semaphore;
+    struct Task *joinTask;
+    UBYTE joinSigBit;
+    bool detached, done;
+};
+
 #ifndef OF_MORPHOS
 extern void OFTLSKeyThreadExited(void);
 #endif
