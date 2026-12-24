@@ -306,32 +306,23 @@ SIGNAL_HANDLER(SIGUSR2)
 
             while (*env != 0) {
                 void *pool = objc_autoreleasePoolPush();
-                OFString *tmp, *key, *value;
-                size_t length, pos;
 
-                length = OFUTF16StringLength(env);
-                tmp = [OFString stringWithUTF16String: env length: length];
+                size_t length = OFUTF16StringLength(env);
+                OFString *tmp =
+                  [OFString stringWithUTF16String: env length: length];
                 env += length + 1;
 
-                /*
-                 * cmd.exe seems to add some special variables which start with
-                 * a "=", even though variable names are not allowed to contain
-                 * a "=".
-                 */
-                if ([tmp hasPrefix: @"="]) {
-                    objc_autoreleasePoolPop(pool);
-                    continue;
-                }
-
-                pos = [tmp rangeOfString: @"="].location;
+                size_t pos =
+                  [tmp rangeOfString: @"="
+                             options: OFStringSearchBackwards].location;
                 if (pos == OFNotFound) {
                     OFLog(@"Warning: Invalid environment variable: %@", tmp);
                     objc_autoreleasePoolPop(pool);
                     continue;
                 }
 
-                key = [tmp substringToIndex: pos];
-                value = [tmp substringFromIndex: pos + 1];
+                OFString *key = [tmp substringToIndex: pos];
+                OFString *value = [tmp substringFromIndex: pos + 1];
                 [_environment setObject: value forKey: key];
 
                 objc_autoreleasePoolPop(pool);
@@ -344,34 +335,24 @@ SIGNAL_HANDLER(SIGUSR2)
 
             while (*env != 0) {
                 void *pool = objc_autoreleasePoolPush();
-                OFString *tmp, *key, *value;
-                size_t length, pos;
 
-                length = strlen(env);
-                tmp = [OFString stringWithCString: env
-                                         encoding: [OFLocale encoding]
-                                           length: length];
+                size_t length = strlen(env);
+                OFString *tmp = [OFString stringWithCString: env
+                                                   encoding: [OFLocale encoding]
+                                                     length: length];
                 env += length + 1;
 
-                /*
-                 * cmd.exe seems to add some special variables which start with
-                 * a "=", even though variable names are not allowed to contain
-                 * a "=".
-                 */
-                if ([tmp hasPrefix: @"="]) {
-                    objc_autoreleasePoolPop(pool);
-                    continue;
-                }
-
-                pos = [tmp rangeOfString: @"="].location;
+                size_t pos =
+                  [tmp rangeOfString: @"="
+                             options: OFStringSearchBackwards].location;
                 if (pos == OFNotFound) {
                     OFLog(@"Warning: Invalid environment variable: %@", tmp);
                     objc_autoreleasePoolPop(pool);
                     continue;
                 }
 
-                key = [tmp substringToIndex: pos];
-                value = [tmp substringFromIndex: pos + 1];
+                OFString *key = [tmp substringToIndex: pos];
+                OFString *value = [tmp substringFromIndex: pos + 1];
                 [_environment setObject: value forKey: key];
 
                 objc_autoreleasePoolPop(pool);
