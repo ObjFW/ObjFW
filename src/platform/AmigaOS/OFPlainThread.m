@@ -32,7 +32,7 @@
 #include <proto/exec.h>
 #undef Class
 
-struct OFPlainThread {
+struct _OFPlainThread {
     struct Task *task;
 #if defined(OF_MORPHOS) && defined(OF_COMPILING_AMIGA_LIBRARY)
     struct Library *ObjFWBase;
