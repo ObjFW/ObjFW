@@ -382,7 +382,7 @@ setObject(OFMapTable *self, void *key, void *object, uint32_t hash)
     OFMapTable *copy = [[OFMapTable alloc]
       initWithKeyFunctions: _keyFunctions
            objectFunctions: _objectFunctions
-                  capacity: _capacity];
+                  capacity: _count];
 
     @try {
         for (uint32_t i = 0; i < _capacity; i++)
