@@ -45,9 +45,9 @@ OF_SUBCLASSING_RESTRICTED
 - (void)oh_pollState;
 @end
 
-extern const uint16_t OHEvdevButtonIDs[];
-extern const size_t OHNumEvdevButtonIDs;
-extern const uint16_t OHEvdevAxisIDs[];
-extern const size_t OHNumEvdevAxisIDs;
+extern const uint16_t _OHEvdevButtonIDs[] OF_VISIBILITY_HIDDEN;
+extern const size_t _OHNumEvdevButtonIDs OF_VISIBILITY_HIDDEN;
+extern const uint16_t _OHEvdevAxisIDs[] OF_VISIBILITY_HIDDEN;
+extern const size_t _OHNumEvdevAxisIDs OF_VISIBILITY_HIDDEN;
 
 OF_ASSUME_NONNULL_END

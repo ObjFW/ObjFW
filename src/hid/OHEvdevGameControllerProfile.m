@@ -237,10 +237,10 @@ axisToName(uint16_t axis)
         void *pool = objc_autoreleasePoolPush();
 
         OFMutableDictionary *buttons = [OFMutableDictionary dictionary];
-        for (size_t i = 0; i < OHNumEvdevButtonIDs; i++) {
-            if (OFBitSetIsSet(keyBits, OHEvdevButtonIDs[i])) {
+        for (size_t i = 0; i < _OHNumEvdevButtonIDs; i++) {
+            if (OFBitSetIsSet(keyBits, _OHEvdevButtonIDs[i])) {
                 OFString *buttonName =
-                  buttonToName(OHEvdevButtonIDs[i], VIDPID);
+                  buttonToName(_OHEvdevButtonIDs[i], VIDPID);
                 if (buttonName == nil)
                     continue;
 
@@ -254,9 +254,9 @@ axisToName(uint16_t axis)
 
         OFMutableDictionary *axes = [OFMutableDictionary dictionary];
         if (OFBitSetIsSet(evBits, EV_ABS)) {
-            for (size_t i = 0; i < OHNumEvdevAxisIDs; i++) {
-                if (OFBitSetIsSet(absBits, OHEvdevAxisIDs[i])) {
-                    OFString *axisName = axisToName(OHEvdevAxisIDs[i]);
+            for (size_t i = 0; i < _OHNumEvdevAxisIDs; i++) {
+                if (OFBitSetIsSet(absBits, _OHEvdevAxisIDs[i])) {
+                    OFString *axisName = axisToName(_OHEvdevAxisIDs[i]);
                     if (axisName == nil)
                         continue;
 

@@ -81,7 +81,7 @@
 
 #import "evdev_compat.h"
 
-const uint16_t OHEvdevButtonIDs[] = {
+const uint16_t _OHEvdevButtonIDs[] = {
     BTN_TRIGGER, BTN_THUMB, BTN_THUMB2, BTN_TOP, BTN_TOP2, BTN_PINKIE,
     BTN_BASE, BTN_BASE2, BTN_BASE3, BTN_BASE4, BTN_BASE5, BTN_BASE6, BTN_A,
     BTN_B, BTN_C, BTN_X, BTN_Y, BTN_Z, BTN_TL, BTN_TR, BTN_TL2, BTN_TR2,
@@ -101,15 +101,15 @@ const uint16_t OHEvdevButtonIDs[] = {
     BTN_TRIGGER_HAPPY35, BTN_TRIGGER_HAPPY36, BTN_TRIGGER_HAPPY37,
     BTN_TRIGGER_HAPPY38, BTN_TRIGGER_HAPPY39, BTN_TRIGGER_HAPPY40
 };
-const size_t OHNumEvdevButtonIDs =
-  sizeof(OHEvdevButtonIDs) / sizeof(*OHEvdevButtonIDs);
-const uint16_t OHEvdevAxisIDs[] = {
+const size_t _OHNumEvdevButtonIDs =
+  sizeof(_OHEvdevButtonIDs) / sizeof(*_OHEvdevButtonIDs);
+const uint16_t _OHEvdevAxisIDs[] = {
     ABS_X, ABS_Y, ABS_Z, ABS_RX, ABS_RY, ABS_RZ, ABS_THROTTLE, ABS_RUDDER,
     ABS_WHEEL, ABS_GAS, ABS_BRAKE, ABS_HAT0X, ABS_HAT0Y, ABS_HAT1X, ABS_HAT1Y,
     ABS_HAT2X, ABS_HAT2Y, ABS_HAT3X, ABS_HAT3Y
 };
-const size_t OHNumEvdevAxisIDs =
-  sizeof(OHEvdevAxisIDs) / sizeof(*OHEvdevAxisIDs);
+const size_t _OHNumEvdevAxisIDs =
+  sizeof(_OHEvdevAxisIDs) / sizeof(*_OHEvdevAxisIDs);
 
 static float
 scale(float value, float min, float max, bool inverted)
@@ -318,33 +318,33 @@ scale(float value, float min, float max, bool inverted)
                                           requestedLength: sizeof(keyState)
                                                     errNo: errno];
 
-    for (size_t i = 0; i < OHNumEvdevButtonIDs; i++) {
-        if (!OFBitSetIsSet(_keyBits, OHEvdevButtonIDs[i]))
+    for (size_t i = 0; i < _OHNumEvdevButtonIDs; i++) {
+        if (!OFBitSetIsSet(_keyBits, _OHEvdevButtonIDs[i]))
             continue;
 
         OHGameControllerButton *button =
-          [_profile oh_buttonForEvdevButton: OHEvdevButtonIDs[i]];
+          [_profile oh_buttonForEvdevButton: _OHEvdevButtonIDs[i]];
         if (button == nil)
             continue;
 
-        if (OFBitSetIsSet(keyState, OHEvdevButtonIDs[i]))
+        if (OFBitSetIsSet(keyState, _OHEvdevButtonIDs[i]))
             button.value = 1.0f;
         else
             button.value = 0.0f;
     }
 
     if (OFBitSetIsSet(_evBits, EV_ABS)) {
-        for (size_t i = 0; i < OHNumEvdevAxisIDs; i++) {
-            if (!OFBitSetIsSet(_absBits, OHEvdevAxisIDs[i]))
+        for (size_t i = 0; i < _OHNumEvdevAxisIDs; i++) {
+            if (!OFBitSetIsSet(_absBits, _OHEvdevAxisIDs[i]))
                 continue;
 
             OHGameControllerAxis *axis =
-              [_profile oh_axisForEvdevAxis: OHEvdevAxisIDs[i]];
+              [_profile oh_axisForEvdevAxis: _OHEvdevAxisIDs[i]];
             if (axis == nil)
                 continue;
 
             struct input_absinfo info;
-            if (ioctl(_fd, EVIOCGABS(OHEvdevAxisIDs[i]), &info) == -1)
+            if (ioctl(_fd, EVIOCGABS(_OHEvdevAxisIDs[i]), &info) == -1)
                 @throw [OFReadFailedException exceptionWithObject: self
                                                   requestedLength: sizeof(info)
                                                             errNo: errno];
