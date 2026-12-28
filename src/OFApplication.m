@@ -312,9 +312,16 @@ SIGNAL_HANDLER(SIGUSR2)
                   [OFString stringWithUTF16String: env length: length];
                 env += length + 1;
 
+                if (tmp.length == 0) {
+                    OFLog(@"Warning: Empty environment variable");
+                    objc_autoreleasePoolPop(pool);
+                    continue;
+                }
+
                 size_t pos =
                   [tmp rangeOfString: @"="
-                             options: OFStringSearchBackwards].location;
+                             options: 0
+                               range: OFMakeRange(1, tmp.length - 1)].location;
                 if (pos == OFNotFound) {
                     OFLog(@"Warning: Invalid environment variable: %@", tmp);
                     objc_autoreleasePoolPop(pool);
@@ -342,9 +349,16 @@ SIGNAL_HANDLER(SIGUSR2)
                                                      length: length];
                 env += length + 1;
 
+                if (tmp.length == 0) {
+                    OFLog(@"Warning: Empty environment variable");
+                    objc_autoreleasePoolPop(pool);
+                    continue;
+                }
+
                 size_t pos =
                   [tmp rangeOfString: @"="
-                             options: OFStringSearchBackwards].location;
+                             options: 0
+                               range: OFMakeRange(1, tmp.length - 1)].location;
                 if (pos == OFNotFound) {
                     OFLog(@"Warning: Invalid environment variable: %@", tmp);
                     objc_autoreleasePoolPop(pool);
