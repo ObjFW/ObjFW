@@ -64,6 +64,7 @@ OF_CONSTRUCTOR()
     IDOS = (struct DOSIFace *)GetInterface(DOSBase, "main", 1, NULL);
     if (IDOS == NULL) {
         CloseLibrary(DOSBase);
+        DOSBase = NULL;
         @throw [OFInitializationFailedException exception];
     }
 #endif
@@ -72,9 +73,11 @@ OF_CONSTRUCTOR()
     if (LocaleBase == NULL) {
 #ifdef OF_AMIGAOS4
         DropInterface((struct Interface *)IDOS);
+        IDOS = NULL;
 #endif
 #if defined(OF_COMPILING_AMIGA_LIBRARY) || defined(OF_AMIGAOS4)
         CloseLibrary(DOSBase);
+        DOSBase = NULL;
 #endif
         @throw [OFInitializationFailedException exception];
     }
@@ -83,8 +86,11 @@ OF_CONSTRUCTOR()
     ILocale = (struct LocaleIFace *)GetInterface(LocaleBase, "main", 1, NULL);
     if (ILocale == NULL) {
         DropInterface((struct Interface *)IDOS);
+        IDOS = NULL;
         CloseLibrary(DOSBase);
+        DOSBase = NULL;
         CloseLibrary(LocaleBase);
+        LocaleBase = NULL;
         @throw [OFInitializationFailedException exception];
     }
 #endif
@@ -93,9 +99,13 @@ OF_CONSTRUCTOR()
     if (OpenDevice("timer.device", UNIT_MICROHZ, &OFTimeRequest.Request, 0) !=
       0) {
         DropInterface((struct Interface *)IDOS);
+        IDOS = NULL;
         CloseLibrary(DOSBase);
+        DOSBase = NULL;
         DropInterface((struct Interface *)ILocale);
+        ILocale = NULL;
         CloseLibrary(LocaleBase);
+        LocaleBase = NULL;
         @throw [OFInitializationFailedException exception];
     }
 #else
@@ -103,8 +113,10 @@ OF_CONSTRUCTOR()
       0) {
 # ifdef OF_COMPILING_AMIGA_LIBRARY
         CloseLibrary(DOSBase);
+        DOSBase = NULL;
 # endif
         CloseLibrary(LocaleBase);
+        LocaleBase = NULL;
         @throw [OFInitializationFailedException exception];
     }
 #endif
@@ -114,9 +126,12 @@ OF_CONSTRUCTOR()
     if (RandomBase == NULL) {
 # ifdef OF_COMPILING_AMIGA_LIBRARY
         CloseLibrary(DOSBase);
+        DOSBase = NULL;
 # endif
         CloseLibrary(LocaleBase);
+        LocaleBase = NULL;
         CloseDevice(&OFTimeRequest.tr_node);
+        OFTimeRequest.tr_node.io_Device = NULL;
         @throw [OFInitializationFailedException exception];
     }
 #endif
