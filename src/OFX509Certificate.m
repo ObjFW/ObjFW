@@ -51,10 +51,12 @@ void *_OFX509CertificatePrivateKeyKey = &_OFX509CertificatePrivateKeyKey;
     return true;
 }
 
+#ifndef OF_NO_DEPRECATED
 + (bool)supportsPKCS12Files
 {
     return false;
 }
+#endif
 
 static void
 parseCertificates(OFString *section, OFData *data, void *ctx)
@@ -83,6 +85,7 @@ parseCertificates(OFString *section, OFData *data, void *ctx)
     return certificateChain;
 }
 
+#ifndef OF_NO_DEPRECATED
 + (OFArray OF_GENERIC(OFX509Certificate *) *)
   certificateChainFromPEMFileAtIRI: (OFIRI *)certificatesIRI
                      privateKeyIRI: (OFIRI *)privateKeyIRI
@@ -111,6 +114,7 @@ parseCertificates(OFString *section, OFData *data, void *ctx)
 {
     OF_UNRECOGNIZED_SELECTOR
 }
+#endif
 
 - (instancetype)initWithComponents: (OFArray OF_GENERIC(OF_KINDOF(
                                       OFASN1Value *)) *)components

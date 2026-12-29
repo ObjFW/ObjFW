@@ -23,6 +23,7 @@
 #import "OFString.h"
 #import "OFCondition.h"
 
+#ifndef OF_NO_DEPRECATED
 @implementation OFConditionStillWaitingException
 @synthesize condition = _condition;
 
@@ -66,3 +67,4 @@
       _condition.class];
 }
 @end
+#endif

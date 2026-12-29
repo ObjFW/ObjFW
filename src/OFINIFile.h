@@ -44,6 +44,7 @@ OF_SUBCLASSING_RESTRICTED
  */
 @property (readonly, nonatomic) OFArray OF_GENERIC(OFINISection *) *sections;
 
+#ifndef OF_NO_DEPRECATED
 /**
  * @brief All sections in the INI file.
  *
@@ -51,6 +52,7 @@ OF_SUBCLASSING_RESTRICTED
  */
 @property (readonly, nonatomic) OFArray OF_GENERIC(OFINISection *) *categories
   OF_DEPRECATED(ObjFW, 1, 2, "Use -[sections] instead");
+#endif
 
 /**
  * @brief Creates a new OFINIFile with the contents of the specified file.
@@ -121,6 +123,7 @@ OF_SUBCLASSING_RESTRICTED
  */
 - (OFINISection *)sectionForName: (OFString *)name;
 
+#ifndef OF_NO_DEPRECATED
 /**
  * @brief Returns an @ref OFINISection for the section with the specified name.
  *
@@ -133,6 +136,7 @@ OF_SUBCLASSING_RESTRICTED
  */
 - (OFINISection *)categoryForName: (OFString *)name
   OF_DEPRECATED(ObjFW, 1, 2, "Use -[sectionForName:] instead");
+#endif
 
 /**
  * @brief Writes the contents of the OFINIFile to a file.

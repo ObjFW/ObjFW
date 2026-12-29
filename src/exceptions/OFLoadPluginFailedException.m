@@ -21,5 +21,7 @@
 
 #import "OFLoadPluginFailedException.h"
 
+#ifndef OF_NO_DEPRECATED
 @implementation OFLoadPluginFailedException
 @end
+#endif

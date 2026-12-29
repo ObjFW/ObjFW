@@ -21,6 +21,7 @@
 
 OF_ASSUME_NONNULL_BEGIN
 
+#ifndef OF_NO_DEPRECATED
 /**
  * @class OFLoadPluginFailedException OFLoadPluginFailedException.h
  *        ObjFW/ObjFW.h
@@ -32,5 +33,6 @@ OF_ASSUME_NONNULL_BEGIN
 OF_DEPRECATED(ObjFW, 1, 3, "Use OFLoadModuleFailedException instead")
 @interface OFLoadPluginFailedException: OFLoadModuleFailedException
 @end
+#endif
 
 OF_ASSUME_NONNULL_END

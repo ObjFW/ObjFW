@@ -298,6 +298,7 @@ inform_delegate:
 }
 
 #ifdef OF_HAVE_BLOCKS
+# ifndef OF_NO_DEPRECATED
 - (void)asyncConnectToNetwork: (uint32_t)network
                          node: (const unsigned char [IPX_NODE_LEN])node
                          port: (uint16_t)port
@@ -315,6 +316,7 @@ inform_delegate:
                     runLoopMode: OFDefaultRunLoopMode
                         handler: handler];
 }
+# endif
 
 - (void)asyncConnectToNetwork: (uint32_t)network
                          node: (const unsigned char [IPX_NODE_LEN])node
@@ -328,6 +330,7 @@ inform_delegate:
                         handler: handler];
 }
 
+# ifndef OF_NO_DEPRECATED
 - (void)asyncConnectToNetwork: (uint32_t)network
                          node: (const unsigned char [IPX_NODE_LEN])node
                          port: (uint16_t)port
@@ -346,6 +349,7 @@ inform_delegate:
                     runLoopMode: runLoopMode
                         handler: handler];
 }
+# endif
 
 - (void)asyncConnectToNetwork: (uint32_t)network
                          node: (const unsigned char [IPX_NODE_LEN])node

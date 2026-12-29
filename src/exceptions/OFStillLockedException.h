@@ -22,6 +22,7 @@
 
 OF_ASSUME_NONNULL_BEGIN
 
+#ifndef OF_NO_DEPRECATED
 /**
  * @class OFStillLockedException OFStillLockedException.h ObjFW/ObjFW.h
  *
@@ -60,5 +61,6 @@ OF_DEPRECATED(ObjFW, 1, 6,
 - (instancetype)initWithLock: (nullable id <OFLocking>)lock
   OF_DESIGNATED_INITIALIZER;
 @end
+#endif
 
 OF_ASSUME_NONNULL_END

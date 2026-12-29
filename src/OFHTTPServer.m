@@ -302,8 +302,10 @@ parseTransferEncoding(OFDictionary OF_GENERIC(OFString *, OFString *) *headers)
             [_stream writeString: @"0\r\n\r\n"];
     } @catch (OFWriteFailedException *e) {
         id <OFHTTPServerDelegate> delegate = _server.delegate;
+#ifndef OF_NO_DEPRECATED
         SEL deprecatedSelector =
           @selector(server:didReceiveExceptionForResponse:request:exception:);
+#endif
 
         if ([delegate respondsToSelector:
           @selector(server:didEncounterException:request:response:)])
@@ -311,6 +313,7 @@ parseTransferEncoding(OFDictionary OF_GENERIC(OFString *, OFString *) *headers)
               didEncounterException: e
                             request: _request
                            response: self];
+#ifndef OF_NO_DEPRECATED
         else if ([delegate respondsToSelector: deprecatedSelector]) {
             /* Use -[methodForSelector:] to avoid deprecation warning. */
             void (*imp)(id, SEL, OFHTTPServer *, OFHTTPResponse *,
@@ -320,6 +323,7 @@ parseTransferEncoding(OFDictionary OF_GENERIC(OFString *, OFString *) *headers)
 
             imp(delegate, deprecatedSelector, _server, self, _request, e);
         }
+#endif
     }
 
     objc_release(_stream);
@@ -1025,6 +1029,7 @@ parseTransferEncoding(OFDictionary OF_GENERIC(OFString *, OFString *) *headers)
             return true;
         }
 
+#ifndef OF_NO_DEPRECATED
         SEL deprecatedSelector =
           @selector(server:didReceiveExceptionOnListeningSocket:);
         if ([_delegate respondsToSelector: deprecatedSelector]) {
@@ -1035,6 +1040,7 @@ parseTransferEncoding(OFDictionary OF_GENERIC(OFString *, OFString *) *headers)
 
             return imp(_delegate, deprecatedSelector, self, exception);
         }
+#endif
 
         return true;
     }

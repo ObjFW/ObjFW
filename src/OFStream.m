@@ -263,6 +263,7 @@ retry_2:
 }
 
 # ifdef OF_HAVE_BLOCKS
+#  ifndef OF_NO_DEPRECATED
 - (void)asyncReadIntoBuffer: (void *)buffer
                      length: (size_t)length
                       block: (OFStreamAsyncReadBlock)block
@@ -277,6 +278,7 @@ retry_2:
                   runLoopMode: OFDefaultRunLoopMode
                       handler: handler];
 }
+#  endif
 
 - (void)asyncReadIntoBuffer: (void *)buffer
                      length: (size_t)length
@@ -288,6 +290,7 @@ retry_2:
                       handler: handler];
 }
 
+#  ifndef OF_NO_DEPRECATED
 - (void)asyncReadIntoBuffer: (void *)buffer
                      length: (size_t)length
                 runLoopMode: (OFRunLoopMode)runLoopMode
@@ -303,6 +306,7 @@ retry_2:
                   runLoopMode: runLoopMode
                       handler: handler];
 }
+#  endif
 
 - (void)asyncReadIntoBuffer: (void *)buffer
                      length: (size_t)length
@@ -320,6 +324,7 @@ retry_2:
                                delegate: nil];
 }
 
+#  ifndef OF_NO_DEPRECATED
 - (void)asyncReadIntoBuffer: (void *)buffer
                 exactLength: (size_t)length
                       block: (OFStreamAsyncReadBlock)block
@@ -334,6 +339,7 @@ retry_2:
                   runLoopMode: OFDefaultRunLoopMode
                       handler: handler];
 }
+#  endif
 
 - (void)asyncReadIntoBuffer: (void *)buffer
                 exactLength: (size_t)length
@@ -345,6 +351,7 @@ retry_2:
                       handler: handler];
 }
 
+#  ifndef OF_NO_DEPRECATED
 - (void)asyncReadIntoBuffer: (void *)buffer
                 exactLength: (size_t)length
                 runLoopMode: (OFRunLoopMode)runLoopMode
@@ -360,6 +367,7 @@ retry_2:
                   runLoopMode: runLoopMode
                       handler: handler];
 }
+#  endif
 
 - (void)asyncReadIntoBuffer: (void *)buffer
                 exactLength: (size_t)length
@@ -793,6 +801,7 @@ retry:
                                      delegate: nil];
 }
 
+#  ifndef OF_NO_DEPRECATED
 - (void)asyncReadLineWithBlock: (OFStreamAsyncReadLineBlock)block
 {
     OFStreamStringReadHandler handler = ^ (OFStream *stream, OFString *string,
@@ -804,6 +813,7 @@ retry:
                         runLoopMode: OFDefaultRunLoopMode
                             handler: handler];
 }
+#  endif
 
 - (void)asyncReadLineWithHandler: (OFStreamStringReadHandler)handler
 {
@@ -812,6 +822,7 @@ retry:
                             handler: handler];
 }
 
+#  ifndef OF_NO_DEPRECATED
 - (void)asyncReadLineWithEncoding: (OFStringEncoding)encoding
                             block: (OFStreamAsyncReadLineBlock)block
 {
@@ -824,6 +835,7 @@ retry:
                         runLoopMode: OFDefaultRunLoopMode
                             handler: handler];
 }
+#  endif
 
 - (void)asyncReadLineWithEncoding: (OFStringEncoding)encoding
                           handler: (OFStreamStringReadHandler)handler
@@ -833,6 +845,7 @@ retry:
                             handler: handler];
 }
 
+#  ifndef OF_NO_DEPRECATED
 - (void)asyncReadLineWithEncoding: (OFStringEncoding)encoding
                       runLoopMode: (OFRunLoopMode)runLoopMode
                             block: (OFStreamAsyncReadLineBlock)block
@@ -846,6 +859,7 @@ retry:
                         runLoopMode: runLoopMode
                             handler: handler];
 }
+#  endif
 
 - (void)asyncReadLineWithEncoding: (OFStringEncoding)encoding
                       runLoopMode: (OFRunLoopMode)runLoopMode
@@ -1315,6 +1329,7 @@ retry:
 }
 
 # ifdef OF_HAVE_BLOCKS
+#  ifndef OF_NO_DEPRECATED
 - (void)asyncWriteData: (OFData *)data block: (OFStreamAsyncWriteDataBlock)block
 {
     OFStreamDataWrittenHandler handler = ^ (OFStream *stream, OFData *data_,
@@ -1326,6 +1341,7 @@ retry:
              runLoopMode: OFDefaultRunLoopMode
                  handler: handler];
 }
+#  endif
 
 - (void)asyncWriteData: (OFData *)data
                handler: (OFStreamDataWrittenHandler)handler
@@ -1335,6 +1351,7 @@ retry:
                  handler: handler];
 }
 
+#  ifndef OF_NO_DEPRECATED
 - (void)asyncWriteData: (OFData *)data
            runLoopMode: (OFRunLoopMode)runLoopMode
                  block: (OFStreamAsyncWriteDataBlock)block
@@ -1348,6 +1365,7 @@ retry:
              runLoopMode: runLoopMode
                  handler: handler];
 }
+#  endif
 
 - (void)asyncWriteData: (OFData *)data
            runLoopMode: (OFRunLoopMode)runLoopMode
@@ -1363,6 +1381,7 @@ retry:
                                 delegate: nil];
 }
 
+#  ifndef OF_NO_DEPRECATED
 - (void)asyncWriteString: (OFString *)string
                    block: (OFStreamAsyncWriteStringBlock)block
 {
@@ -1377,6 +1396,7 @@ retry:
                runLoopMode: OFDefaultRunLoopMode
                    handler: handler];
 }
+#  endif
 
 - (void)asyncWriteString: (OFString *)string
                  handler: (OFStreamStringWrittenHandler)handler
@@ -1387,6 +1407,7 @@ retry:
                    handler: handler];
 }
 
+#  ifndef OF_NO_DEPRECATED
 - (void)asyncWriteString: (OFString *)string
                 encoding: (OFStringEncoding)encoding
                    block: (OFStreamAsyncWriteStringBlock)block
@@ -1402,6 +1423,7 @@ retry:
                runLoopMode: OFDefaultRunLoopMode
                    handler: handler];
 }
+#  endif
 
 - (void)asyncWriteString: (OFString *)string
                 encoding: (OFStringEncoding)encoding
@@ -1413,6 +1435,7 @@ retry:
                    handler: handler];
 }
 
+#  ifndef OF_NO_DEPRECATED
 - (void)asyncWriteString: (OFString *)string
                 encoding: (OFStringEncoding)encoding
              runLoopMode: (OFRunLoopMode)runLoopMode
@@ -1429,6 +1452,7 @@ retry:
                runLoopMode: runLoopMode
                    handler: handler];
 }
+#  endif
 
 - (void)asyncWriteString: (OFString *)string
                 encoding: (OFStringEncoding)encoding

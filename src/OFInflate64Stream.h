@@ -19,7 +19,9 @@
 
 #import "OFDeflate64Stream.h"
 
+#ifndef OF_NO_DEPRECATED
 OF_SUBCLASSING_RESTRICTED
 OF_DEPRECATED(ObjFW, 1, 5, "Use OFDeflate64Stream instead")
 @interface OFInflate64Stream: OFDeflate64Stream
 @end
+#endif

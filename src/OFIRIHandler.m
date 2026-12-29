@@ -229,6 +229,7 @@ static OFMutableDictionary OF_GENERIC(OFString *, OFIRIHandler *) *handlers;
     return false;
 }
 
+#ifndef OF_NO_DEPRECATED
 - (OFData *)extendedAttributeDataForName: (OFString *)name
                              ofItemAtIRI: (OFIRI *)IRI
 {
@@ -240,12 +241,14 @@ static OFMutableDictionary OF_GENERIC(OFString *, OFIRIHandler *) *handlers;
 
     return data;
 }
+#endif
 
 - (void)getExtendedAttributeData: (OFData **)data
                          andType: (id *)type
                          forName: (OFString *)name
                      ofItemAtIRI: (OFIRI *)IRI
 {
+#ifndef OF_NO_DEPRECATED
     /*
      * Only call into -[extendedAttributeDataForName:ofItemAtIRI:] if it has
      * been overridden. This is to be backwards-compatible with subclasses that
@@ -268,10 +271,12 @@ static OFMutableDictionary OF_GENERIC(OFString *, OFIRIHandler *) *handlers;
 
         return;
     }
+#endif
 
     OF_UNRECOGNIZED_SELECTOR
 }
 
+#ifndef OF_NO_DEPRECATED
 - (void)setExtendedAttributeData: (OFData *)data
                          forName: (OFString *)name
                      ofItemAtIRI: (OFIRI *)IRI
@@ -281,12 +286,14 @@ static OFMutableDictionary OF_GENERIC(OFString *, OFIRIHandler *) *handlers;
                            forName: name
                        ofItemAtIRI: IRI];
 }
+#endif
 
 - (void)setExtendedAttributeData: (OFData *)data
                          andType: (id)type
                          forName: (OFString *)name
                      ofItemAtIRI: (OFIRI *)IRI
 {
+#ifndef OF_NO_DEPRECATED
     if (type == nil) {
         /*
          * Only call into
@@ -309,6 +316,7 @@ static OFMutableDictionary OF_GENERIC(OFString *, OFIRIHandler *) *handlers;
             return;
         }
     }
+#endif
 
     OF_UNRECOGNIZED_SELECTOR
 }

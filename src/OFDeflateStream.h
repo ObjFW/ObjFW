@@ -87,6 +87,7 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @property (retain, nonatomic) OFStream *underlyingStream;
 
+#ifndef OF_NO_DEPRECATED
 /**
  * @brief Creates a new OFDeflateStream with the specified underlying stream.
  *
@@ -98,6 +99,7 @@ OF_ASSUME_NONNULL_BEGIN
  */
 + (instancetype)streamWithStream: (OFStream *)stream
   OF_DEPRECATED(ObjFW, 1, 5, "Use +[streamWithStream:mode:] instead");
+#endif
 
 /**
  * @brief Creates a new OFDeflateStream with the specified underlying stream.
@@ -112,6 +114,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 - (instancetype)init OF_UNAVAILABLE;
 
+#ifndef OF_NO_DEPRECATED
 /**
  * @brief Initializes an already allocated OFDeflateStream with the specified
  *        underlying stream.
@@ -124,6 +127,7 @@ OF_ASSUME_NONNULL_BEGIN
  */
 - (instancetype)initWithStream: (OFStream *)stream
   OF_DEPRECATED(ObjFW, 1, 5, "Use -[initWithStream:mode:] instead!");
+#endif
 
 /**
  * @brief Initializes an already allocated OFDeflateStream with the specified

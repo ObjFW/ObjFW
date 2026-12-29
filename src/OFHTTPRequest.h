@@ -192,6 +192,7 @@ extern OFString *_Nullable OFHTTPRequestMethodString(
  */
 extern OFHTTPRequestMethod OFHTTPRequestMethodParseString(OFString *string);
 
+#ifndef OF_NO_DEPRECATED
 /**
  * @brief Returns a C string describing the specified request method.
  *
@@ -215,6 +216,7 @@ extern const char *_Nullable OFHTTPRequestMethodName(OFHTTPRequestMethod method)
  */
 extern OFHTTPRequestMethod OFHTTPRequestMethodParseName(OFString *string)
   OF_DEPRECATED(ObjFW, 1, 1, "Use OFHTTPRequestMethodParseString instead");
+#endif
 #ifdef __cplusplus
 }
 #endif

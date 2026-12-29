@@ -21,5 +21,7 @@
 
 #import "OFINICategory.h"
 
+#ifndef OF_NO_DEPRECATED
 @implementation OFINICategory
 @end
+#endif

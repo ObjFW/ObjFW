@@ -28,6 +28,7 @@ OF_ASSUME_NONNULL_BEGIN
 @class OFString;
 
 #ifdef OF_HAVE_BLOCKS
+# ifndef OF_NO_DEPRECATED
 /**
  * @brief A block which is called when the socket connected.
  *
@@ -38,6 +39,7 @@ OF_ASSUME_NONNULL_BEGIN
  */
 typedef void (^OFSPXSocketAsyncConnectBlock)(id _Nullable exception)
   OF_DEPRECATED(ObjFW, 1, 2, "Use OFSPXSocketConnectedHandler instead");
+# endif
 
 /**
  * @brief A handler which is called when the socket connected.
@@ -145,6 +147,7 @@ typedef void (^OFSPXSocketConnectedHandler)(OFSPXSocket *socket,
                   runLoopMode: (OFRunLoopMode)runLoopMode;
 
 #ifdef OF_HAVE_BLOCKS
+# ifndef OF_NO_DEPRECATED
 /**
  * @brief Asynchronously connect the OFSPXSocket to the specified destination.
  *
@@ -162,6 +165,7 @@ typedef void (^OFSPXSocketConnectedHandler)(OFSPXSocket *socket,
                         block: (OFSPXSocketAsyncConnectBlock)block
   OF_DEPRECATED(ObjFW, 1, 2,
   "Use -[asyncConnectToNetwork:node:port:handler:] instead");
+# endif
 
 /**
  * @brief Asynchronously connect the OFSPXSocket to the specified destination.
@@ -177,6 +181,7 @@ typedef void (^OFSPXSocketConnectedHandler)(OFSPXSocket *socket,
                          port: (uint16_t)port
                       handler: (OFSPXSocketConnectedHandler)handler;
 
+# ifndef OF_NO_DEPRECATED
 /**
  * @brief Asynchronously connect the OFSPXSocket to the specified destination.
  *
@@ -198,6 +203,7 @@ typedef void (^OFSPXSocketConnectedHandler)(OFSPXSocket *socket,
                         block: (OFSPXSocketAsyncConnectBlock)block
   OF_DEPRECATED(ObjFW, 1, 2,
   "Use -[asyncConnectToNetwork:node:port:runLoopMode:handler:] instead");
+# endif
 
 /**
  * @brief Asynchronously connect the OFSPXSocket to the specified destination.

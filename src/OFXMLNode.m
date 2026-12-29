@@ -43,6 +43,7 @@
     OF_UNRECOGNIZED_SELECTOR
 }
 
+#ifndef OF_NO_DEPRECATED
 - (long long)longLongValue
 {
     return self.stringValue.longLongValue;
@@ -72,6 +73,7 @@
 {
     return self.stringValue.doubleValue;
 }
+#endif
 
 - (OFString *)XMLString
 {

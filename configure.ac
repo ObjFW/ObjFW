@@ -1099,6 +1099,12 @@ AC_CHECK_FUNC(asprintf, [
 	have_asprintf="no"
 ])
 
+AC_ARG_ENABLE(deprecated,
+	AS_HELP_STRING([--disable-deprecated], [Remove deprecated code]))
+AS_IF([test x"$enable_deprecated" = x"no"], [
+	AC_DEFINE(OF_NO_DEPRECATED, 1, [Build without deprecated code])
+])
+
 AC_ARG_ENABLE(unicode-tables,
 	AS_HELP_STRING([--disable-unicode-tables], [Disable Unicode tables]))
 AS_IF([test x"$enable_unicode_tables" != x"no"], [

@@ -274,6 +274,7 @@
 }
 
 #ifdef OF_HAVE_BLOCKS
+# ifndef OF_NO_DEPRECATED
 - (void)asyncReceiveIntoBuffer: (void *)buffer
                         length: (size_t)length
                          block: (OFDatagramSocketAsyncReceiveBlock)block
@@ -289,6 +290,7 @@
                      runLoopMode: OFDefaultRunLoopMode
                          handler: handler];
 }
+# endif
 
 - (void)asyncReceiveIntoBuffer: (void *)buffer
                         length: (size_t)length
@@ -300,6 +302,7 @@
                          handler: handler];
 }
 
+# ifndef OF_NO_DEPRECATED
 - (void)asyncReceiveIntoBuffer: (void *)buffer
                         length: (size_t)length
                    runLoopMode: (OFRunLoopMode)runLoopMode
@@ -316,6 +319,7 @@
                      runLoopMode: runLoopMode
                          handler: handler];
 }
+# endif
 
 - (void)asyncReceiveIntoBuffer: (void *)buffer
                         length: (size_t)length
@@ -396,6 +400,7 @@
 }
 
 #ifdef OF_HAVE_BLOCKS
+# ifndef OF_NO_DEPRECATED
 - (void)asyncSendData: (OFData *)data
              receiver: (const OFSocketAddress *)receiver
                 block: (OFDatagramSocketAsyncSendDataBlock)block
@@ -411,6 +416,7 @@
             runLoopMode: OFDefaultRunLoopMode
                 handler: handler];
 }
+# endif
 
 - (void)asyncSendData: (OFData *)data
              receiver: (const OFSocketAddress *)receiver
@@ -422,6 +428,7 @@
                 handler: handler];
 }
 
+# ifndef OF_NO_DEPRECATED
 - (void)asyncSendData: (OFData *)data
              receiver: (const OFSocketAddress *)receiver
           runLoopMode: (OFRunLoopMode)runLoopMode
@@ -440,6 +447,7 @@
                                         handler: handler
                                        delegate: nil];
 }
+# endif
 
 - (void)asyncSendData: (OFData *)data
              receiver: (const OFSocketAddress *)receiver

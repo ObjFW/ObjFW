@@ -150,10 +150,12 @@ OF_SUBCLASSING_RESTRICTED
  */
 + (void)addLocalizationDirectoryIRI: (OFIRI *)IRI;
 
+#ifndef OF_NO_DEPRECATED
 - (instancetype)init
   OF_DEPRECATED(ObjFW, 1, 1,
   "Manually creating an OFLocale is no longer necessary. "
   "Use +[OFLocale currentLocale] instead.");
+#endif
 
 /**
  * @brief Adds a directory to scan for localizations.

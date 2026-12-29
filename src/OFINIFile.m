@@ -101,10 +101,12 @@ isWhitespaceLine(OFString *line)
     [super dealloc];
 }
 
+#ifndef OF_NO_DEPRECATED
 - (OFArray OF_GENERIC(OFINISection *) *)categories
 {
     return self.sections;
 }
+#endif
 
 - (OFINISection *)sectionForName: (OFString *)name
 {
@@ -127,10 +129,12 @@ isWhitespaceLine(OFString *line)
     return section;
 }
 
+#ifndef OF_NO_DEPRECATED
 - (OFINISection *)categoryForName: (OFString *)name
 {
     return [self sectionForName: name];
 }
+#endif
 
 - (void)of_parseIRI: (OFIRI *)IRI encoding: (OFStringEncoding)encoding
 {

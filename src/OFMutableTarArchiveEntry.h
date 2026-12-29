@@ -31,19 +31,21 @@ OF_ASSUME_NONNULL_BEGIN
     OF_RESERVE_IVARS(OFMutableTarArchiveEntry, 4)
 }
 
+#ifndef OF_NO_DEPRECATED
 /**
  * @brief The type of the archive entry.
  *
  * @deprecated Use @ref OFMutableArchiveEntry#fileType instead.
  */
-#if OF_GCC_VERSION >= 405
-# pragma GCC diagnostic push
-# pragma GCC diagnostic ignored "-Wdeprecated-declarations"
-#endif
+# if OF_GCC_VERSION >= 405
+#  pragma GCC diagnostic push
+#  pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+# endif
 @property (readwrite, nonatomic) OFTarArchiveEntryType type
   OF_DEPRECATED(ObjFW, 1, 5, "Use -[OFMutableArchiveEntry fileType] instead");
-#if OF_GCC_VERSION >= 405
-# pragma GCC diagnostic pop
+# if OF_GCC_VERSION >= 405
+#  pragma GCC diagnostic pop
+# endif
 #endif
 
 /**

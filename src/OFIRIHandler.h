@@ -455,6 +455,7 @@ OF_ASSUME_NONNULL_BEGIN
  */
 - (bool)replaceItemAtIRI: (OFIRI *)destination withItemAtIRI: (OFIRI *)source;
 
+#ifndef OF_NO_DEPRECATED
 /**
  * @brief Returns the extended attribute data for the specified name of the
  *        item at the specified IRI.
@@ -479,6 +480,7 @@ OF_ASSUME_NONNULL_BEGIN
                              ofItemAtIRI: (OFIRI *)IRI
   OF_DEPRECATED(ObjFW, 1, 1,
   "Use -[getExtendedAttributeData:andType:forName:ofItemAtIRI:] instead");
+#endif
 
 /**
  * @brief Gets the extended attribute data and type for the specified name of
@@ -506,6 +508,7 @@ OF_ASSUME_NONNULL_BEGIN
                          forName: (OFString *)name
                      ofItemAtIRI: (OFIRI *)IRI;
 
+#ifndef OF_NO_DEPRECATED
 /**
  * @brief Sets the extended attribute data for the specified name of the item
  *        at the specified IRI.
@@ -530,6 +533,7 @@ OF_ASSUME_NONNULL_BEGIN
                      ofItemAtIRI: (OFIRI *)IRI
   OF_DEPRECATED(ObjFW, 1, 1,
   "Use -[setExtendedAttributeData:andType:forName:ofItemAtIRI:] instead");
+#endif
 
 /**
  * @brief Sets the extended attribute data and type for the specified name of

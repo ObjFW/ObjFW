@@ -426,6 +426,7 @@ mapIPv4(const OFSocketAddress *IPv4Address)
 }
 
 #ifdef OF_HAVE_BLOCKS
+# ifndef OF_NO_DEPRECATED
 - (void)asyncConnectToHost: (OFString *)host
                       port: (uint16_t)port
                      block: (OFTCPSocketAsyncConnectBlock)block
@@ -440,6 +441,7 @@ mapIPv4(const OFSocketAddress *IPv4Address)
                  runLoopMode: OFDefaultRunLoopMode
                      handler: handler];
 }
+# endif
 
 - (void)asyncConnectToHost: (OFString *)host
                       port: (uint16_t)port
@@ -451,6 +453,7 @@ mapIPv4(const OFSocketAddress *IPv4Address)
                      handler: handler];
 }
 
+# ifndef OF_NO_DEPRECATED
 - (void)asyncConnectToHost: (OFString *)host
                       port: (uint16_t)port
                runLoopMode: (OFRunLoopMode)runLoopMode
@@ -466,6 +469,7 @@ mapIPv4(const OFSocketAddress *IPv4Address)
                  runLoopMode: runLoopMode
                      handler: handler];
 }
+# endif
 
 - (void)asyncConnectToHost: (OFString *)host
                       port: (uint16_t)port

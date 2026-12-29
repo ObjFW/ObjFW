@@ -21,5 +21,7 @@
 
 #import "OFInflate64Stream.h"
 
+#ifndef OF_NO_DEPRECATED
 @implementation OFInflate64Stream
 @end
+#endif

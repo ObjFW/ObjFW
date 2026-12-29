@@ -327,6 +327,7 @@
 }
 
 #ifdef OF_HAVE_BLOCKS
+# ifndef OF_NO_DEPRECATED
 - (void)asyncAcceptWithBlock: (OFStreamSocketAsyncAcceptBlock)block
 {
     OFStreamSocketAcceptedHandler handler = ^ (OFStreamSocket *socket,
@@ -336,12 +337,14 @@
 
     [self asyncAcceptWithRunLoopMode: OFDefaultRunLoopMode handler: handler];
 }
+# endif
 
 - (void)asyncAcceptWithHandler: (OFStreamSocketAcceptedHandler)handler
 {
     [self asyncAcceptWithRunLoopMode: OFDefaultRunLoopMode handler: handler];
 }
 
+# ifndef OF_NO_DEPRECATED
 - (void)asyncAcceptWithRunLoopMode: (OFRunLoopMode)runLoopMode
                              block: (OFStreamSocketAsyncAcceptBlock)block
 {
@@ -352,6 +355,7 @@
 
     [self asyncAcceptWithRunLoopMode: runLoopMode handler: handler];
 }
+# endif
 
 - (void)asyncAcceptWithRunLoopMode: (OFRunLoopMode)runLoopMode
                            handler: (OFStreamSocketAcceptedHandler)handler

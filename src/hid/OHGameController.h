@@ -65,6 +65,7 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @property (readonly, nonatomic) OHVIDPID VIDPID;
 
+#ifndef OF_NO_DEPRECATED
 /**
  * @brief The vendor ID of the controller or `nil` if unavailable.
  */
@@ -76,6 +77,7 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @property OF_NULLABLE_PROPERTY (readonly, nonatomic) OFNumber *productID
   OF_DEPRECATED(ObjFW, 1, 6, "Use -[VIDPID] instead");
+#endif
 
 /**
  * @brief The profile for the game controller.

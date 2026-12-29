@@ -22,6 +22,7 @@
 #import "OFStillLockedException.h"
 #import "OFString.h"
 
+#ifndef OF_NO_DEPRECATED
 @implementation OFStillLockedException
 @synthesize lock = _lock;
 
@@ -61,3 +62,4 @@
         return @"Deallocation of a lock even though it was still locked!";
 }
 @end
+#endif

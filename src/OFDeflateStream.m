@@ -172,10 +172,12 @@ tryReadBits(OFDeflateStream *stream, uint16_t *bits, uint8_t count)
     fixedDistTree = _OFHuffmanTreeNew(lengths, 32);
 }
 
+#ifndef OF_NO_DEPRECATED
 + (instancetype)streamWithStream: (OFStream *)stream
 {
     return objc_autoreleaseReturnValue([[self alloc] initWithStream: stream]);
 }
+#endif
 
 + (instancetype)streamWithStream: (OFStream *)stream mode: (OFString *)mode
 {
@@ -188,10 +190,12 @@ tryReadBits(OFDeflateStream *stream, uint16_t *bits, uint8_t count)
     OF_INVALID_INIT_METHOD
 }
 
+#ifndef OF_NO_DEPRECATED
 - (instancetype)initWithStream: (OFStream *)stream
 {
     return [self initWithStream: stream mode: @"r"];
 }
+#endif
 
 - (instancetype)initWithStream: (OFStream *)stream mode: (OFString *)mode
 {

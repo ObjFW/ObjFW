@@ -138,10 +138,12 @@ PREDEFINED_COLOR(blue,    0.00f, 0.00f, 1.00f)
 PREDEFINED_COLOR(teal,    0.00f, 0.50f, 0.50f)
 PREDEFINED_COLOR(aqua,    0.00f, 1.00f, 1.00f)
 
+#ifndef OF_NO_DEPRECATED
 + (OFColor *)grey
 {
     return [self gray];
 }
+#endif
 
 + (instancetype)colorWithRed: (float)red
                        green: (float)green

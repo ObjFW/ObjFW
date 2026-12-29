@@ -27,6 +27,7 @@ OF_ASSUME_NONNULL_BEGIN
 @class OFStreamSocket;
 
 #ifdef OF_HAVE_BLOCKS
+# ifndef OF_NO_DEPRECATED
 /**
  * @brief A block which is called when the socket accepted a connection.
  *
@@ -41,6 +42,7 @@ OF_ASSUME_NONNULL_BEGIN
 typedef bool (^OFStreamSocketAsyncAcceptBlock)(OFStreamSocket *acceptedSocket,
   id _Nullable exception)
   OF_DEPRECATED(ObjFW, 1, 2, "Use OFStreamSocketAcceptedHandler instead");
+# endif
 
 /**
  * @brief A handler which is called when the socket accepted a connection.
@@ -171,6 +173,7 @@ typedef bool (^OFStreamSocketAcceptedHandler)(OFStreamSocket *socket,
 - (void)asyncAcceptWithRunLoopMode: (OFRunLoopMode)runLoopMode;
 
 #ifdef OF_HAVE_BLOCKS
+# ifndef OF_NO_DEPRECATED
 /**
  * @brief Asynchronously accept an incoming connection.
  *
@@ -182,6 +185,7 @@ typedef bool (^OFStreamSocketAcceptedHandler)(OFStreamSocket *socket,
  */
 - (void)asyncAcceptWithBlock: (OFStreamSocketAsyncAcceptBlock)block
   OF_DEPRECATED(ObjFW, 1, 2, "Use -[asyncAcceptWithHandler:] instead");
+# endif
 
 /**
  * @brief Asynchronously accept an incoming connection.
@@ -194,6 +198,7 @@ typedef bool (^OFStreamSocketAcceptedHandler)(OFStreamSocket *socket,
  */
 - (void)asyncAcceptWithHandler: (OFStreamSocketAcceptedHandler)handler;
 
+# ifndef OF_NO_DEPRECATED
 /**
  * @brief Asynchronously accept an incoming connection.
  *
@@ -208,6 +213,7 @@ typedef bool (^OFStreamSocketAcceptedHandler)(OFStreamSocket *socket,
                              block: (OFStreamSocketAsyncAcceptBlock)block
   OF_DEPRECATED(ObjFW, 1, 2,
   "Use -[asyncAcceptWithRunLoopMode:handler:] instead");
+# endif
 
 /**
  * @brief Asynchronously accept an incoming connection.

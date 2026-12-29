@@ -387,6 +387,7 @@ evaluateArray(OFArray *array, OFDictionary *variables)
 
 - (instancetype)init
 {
+#ifndef OF_NO_DEPRECATED
     /*
      * In the past, applications not using OFApplication were required to
      * create an instance of OFLocale manually. This is no longer needed and
@@ -396,6 +397,9 @@ evaluateArray(OFArray *array, OFDictionary *variables)
     objc_release(self);
 
     return [OFLocale currentLocale];
+#else
+    OF_INVALID_INIT_METHOD
+#endif
 }
 
 - (instancetype)of_init

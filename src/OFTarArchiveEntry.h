@@ -29,6 +29,7 @@ OF_ASSUME_NONNULL_BEGIN
 @class OFMutableDictionary OF_GENERIC(KeyType, ObjectType);
 @class OFNumber;
 
+#ifndef OF_NO_DEPRECATED
 /**
  * @brief The type of the archive entry.
  *
@@ -39,11 +40,13 @@ typedef OFArchiveEntryFileType OFTarArchiveEntryType
   OF_DEPRECATED(ObjFW, 1, 5, "Use OFArchiveEntryFileType instead")
 #endif
 ;
-
-#if OF_GCC_VERSION >= 405
-# pragma GCC diagnostic push
-# pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 #endif
+
+#ifndef OF_NO_DEPRECATED
+# if OF_GCC_VERSION >= 405
+#  pragma GCC diagnostic push
+#  pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+# endif
 /**
  * @brief Normal file.
  *
@@ -117,8 +120,9 @@ static const OFTarArchiveEntryType OFTarArchiveEntryTypeContiguousFile
   OF_DEPRECATED(ObjFW, 1, 5,
   "Use OFArchiveEntryFileTypeContiguousFile instead") =
   (OFTarArchiveEntryType)'7';
-#if OF_GCC_VERSION >= 405
-# pragma GCC diagnostic pop
+# if OF_GCC_VERSION >= 405
+#  pragma GCC diagnostic pop
+# endif
 #endif
 
 /**
@@ -142,19 +146,21 @@ static const OFTarArchiveEntryType OFTarArchiveEntryTypeContiguousFile
     OF_RESERVE_IVARS(OFTarArchiveEntry, 3)
 }
 
+#ifndef OF_NO_DEPRECATED
 /**
  * @brief The type of the archive entry.
  *
  * @deprecated Use @ref OFArchiveEntry#fileType instead.
  */
-#if OF_GCC_VERSION >= 405
-# pragma GCC diagnostic push
-# pragma GCC diagnostic ignored "-Wdeprecated-declarations"
-#endif
+# if OF_GCC_VERSION >= 405
+#  pragma GCC diagnostic push
+#  pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+# endif
 @property (readonly, nonatomic) OFTarArchiveEntryType type
   OF_DEPRECATED(ObjFW, 1, 5, "Use -[OFArchiveEntry fileType] instead");
-#if OF_GCC_VERSION >= 405
-# pragma GCC diagnostic pop
+# if OF_GCC_VERSION >= 405
+#  pragma GCC diagnostic pop
+# endif
 #endif
 
 /**

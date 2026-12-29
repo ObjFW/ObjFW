@@ -1142,6 +1142,7 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
                            options: (OFStringSearchOptions)options
                              range: (OFRange)range;
 
+#ifndef OF_NO_DEPRECATED
 /**
  * @brief Returns the index of the first character from the set.
  *
@@ -1178,6 +1179,7 @@ typedef void (^OFStringLineEnumerationBlock)(OFString *line, bool *stop);
                             range: (OFRange)range
   OF_DEPRECATED(ObjFW, 1, 3,
   "Use -[rangeOfCharacterFromSet:options:range:] instead");
+#endif
 
 /**
  * @brief Returns whether the string contains the specified string.

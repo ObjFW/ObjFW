@@ -713,6 +713,7 @@ OF_SINGLETON_METHODS
     return data;
 }
 
+#ifndef OF_NO_DEPRECATED
 - (void)makeObjectsPerformSelector: (SEL)selector
 {
     for (id object in self)
@@ -724,6 +725,7 @@ OF_SINGLETON_METHODS
     for (id objectIter in self)
         [objectIter performSelector: selector withObject: object];
 }
+#endif
 
 - (OFArray *)sortedArray
 {

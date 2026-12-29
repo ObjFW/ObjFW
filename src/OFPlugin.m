@@ -23,10 +23,11 @@
 
 #import "OFLoadPluginFailedException.h"
 
-#ifdef __clang__
-# pragma GCC diagnostic push
-# pragma GCC diagnostic ignored "-Wdeprecated-declarations"
-#endif
+#ifndef OF_NO_DEPRECATED
+# ifdef __clang__
+#  pragma GCC diagnostic push
+#  pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+# endif
 
 @implementation OFPlugin
 + (instancetype)pluginWithPath: (OFString *)path
@@ -52,6 +53,7 @@
 }
 @end
 
-#ifdef __clang__
-# pragma GCC diagnostic pop
+# ifdef __clang__
+#  pragma GCC diagnostic pop
+# endif
 #endif

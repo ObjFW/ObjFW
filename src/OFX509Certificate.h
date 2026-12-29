@@ -42,7 +42,9 @@ OF_SUBCLASSING_RESTRICTED
 
 #ifdef OF_HAVE_CLASS_PROPERTIES
 @property (class, readonly, nonatomic) bool supportsPEMFiles;
+# ifndef OF_NO_DEPRECATED
 @property (class, readonly, nonatomic) bool supportsPKCS12Files;
+# endif
 #endif
 
 /**
@@ -68,6 +70,7 @@ OF_SUBCLASSING_RESTRICTED
  */
 + (bool)supportsPEMFiles;
 
+#ifndef OF_NO_DEPRECATED
 /**
  * @brief Returns whether creating a certificate chain from a PKCS #12 file is
  *        supported.
@@ -79,6 +82,7 @@ OF_SUBCLASSING_RESTRICTED
  */
 + (bool)supportsPKCS12Files
   OF_DEPRECATED(ObjFW, 1, 6, "PKCS #12 is no longer supported");
+#endif
 
 /**
  * @brief Returns the certificate chain from the PEM file at the specified IRI.
@@ -93,6 +97,7 @@ OF_SUBCLASSING_RESTRICTED
 + (OFArray OF_GENERIC(OFX509Certificate *) *)
   certificateChainFromPEMFileAtIRI: (OFIRI *)IRI;
 
+#ifndef OF_NO_DEPRECATED
 /**
  * @brief Returns the certificate chain from the PEM file at the specified IRI.
  *
@@ -133,6 +138,7 @@ OF_SUBCLASSING_RESTRICTED
   certificateChainFromPKCS12FileAtIRI: (OFIRI *)IRI
                            passphrase: (nullable OFString *)passphrase
   OF_DEPRECATED(ObjFW, 1, 6, "PKCS #12 is no longer supported");
+#endif
 @end
 
 OF_ASSUME_NONNULL_END

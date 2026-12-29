@@ -41,6 +41,7 @@ OF_ASSUME_NONNULL_BEGIN
 @class OFData;
 
 #if defined(OF_HAVE_SOCKETS) && defined(OF_HAVE_BLOCKS)
+# ifndef OF_NO_DEPRECATED
 /**
  * @brief A block which is called when data was read asynchronously from a
  *        stream.
@@ -54,6 +55,7 @@ OF_ASSUME_NONNULL_BEGIN
  */
 typedef bool (^OFStreamAsyncReadBlock)(size_t length, id _Nullable exception)
   OF_DEPRECATED(ObjFW, 1, 2, "Use OFStreamReadHandler instead");
+# endif
 
 /**
  * @brief A handler which is called when data was read asynchronously from a
@@ -83,6 +85,7 @@ typedef bool (^OFStreamReadHandler)(OFStream *stream, void *buffer,
 typedef bool (^OFStreamStringReadHandler)(OFStream *stream,
   OFString *_Nullable string, id _Nullable exception);
 
+# ifndef OF_NO_DEPRECATED
 /**
  * @brief A block which is called when a line was read asynchronously from a
  *        stream.
@@ -115,6 +118,7 @@ typedef bool (^OFStreamAsyncReadLineBlock)(OFString *_Nullable line,
 typedef OFData *_Nullable (^OFStreamAsyncWriteDataBlock)(size_t bytesWritten,
   id _Nullable exception)
   OF_DEPRECATED(ObjFW, 1, 2, "Use OFStreamDataWrittenHandler instead");
+# endif
 
 /**
  * @brief A handler which is called when data was written asynchronously to a
@@ -132,6 +136,7 @@ typedef OFData *_Nullable (^OFStreamAsyncWriteDataBlock)(size_t bytesWritten,
 typedef OFData *_Nullable (^OFStreamDataWrittenHandler)(OFStream *stream,
   OFData *data, size_t bytesWritten, id _Nullable exception);
 
+# ifndef OF_NO_DEPRECATED
 /**
  * @brief A block which is called when a string was written asynchronously to a
  *        stream.
@@ -148,6 +153,7 @@ typedef OFData *_Nullable (^OFStreamDataWrittenHandler)(OFStream *stream,
 typedef OFString *_Nullable (^OFStreamAsyncWriteStringBlock)(
   size_t bytesWritten, id _Nullable exception)
   OF_DEPRECATED(ObjFW, 1, 2, "Use OFStreamStringWrittenHandler instead");
+# endif
 
 /**
  * @brief A handler which is called when a string was written asynchronously to
@@ -505,6 +511,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
                 runLoopMode: (OFRunLoopMode)runLoopMode;
 
 # ifdef OF_HAVE_BLOCKS
+#  ifndef OF_NO_DEPRECATED
 /**
  * @brief Asynchronously reads *at most* `length` bytes from the stream into a
  *        buffer.
@@ -537,6 +544,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
                       block: (OFStreamAsyncReadBlock)block
   OF_DEPRECATED(ObjFW, 1, 2,
   "Use -[asyncReadIntoBuffer:length:handler:] instead");
+#  endif
 
 /**
  * @brief Asynchronously reads *at most* `length` bytes from the stream into a
@@ -568,6 +576,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
                      length: (size_t)length
                     handler: (OFStreamReadHandler)handler;
 
+#  ifndef OF_NO_DEPRECATED
 /**
  * @brief Asynchronously reads *at most* `length` bytes from the stream into a
  *        buffer.
@@ -602,6 +611,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
                       block: (OFStreamAsyncReadBlock)block
   OF_DEPRECATED(ObjFW, 1, 2,
   "Use -[asyncReadIntoBuffer:length:runLoopMode:handler:] instead");
+#  endif
 
 /**
  * @brief Asynchronously reads *at most* `length` bytes from the stream into a
@@ -635,6 +645,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
                 runLoopMode: (OFRunLoopMode)runLoopMode
                     handler: (OFStreamReadHandler)handler;
 
+#  ifndef OF_NO_DEPRECATED
 /**
  * @brief Asynchronously reads exactly the specified `length` bytes from the
  *        stream into a buffer.
@@ -663,6 +674,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
                       block: (OFStreamAsyncReadBlock)block
   OF_DEPRECATED(ObjFW, 1, 2,
   "Use -[asyncReadIntoBuffer:exactLength:handler:] instead");
+#  endif
 
 /**
  * @brief Asynchronously reads exactly the specified `length` bytes from the
@@ -690,6 +702,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
                 exactLength: (size_t)length
                     handler: (OFStreamReadHandler)handler;
 
+#  ifndef OF_NO_DEPRECATED
 /**
  * @brief Asynchronously reads exactly the specified `length` bytes from the
  *        stream into a buffer.
@@ -721,6 +734,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
                       block: (OFStreamAsyncReadBlock)block
   OF_DEPRECATED(ObjFW, 1, 2,
   "Use -[asyncReadIntoBuffer:exactLength:runLoopMode:handler:] instead");
+#  endif
 
 /**
  * @brief Asynchronously reads exactly the specified `length` bytes from the
@@ -1165,6 +1179,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
                         runLoopMode: (OFRunLoopMode)runLoopMode
                             handler: (OFStreamStringReadHandler)handler;
 
+#  ifndef OF_NO_DEPRECATED
 /**
  * @brief Asynchronously reads until a newline, `\0`, end of stream or an
  *        exception occurs.
@@ -1182,6 +1197,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
  */
 - (void)asyncReadLineWithBlock: (OFStreamAsyncReadLineBlock)block
   OF_DEPRECATED(ObjFW, 1, 2, "Use -[asyncReadLineWithHandler:] instead");
+#  endif
 
 /**
  * @brief Asynchronously reads until a newline, `\0`, end of stream or an
@@ -1198,6 +1214,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
  */
 - (void)asyncReadLineWithHandler: (OFStreamStringReadHandler)handler;
 
+#  ifndef OF_NO_DEPRECATED
 /**
  * @brief Asynchronously reads with the specified encoding until a newline,
  *        `\0`, end of stream or an exception occurs.
@@ -1218,6 +1235,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
                             block: (OFStreamAsyncReadLineBlock)block
   OF_DEPRECATED(ObjFW, 1, 2,
   "Use -[asyncReadLineWithEncoding:handler:] instead");
+#  endif
 
 /**
  * @brief Asynchronously reads with the specified encoding until a newline,
@@ -1236,6 +1254,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
 - (void)asyncReadLineWithEncoding: (OFStringEncoding)encoding
                           handler: (OFStreamStringReadHandler)handler;
 
+#  ifndef OF_NO_DEPRECATED
 /**
  * @brief Asynchronously reads with the specified encoding until a newline,
  *        `\0`, end of stream or an exception occurs.
@@ -1258,6 +1277,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
                             block: (OFStreamAsyncReadLineBlock)block
   OF_DEPRECATED(ObjFW, 1, 2,
   "Use -[asyncReadLineWithEncoding:runLoopMode:handler:] instead");
+#  endif
 
 /**
  * @brief Asynchronously reads with the specified encoding until a newline,
@@ -1485,6 +1505,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
              runLoopMode: (OFRunLoopMode)runLoopMode;
 
 # ifdef OF_HAVE_BLOCKS
+#  ifndef OF_NO_DEPRECATED
 /**
  * @brief Asynchronously writes data into the stream.
  *
@@ -1501,6 +1522,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
 - (void)asyncWriteData: (OFData *)data
                  block: (OFStreamAsyncWriteDataBlock)block
   OF_DEPRECATED(ObjFW, 1, 2, "Use -[asyncWriteData:handler:] instead");
+#  endif
 
 /**
  * @brief Asynchronously writes data into the stream.
@@ -1516,6 +1538,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
 - (void)asyncWriteData: (OFData *)data
                handler: (OFStreamDataWrittenHandler)handler;
 
+#  ifndef OF_NO_DEPRECATED
 /**
  * @brief Asynchronously writes data into the stream.
  *
@@ -1535,6 +1558,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
                  block: (OFStreamAsyncWriteDataBlock)block
   OF_DEPRECATED(ObjFW, 1, 2,
   "Use -[asyncWriteData:runLoopMode:handler:] instead");
+#  endif
 
 /**
  * @brief Asynchronously writes data into the stream.
@@ -1552,6 +1576,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
            runLoopMode: (OFRunLoopMode)runLoopMode
                handler: (OFStreamDataWrittenHandler)handler;
 
+#  ifndef OF_NO_DEPRECATED
 /**
  * @brief Asynchronously writes a string into the stream.
  *
@@ -1568,6 +1593,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
 - (void)asyncWriteString: (OFString *)string
                    block: (OFStreamAsyncWriteStringBlock)block
   OF_DEPRECATED(ObjFW, 1, 2, "Use -[asyncWriteString:handler:] instead");
+#  endif
 
 /**
  * @brief Asynchronously writes a string into the stream.
@@ -1583,6 +1609,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
 - (void)asyncWriteString: (OFString *)string
                  handler: (OFStreamStringWrittenHandler)handler;
 
+#  ifndef OF_NO_DEPRECATED
 /**
  * @brief Asynchronously writes a string in the specified encoding into the
  *        stream.
@@ -1604,6 +1631,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
                    block: (OFStreamAsyncWriteStringBlock)block
   OF_DEPRECATED(ObjFW, 1, 2,
   "Use -[asyncWriteString:encoding:handler:] instead");
+#  endif
 
 /**
  * @brief Asynchronously writes a string in the specified encoding into the
@@ -1623,6 +1651,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
                 encoding: (OFStringEncoding)encoding
                  handler: (OFStreamStringWrittenHandler)handler;
 
+#  ifndef OF_NO_DEPRECATED
 /**
  * @brief Asynchronously writes a string in the specified encoding into the
  *        stream.
@@ -1646,6 +1675,7 @@ typedef OFString *_Nullable (^OFStreamStringWrittenHandler)(OFStream *stream,
                    block: (OFStreamAsyncWriteStringBlock)block
   OF_DEPRECATED(ObjFW, 1, 2,
   "Use -[asyncWriteString:encoding:runLoopMode:handler:] instead");
+#  endif
 
 /**
  * @brief Asynchronously writes a string in the specified encoding into the

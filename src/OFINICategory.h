@@ -19,7 +19,9 @@
 
 #import "OFINISection.h"
 
+#ifndef OF_NO_DEPRECATED
 OF_SUBCLASSING_RESTRICTED
 OF_DEPRECATED(ObjFW, 1, 2, "Use OFINISection instead")
 @interface OFINICategory: OFINISection
 @end
+#endif

@@ -39,6 +39,7 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @property (nonatomic, copy) OFString *stringValue;
 
+#ifndef OF_NO_DEPRECATED
 /**
  * @brief The contents of the receiver as a `long long` value.
  *
@@ -79,6 +80,7 @@ OF_ASSUME_NONNULL_BEGIN
  */
 @property (readonly, nonatomic) double doubleValue
   OF_DEPRECATED(ObjFW, 1, 3, "Use .stringValue.doubleValue instead");
+#endif
 
 /**
  * @brief A string representing the node as an XML string.
@@ -91,6 +93,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 - (instancetype)init OF_UNAVAILABLE;
 
+#ifndef OF_NO_DEPRECATED
 /**
  * @brief The contents of the receiver as a `long long` value in the specified
  *        base.
@@ -124,6 +127,7 @@ OF_ASSUME_NONNULL_BEGIN
 - (unsigned long long)unsignedLongLongValueWithBase: (unsigned char)base
   OF_DEPRECATED(ObjFW, 1, 3,
   "Use [node.stringValue unsignedLongLongValueWithBase:] instead");
+#endif
 @end
 
 OF_ASSUME_NONNULL_END

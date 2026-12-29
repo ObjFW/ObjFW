@@ -30,9 +30,12 @@
 @implementation OFMutableTarArchiveEntry
 @dynamic fileName, fileType, POSIXPermissions, ownerAccountID;
 @dynamic groupOwnerAccountID, compressedSize, uncompressedSize;
-@dynamic modificationDate, type, targetFileName, ownerAccountName;
+@dynamic modificationDate, targetFileName, ownerAccountName;
 @dynamic groupOwnerAccountName, deviceMajor, deviceMinor, extendedHeader;
 @dynamic amigaProtection, amigaComment;
+#ifndef OF_NO_DEPRECATED
+@dynamic type;
+#endif
 /*
  * The following is optional in OFMutableArchiveEntry, but Apple GCC 4.0.1 is
  * buggy and needs this to stop complaining.
@@ -116,16 +119,18 @@
     objc_release(old);
 }
 
-#if OF_GCC_VERSION >= 405
-# pragma GCC diagnostic push
-# pragma GCC diagnostic ignored "-Wdeprecated-declarations"
-#endif
+#ifndef OF_NO_DEPRECATED
+# if OF_GCC_VERSION >= 405
+#  pragma GCC diagnostic push
+#  pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+# endif
 - (void)setType: (OFTarArchiveEntryType)type
 {
     _fileType = type;
 }
-#if OF_GCC_VERSION >= 405
-# pragma GCC diagnostic pop
+# if OF_GCC_VERSION >= 405
+#  pragma GCC diagnostic pop
+# endif
 #endif
 
 - (void)setTargetFileName: (OFString *)targetFileName

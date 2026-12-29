@@ -83,19 +83,19 @@ OFHTTPRequestMethodParseString(OFString *string)
     @throw [OFInvalidArgumentException exception];
 }
 
-/* Deprecated */
+#ifndef OF_NO_DEPRECATED
 const char *
 OFHTTPRequestMethodName(OFHTTPRequestMethod method)
 {
     return OFHTTPRequestMethodString(method).UTF8String;
 }
 
-/* Deprecated */
 OFHTTPRequestMethod
 OFHTTPRequestMethodParseName(OFString *string)
 {
     return OFHTTPRequestMethodParseString(string);
 }
+#endif
 
 @implementation OFHTTPRequest
 @synthesize IRI = _IRI, method = _method, headers = _headers, body = _body;

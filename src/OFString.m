@@ -2222,6 +2222,7 @@ OF_SINGLETON_METHODS
     return OFMakeRange(OFNotFound, 0);
 }
 
+#ifndef OF_NO_DEPRECATED
 - (size_t)indexOfCharacterFromSet: (OFCharacterSet *)characterSet
 {
     return [self rangeOfCharacterFromSet: characterSet
@@ -2245,6 +2246,7 @@ OF_SINGLETON_METHODS
                                  options: options
                                    range: range].location;
 }
+#endif
 
 - (bool)containsString: (OFString *)string
 {

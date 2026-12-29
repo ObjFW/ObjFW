@@ -195,6 +195,7 @@
 }
 
 #ifdef OF_HAVE_BLOCKS
+# ifndef OF_NO_DEPRECATED
 - (void)asyncReceiveIntoBuffer: (void *)buffer
                         length: (size_t)length
                          block: (OFSequencedPacketSocketAsyncReceiveBlock)block
@@ -210,6 +211,7 @@
                      runLoopMode: OFDefaultRunLoopMode
                          handler: handler];
 }
+# endif
 
 - (void)
   asyncReceiveIntoBuffer: (void *)buffer
@@ -222,6 +224,7 @@
                          handler: handler];
 }
 
+# ifndef OF_NO_DEPRECATED
 - (void)
   asyncReceiveIntoBuffer: (void *)buffer
                   length: (size_t)length
@@ -241,6 +244,7 @@
                                                   handler: handler
                                                  delegate: nil];
 }
+# endif
 
 - (void)
   asyncReceiveIntoBuffer: (void *)buffer
@@ -313,6 +317,7 @@
 }
 
 #ifdef OF_HAVE_BLOCKS
+# ifndef OF_NO_DEPRECATED
 - (void)asyncSendData: (OFData *)data
                 block: (OFSequencedPacketSocketAsyncSendDataBlock)block
 {
@@ -325,6 +330,7 @@
             runLoopMode: OFDefaultRunLoopMode
                 handler: handler];
 }
+# endif
 
 - (void)asyncSendData: (OFData *)data
               handler: (OFSequencedPacketSocketDataSentHandler)handler
@@ -334,6 +340,7 @@
                 handler: handler];
 }
 
+# ifndef OF_NO_DEPRECATED
 - (void)asyncSendData: (OFData *)data
           runLoopMode: (OFRunLoopMode)runLoopMode
                 block: (OFSequencedPacketSocketAsyncSendDataBlock)block
@@ -347,6 +354,7 @@
             runLoopMode: runLoopMode
                 handler: handler];
 }
+# endif
 
 - (void)asyncSendData: (OFData *)data
           runLoopMode: (OFRunLoopMode)runLoopMode
@@ -465,6 +473,7 @@
 }
 
 #ifdef OF_HAVE_BLOCKS
+# ifndef OF_NO_DEPRECATED
 - (void)asyncAcceptWithBlock: (OFSequencedPacketSocketAsyncAcceptBlock)block
 {
     OFSequencedPacketSocketAcceptedHandler handler = ^ (
@@ -475,12 +484,14 @@
 
     [self asyncAcceptWithRunLoopMode: OFDefaultRunLoopMode handler: handler];
 }
+# endif
 
 - (void)asyncAcceptWithHandler: (OFSequencedPacketSocketAcceptedHandler)handler
 {
     [self asyncAcceptWithRunLoopMode: OFDefaultRunLoopMode handler: handler];
 }
 
+# ifndef OF_NO_DEPRECATED
 - (void)
   asyncAcceptWithRunLoopMode: (OFRunLoopMode)runLoopMode
                        block: (OFSequencedPacketSocketAsyncAcceptBlock)block
@@ -493,6 +504,7 @@
 
     [self asyncAcceptWithRunLoopMode: runLoopMode handler: handler];
 }
+# endif
 
 - (void)
   asyncAcceptWithRunLoopMode: (OFRunLoopMode)runLoopMode

@@ -27,6 +27,7 @@ OF_ASSUME_NONNULL_BEGIN
 
 @class OFCondition;
 
+#ifndef OF_NO_DEPRECATED
 /**
  * @class OFConditionStillWaitingException OFConditionStillWaitingException.h
  *        ObjFW/ObjFW.h
@@ -72,5 +73,6 @@ OF_DEPRECATED(ObjFW, 1, 6,
 
 - (instancetype)init OF_UNAVAILABLE;
 @end
+#endif
 
 OF_ASSUME_NONNULL_END

@@ -32,8 +32,10 @@ OF_ASSUME_NONNULL_BEGIN
 @property (class, readonly, nonatomic) OFColor *black;
 @property (class, readonly, nonatomic) OFColor *silver;
 @property (class, readonly, nonatomic) OFColor *gray;
+# ifndef OF_NO_DEPRECATED
 @property (class, readonly, nonatomic) OFColor *grey
   OF_DEPRECATED(ObjFW, 1, 1, "Use +[gray] instead");
+# endif
 @property (class, readonly, nonatomic) OFColor *white;
 @property (class, readonly, nonatomic) OFColor *maroon;
 @property (class, readonly, nonatomic) OFColor *red;
@@ -116,6 +118,7 @@ OF_ASSUME_NONNULL_BEGIN
  */
 + (OFColor *)gray;
 
+#ifndef OF_NO_DEPRECATED
 /**
  * @brief Returns the HTML color `gray`.
  *
@@ -126,6 +129,7 @@ OF_ASSUME_NONNULL_BEGIN
  * @return The HTML color `gray`
  */
 + (OFColor *)grey OF_DEPRECATED(ObjFW, 1, 1, "Use +[gray] instead");
+#endif
 
 /**
  * @brief Returns the HTML color `white`.

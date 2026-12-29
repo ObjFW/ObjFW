@@ -83,6 +83,7 @@ OF_ASSUME_NONNULL_BEGIN
                 request: (nullable OFHTTPRequest *)request
                response: (nullable OFHTTPResponse *)response;
 
+#ifndef OF_NO_DEPRECATED
 /**
  * @brief This method is called when the HTTP server's listening socket
  *        encountered an exception.
@@ -124,6 +125,7 @@ OF_ASSUME_NONNULL_BEGIN
                        exception: (id)exception
   OF_DEPRECATED(ObjFW, 1, 3,
   "Use -[server:didEncounterException:request:response:] instead");
+#endif
 @end
 
 /**

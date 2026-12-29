@@ -391,6 +391,7 @@ typedef id _Nullable (^OFArrayFoldBlock)(id _Nullable left, id right);
                          usingSelector: (SEL)selector
                                options: (OFArrayJoinOptions)options;
 
+#ifndef OF_NO_DEPRECATED
 /**
  * @brief Performs the specified selector on all objects in the array.
  *
@@ -414,6 +415,7 @@ typedef id _Nullable (^OFArrayFoldBlock)(id _Nullable left, id right);
 - (void)makeObjectsPerformSelector: (SEL)selector
                         withObject: (nullable id)object
   OF_DEPRECATED(ObjFW, 1, 4, "Use fast enumeration instead");
+#endif
 
 /**
  * @brief Returns a copy of the array sorted using the specified selector and

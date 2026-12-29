@@ -21,6 +21,7 @@
 
 OF_ASSUME_NONNULL_BEGIN
 
+#ifndef OF_NO_DEPRECATED
 typedef OFModuleHandle OFPluginHandle
   OF_DEPRECATED(ObjFW, 1, 3, "Use OFModuleHandle instead");
 
@@ -58,5 +59,6 @@ OF_DEPRECATED(ObjFW, 1, 3, "Use OFModule instead")
  */
 + (instancetype)pluginWithPath: (nullable OFString *)path;
 @end
+#endif
 
 OF_ASSUME_NONNULL_END

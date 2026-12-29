@@ -28,6 +28,7 @@ OF_ASSUME_NONNULL_BEGIN
 @class OFString;
 
 #ifdef OF_HAVE_BLOCKS
+# ifndef OF_NO_DEPRECATED
 /**
  * @brief A block which is called when the socket connected.
  *
@@ -38,6 +39,7 @@ OF_ASSUME_NONNULL_BEGIN
  */
 typedef void (^OFTCPSocketAsyncConnectBlock)(id _Nullable exception)
   OF_DEPRECATED(ObjFW, 1, 2, "Use OFTCPSocketConnectedHandler instead");
+# endif
 
 /**
  * @brief A handler which is called when the socket connected.
@@ -224,6 +226,7 @@ typedef void (^OFTCPSocketConnectedHandler)(OFTCPSocket *socket,
                runLoopMode: (OFRunLoopMode)runLoopMode;
 
 #ifdef OF_HAVE_BLOCKS
+# ifndef OF_NO_DEPRECATED
 /**
  * @brief Asynchronously connects the OFTCPSocket to the specified destination.
  *
@@ -237,6 +240,7 @@ typedef void (^OFTCPSocketConnectedHandler)(OFTCPSocket *socket,
                       port: (uint16_t)port
                      block: (OFTCPSocketAsyncConnectBlock)block
   OF_DEPRECATED(ObjFW, 1, 2, "Use -[asyncConnectToHost:port:handler:] instead");
+# endif
 
 /**
  * @brief Asynchronously connects the OFTCPSocket to the specified destination.
@@ -249,6 +253,7 @@ typedef void (^OFTCPSocketConnectedHandler)(OFTCPSocket *socket,
                       port: (uint16_t)port
                    handler: (OFTCPSocketConnectedHandler)handler;
 
+# ifndef OF_NO_DEPRECATED
 /**
  * @brief Asynchronously connects the OFTCPSocket to the specified destination.
  *
@@ -266,6 +271,7 @@ typedef void (^OFTCPSocketConnectedHandler)(OFTCPSocket *socket,
                      block: (OFTCPSocketAsyncConnectBlock)block
   OF_DEPRECATED(ObjFW, 1, 2,
   "Use -[asyncConnectToHost:port:runLoopMode:handler:] instead");
+# endif
 
 /**
  * @brief Asynchronously connects the OFTCPSocket to the specified destination.
