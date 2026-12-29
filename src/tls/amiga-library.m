@@ -31,6 +31,7 @@
 #include <exec/libraries.h>
 #include <exec/nodes.h>
 #include <exec/resident.h>
+#include <exec/system.h>
 #include <proto/exec.h>
 #undef Class
 
