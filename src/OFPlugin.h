@@ -27,9 +27,9 @@ typedef OFModuleHandle OFPluginHandle
 /**
  * @class OFPlugin OFPlugin.h ObjFW/ObjFW.h
  *
- * @deprecated Use OFModule instead.
- *
  * @brief A class representing a loaded plugin (shared library).
+ *
+ * @deprecated Use OFModule instead.
  */
 OF_SUBCLASSING_RESTRICTED
 OF_DEPRECATED(ObjFW, 1, 3, "Use OFModule instead")

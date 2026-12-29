@@ -26,7 +26,6 @@
 
 #import "OFInitializationFailedException.h"
 #import "OFLockFailedException.h"
-#import "OFStillLockedException.h"
 #import "OFUnlockFailedException.h"
 
 @implementation OFRecursiveMutex
@@ -54,15 +53,8 @@
 
 - (void)dealloc
 {
-    if (_initialized) {
-        int error = OFPlainRecursiveMutexFree(&_rmutex);
-
-        if (error != 0) {
-            OFEnsure(error == EBUSY);
-
-            @throw [OFStillLockedException exceptionWithLock: self];
-        }
-    }
+    if (_initialized)
+        OFEnsure(OFPlainRecursiveMutexFree(&_rmutex) == 0);
 
     objc_release(_name);
 
@@ -71,17 +63,23 @@
 
 - (void)lock
 {
-    int error = OFPlainRecursiveMutexLock(&_rmutex);
+    objc_retain(self);
 
-    if (error != 0)
+    int error = OFPlainRecursiveMutexLock(&_rmutex);
+    if (error != 0) {
+        objc_release(self);
         @throw [OFLockFailedException exceptionWithLock: self errNo: error];
+    }
 }
 
 - (bool)tryLock
 {
-    int error = OFPlainRecursiveMutexTryLock(&_rmutex);
+    objc_retain(self);
 
+    int error = OFPlainRecursiveMutexTryLock(&_rmutex);
     if (error != 0) {
+        objc_release(self);
+
         if (error == EBUSY)
             return false;
         else
@@ -94,9 +92,10 @@
 - (void)unlock
 {
     int error = OFPlainRecursiveMutexUnlock(&_rmutex);
-
     if (error != 0)
         @throw [OFUnlockFailedException exceptionWithLock: self errNo: error];
+
+    objc_release(self);
 }
 
 - (OFString *)description

@@ -26,7 +26,12 @@ OF_ASSUME_NONNULL_BEGIN
  * @class OFStillLockedException OFStillLockedException.h ObjFW/ObjFW.h
  *
  * @brief An exception indicating that a lock is still locked.
+ *
+ * @deprecated Locks retain themselves now, so this exception cannot happen
+ *             anymore.
  */
+OF_DEPRECATED(ObjFW, 1, 6,
+  "Locks retain themselves now, so this exception cannot happen anymore")
 @interface OFStillLockedException: OFException
 {
     id <OFLocking> _Nullable _lock;

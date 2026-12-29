@@ -26,7 +26,6 @@
 #import "OFString.h"
 
 #import "OFBroadcastConditionFailedException.h"
-#import "OFConditionStillWaitingException.h"
 #import "OFInitializationFailedException.h"
 #import "OFSignalConditionFailedException.h"
 #import "OFWaitForConditionFailedException.h"
@@ -54,23 +53,17 @@
 
 - (void)dealloc
 {
-    if (_conditionInitialized) {
-        int error = OFPlainConditionFree(&_condition);
-
-        if (error != 0) {
-            OFEnsure(error == EBUSY);
-
-            @throw [OFConditionStillWaitingException
-              exceptionWithCondition: self];
-        }
-    }
+    if (_conditionInitialized)
+        OFEnsure(OFPlainConditionFree(&_condition) == 0);
 
     [super dealloc];
 }
 
 - (void)wait
 {
+    objc_retain(self);
     int error = OFPlainConditionWait(&_condition, &_mutex);
+    objc_release(self);
 
     if (error != 0)
         @throw [OFWaitForConditionFailedException
@@ -81,8 +74,10 @@
 #ifdef OF_AMIGAOS
 - (void)waitForConditionOrExecSignal: (ULONG *)signalMask
 {
+    objc_retain(self);
     int error = OFPlainConditionWaitOrExecSignal(&_condition, &_mutex,
       signalMask);
+    objc_release(self);
 
     if (error != 0)
         @throw [OFWaitForConditionFailedException
@@ -93,7 +88,9 @@
 
 - (bool)waitForTimeInterval: (OFTimeInterval)timeInterval
 {
+    objc_retain(self);
     int error = OFPlainConditionTimedWait(&_condition, &_mutex, timeInterval);
+    objc_release(self);
 
     if (error == ETIMEDOUT)
         return false;
@@ -110,8 +107,10 @@
 - (bool)waitForTimeInterval: (OFTimeInterval)timeInterval
                orExecSignal: (ULONG *)signalMask
 {
+    objc_retain(self);
     int error = OFPlainConditionTimedWaitOrExecSignal(&_condition, &_mutex,
       timeInterval, signalMask);
+    objc_release(self);
 
     if (error == ETIMEDOUT)
         return false;

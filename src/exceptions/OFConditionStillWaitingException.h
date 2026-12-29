@@ -33,7 +33,13 @@ OF_ASSUME_NONNULL_BEGIN
  *
  * @brief An exception indicating that a thread is still waiting for a
  *        condition.
+ *
+ * @deprecated Conditions retain themselves while waiting now, so this
+ *             exception cannot happen anymore
  */
+OF_DEPRECATED(ObjFW, 1, 6,
+  "Conditions retain themselves while waiting now, so this exception cannot "
+  "happen anymore")
 @interface OFConditionStillWaitingException: OFException
 {
     OFCondition *_condition;
