@@ -25,9 +25,9 @@ OF_ASSUME_NONNULL_BEGIN
  * @class OFLoadPluginFailedException OFLoadPluginFailedException.h
  *        ObjFW/ObjFW.h
  *
- * @deprecated Use OFLoadModuleFailedException instead.
- *
  * @brief An exception indicating a plugin could not be loaded.
+ *
+ * @deprecated Use OFLoadModuleFailedException instead.
  */
 OF_DEPRECATED(ObjFW, 1, 3, "Use OFLoadModuleFailedException instead")
 @interface OFLoadPluginFailedException: OFLoadModuleFailedException

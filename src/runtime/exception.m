@@ -548,7 +548,7 @@ PERSONALITY_FUNC(PERSONALITY)
     uint64_t exClass = ex->class;
 
     int actions;
-    switch (state & 3 /* _US_ACTION_MASK* */) {
+    switch (state & 3 /* _US_ACTION_MASK */) {
     case 0: /* _US_VIRTUAL_UNWIND_FRAME */
         actions = _UA_SEARCH_PHASE;
         break;
