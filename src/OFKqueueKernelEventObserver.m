@@ -158,7 +158,16 @@
     struct kevent event = {
         .ident = object.fileDescriptorForReading,
         .filter = EVFILT_READ,
-        .flags = EV_DELETE
+        .flags = EV_DELETE,
+        /*
+         * Haiku behaves incompatibly with BSD and overrides udata for the
+         * remaining part of the socket with what is passed, resetting it to
+         * NULL. So we need to set it on removing, too.
+         *
+         * The cast is an ugly hack required for NetBSD: NetBSD used `intptr_t`
+         * for udata, but switched this to `void *` in NetBSD 10.
+         */
+        .udata = (__typeof__(event.udata))object
     };
 
     while (kevent(_kernelQueue, &event, 1, NULL, 0, NULL) != 0)
@@ -176,7 +185,17 @@
         struct kevent event = {
             .ident = object.fileDescriptorForWriting,
             .filter = EVFILT_WRITE,
-            .flags = EV_DELETE
+            .flags = EV_DELETE,
+            /*
+             * Haiku behaves incompatibly with BSD and overrides udata for the
+             * remaining part of the socket with what is passed, resetting it
+             * to NULL. So we need to set it on removing, too.
+             *
+             * The cast is an ugly hack required for NetBSD: NetBSD used
+             * `intptr_t` for udata, but switched this to `void *` in NetBSD
+             * 10.
+             */
+            .udata = (__typeof__(event.udata))object
         };
 
         while (kevent(_kernelQueue, &event, 1, NULL, 0, NULL) != 0)
