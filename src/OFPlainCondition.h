@@ -43,13 +43,7 @@ typedef struct {
 } OFPlainCondition;
 #elif defined(OF_AMIGAOS)
 # include <exec/tasks.h>
-typedef struct {
-    struct _OFPlainConditionWaitingTask {
-        struct Task *task;
-        UBYTE sigBit;
-        struct _OFPlainConditionWaitingTask *next;
-    } *waitingTasks;
-} OFPlainCondition;
+typedef struct _OFPlainCondition *OFPlainCondition;
 #endif
 
 #ifdef __cplusplus

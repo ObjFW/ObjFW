@@ -31,6 +31,14 @@
 #endif
 #undef Class
 
+struct _OFPlainCondition {
+    struct _OFPlainConditionWaitingTask {
+        struct Task *task;
+        UBYTE sigBit;
+        struct _OFPlainConditionWaitingTask *next;
+    } *waitingTasks;
+};
+
 #ifdef OF_AMIGAOS4
 extern struct TimeRequest OFTimeRequest;
 #else
@@ -40,7 +48,12 @@ extern struct timerequest OFTimeRequest;
 int
 OFPlainConditionNew(OFPlainCondition *condition)
 {
-    condition->waitingTasks = NULL;
+    *condition = malloc(sizeof(struct _OFPlainCondition));
+    if (*condition == NULL)
+        return ENOMEM;
+
+    (*condition)->waitingTasks = NULL;
+
     return 0;
 }
 
@@ -49,13 +62,13 @@ OFPlainConditionSignal(OFPlainCondition *condition)
 {
     Forbid();
     @try {
-        if (condition->waitingTasks == NULL)
+        if ((*condition)->waitingTasks == NULL)
             return 0;
 
-        Signal(condition->waitingTasks->task,
-          (1ul << condition->waitingTasks->sigBit));
+        Signal((*condition)->waitingTasks->task,
+          (1ul << (*condition)->waitingTasks->sigBit));
 
-        condition->waitingTasks = condition->waitingTasks->next;
+        (*condition)->waitingTasks = (*condition)->waitingTasks->next;
     } @finally {
         Permit();
     }
@@ -68,14 +81,14 @@ OFPlainConditionBroadcast(OFPlainCondition *condition)
 {
     Forbid();
     @try {
-        if (condition->waitingTasks == NULL)
+        if ((*condition)->waitingTasks == NULL)
             return 0;
 
-        while (condition->waitingTasks != NULL) {
-            Signal(condition->waitingTasks->task,
-              (1ul << condition->waitingTasks->sigBit));
+        while ((*condition)->waitingTasks != NULL) {
+            Signal((*condition)->waitingTasks->task,
+              (1ul << (*condition)->waitingTasks->sigBit));
 
-            condition->waitingTasks = condition->waitingTasks->next;
+            (*condition)->waitingTasks = (*condition)->waitingTasks->next;
         }
     } @finally {
         Permit();
@@ -111,8 +124,8 @@ OFPlainConditionWaitOrExecSignal(OFPlainCondition *condition,
         return error;
     }
 
-    waitingTask.next = condition->waitingTasks;
-    condition->waitingTasks = &waitingTask;
+    waitingTask.next = (*condition)->waitingTasks;
+    (*condition)->waitingTasks = &waitingTask;
 
     ULONG mask = Wait((1ul << waitingTask.sigBit) | *signalMask);
     error = OFPlainMutexLock(mutex);
@@ -208,8 +221,8 @@ OFPlainConditionTimedWaitOrExecSignal(OFPlainCondition *condition,
         goto fail;
     }
 
-    waitingTask.next = condition->waitingTasks;
-    condition->waitingTasks = &waitingTask;
+    waitingTask.next = (*condition)->waitingTasks;
+    (*condition)->waitingTasks = &waitingTask;
 
     SendIO((struct IORequest *)&request);
 
@@ -228,7 +241,7 @@ OFPlainConditionTimedWaitOrExecSignal(OFPlainCondition *condition,
             error = EINTR;
     }
 
-    condition->waitingTasks = waitingTask.next;
+    (*condition)->waitingTasks = waitingTask.next;
 
     if (!CheckIO((struct IORequest *)&request)) {
         AbortIO((struct IORequest *)&request);
@@ -251,11 +264,13 @@ OFPlainConditionFree(OFPlainCondition *condition)
 {
     Forbid();
     @try {
-        if (condition->waitingTasks != NULL)
+        if ((*condition)->waitingTasks != NULL)
             return EBUSY;
     } @finally {
         Permit();
     }
+
+    free(*condition);
 
     return 0;
 }
