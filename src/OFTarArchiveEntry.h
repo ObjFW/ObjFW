@@ -36,9 +36,9 @@ OF_ASSUME_NONNULL_BEGIN
  * @deprecated Use @ref OFArchiveEntryFileType instead.
  */
 typedef OFArchiveEntryFileType OFTarArchiveEntryType
-#if defined(__clang__) || OF_GCC_VERSION >= 405
+# if defined(__clang__) || OF_GCC_VERSION >= 405
   OF_DEPRECATED(ObjFW, 1, 5, "Use OFArchiveEntryFileType instead")
-#endif
+# endif
 ;
 #endif
 
