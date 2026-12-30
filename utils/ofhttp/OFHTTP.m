@@ -35,6 +35,7 @@
 #import "OFHTTPResponse.h"
 #import "OFIRI.h"
 #import "OFLocale.h"
+#import "OFNumber.h"
 #import "OFOptionsParser.h"
 #import "OFSandbox.h"
 #import "OFStdIOStream.h"
@@ -45,6 +46,10 @@
 
 #ifdef HAVE_TLS_SUPPORT
 # import "ObjFWTLS.h"
+#endif
+
+#ifdef OF_HAIKU
+# include <TypeConstants.h>
 #endif
 
 #import "OFConnectSocketFailedException.h"
@@ -1186,6 +1191,10 @@ fileNameFromContentDisposition(OFString *contentDisposition)
                       count: IRIString.UTF8StringLength + 1];
             [[OFFileManager defaultManager]
               setExtendedAttributeData: downloadedFromData
+# ifdef OF_HAIKU
+                               andType: [OFNumber numberWithUnsignedInt:
+                                          B_STRING_TYPE]
+# endif
                                forName: @"user.ofhttp.downloaded_from"
                           ofItemAtPath: _currentFileName];
         } @catch (OFSetItemAttributesFailedException *) {
