@@ -23,6 +23,7 @@
 #import "OFArray.h"
 #import "OFData.h"
 
+#import "OFInvalidArgumentException.h"
 #import "OFInvalidFormatException.h"
 
 OFString *
@@ -85,8 +86,13 @@ OFDNSClassParseName(OFString *string)
     OFDNSClass DNSClass;
     if ([string isEqual: @"IN"])
         DNSClass = OFDNSClassIN;
-    else
-        DNSClass = [string intValueWithBase: 0];
+    else {
+        @try {
+            DNSClass = [string intValueWithBase: 0];
+        } @catch (OFInvalidFormatException *e) {
+            @throw [OFInvalidArgumentException exception];
+        }
+    }
 
     objc_autoreleasePoolPop(pool);
 
@@ -129,8 +135,13 @@ OFDNSRecordTypeParseName(OFString *string)
         recordType = OFDNSRecordTypeAll;
     else if ([string isEqual: @"URI"])
         recordType = OFDNSRecordTypeURI;
-    else
-        recordType = [string intValueWithBase: 0];
+    else {
+        @try {
+            recordType = [string intValueWithBase: 0];
+        } @catch (OFInvalidFormatException *e) {
+            @throw [OFInvalidArgumentException exception];
+        }
+    }
 
     objc_autoreleasePoolPop(pool);
 
