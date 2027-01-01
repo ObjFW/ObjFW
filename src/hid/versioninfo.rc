@@ -13,7 +13,7 @@
             VALUE "ProductVersion", PACKAGE_VERSION
             VALUE "FileVersion", OBJFWHID_LIB_VER
             VALUE "FileDescription", "ObjFW HID library"
-            VALUE "LegalCopyright", "(c) 2008-2026 Jonathan Schleifer"
+            VALUE "LegalCopyright", "(c) 2008-2027 Jonathan Schleifer"
             VALUE "InternalName", "ObjFWHID"
             VALUE "OriginalFilename", OBJFWHID_SHARED_LIB
         }

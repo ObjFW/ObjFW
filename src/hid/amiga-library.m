@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2026 Jonathan Schleifer <js@nil.im>
+ * Copyright (c) 2008-2027 Jonathan Schleifer <js@nil.im>
  *
  * All rights reserved.
  *
@@ -47,7 +47,7 @@ __start(void)
 const char *VER = "$VER: " OBJFWHID_AMIGA_LIB " "
   OF_PREPROCESSOR_STRINGIFY(OBJFWHID_LIB_MINOR) "."
   OF_PREPROCESSOR_STRINGIFY(OBJFWHID_LIB_PATCH)
-  " (" BUILD_DATE ") \xA9 2008-2026 Jonathan Schleifer";
+  " (" BUILD_DATE ") \xA9 2008-2027 Jonathan Schleifer";
 
 struct ObjFWHIDBase {
     struct Library library;
@@ -446,7 +446,7 @@ const struct Resident resident __attribute__((__section__(".rodata"))) = {
     .rt_IdString = (char *)OBJFWHID_AMIGA_LIB " "
       OF_PREPROCESSOR_STRINGIFY(OBJFWHID_LIB_MINOR) "."
       OF_PREPROCESSOR_STRINGIFY(OBJFWHID_LIB_PATCH)
-      " (" BUILD_DATE ") \xA9 2008-2026 Jonathan Schleifer",
+      " (" BUILD_DATE ") \xA9 2008-2027 Jonathan Schleifer",
     .rt_Init = (APTR)&initTable,
     .rt_Revision = OBJFWHID_LIB_PATCH,
     .rt_Tags = NULL,

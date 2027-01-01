@@ -13,7 +13,7 @@
             VALUE "ProductVersion", PACKAGE_VERSION
             VALUE "FileVersion", OBJFW_LIB_VER
             VALUE "FileDescription", "Objective-C framework"
-            VALUE "LegalCopyright", "(c) 2008-2026 Jonathan Schleifer"
+            VALUE "LegalCopyright", "(c) 2008-2027 Jonathan Schleifer"
             VALUE "InternalName", "ObjFW"
             VALUE "OriginalFilename", OBJFW_SHARED_LIB
         }
