@@ -505,6 +505,13 @@ evaluateArray(OFArray *array, OFDictionary *variables)
         objc_autoreleasePoolPop(pool);
 #endif
 
+        /*
+         * We must always have the encoding set to UTF-8 on Windows, as
+         * OFWin32ConsoleStdIOStream does the conversion from UTF-8 to whatever
+         * the console uses (UTF-16 on Windows NT, current code page on
+         * Windows 9x).
+         */
+#ifndef OF_WINDOWS
         if (OFStdIn.hasTerminal)
             OFStdIn.encoding = _encoding;
         if (OFStdOut.hasTerminal) {
@@ -515,6 +522,7 @@ evaluateArray(OFArray *array, OFDictionary *variables)
             OFStdErr.encoding = _encoding;
             OFStdErr.allowsLossyEncoding = true;
         }
+#endif
     } @catch (id e) {
         objc_release(self);
         @throw e;
