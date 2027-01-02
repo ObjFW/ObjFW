@@ -81,7 +81,7 @@ codepageToEncoding(UINT codepage)
     case 1252:
         return OFStringEncodingWindows1252;
     default:
-        @throw [OFInvalidEncodingException exception];
+        return OFStringEncodingASCII;
     }
 }
 
