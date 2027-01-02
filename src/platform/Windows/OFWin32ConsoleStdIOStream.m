@@ -70,6 +70,8 @@ codepageToEncoding(UINT codepage)
         return OFStringEncodingCodepage437;
     case 850:
         return OFStringEncodingCodepage850;
+    case 852:
+        return OFStringEncodingCodepage852;
     case 858:
         return OFStringEncodingCodepage858;
     case 1250:
