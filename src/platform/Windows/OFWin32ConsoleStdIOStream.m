@@ -313,9 +313,9 @@ codepageToEncoding(UINT codepage)
             if (nativeLen > UINT32_MAX)
                 @throw [OFOutOfRangeException exception];
 
-            if (!WriteConsoleA(_handle, [string cStringWithEncoding: encoding],
-              (DWORD)nativeLen, &bytesWritten, NULL) ||
-              bytesWritten != nativeLen)
+            if (!WriteConsoleA(_handle,
+              [string lossyCStringWithEncoding: encoding], (DWORD)nativeLen,
+              &bytesWritten, NULL) || bytesWritten != nativeLen)
                 @throw [OFWriteFailedException exceptionWithObject: self
                                                    requestedLength: nativeLen
                                                       bytesWritten: bytesWritten
